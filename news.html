@@ -107,7 +107,7 @@ html.m-view #vInfo{display:block;position:fixed;left:50%;bottom:calc(env(safe-ar
   <section class="ess" id="essBox">
     <h3><span class="stp">1</span> ✎ Title &amp; caption <small id="nHead">News 1</small></h3>
     <label>Title <small>max 2 lines — longer text gets a smaller font · line 1 black, line 2 red; *word* = red</small><textarea data-k="headline" rows="2"></textarea></label>
-    <label>Caption <small>max 5 lines per page, the rest moves to the next page · *word* = red · after a full stop (.) the next sentences can move to the next page</small><textarea data-k="script" rows="5"></textarea></label>
+    <label>Caption <small>text fills the box with clear, large letters; whatever does not fit moves to the next page (sentence by sentence) · *word* = red · after a full stop (.) the next sentences can move to the next page</small><textarea data-k="script" rows="5"></textarea></label>
     <div class="row" style="align-items:end">
       <label>Date<input data-k="date" placeholder="DD-MM-YYYY"></label>
       <label style="flex:0 0 130px">Pick date<input type="date" id="dPick"></label>
@@ -347,17 +347,17 @@ const BOXH=()=>TKY-GAP-SBY,CAPH=()=>BOXH()-52;
 function flow(arr,f){const font=`700 ${f}px ${FONT}`,lines=[];let i=0;while(i<arr.length){let j=i,txt=[];while(j<arr.length&&arr[j].p===arr[i].p){txt.push(arr[j].s);j++}const L=wrap(tok(txt.join(" ")),TW,font);L.forEach((l,n)=>{l.last=n===L.length-1;lines.push(l)});i=j}return lines}
 function scriptPages(txt){
   const S=sentences(txt);
-  const build=f=>{const cap=5,P=[];let cur=[];
+  const build=f=>{const cap=Math.max(1,Math.floor(CAPH()/(f*1.4))),P=[];let cur=[];
     const push=()=>{if(cur.length){P.push(cur);cur=[]}};
     S.forEach(sn=>{
       if(flow([sn],f).length>cap){push();/* very long sentence: split by words */
         const w=sn.s.split(/\s+/);let part=[];w.forEach(x=>{if(flow([{s:part.concat(x).join(" "),p:sn.p}],f).length>cap){P.push([{s:part.join(" "),p:sn.p}]);part=[x]}else part.push(x)});if(part.length)cur=[{s:part.join(" "),p:sn.p}];return}
       if(cur.length&&flow(cur.concat(sn),f).length>cap)push();cur.push(sn)});
     push();if(!P.length)P.push([]);return{P,cap}};
-  let sf=30,R=build(30);
-  for(let f=64;f>=30;f-=2){const r=build(f);if(r.P.length<=3){sf=f;R=r;break}}
+  let sf=40,R=build(40);
+  for(let f=60;f>=40;f-=2){const r=build(f);if(r.P.length<=3){sf=f;R=r;break}}
   const pages=R.P.map(pg=>flow(pg,sf));
-  return{sf,sl:[].concat(...pages),gp:Math.max(sf*1.4,CAPH()/5),np:pages.length,per:Math.max(1,R.cap),pages}}
+  return{sf,sl:[].concat(...pages),gp:sf*1.4,np:pages.length,per:Math.max(1,R.cap),pages}}
 function scriptFull(txt){let sf=50,sl=[];for(;sf>=24;sf-=2){sl=[];(txt||"").split("\n").forEach(par=>{if(par.trim()){const W=wrap(tok(par),TW,`700 ${sf}px ${FONT}`);W.forEach((l,n)=>{l.last=n===W.length-1;sl.push(l)})}});if(sl.length*sf*1.4<=CAPH())break}return{sf,sl,gp:sf*1.4}}
 const EC=3.8;
 /* ---------- ஒரே வீடியோ முறை: ஒரு வீடியோ (≤180 வி) · அதற்குள் 10 வரை செய்திகள்; ஒவ்வொன்றும் ஒரு நேரப்பகுதி (it.len) ---------- */

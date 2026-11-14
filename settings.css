@@ -280,3 +280,15 @@ html.m-settings .stage .phone{max-width:min(100%,240px)}
 #tabs .st-tab[aria-selected=true]{border-radius:10px}
 .st-top{border-bottom:3px solid #ffc83d}
 @media (min-width:700px){#tabs.st-tabs{justify-content:center}}
+
+/* Midnight Blue theme (blue + copper) — NEWSTheme('midnight'); the Bright switch still wins */
+html[data-app-theme="midnight"]:not(.bright), html[data-app-theme="midnight"]:not(.bright) .st-page{
+  --s-bg:#0b1220;--s-card:#16213a;--s-card2:#111a2e;--s-line:#26365a;--s-field:#0e1628;--s-fg:#eaf0ff;--s-mut:#9fb0d3;--s-acc:#f0b36a;--s-gold:#e89a4a}
+html[data-app-theme="midnight"]:not(.bright) .st-top{background:linear-gradient(135deg,#0f2250 0%,#1e3a8a 60%,#2b4fb0 100%);border-bottom-color:#d9822b}
+html[data-app-theme="midnight"]:not(.bright) #tabs.st-tabs{background:linear-gradient(0deg,#0f2250 0%,#1e3a8a 70%,#2b4fb0 100%);border-top-color:#d9822b}
+html[data-app-theme="midnight"]:not(.bright) .st-tab[aria-selected=true],
+html[data-app-theme="midnight"]:not(.bright).m-settings .stp,
+html[data-app-theme="midnight"]:not(.bright) .pgr button[aria-selected=true]{background:linear-gradient(180deg,#f0b36a,#d9822b);color:#14100a}
+html[data-app-theme="midnight"]:not(.bright).m-settings button.gold,html[data-app-theme="midnight"]:not(.bright).m-settings .btn.primary,html[data-app-theme="midnight"]:not(.bright) .sc .btn.primary,html[data-app-theme="midnight"]:not(.bright) .sc button:not(.alt):not(.warn),html[data-app-theme="midnight"]:not(.bright) .st-btn.primary{background:linear-gradient(180deg,#e89a4a,#b8671c);color:#14100a;box-shadow:0 2px 8px rgba(217,130,43,.4)}
+html[data-app-theme="midnight"]:not(.bright).m-settings .bar>div{background:linear-gradient(90deg,#1e3a8a,#f0b36a)}
+html[data-app-theme="midnight"]:not(.bright).m-settings,html[data-app-theme="midnight"]:not(.bright).m-settings body,html[data-app-theme="midnight"]:not(.bright) .st-page{background:#0b1220}

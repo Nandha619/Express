@@ -6,6 +6,7 @@
     night:   { red: '#E23744', yel: '#FFD54F', gold: '#C9242F', page: '#150708', panel: '#2A1215', panel2: '#1E0D0F', ink: '#FBEDEE', tkb: '#070203' },
     sun:     { red: '#D71920', yel: '#FFC800', gold: '#D71920', page: '#F3F3F3', panel: '#FFFFFF', panel2: '#F1F1F1', ink: '#101010', tkb: '#070707' },
     ink:     { red: '#2B2A8C', yel: '#8E9CFF', gold: '#1B2160', page: '#EEF0FB', panel: '#FFFFFF', panel2: '#E3E6F6', ink: '#17153A', tkb: '#0A0D2E' },
+    midnight:{ red: '#D9822B', yel: '#F0B36A', gold: '#1E3A8A', page: '#0B1220', panel: '#16213A', panel2: '#111A2E', ink: '#EAF0FF', tkb: '#050913' },
     emerald: { red: '#0F6B57', yel: '#7DDB9A', gold: '#05342C', page: '#EAF5F0', panel: '#FFFFFF', panel2: '#DCEEE6', ink: '#07281F', tkb: '#042019' }
   };
   var T = [
@@ -13,7 +14,8 @@
     { id: 'night', name: 'Night Red', mode: 'dark', bg: '#140607', panel: '#231012', fg: '#FBEDEE', muted: '#C9A3A6', line: '#4A2226', field: '#1B0C0E', accent: '#E23744', on: '#FFFFFF', gold: '#FFCC33', goldText: '#FFCC33', deep: '#8E0E1A', dark: '#0B0304', acc1: '#E23744', acc2: '#9B1420', cv: CV.night },
     { id: 'sun', name: 'Sunny Yellow', mode: 'light', bg: '#FFFDF0', panel: '#FFFFFF', fg: '#101010', muted: '#6B6B6B', line: '#EFE3B0', field: '#FFFEF8', accent: '#FFC800', on: '#101010', gold: '#B07A00', goldText: '#B07A00', deep: '#D71920', dark: '#101010', acc1: '#FFD84D', acc2: '#E0A400', cv: CV.sun },
     { id: 'ink', name: 'Ink Blue', mode: 'light', bg: '#F6F5FB', panel: '#FFFFFF', fg: '#17153A', muted: '#5E5C80', line: '#E2E0F0', field: '#FBFAFF', accent: '#3B2FC9', on: '#FFFFFF', gold: '#F2A900', goldText: '#3B2FC9', deep: '#1B2160', dark: '#17153A', acc1: '#5A4FE0', acc2: '#2A20A0', cv: CV.ink },
-    { id: 'emerald', name: 'Emerald', mode: 'light', bg: '#F1F8F5', panel: '#FFFFFF', fg: '#07281F', muted: '#4F6F65', line: '#CFE5DC', field: '#F8FDFB', accent: '#0F6B57', on: '#FFFFFF', gold: '#D9A520', goldText: '#0F6B57', deep: '#05342C', dark: '#07281F', acc1: '#14876E', acc2: '#0A4A3C', cv: CV.emerald }
+    { id: 'emerald', name: 'Emerald', mode: 'light', bg: '#F1F8F5', panel: '#FFFFFF', fg: '#07281F', muted: '#4F6F65', line: '#CFE5DC', field: '#F8FDFB', accent: '#0F6B57', on: '#FFFFFF', gold: '#D9A520', goldText: '#0F6B57', deep: '#05342C', dark: '#07281F', acc1: '#14876E', acc2: '#0A4A3C', cv: CV.emerald },
+    { id: 'midnight', name: 'Midnight Blue', mode: 'dark', bg: '#0B1220', panel: '#16213A', fg: '#EAF0FF', muted: '#9FB0D3', line: '#26365A', field: '#111A2E', accent: '#D9822B', on: '#101010', gold: '#F0B36A', goldText: '#F0B36A', deep: '#1E3A8A', dark: '#050913', acc1: '#E89A4A', acc2: '#B8671C', cv: CV.midnight },
   ];
   function byId(id) { for (var i = 0; i < T.length; i++) if (T[i].id === id) return T[i]; return null; }
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
@@ -59,6 +61,20 @@
   }
   window.addEventListener('message', function (e) { if (e.data && e.data.appTheme) apply(e.data.appTheme); });
   window.addEventListener('storage', function (e) { if (e.key === KEY && e.newValue) apply(e.newValue); });
+  /* NEWSTheme('midnight') = blue-copper look · NEWSTheme('ink') = the old red-gold look (Royal Red) */
+  window.NEWSTheme = function (n) {
+    set(n === 'midnight' ? 'midnight' : n === 'ink' ? 'royal' : (byId(n) ? n : 'royal'));
+    var b = document.getElementById('bar');
+    try { if (b && b.animate) b.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.25)' }, { filter: 'brightness(1)' }], { duration: 420, easing: 'ease-out' }); } catch (e) {}
+  };
+  /* re-apply after returning to the page (back/forward cache) */
+  window.addEventListener('pageshow', function () { apply(stored() || current); });
+  /* battery: pause heavy animations while the tab is hidden; mark reduced-motion users */
+  document.addEventListener('visibilitychange', function () {
+    document.documentElement.style.setProperty('--anim', document.hidden ? 'paused' : 'running');
+    document.querySelectorAll('#modeBtn,#modeBtn .ico,.sheet,.big').forEach(function (el) { el.style.animationPlayState = document.hidden ? 'paused' : 'running'; });
+  });
+  try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('reduce-motion'); } catch (e) {}
   window.AppTheme = { themes: T, mount: mount, set: set, get: function () { return current; } };
   apply(current);
 })();

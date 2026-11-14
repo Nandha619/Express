@@ -28,7 +28,7 @@
   function render() {
     box.innerHTML = '';
     var c = h('div', 'sc'); c.appendChild(h('h2', '', '📣 Share from one place'));
-    c.appendChild(h('p', 'note', 'Anything made in this app — articles, posters, Mobile TV and Books videos, the E-Paper PDF — can be shared from here to WhatsApp, Facebook, Instagram, Telegram and other apps. Articles and posters also publish on the website.'));
+    c.appendChild(h('p', 'note', 'Anything made in this app — articles, posters, Mobile TV and Books videos, the E-Paper PDF — can be downloaded or shared from here. Tap Share and choose the app (WhatsApp, Facebook, Instagram, YouTube, X, Telegram…) — the caption goes with it. Articles and posters also publish on the website.'));
     var l0 = h('label', '', 'Publish as'), ks = h('select'); Object.keys(KINDS).forEach(function (k) { var o = h('option', '', KINDS[k][0]); o.value = k; ks.appendChild(o); }); Object.keys(MEDIA).forEach(function (k) { var o = h('option', '', MEDIA[k]); o.value = k; ks.appendChild(o); }); l0.appendChild(ks);
     var l1 = h('label', '', 'Title *'), ti = h('input'); ti.type = 'text'; ti.maxLength = 200; l1.appendChild(ti);
     var l2 = h('label', '', 'Caption / text * (used everywhere)'), tx = h('textarea'); tx.className = 'big'; tx.maxLength = 4000; l2.appendChild(tx);
@@ -68,7 +68,7 @@
         if (!a.length) { mb.appendChild(h('div', 'st-empty', 'No ' + (ks.value === 'books' ? 'Books' : 'Mobile TV') + ' videos yet — render one in that tab and it will appear here.')); return; }
         var sel = h('select'); a.forEach(function (r, i) { var o = h('option', '', r.name + ' · ' + fmt(r.size) + ' · ' + when(r.ts)); o.value = i; sel.appendChild(o); });
         var v = h('video'); v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.style.cssText = 'width:100%;max-width:220px;aspect-ratio:9/16;object-fit:cover;border-radius:10px;background:#000';
-        function pickV() { var r = a[+sel.value]; if (vurl) URL.revokeObjectURL(vurl); vurl = URL.createObjectURL(r.blob); v.src = vurl; cur = { blob: r.blob, name: r.name, type: 'video/mp4', id: r.id }; }
+        function pickV() { var r = a[+sel.value]; if (vurl) URL.revokeObjectURL(vurl); vurl = URL.createObjectURL(r.blob); v.src = vurl; cur = { blob: r.blob, name: r.name, type: 'video/mp4', id: r.id }; if (r.caption && !tx.value.trim()) tx.value = r.caption; }
         sel.onchange = pickV; pickV(); mb.append(sel, v);
       });
     }
@@ -88,31 +88,28 @@
     function shareFile() {
       if (!needMedia()) return; var f = fileOf(), data = { files: [f], title: cur.name }, cp = caption(); if (cp) data.text = cp;
       if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share(data).catch(function () {});
-      else { dlBlob(cur); toast('⬇ Downloaded — open WhatsApp / Facebook / Instagram and attach it'); }
+      else { dlBlob(cur); if (cp) copy(cp); toast('⬇ Downloaded' + (cp ? ' · caption copied' : '') + ' — open the app and attach it'); }
+    }
+    function shareSite() {
+      if (!valid()) return; var data = { title: ti.value.trim(), text: caption() };
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) data.files = [file];
+      if (navigator.share) navigator.share(data).catch(function () {});
+      else { copy(caption()); if (dataUrl) { var a = h('a'); a.href = dataUrl; a.download = 'post.jpg'; document.body.appendChild(a); a.click(); a.remove(); } toast('Sharing is not supported here — image downloaded, caption copied'); }
     }
     function dlBlob(r) { var u = URL.createObjectURL(r.blob), a = h('a'); a.href = u; a.download = r.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
     /* ----- இணையதளம் வகை (article / poster) ----- */
-    btn('🚀 One click: website + Meta Business Suite', '', function () {
+    btn('📤 Share', '', shareSite, 'site');
+    btn('🚀 Publish on website + Share', 'alt', function () {
       if (!valid()) return;
-      var w = window.open('https://business.facebook.com/latest/composer', '_blank');   /* பயனர் தொடுதலுடன் உடனே திறக்க வேண்டும் */
-      copy(caption()).then(function (ok) { toast(ok ? '✔ Caption copied — paste it in Business Suite' : 'Copy the caption manually'); });
-      publishSite().then(function () { toast('✔ Published on the website · paste in Business Suite, choose Facebook + Instagram and tap Publish'); if (!w) toast('⚠ New tab was blocked — tap "Open Meta Business Suite" below'); })
-        .catch(function (e) { toast('⚠ Could not publish on the website: ' + e.message); });
+      publishSite().then(function () { toast('✔ Published on the website'); shareSite(); }).catch(function (e) { toast('⚠ Could not publish on the website: ' + e.message); });
     }, 'site');
     btn('🌐 Publish on the website only', 'alt', function () { if (!valid()) return; publishSite().then(function () { toast('✔ Published on the website'); }).catch(function (e) { toast('⚠ ' + e.message); }); }, 'site');
-    btn('🟢 Share on WhatsApp (Status)', 'alt', function () {
-      if (!valid()) return; var data = { text: caption() };
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) data.files = [file];
-      if (navigator.share) navigator.share(data).catch(function () {}); else window.open('https://wa.me/?text=' + encodeURIComponent(caption()), '_blank');
-    }, 'site');
     btn('⬇ Download image', 'alt', function () { if (!dataUrl) { toast('Add an image first'); return; } var a = h('a'); a.href = dataUrl; a.download = 'post.jpg'; document.body.appendChild(a); a.click(); a.remove(); }, 'site');
     /* ----- வீடியோ / PDF வகை ----- */
-    btn('🟢 Share to WhatsApp', '', shareFile, 'media');
-    btn('📤 Share to Facebook / Instagram / other apps', 'alt', shareFile, 'media');
+    btn('📤 Share', '', shareFile, 'media');
     btn('⬇ Download', 'alt', function () { if (needMedia()) dlBlob(cur); }, 'media');
     var del = btn('🗑 Delete video', 'alt', function () { if (!cur || !cur.id) { toast('Only videos can be deleted here'); return; } if (confirm('Delete this video?')) VideoLib.remove(cur.id).then(refreshMedia); }, 'media');
     /* ----- இரண்டுக்கும் ----- */
-    btn('📘 Open Meta Business Suite', 'alt', function () { if (!valid()) return; var cp = caption(); if (cp) copy(cp); window.open('https://business.facebook.com/latest/composer', '_blank'); toast(isMedia() ? 'Download the file and attach it in Business Suite' : 'Caption copied'); });
     btn('📋 Copy caption', 'alt', function () { var cp = caption(); if (!cp) { toast('Write a caption first'); return; } copy(cp).then(function () { toast('✔ Copied'); }); });
     function syncBtns() { var m = isMedia(); [].forEach.call(b.children, function (x) { var o = x.dataset.only; x.style.display = (o === 'media' && !m) || (o === 'site' && m) || (x === del && ks.value === 'pdf') ? 'none' : ''; }); }
     ks.addEventListener('change', syncBtns); refreshMedia(); syncBtns(); refresh = function () { if (isMedia()) refreshMedia(); };
@@ -120,7 +117,7 @@
 
     var g = h('div', 'sc'); g.appendChild(h('h2', '', 'ℹ What is automatic, what is manual?'));
     var ul = h('div', 'note'); ul.style.cssText = 'line-height:1.9;white-space:pre-wrap';
-    ul.textContent = '✔ Website: publishes directly with one click.\n▸ Facebook page + Instagram: Meta Business Suite lets you choose both in one composer (this button opens it with the caption ready; download the image and attach it). Full automation needs the Meta API + a server (Cloud Function) — a later step.\n▸ WhatsApp Status: there is no API that lets Meta post automatically; the "Share on WhatsApp" button opens the share sheet — choose My Status there. If you turn on "Share status to Instagram/Facebook Stories" in WhatsApp, it also goes to those.';
+    ul.textContent = '✔ Website: publishes directly with one click.\n▸ Share: opens your phone’s share sheet with the file and caption — choose any app there (WhatsApp, Facebook, Instagram, YouTube, X…).\n▸ Download: saves the file so you can attach it yourself. Apps cannot be posted to automatically from a browser.';
     g.appendChild(ul); box.appendChild(g);
   }
   /* ---------- 🎞 My videos: Mobile TV / Books-ல் தயாரான MP4 — பதிவிறக்கம் அல்லது WhatsApp Status ---------- */
@@ -129,10 +126,10 @@
   function when(ts) { var d = new Date(ts); return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
   function dl(r) { var u = URL.createObjectURL(r.blob), a = h('a'); a.href = u; a.download = r.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
   function shareVideo(r) {
-    var f = new File([r.blob], r.name, { type: 'video/mp4' });
+    var f = new File([r.blob], r.name, { type: 'video/mp4' }), d = { files: [f], title: r.name }; if (r.caption) d.text = r.caption;
     if (navigator.canShare && navigator.canShare({ files: [f] })) {
-      navigator.share({ files: [f], title: r.name }).catch(function () {});   /* share sheet → WhatsApp → My status */
-    } else { dl(r); toast('⬇ Downloaded — open WhatsApp → Status → + and pick this video'); }
+      navigator.share(d).catch(function () {});   /* share sheet → any app */
+    } else { dl(r); if (r.caption) copy(r.caption); toast('⬇ Downloaded' + (r.caption ? ' · caption copied' : '') + ' — open the app and attach it'); }
   }
   function mountVideos(el, onCount) {
     urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = [];
@@ -140,19 +137,20 @@
     VideoLib.list().then(function (a) {
       el.innerHTML = ''; if (onCount) onCount(a.length);
       var c = h('div', 'sc');
-      c.appendChild(h('p', 'note', 'Videos you render in Mobile TV and Books are saved here automatically. Download them, or share to WhatsApp Status from your phone.'));
+      c.appendChild(h('p', 'note', 'Videos you render in Mobile TV and Books are saved here automatically. Download them, or tap Share and choose the app. A thumbnail with all the headlines is saved with each Combo video.'));
       if (!a.length) c.appendChild(h('div', 'st-empty', 'No videos yet — render one in Mobile TV or Books.'));
       a.forEach(function (r) {
         var row = h('div', 'vrow'), u = URL.createObjectURL(r.blob); urls.push(u);
         row.style.cssText = 'display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--s-line)';
-        var v = h('video'); v.src = u; v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.style.cssText = 'width:96px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:#000';
+        var v = h('video'); v.src = u; if (r.thumb) { var tu = URL.createObjectURL(r.thumb); urls.push(tu); v.poster = tu; } v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.style.cssText = 'width:96px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:#000';
         var side = h('div'); side.style.cssText = 'display:grid;gap:6px;min-width:0';
         var nm = h('b', '', (r.kind === 'books' ? '📚 ' : '📺 ') + r.name); nm.style.cssText = 'font-size:13px;word-break:break-all';
         var meta = h('span', 'note', (r.kind === 'books' ? 'Books' : 'Mobile TV') + ' · ' + fmt(r.size) + ' · ' + when(r.ts));
         var acts = h('div', 'st-row');
         function b(t, cls, fn) { var x = h('button', cls, t); x.type = 'button'; x.onclick = fn; acts.appendChild(x); }
         b('⬇ Download', '', function () { dl(r); });
-        b('🟢 WhatsApp Status', 'alt', function () { shareVideo(r); });
+        b('📤 Share', 'alt', function () { shareVideo(r); });
+        if (r.thumb) b('🖼 Thumbnail', 'alt', function () { dl({ blob: r.thumb, name: r.name.replace(/\.mp4$/i, '') + '-thumbnail.jpg' }); });
         b('🗑', 'alt', function () { if (confirm('Delete this video?')) VideoLib.remove(r.id).then(function () { mountVideos(el, onCount); }); });
         side.append(nm, meta, acts); row.append(v, side); c.appendChild(row);
       });

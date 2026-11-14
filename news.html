@@ -181,9 +181,9 @@ html.m-view #vInfo{display:block;position:fixed;left:50%;bottom:calc(env(safe-ar
         <label>Resolution<select id="xRes"><option value="1080" selected>1080 × 1920 (HD, recommended)</option><option value="720">720 × 1280 (smaller, faster)</option></select></label>
         <label>Frame rate<select id="xFps"><option value="20">Fast (20 fps)</option><option value="24">Balanced (24 fps)</option><option value="30" selected>Smooth (30 fps, recommended)</option></select></label>
       </div></div></details>
-      <label class="chk"><input type="checkbox" id="gSfx"> Sound effects in the MP4 (whoosh / impact)</label>
-      <label class="chk"><input type="checkbox" id="gTick"> Typing tick sound</label>
-      <label class="chk"><input type="checkbox" id="gSfxP"> Effects in the preview too</label>
+      <label class="chk" hidden><input type="checkbox" id="gSfx"> Sound effects in the MP4 (whoosh / impact)</label>
+      <label class="chk" hidden><input type="checkbox" id="gTick"> Typing tick sound</label>
+      <label class="chk" hidden><input type="checkbox" id="gSfxP"> Effects in the preview too</label>
       <small>The sound of your uploaded video is always kept in the MP4.</small>
     </div>
   </details>
@@ -237,7 +237,7 @@ html.m-view #vInfo{display:block;position:fixed;left:50%;bottom:calc(env(safe-ar
       <div class="row"><button class="alt" id="bOne" type="button">⬇ Make MP4 · this news only</button><button class="alt" id="bAll" type="button">⬇ Make MP4 · each news as own clip</button></div>
     </div>
   </details>
-  <small id="renderNote">Keep this tab open while rendering. When it finishes, check the video and tap “Save MP4”.</small>
+  <small id="renderNote">Keep this tab open while rendering. When it finishes, check the video and tap “Download” or “Share”.</small>
   <!-- legacy controls: no longer shown (promo pop-ups and the Top-10 builder were removed from the editor);
        kept hidden so previously saved settings and the shared code still find their fields -->
   <div id="legacy" hidden>
@@ -271,6 +271,10 @@ html.m-view #vInfo{display:block;position:fixed;left:50%;bottom:calc(env(safe-ar
       <div class="row"><button class="alt" id="bTpl" type="button">⭐ Save these settings as default</button><button class="alt" id="bTplRst" type="button">↺ Reset this story to default</button></div>
       <small>A new story starts with empty text (title / script); the rest (length, BREAKING, promo text, zoom) starts from the default settings. The first story's settings are saved as the default automatically.</small>
       <div class="row"><button class="alt" id="bCP" type="button">▶ Combo preview</button></div>
+      <label>Thumbnail title <small>made from all the headlines</small><input id="gThTitle" placeholder="இன்றைய முக்கிய செய்திகள்"></label>
+      <div class="row"><button class="alt" id="bThumb" type="button">🖼 Thumbnail · all headlines</button></div>
+      <div id="thOut" style="display:grid;gap:8px"></div>
+      <small>The thumbnail is also made automatically every time a Combo video finishes, and is saved with it in Settings → Share → My videos.</small>
     </div>
   </details>
   </div>
@@ -896,18 +900,26 @@ const outList=document.createElement("div");outList.style.cssText="display:grid;
 const errTxt=e=>(e&&e.code?e.code+": ":"")+((e&&e.message)||e);
 async function saveOut(o,name){
   if(!o.blob||!o.blob.size)throw new Error("The video file is empty (0 bytes) — try again");
-  try{const f=new File([o.blob],name,{type:o.blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return true}}catch(e){if(e&&e.name==="AbortError")return false}
   const a=document.createElement("a");a.href=URL.createObjectURL(o.blob);a.download=name;document.body.appendChild(a);a.click();a.remove();return true
 }
+async function shareOut(o,name){
+  if(!o.blob||!o.blob.size)throw new Error("The video file is empty (0 bytes) — try again");
+  const cap=o.cap||"";
+  try{const f=new File([o.blob],name,{type:o.blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share(cap?{files:[f],title:name,text:cap}:{files:[f],title:name});return"ok"}}catch(e){if(e&&e.name==="AbortError")return"cancel"}
+  await saveOut(o,name);try{cap&&await navigator.clipboard.writeText(cap)}catch(e){}return"dl"
+}
+const shMsg=r=>r==="ok"?"✔ Shared.":r==="cancel"?"Share cancelled.":"This device cannot share files — the video was downloaded"+" (caption copied).";
 function addOut(o,i){
-  const name="theekkathir-"+(i+1)+"-"+(items[i].date||today())+"."+o.ext,row=document.createElement("div"),b=document.createElement("button");
-  b.className="alt";b.textContent="⬇ Save: "+name+" ("+(o.blob.size/1048576).toFixed(1)+" MB)";
-  b.onclick=async()=>{try{const ok=await saveOut(o,name);$("#st").textContent=ok?"✔ Saved.":"Save cancelled."}catch(e){$("#st").textContent="Save error — "+errTxt(e)}};
-  row.appendChild(b);outList.appendChild(row);return name
+  const name="theekkathir-"+(i+1)+"-"+(items[i].date||today())+"."+o.ext,row=document.createElement("div"),b=document.createElement("button"),s=document.createElement("button");
+  row.style.cssText="display:grid;grid-template-columns:1fr auto;gap:8px";
+  b.className="alt";b.textContent="⬇ Download: "+name+" ("+(o.blob.size/1048576).toFixed(1)+" MB)";s.className="alt";s.textContent="📤 Share";
+  b.onclick=async()=>{try{await saveOut(o,name);$("#st").textContent="✔ Downloaded."}catch(e){$("#st").textContent="Download error — "+errTxt(e)}};
+  s.onclick=async()=>{try{$("#st").textContent=shMsg(await shareOut(o,name))}catch(e){$("#st").textContent="Share error — "+errTxt(e)}};
+  row.append(b,s);outList.appendChild(row);return name
 }
 async function runOne(i){
   const o=await record(i),name=addOut(o,i);
-  try{return(await saveOut(o,name))?"ok":"cancel"}catch(e){$("#st").textContent="Auto-save error — "+errTxt(e)+" · tap the button below.";return"err"}
+  try{await saveOut(o,name);return"ok"}catch(e){$("#st").textContent="Auto-save error — "+errTxt(e)+" · tap the button below.";return"err"}
 }
 $("#bOne").onclick=async()=>{setCard(false);if(!okRec()){$("#st").textContent="This browser cannot record video. Use Chrome.";return}lock(true);outList.innerHTML="";$("#st").textContent="Rendering video… "+durOf(items[cur]).toFixed(0)+" s (keep this tab open)";try{const r=await runOne(cur);if(r==="ok")$("#st").textContent="✔ Video saved.";else if(r==="cancel")$("#st").textContent="Save cancelled — you can save with the button below."}catch(e){$("#st").textContent="Error: "+errTxt(e)}lock(false)};
 $("#bAll").onclick=async()=>{setCard(false);if(!okRec()){$("#st").textContent="Use Chrome.";return}lock(true);outList.innerHTML="";try{let n=0;for(let i=0;i<items.length;i++){$("#st").textContent="Video "+(i+1)+"/"+items.length+" rendering… (keep this tab open)";if(await runOne(i)==="ok")n++;await sleep(500)}$("#st").textContent=n===items.length?"✔ "+n+" videos saved.":n+"/"+items.length+" saved — save the rest with the buttons below."}catch(e){$("#st").textContent="Error: "+errTxt(e)}lock(false)};
@@ -1075,6 +1087,7 @@ function sfxRender(it,D,SR){
   let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(o[i]));if(pk>.9)for(let i=0;i<n;i++)o[i]*=.9/pk;
   return o}
 function addSfx(mix,it,D,SR){
+  return mix;   /* no effect sounds (whoosh / impact / beeps / ticks) — only the uploaded video's own audio */
   if(G.sfx===false)return mix;const s=sfxRender(it,D,SR),len=Math.round(D*SR);
   if(!mix)mix={L:new Float32Array(len),R:new Float32Array(len)};
   for(let i=0;i<s.length&&i<len;i++){mix.L[i]=Math.max(-1,Math.min(1,mix.L[i]+s[i]));mix.R[i]=Math.max(-1,Math.min(1,mix.R[i]+s[i]))}
@@ -1083,8 +1096,8 @@ let _ac=null,_sc=-1,_st=0;
 function acx(){try{_ac=_ac||new(window.AudioContext||window.webkitAudioContext)();return _ac}catch(e){return null}}
 addEventListener("pointerdown",()=>{const c=acx();if(c&&c.state==="suspended")c.resume()},{passive:true});
 function sfxMk(it,c){const D=durOf(it),sr=c.sampleRate,d=sfxRender(it,D,sr),b=c.createBuffer(1,d.length,sr);b.copyToChannel(d,0);const sn=c.createBufferSource();sn.buffer=b;return sn}
-function sfxPreview(it){if(!G.sfxp||G.sfx===false)return;const c=acx();if(!c||c.state!=="running")return;try{const sn=sfxMk(it,c);sn.connect(c.destination);sn.start()}catch(e){}}
-function sfxStream(it){if(G.sfx===false)return null;const c=acx();if(!c)return null;try{const dst=c.createMediaStreamDestination(),sn=sfxMk(it,c);sn.connect(dst);return{tracks:dst.stream.getAudioTracks(),start:()=>{try{c.resume();sn.start()}catch(e){}}}}catch(e){return null}}
+function sfxPreview(it){return;if(!G.sfxp||G.sfx===false)return;const c=acx();if(!c||c.state!=="running")return;try{const sn=sfxMk(it,c);sn.connect(c.destination);sn.start()}catch(e){}}
+function sfxStream(it){return null;if(G.sfx===false)return null;const c=acx();if(!c)return null;try{const dst=c.createMediaStreamDestination(),sn=sfxMk(it,c);sn.connect(dst);return{tracks:dst.stream.getAudioTracks(),start:()=>{try{c.resume();sn.start()}catch(e){}}}}catch(e){return null}}
 async function buildAudio(i,D,SR){
   const ML=MLs(i),nM=ML.length,SL=G.slide||3,len=Math.round(D*SR);let L=null,R=null;
   const add=(buf,s0,s1,j0)=>{const n=buf.length;if(!n)return;if(!L){L=new Float32Array(len);R=new Float32Array(len)}
@@ -1141,15 +1154,19 @@ async function exportOne(i,idx,count){
     return{blob:new Blob([muxer.target.buffer],{type:"video/mp4"}),ext:"mp4",note}
   }finally{MLs(i).forEach(m=>{if(m.type==="v"){try{m.el.pause()}catch(e){}m._pb=false;m.el.playbackRate=1}});try{if(venc&&venc.state!=="closed")venc.close()}catch(e){}try{if(aenc&&aenc.state!=="closed")aenc.close()}catch(e){}}
 }
-function addResult(o,i,nm){
+async function addResult(o,i,nm,combo){
   const name=nm||"theekkathir-"+(i+1)+"-"+(items[i].date||today())+".mp4",row=document.createElement("div");
   row.style.cssText="display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px";
   const v=document.createElement("video");v.src=URL.createObjectURL(o.blob);v.controls=true;v.playsInline=true;v.style.cssText="width:min(100%,240px);border-radius:10px;background:#000";
-  const b=document.createElement("button");b.textContent="Save MP4 · "+name+" ("+(o.blob.size/1048576).toFixed(1)+" MB)";
-  b.onclick=async()=>{try{xMsg(await saveOut(o,name)?"✔ Saved.":"Save cancelled.")}catch(e){xMsg("Could not save — "+errTxt(e),1)}};
+  const b=document.createElement("button"),sb=document.createElement("button"),br=document.createElement("div");br.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px";
+  b.textContent="⬇ Download ("+(o.blob.size/1048576).toFixed(1)+" MB)";sb.textContent="📤 Share";sb.className="alt";
+  b.onclick=async()=>{try{await saveOut(o,name);xMsg("✔ Downloaded.")}catch(e){xMsg("Could not download — "+errTxt(e),1)}};
+  sb.onclick=async()=>{try{xMsg(shMsg(await shareOut(o,name)))}catch(e){xMsg("Could not share — "+errTxt(e),1)}};br.append(b,sb);
   const sv=document.createElement("small");sv.style.cssText="color:var(--mut)";sv.textContent="Saving to Share → My videos…";
-  row.append(v,b,sv);outList.appendChild(row);
-  if(window.VideoLib)VideoLib.save("tv",o.blob,name).then(r=>{sv.textContent=r?"✔ Saved in Settings → Share → My videos (download or share to WhatsApp Status there)":"⚠ Could not store in Share (device storage is full) — use Save MP4"});else sv.remove()}
+  row.append(v,br,sv);outList.appendChild(row);
+  let extra=null;
+  if(combo){try{o.cap=capOf();const tb=await thumbBlob("v");if(tb){extra={thumb:tb,caption:o.cap};const th=document.createElement("div");th.style.cssText="display:grid;gap:6px";const tl=document.createElement("small");tl.textContent="🖼 Thumbnail — all headlines";th.appendChild(tl);thumbRow(th,tb,"thumbnail-"+(items[i].date||today())+".jpg");row.appendChild(th)}}catch(e){}}
+  if(window.VideoLib)VideoLib.save("tv",o.blob,name,extra).then(r=>{sv.textContent=r?"✔ Saved in Settings → Share → My videos (with its thumbnail — download or share from there)":"⚠ Could not store in Share (device storage is full) — use Download"});else sv.remove()}
 async function runExport(list){
   setCard(false);
   if(!("VideoEncoder"in window)||!window.Mp4Muxer){xMsg("MP4 export is not possible in this browser. Use Chrome or Edge.",1);return}
@@ -1158,7 +1175,7 @@ async function runExport(list){
   let done=0,note="";
   try{
     for(let k=0;k<list.length;k++){const o=await exportOne(list[k],k,list.length);addResult(o,list[k]);done++;note=o.note}
-    $("#xProg").style.width="100%";xMsg("Done — "+done+" video(s). Check below and tap “Save MP4”."+note)
+    $("#xProg").style.width="100%";xMsg("Done — "+done+" video(s). Check below and tap “Download” or “Share”."+note)
   }catch(e){
     if(e&&e.message==="cancel")xMsg("Export cancelled"+(done?" ("+done+" ready)":"")+".");
     else xMsg("Export failed: "+errTxt(e),1);
@@ -1182,6 +1199,66 @@ $("#bCP").onclick=()=>{
   G.combo=true;$("#gCombo").checked=true;save();comboInfo();
   window._cp=true;$("#bCP").textContent="⏹ Stop";playing=true;$("#bPlay").textContent="⏸ Preview";sel(comboRange().a)};
 setInterval(comboInfo,700);
+
+/* ---------- thumbnail: every headline of the video, numbered ---------- */
+const headTxt=it=>plain(it.headline).replace(/\s*\n\s*/g," ").replace(/\s+/g," ").trim();
+function thumbCanvas(fmt){
+  const V=fmt!=="h",W=V?1080:1280,H=V?1920:720,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  const R0=comboRange(),list=[];for(let k=R0.a;k<=R0.b;k++){const t=headTxt(items[k]);if(t)list.push({n:k+1,t})}
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#17070b");bg.addColorStop(.55,"#2a0a10");bg.addColorStop(1,"#0d0407");g.fillStyle=bg;g.fillRect(0,0,W,H);
+  const gl=g.createRadialGradient(W*.25,0,10,W*.25,0,W*.9);gl.addColorStop(0,"rgba(215,25,32,.55)");gl.addColorStop(1,"rgba(215,25,32,0)");g.fillStyle=gl;g.fillRect(0,0,W,H);
+  g.textBaseline="middle";
+  const pad=V?44:36,hdrH=V?190:118,titH=V?170:96,ftH=V?120:70,top=hdrH+titH+(V?26:14),bot=H-ftH-(V?26:14);
+  /* brand row */
+  const lr=V?58:36;
+  if(logoImg){g.save();g.beginPath();g.arc(pad+lr,hdrH/2,lr,0,7);g.clip();g.drawImage(logoImg,pad,hdrH/2-lr,2*lr,2*lr);g.restore()}
+  else{g.fillStyle=RED;g.beginPath();g.arc(pad+lr,hdrH/2,lr,0,7);g.fill();g.fillStyle="#fff";g.font=`900 ${lr}px ${FONT}`;g.textAlign="center";g.fillText((G.name||"N").trim().charAt(0),pad+lr,hdrH/2+3)}
+  g.textAlign="left";g.fillStyle="#fff";g.font=`900 ${V?60:38}px ${FONT}`;g.fillText(G.name||"",pad+2*lr+22,hdrH/2-(V?16:10),W-pad*2-2*lr-300);
+  g.fillStyle="rgba(255,255,255,.7)";g.font=`700 ${V?30:22}px ${FONT}`;g.fillText(G.sub||"",pad+2*lr+22,hdrH/2+(V?36:22),W-pad*2-2*lr-300);
+  g.textAlign="right";g.fillStyle=GOLD;g.font=`800 ${V?34:24}px ${FONT}`;g.fillText(items[R0.a].date||today(),W-pad,hdrH/2,280);
+  /* title band */
+  const tg=g.createLinearGradient(0,0,W,0);tg.addColorStop(0,"#9c0d14");tg.addColorStop(1,RED);g.fillStyle=tg;g.fillRect(0,hdrH,W,titH);
+  g.fillStyle=GOLD;g.fillRect(0,hdrH,W,6);g.fillRect(0,hdrH+titH-6,W,6);
+  g.textAlign="left";g.fillStyle="#fff";let ts=V?72:48;const tt=(G.thTitle||"இன்றைய முக்கிய செய்திகள்");
+  for(;ts>26;ts-=2){g.font=`900 ${ts}px ${FONT}`;if(g.measureText(tt).width<=W-pad*2-(V?250:190))break}
+  g.fillText(tt,pad,hdrH+titH/2+2);
+  const bw=V?210:150,bh=V?96:60;g.fillStyle=GOLD;g.beginPath();g.moveTo(W-pad-bw+16,hdrH+titH/2-bh/2);g.lineTo(W-pad,hdrH+titH/2-bh/2);g.lineTo(W-pad-16,hdrH+titH/2+bh/2);g.lineTo(W-pad-bw,hdrH+titH/2+bh/2);g.closePath();g.fill();
+  g.fillStyle="#1a0a0a";g.textAlign="center";g.font=`900 ${V?44:30}px ${FONT}`;g.fillText("TOP "+list.length,W-pad-bw/2,hdrH+titH/2+2);
+  /* rows (vertical: one column; wide: two columns) */
+  const cols=V?1:2,per=Math.ceil(Math.max(1,list.length)/cols),gap=V?12:10,rw=(W-pad*2-(cols-1)*gap)/cols,rh=Math.min(V?170:112,(bot-top-(per-1)*gap)/per);
+  const used=per*rh+(per-1)*gap,y0=top+Math.max(0,(bot-top-used)/2);
+  list.forEach((r,i)=>{
+    const col=V?0:Math.floor(i/per),row=V?i:i%per,x=pad+col*(rw+gap),y=y0+row*(rh+gap);
+    g.fillStyle="rgba(255,255,255,.09)";g.beginPath();g.roundRect(x,y,rw,rh,18);g.fill();
+    g.fillStyle=GOLD;g.fillRect(x,y+10,6,rh-20);
+    const nr=Math.min(rh*.34,V?50:34);g.fillStyle=GOLD;g.beginPath();g.arc(x+26+nr,y+rh/2,nr,0,7);g.fill();
+    g.fillStyle="#1a0a0a";g.textAlign="center";g.font=`900 ${Math.round(nr*1.05)}px ${FONT}`;g.fillText(String(r.n),x+26+nr,y+rh/2+2);
+    const tx=x+26+nr*2+22,mw=rw-(tx-x)-18;let fs=V?46:30,lines;
+    for(;fs>=20;fs-=2){g.font=`800 ${fs}px ${FONT}`;lines=[];let line="";for(const w of r.t.split(" ")){const t=line?line+" "+w:w;if(g.measureText(t).width<=mw||!line)line=t;else{lines.push(line);line=w}}lines.push(line);if(lines.length<=2&&lines.length*fs*1.18<=rh-12)break}
+    if(lines.length>2){lines=lines.slice(0,2);lines[1]=lines[1].replace(/\s*\S*$/,"")+"…"}
+    g.fillStyle="#fff";g.textAlign="left";const lh=fs*1.18,sy=y+rh/2-(lines.length-1)*lh/2+2;lines.forEach((l,k)=>g.fillText(l,tx,sy+k*lh,mw))});
+  /* footer */
+  g.fillStyle=GOLD;g.fillRect(0,H-ftH,W,ftH);g.fillStyle="#1a0a0a";g.textAlign="center";g.font=`900 ${V?40:28}px ${FONT}`;
+  g.fillText(((G.ct||"")+"  "+(G.ph||"")).trim(),W/2,H-ftH/2+2,W-pad*2);
+  return c}
+const thumbBlob=fmt=>new Promise(r=>thumbCanvas(fmt).toBlob(r,"image/jpeg",.92));
+const capOf=()=>{const R0=comboRange(),L=[];for(let k=R0.a;k<=R0.b;k++){const t=headTxt(items[k]);if(t)L.push((k+1)+". "+t)}return(G.thTitle||"இன்றைய முக்கிய செய்திகள்")+"\n\n"+L.join("\n")+"\n\n"+((G.ct||"")+" "+(G.ph||"")).trim()};
+async function shareImg(blob,name){
+  try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name,text:capOf()});return true}}catch(e){if(e&&e.name==="AbortError")return false}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();return true}
+function thumbRow(box,blob,nm){
+  const row=document.createElement("div");row.style.cssText="display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px";
+  const im=document.createElement("img");im.src=URL.createObjectURL(blob);im.style.cssText="width:min(100%,240px);border-radius:10px;background:#000";
+  const r=document.createElement("div");r.className="row";
+  const d=document.createElement("button");d.textContent="⬇ Download thumbnail";d.onclick=()=>{const a=document.createElement("a");a.href=im.src;a.download=nm;document.body.appendChild(a);a.click();a.remove()};
+  const s=document.createElement("button");s.className="alt";s.textContent="📤 Share";s.onclick=()=>shareImg(blob,nm);
+  r.append(d,s);row.append(im,r);box.appendChild(row)}
+async function makeThumbs(){
+  const box=$("#thOut");box.innerHTML="";const day=(items[comboRange().a].date||today());
+  for(const [f,lab] of [["v","9:16 · Shorts / Status"],["h","16:9 · YouTube"]]){
+    const b=await thumbBlob(f);if(!b)continue;const h=document.createElement("small");h.textContent=lab;box.appendChild(h);thumbRow(box,b,"thumbnail-"+(f==="v"?"9x16":"16x9")+"-"+day+".jpg")}}
+$("#bThumb").onclick=()=>makeThumbs().catch(e=>{$("#thOut").textContent="Error — "+errTxt(e)});
+const gtt=$("#gThTitle");gtt.value=G.thTitle||"";gtt.oninput=()=>{G.thTitle=gtt.value;save()};
 async function exportCombo(){
   setCard(false);window._cp=false;window.normLens&&window.normLens();
   if(!("VideoEncoder"in window)||!window.Mp4Muxer){xMsg("MP4 export is not possible in this browser. Use Chrome or Edge.",1);return}
@@ -1238,9 +1315,9 @@ async function exportCombo(){
     await venc.flush();if(aenc){while(aPos<mix.L.length)pushAudio();await aenc.flush()}
     muxer.finalize();
     const o={blob:new Blob([muxer.target.buffer],{type:"video/mp4"}),ext:"mp4"};
-    addResult(o,R.a,"news-"+items.length+"-"+(items[R.a].date||today())+".mp4");ok=true;
+    await addResult(o,R.a,"news-"+items.length+"-"+(items[R.a].date||today())+".mp4",true);ok=true;
     $("#xProg").style.width="100%";
-    xMsg("Done — news "+(R.a+1)+"–"+(R.b+1)+" ("+Math.round(D)+" s). Check below and tap “Save MP4”."+(R.b<items.length-1?""+(R.b+2)+"":"")+note)
+    xMsg("Done — news "+(R.a+1)+"–"+(R.b+1)+" ("+Math.round(D)+" s). Check below and tap “Download” or “Share”."+(R.b<items.length-1?""+(R.b+2)+"":"")+note)
   }catch(e){
     if(e&&e.message==="cancel")xMsg("Export cancelled.");else xMsg("Export failed: "+errTxt(e),1);
     $("#xProg").style.width="0%"

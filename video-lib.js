@@ -15,9 +15,11 @@
   }
   window.VideoLib = {
     /* kind: 'tv' | 'books' → வெற்றியானால் பதிவு, இல்லையெனில் null (இடம் இல்லை போன்றவை) */
-    save: function (kind, blob, name) {
+    /* extra (optional): { thumb: Blob (JPG), caption: string } */
+    save: function (kind, blob, name, extra) {
       if (!window.MediaStore || !blob) return Promise.resolve(null);
       var id = Date.now().toString(36), rec = { id: id, kind: kind, name: name || 'video.mp4', ts: Date.now(), size: blob.size, blob: blob };
+      if (extra) { if (extra.thumb) rec.thumb = extra.thumb; if (extra.caption) rec.caption = extra.caption; }
       return MediaStore.put(P + id, rec).then(function () { return MediaStore.get(P + id); })
         .then(function (r) { if (!r || r.id !== id) return null; return prune().then(function () { return rec; }); })
         .catch(function () { return null; });

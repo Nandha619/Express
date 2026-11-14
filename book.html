@@ -194,7 +194,8 @@ html.m-view .phone canvas{position:absolute;inset:0;width:100%;height:100%;objec
         <div id="result" hidden style="display:grid;gap:10px">
           <video id="outVid" controls playsinline></video>
           <div class="up">
-            <button class="btn primary" id="saveBtn" type="button">⬇ Save MP4</button>
+            <button class="btn primary" id="saveBtn" type="button">⬇ Download</button>
+            <button class="btn" id="shareBtn" type="button">📤 Share</button>
             <span class="st" id="sizeTxt"></span>
             <span class="st" id="savedTxt" style="display:block"></span>
           </div>
@@ -1206,7 +1207,7 @@ function showResult(blob) {
   v.src = url; $('#result').hidden = false; $('#sizeTxt').textContent = (blob.size / 1048576).toFixed(1) + ' MB · ' + TOTAL + ' s · MP4';
   var sn = $('#savedTxt'); if (sn) sn.textContent = 'Saving to Share → My videos…';
   var d = new Date(), nm = 'book-promo-' + TOTAL + 's-' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0') + '.mp4';
-  if (window.VideoLib) VideoLib.save('books', blob, nm).then(function (r) { if (sn) sn.textContent = r ? '✔ Saved in Settings → Share → My videos (download or share to WhatsApp Status there)' : '⚠ Could not store in Share (device storage is full) — use Download'; });
+  if (window.VideoLib) VideoLib.save('books', blob, nm).then(function (r) { if (sn) sn.textContent = r ? '✔ Saved in Settings → Share → My videos (download or share there)' : '⚠ Could not store in Share (device storage is full) — use Download'; });
 }
 async function doExport() {
   if (exporting) return;
@@ -1289,14 +1290,17 @@ $('#exportBtn').addEventListener('click', doExport);
 $('#cancelBtn').addEventListener('click', function () { cancelFlag = true; });
 $('#saveBtn').addEventListener('click', async function () {
   if (!outBlob) return;
-  if (!dl) { try { var nm = 'book-promo-' + TOTAL + 's.mp4', f = new File([outBlob], nm, { type: 'video/mp4' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); setMsg('Saved.'); return; } } catch (e) { if (e && e.name === 'AbortError') return; } var a = document.createElement('a'); a.href = URL.createObjectURL(outBlob); a.download = 'book-promo-' + TOTAL + 's.mp4'; document.body.appendChild(a); a.click(); a.remove(); setMsg('Download started.'); return; }
-  try { await dl.save({ filename: 'book-promo-' + TOTAL + 's.mp4', data: outBlob }); setMsg('Saved.'); }
-  catch (e) {
-    var c = e && e.code;
-    if (c === 'declined') setMsg('Save cancelled. Tap "Save MP4" again.');
-    else if (c === 'rate_limited') setMsg('Wait a moment and try again.', true);
-    else setMsg('Could not save. Use "Download" in the video menu (⋮).', true);
-  }
+  var nm = 'book-promo-' + TOTAL + 's.mp4';
+  if (dl) { try { await dl.save({ filename: nm, data: outBlob }); setMsg('Saved.'); return; } catch (e) { if (e && e.code === 'declined') { setMsg('Download cancelled.'); return; } } }
+  var a = document.createElement('a'); a.href = URL.createObjectURL(outBlob); a.download = nm; document.body.appendChild(a); a.click(); a.remove(); setMsg('Download started.');
+});
+$('#shareBtn').addEventListener('click', async function () {
+  if (!outBlob) return;
+  var nm = 'book-promo-' + TOTAL + 's.mp4', cap = '';
+  try { cap = ((state.title || state.name || '') + '').trim(); } catch (e) {}
+  try { var f = new File([outBlob], nm, { type: 'video/mp4' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share(cap ? { files: [f], title: nm, text: cap } : { files: [f], title: nm }); setMsg('Shared.'); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  $('#saveBtn').click(); try { if (cap) navigator.clipboard.writeText(cap); } catch (e) {}
+  setMsg('This device cannot share files — downloaded instead.');
 });
 (async function () { try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { dl = null; } if (!dl) $('#saveBtn').title = 'Direct save not available'; })();
 

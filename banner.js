@@ -1,4 +1,4 @@
-/* Events — greeting poster maker. Full-page photo + big typographic headline -> WhatsApp Status poster (1080x1920).
+/* Events — greeting poster maker. Full-page photo + big typographic headline -> share-ready poster (1080x1920).
    Banner.mount(sc, hostEl) / Banner.unmount(sc) */
 (function () {
   'use strict';
@@ -89,7 +89,7 @@
   function card(n, t) { var c = h('div', 'bn-c'), hd = h('h3'); hd.innerHTML = '<i>' + n + '</i>' + t; c.appendChild(hd); return c; }
   function render() {
     root.innerHTML = ''; var w = h('div', 'bn-w'); root.appendChild(w);
-    w.appendChild(h('h1', '', '🎊 Greeting Poster')); w.appendChild(h('p', 'bn-n', 'Full-page photo + bold typography → ready for WhatsApp Status.'));
+    w.appendChild(h('h1', '', '🎊 Greeting Poster')); w.appendChild(h('p', 'bn-n', 'Full-page photo + bold typography → ready to download or share.'));
     var pv = h('div', 'bn-pv'); cv = h('canvas'); cv.width = W; cv.height = H; pv.appendChild(cv); w.appendChild(pv);
     var c1 = card(1, 'Occasion & headline'), sel = h('select'); OCC.forEach(function (o, i) { var op = h('option', '', o[0]); op.value = i; sel.appendChild(op); }); sel.value = st.occ;
     var r = h('div', 'bn-row'), i1 = inp('Line 1', st.l1, 20, function (v) { st.l1 = v; }), i2 = inp('Line 2 (big)', st.l2, 20, function (v) { st.l2 = v; });
@@ -104,10 +104,10 @@
     function gRows() { gl.innerHTML = ''; st.guests.forEach(function (x, i) { var row = h('div', 'bn-g'); row.appendChild(photoBtn('g' + x.id, false, 420)); row.appendChild(inp('Name', x.n, 30, function (v) { x.n = v; })); var rm = h('button', 'bn-x', '✕'); rm.type = 'button'; rm.setAttribute('aria-label', 'Remove'); rm.onclick = function () { delete imgs['g' + x.id]; st.guests.splice(i, 1); gRows(); redraw(); }; row.appendChild(rm); gl.appendChild(row); }); add.style.display = st.guests.length >= 12 ? 'none' : ''; }
     add.onclick = function () { st.guests.push({ id: ++st.seq, n: '' }); gRows(); redraw(); }; c3.appendChild(add); w.appendChild(c3); gRows();
     var c4 = card(4, 'Footer line <span style="font-weight:600;color:#9aa4bd">(optional)</span>'); c4.appendChild(inp('e.g. From all your friends', st.foot, 60, function (v) { st.foot = v; })); w.appendChild(c4);
-    var bt = h('div', 'bn-bt'), dl = h('button', 'bn-btn', '⬇ Download'), sh = h('button', 'bn-btn wa', '🟢 WhatsApp Status'); dl.type = sh.type = 'button';
+    var bt = h('div', 'bn-bt'), dl = h('button', 'bn-btn', '⬇ Download'), sh = h('button', 'bn-btn wa', '📤 Share'); dl.type = sh.type = 'button';
     function blob(cb) { draw(); cv.toBlob(cb, 'image/jpeg', .92); }
     dl.onclick = function () { blob(function (b) { var u = URL.createObjectURL(b), a = h('a'); a.href = u; a.download = 'poster-' + Date.now() + '.jpg'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }); };
-    sh.onclick = function () { blob(function (b) { var f = new File([b], 'poster.jpg', { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: st.l1 + ' ' + st.l2 }).catch(function () {}); else dl.onclick(); }); };
+    sh.onclick = function () { blob(function (b) { var f = new File([b], 'poster.jpg', { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: st.l1 + ' ' + st.l2, text: (st.l1 + ' ' + st.l2 + (st.name ? ' — ' + st.name : '') + (st.foot ? '\n' + st.foot : '')).trim() }).catch(function () {}); else dl.onclick(); }); };
     bt.append(dl, sh); w.appendChild(bt); draw();
   }
   window.Banner = {

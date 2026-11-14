@@ -598,7 +598,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
   <div id="hint"><span><i>◀</i> Drag or tap the page edge to turn <i style="animation-direction:reverse">▶</i> &nbsp;|&nbsp; Double-tap to zoom</span></div>
   <div id="load">Loading…</div>
 </div>
-<div id="sec"></div><div id="tv"><button type="button" id="ytShare" hidden aria-label="Share this video" title="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><div id="ytShMenu" hidden><b>Share this video</b><button type="button" data-k="wa">WhatsApp</button><button type="button" data-k="fb">Facebook</button><button type="button" data-k="ig">Instagram (copy link)</button><button type="button" data-k="cp">Copy link</button><button type="button" data-k="x">Close</button></div></div><div id="bk"></div><div id="lib"></div><div id="bkBar"><button type="button" id="bkBack" aria-label="Back to shelf" title="Shelf">←</button><button type="button" id="bkAgain" aria-label="Play again" title="Again">↻</button></div></div><div id="toast"></div>
+<div id="sec"></div><div id="tv"><button type="button" id="ytShare" hidden aria-label="Share this video" title="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><div id="ytShMenu" hidden><b>Share this video</b><button type="button" data-k="cp">Copy link + caption</button><button type="button" data-k="x">Close</button></div></div><div id="bk"></div><div id="lib"></div><div id="bkBar"><button type="button" id="bkBack" aria-label="Back to shelf" title="Shelf">←</button><button type="button" id="bkAgain" aria-label="Play again" title="Again">↻</button></div></div><div id="toast"></div>
 </div>
 <script>
 /* pdf.js இனி பக்கத்தைத் தடுக்காது: பின்னணியில் ஏற்றப்படும்; PDF திறக்கும் முன் loadPdfJs() காத்திருக்கும் */
@@ -697,7 +697,7 @@ addEventListener('message',e=>{
   const ended=(d.event==='onStateChange'&&d.info===0)||(d.event==='infoDelivery'&&d.info&&d.info.playerState===0);
   if(ended&&YT.get().mode==='latest'&&Date.now()-ytEnd>2000){ytEnd=Date.now();ytCmd('playVideoAt',[0])}
 });
-/* Share: the video's link goes to WhatsApp / Facebook / Instagram through the phone's share sheet */
+/* Share: one button — the phone's share sheet (title + link); the platform is chosen there */
 function ytLink(){return ytVid?'https://www.youtube.com/shorts/'+ytVid.id:'https://www.youtube.com/channel/'+YT.get().channelId}
 function ytShare(){
   const url=ytLink(),title=(ytVid&&ytVid.title)||YT.get().channel||'NEWS STUDIO';
@@ -708,10 +708,7 @@ $('#ytShare').onclick=ytShare;
 $('#ytShMenu').onclick=ev=>{
   const b=ev.target.closest('button');if(!b)return;
   const url=ytLink(),title=(ytVid&&ytVid.title)||YT.get().channel||'NEWS STUDIO',k=b.dataset.k;
-  const go=u=>{window.open(u,'_blank','noopener')};
-  if(k==='wa')go('https://wa.me/?text='+encodeURIComponent(title+' '+url));
-  else if(k==='fb')go('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url));
-  else if(k==='ig'||k==='cp'){try{navigator.clipboard.writeText(url)}catch(x){}toast(k==='ig'?'Link copied — paste it in Instagram':'Link copied')}
+  if(k==='cp'){try{navigator.clipboard.writeText(title+'\n'+url)}catch(x){}toast('Link and caption copied — paste it in any app')}
   $('#ytShMenu').hidden=true;
 };
 document.addEventListener('pointerdown',()=>{if(yfr&&ytQuiet){ytQuiet=false;ytCmd('unMute');ytCmd('setVolume',[100])}},true);

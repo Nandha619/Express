@@ -348,20 +348,6 @@
       else { download('image/jpeg', 'jpg', true); copyText(cap); toast('This browser cannot share pictures directly — saved the image and copied the caption'); }
     });
   }
-  var PLAT = {
-    wa: ['WhatsApp', function (c) { return 'https://wa.me/?text=' + encodeURIComponent(c); }],
-    fb: ['Facebook', function () { return 'https://www.facebook.com/'; }],
-    ig: ['Instagram', function () { return 'https://www.instagram.com/'; }],
-    x: ['X', function (c) { return 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(c.slice(0, 270)); }],
-    yt: ['YouTube', function () { return 'https://studio.youtube.com/'; }]
-  };
-  function toPlatform(k) {
-    var cap = capText(), p = PLAT[k];
-    download('image/jpeg', 'jpg', true).then(function () { return copyText(cap); }).then(function () {
-      toast('Image saved · caption copied — attach the image in ' + p[0]); window.open(p[1](cap), '_blank', 'noopener');
-    });
-  }
-
   /* ---------- build ---------- */
   function build(host) {
     host.innerHTML = ''; UI = {};
@@ -374,7 +360,7 @@
     ds.appendChild(seg(TPLS, function () { return S.tpl; }, function (i) { S.tpl = i; save(); syncSliders(); draw(); }));
     ds.appendChild(h('p', 'note', 'Size — one card for every app'));
     ds.appendChild(seg(SIZES.map(function (s) { return s[0] + '<small>' + s[1] + '</small>'; }), function () { return S.fmt; }, function (i) { S.fmt = i; save(); draw(); }));
-    ds.appendChild(h('p', 'note', '4:5 works on Instagram, Facebook, WhatsApp, X and YouTube posts. 1:1 is the safest square. 9:16 is for Stories, Reels covers and WhatsApp Status.'));
+    ds.appendChild(h('p', 'note', '4:5 works on Instagram, Facebook, WhatsApp, X and YouTube posts. 1:1 is the safest square. 9:16 is for Stories, Reels covers and Status.'));
 
     /* 2 · news */
     var nw = card('This news');
@@ -414,11 +400,10 @@
     /* 4 · share */
     var sh = card('Save & share');
     var ar = h('div', 'nc-act');
-    ar.append(btn('↗ Share image', 'st-btn primary', nativeShare), btn('⬇ JPG', 'alt', function () { download('image/jpeg', 'jpg'); }), btn('⬇ PNG', 'alt', function () { download('image/png', 'png'); }));
+    ar.append(btn('📤 Share', 'st-btn primary', nativeShare), btn('⬇ Download JPG', 'alt', function () { download('image/jpeg', 'jpg'); }), btn('⬇ Download PNG', 'alt', function () { download('image/png', 'png'); }));
     var cp = area('caption', 3); cp.placeholder = 'Caption for posts (empty = headline + contact)';
-    var pl = h('div', 'nc-plat'); Object.keys(PLAT).forEach(function (k) { pl.appendChild(btn(PLAT[k][0], 'alt', function () { toPlatform(k); })); });
-    sh.append(ar, h('p', 'note', '“Share image” opens your phone’s share sheet with the picture attached — choose WhatsApp, Facebook, Instagram, X, YouTube… The buttons below save the picture, copy the caption and open that app so you can attach it.'),
-      lab('Caption', cp), pl);
+    sh.append(ar, h('p', 'note', '“Share” opens your phone’s share sheet with the picture and the caption — pick WhatsApp, Facebook, Instagram, X, YouTube… there. “Download” saves the picture to this device.'),
+      lab('Caption', cp));
 
     /* 5 · brand (set once) */
     var br = h('details', 'st-sec'); br.appendChild(h('summary', '', '🏷 Logo image · QR · contact · colour (set once)'));

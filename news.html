@@ -1210,10 +1210,10 @@ function thumbCanvas(fmt){
   g.textBaseline="middle";
   const pad=V?44:36,hdrH=V?210:128,titH=V?150:90,ftH=V?120:70,top=hdrH+titH+(V?26:14),bot=H-ftH-(V?26:14);
   /* header: logo, with TOP N beside it */
-  const lr=V?74:44,hc=hdrH/2;
-  if(logoImg){g.save();g.beginPath();g.arc(pad+lr,hc,lr,0,7);g.clip();g.drawImage(logoImg,pad,hc-lr,2*lr,2*lr);g.restore()}
+  const lr=V?74:44,hc=hdrH/2;let lw=2*lr;
+  if(logoImg){const mh=hdrH-(V?40:24),mw=W*.34,iw=logoImg.naturalWidth||logoImg.width,ih=logoImg.naturalHeight||logoImg.height,k=Math.min(mh/ih,mw/iw),dw=iw*k,dh=ih*k;g.drawImage(logoImg,pad,hc-dh/2,dw,dh);lw=dw}
   else{g.fillStyle=RED;g.beginPath();g.arc(pad+lr,hc,lr,0,7);g.fill();g.fillStyle="#fff";g.font=`900 ${lr}px ${FONT}`;g.textAlign="center";g.fillText((G.name||"N").trim().charAt(0),pad+lr,hc+3)}
-  const bx=pad+2*lr+(V?30:22),bw=W-pad-bx,bh=V?128:78;
+  const bx=pad+lw+(V?30:22),bw=W-pad-bx,bh=V?128:78;
   g.fillStyle=GOLD;g.beginPath();g.moveTo(bx+22,hc-bh/2);g.lineTo(W-pad,hc-bh/2);g.lineTo(W-pad-22,hc+bh/2);g.lineTo(bx,hc+bh/2);g.closePath();g.fill();
   g.fillStyle="#1a0a0a";g.textAlign="center";let ks=V?96:58;const kt="TOP "+list.length;for(;ks>24;ks-=2){g.font=`900 ${ks}px ${FONT}`;if(g.measureText(kt).width<=bw-60)break}
   g.fillText(kt,bx+bw/2,hc+3);

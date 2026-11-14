@@ -7,6 +7,8 @@
     sun:     { red: '#D71920', yel: '#FFC800', gold: '#D71920', page: '#F3F3F3', panel: '#FFFFFF', panel2: '#F1F1F1', ink: '#101010', tkb: '#070707' },
     ink:     { red: '#2B2A8C', yel: '#8E9CFF', gold: '#1B2160', page: '#EEF0FB', panel: '#FFFFFF', panel2: '#E3E6F6', ink: '#17153A', tkb: '#0A0D2E' },
     midnight:{ red: '#D9822B', yel: '#F0B36A', gold: '#1E3A8A', page: '#0B1220', panel: '#16213A', panel2: '#111A2E', ink: '#EAF0FF', tkb: '#050913' },
+    purplenight:{ red: '#E9A23B', yel: '#F5C451', gold: '#5B21B6', page: '#130A24', panel: '#20133A', panel2: '#170D2C', ink: '#F2ECFF', tkb: '#0A0516' },
+    purplebright:{ red: '#7C3AED', yel: '#F2A900', gold: '#4C1D95', page: '#F6F0FF', panel: '#FFFFFF', panel2: '#EEE3FF', ink: '#24103F', tkb: '#1A0B33' },
     emerald: { red: '#0F6B57', yel: '#7DDB9A', gold: '#05342C', page: '#EAF5F0', panel: '#FFFFFF', panel2: '#DCEEE6', ink: '#07281F', tkb: '#042019' }
   };
   var T = [
@@ -16,6 +18,8 @@
     { id: 'ink', name: 'Ink Blue', mode: 'light', bg: '#F6F5FB', panel: '#FFFFFF', fg: '#17153A', muted: '#5E5C80', line: '#E2E0F0', field: '#FBFAFF', accent: '#3B2FC9', on: '#FFFFFF', gold: '#F2A900', goldText: '#3B2FC9', deep: '#1B2160', dark: '#17153A', acc1: '#5A4FE0', acc2: '#2A20A0', cv: CV.ink },
     { id: 'emerald', name: 'Emerald', mode: 'light', bg: '#F1F8F5', panel: '#FFFFFF', fg: '#07281F', muted: '#4F6F65', line: '#CFE5DC', field: '#F8FDFB', accent: '#0F6B57', on: '#FFFFFF', gold: '#D9A520', goldText: '#0F6B57', deep: '#05342C', dark: '#07281F', acc1: '#14876E', acc2: '#0A4A3C', cv: CV.emerald },
     { id: 'midnight', name: 'Midnight Blue', mode: 'dark', bg: '#0B1220', panel: '#16213A', fg: '#EAF0FF', muted: '#9FB0D3', line: '#26365A', field: '#111A2E', accent: '#D9822B', on: '#101010', gold: '#F0B36A', goldText: '#F0B36A', deep: '#1E3A8A', dark: '#050913', acc1: '#E89A4A', acc2: '#B8671C', cv: CV.midnight },
+    { id: 'purplenight', name: 'Purple Night', mode: 'dark', bg: '#130A24', panel: '#20133A', fg: '#F2ECFF', muted: '#B7A6DB', line: '#3A2766', field: '#170D2C', accent: '#E9A23B', on: '#1A1020', gold: '#F5C451', goldText: '#F5C451', deep: '#5B21B6', dark: '#0A0516', acc1: '#F0B45A', acc2: '#C27F1E', cv: CV.purplenight },
+    { id: 'purplebright', name: 'Purple Bright', mode: 'light', bg: '#F6F0FF', panel: '#FFFFFF', fg: '#24103F', muted: '#6D5A92', line: '#DCCBF5', field: '#FBF8FF', accent: '#7C3AED', on: '#FFFFFF', gold: '#F2A900', goldText: '#6D28D9', deep: '#4C1D95', dark: '#24103F', acc1: '#9461F5', acc2: '#5B21B6', cv: CV.purplebright },
   ];
   function byId(id) { for (var i = 0; i < T.length; i++) if (T[i].id === id) return T[i]; return null; }
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }

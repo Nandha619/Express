@@ -106,8 +106,8 @@ html.m-view #vInfo{display:block;position:fixed;left:50%;bottom:calc(env(safe-ar
 
   <section class="ess" id="essBox">
     <h3><span class="stp">1</span> ✎ Title &amp; caption <small id="nHead">News 1</small></h3>
-    <label>Title <small>line 1 black, line 2 red; *word* = red</small><textarea data-k="headline" rows="2"></textarea></label>
-    <label>Caption <small>*word* = red · after a full stop (.) the next sentences can move to the next page</small><textarea data-k="script" rows="5"></textarea></label>
+    <label>Title <small>max 2 lines — longer text gets a smaller font · line 1 black, line 2 red; *word* = red</small><textarea data-k="headline" rows="2"></textarea></label>
+    <label>Caption <small>max 5 lines per page, the rest moves to the next page · *word* = red · after a full stop (.) the next sentences can move to the next page</small><textarea data-k="script" rows="5"></textarea></label>
     <div class="row" style="align-items:end">
       <label>Date<input data-k="date" placeholder="DD-MM-YYYY"></label>
       <label style="flex:0 0 130px">Pick date<input type="date" id="dPick"></label>
@@ -347,7 +347,7 @@ const BOXH=()=>TKY-GAP-SBY,CAPH=()=>BOXH()-52;
 function flow(arr,f){const font=`700 ${f}px ${FONT}`,lines=[];let i=0;while(i<arr.length){let j=i,txt=[];while(j<arr.length&&arr[j].p===arr[i].p){txt.push(arr[j].s);j++}const L=wrap(tok(txt.join(" ")),TW,font);L.forEach((l,n)=>{l.last=n===L.length-1;lines.push(l)});i=j}return lines}
 function scriptPages(txt){
   const S=sentences(txt);
-  const build=f=>{const cap=Math.max(1,Math.floor(CAPH()/(f*1.4))),P=[];let cur=[];
+  const build=f=>{const cap=Math.max(1,Math.min(5,Math.floor(CAPH()/(f*1.4)))),P=[];let cur=[];
     const push=()=>{if(cur.length){P.push(cur);cur=[]}};
     S.forEach(sn=>{
       if(flow([sn],f).length>cap){push();/* very long sentence: split by words */
@@ -697,7 +697,7 @@ function promoFull(text,u,DU,fx,fy,fw,fh){
 let _seg=null;const GR=s=>{try{_seg=_seg||new Intl.Segmenter("ta",{granularity:"grapheme"});return Array.from(_seg.segment(s),x=>x.segment)}catch(e){return Array.from(s)}};
 function headlineLayout(it){
   const y0=it.breaking?HB+BRH:HB,hh=HLB-y0,aH=hh-26,paras=(it.headline||"").split("\n");let hs=98,HL=[];
-  for(;hs>=36;hs-=2){HL=[];paras.forEach((pr,pi)=>{if(pr.trim())wrap(tok(pr),1000,`800 ${hs}px ${FONT}`).forEach(l=>HL.push({l,pi}))});if(HL.length*hs*1.2<=aH)break}
+  for(;hs>=18;hs-=2){HL=[];paras.forEach((pr,pi)=>{if(pr.trim())wrap(tok(pr),1000,`800 ${hs}px ${FONT}`).forEach(l=>HL.push({l,pi}))});if(HL.length<=2&&HL.length*hs*1.2<=aH)break}
   let N=0;HL.forEach(o=>o.l.forEach(k=>{k.gs=GR(k.t);N+=k.gs.length}));
   return{y0,hh,aH,HL,hs,N,dur:Math.min(2.2,Math.max(.7,N*.05)),T0:it.breaking?1.5:1.0}
 }

@@ -1295,8 +1295,14 @@ async function exportCombo(){
     let aPos=0,si=-1;const CH=4096,t0=performance.now();
     const pushAudio=()=>{const n=Math.min(CH,mix.L.length-aPos),d=new Float32Array(n*2);
       d.set(mix.L.subarray(aPos,aPos+n),0);d.set(mix.R.subarray(aPos,aPos+n),n);
-      const ad=new AudioData({format:"f32-planar",sampleRate:SR,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(aPos/SR*1e6),data:d});
+      const ad=new AudioData({format:"f32-planar",sampleRate:SR,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(aPos/SR*1e6)+Math.round(CO/fps*1e6),data:d});
       aenc.encode(ad);ad.close();aPos+=n};
+    /* cover: the first second of the video is the Top-10 headline thumbnail, so the file's preview shows what is inside */
+    const CF=Math.round(fps*1);let coverOk=false;
+    try{const tc=thumbCanvas("v");if(tc){ectx.drawImage(tc,0,0,RW,RH);
+      for(let c=0;c<CF;c++){const fr=new VideoFrame(ex,{timestamp:Math.round(c*1e6/fps),duration:Math.round(1e6/fps)});venc.encode(fr,{keyFrame:c===0});fr.close();if(c%6===5)while(venc.encodeQueueSize>8)await yieldNow()}
+      coverOk=true}}catch(e){}
+    const CO=coverOk?CF:0;
     for(let f=0;f<total;f++){
       if(xCancel)throw new Error("cancel");if(encErr)throw encErr;
       const t=f/fps;let k=segs.findIndex(s=>t<s.off+s.D);if(k<0)k=segs.length-1;
@@ -1304,7 +1310,7 @@ async function exportCombo(){
       if(k!==si){if(si>=0)stopVid(segs[si].i);si=k;cur=s.i;MLs(s.i).forEach(m=>{m._pb=false;m._lc=null;m._lmt=undefined})}
       const lt=Math.min(t-s.off,s.D);
       await syncVideos(MLs(s.i),lt,fps);draw(it,lt);ectx.drawImage(cv,0,0,RW,RH);
-      const fr=new VideoFrame(ex,{timestamp:Math.round(f*1e6/fps),duration:Math.round(1e6/fps)});
+      const fr=new VideoFrame(ex,{timestamp:Math.round((f+CO)*1e6/fps),duration:Math.round(1e6/fps)});
       venc.encode(fr,{keyFrame:f%(fps*2)===0});fr.close();
       while(aenc&&aPos<mix.L.length&&aPos/SR<=t+.3)pushAudio();
       if(venc.encodeQueueSize>8){segs.forEach(g=>stopVid(g.i));while(venc.encodeQueueSize>8)await yieldNow()}

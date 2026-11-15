@@ -23,15 +23,39 @@
   /* Only what the owner changed on this device is stored (and only from this version on), so the website's
      default (youtube-config.js) is never hidden by an old, full copy saved earlier. */
   function local() { var o = jget(KEY); return o && o._v === 2 ? o : {}; }
+  /* Public (cloud) config set by the owner — every visitor gets it; the owner's own device overrides still win on top. */
+  var RKEY = 'tk_yt_remote';
+  function remote() { var r = jget(RKEY); return r && typeof r === 'object' ? r : {}; }
   function get() {
     var l = local(), o = {}; Object.keys(l).forEach(function (k) { if (k !== '_v') o[k] = l[k]; });
-    return clean(Object.assign({}, DEF, window.YT_DEFAULT || {}, o));
+    return clean(Object.assign({}, DEF, window.YT_DEFAULT || {}, remote(), o));
   }
   function set(patch) {
     var l = local(); l._v = 2; Object.keys(patch || {}).forEach(function (k) { l[k] = patch[k]; });
     try { localStorage.setItem(KEY, JSON.stringify(l)); } catch (e) {}
+    publish();
     return get();
   }
+  /* owner signed in (settings page) → publish the effective config for all visitors */
+  var pubT = 0;
+  function publish() {
+    if (!window.CLOUD || !CLOUD.enabled || !CLOUD.isAdmin()) return;
+    clearTimeout(pubT);
+    pubT = setTimeout(function () {
+      var c = get(), o = {}; PUB.forEach(function (k) { o[k] = c[k]; });
+      CLOUD.kvSet('yt', o).then(function () { try { localStorage.setItem(RKEY, JSON.stringify(o)); } catch (e) {} }).catch(function () {});
+    }, 800);
+  }
+  /* visitors: fetch the public config; if it changed, reload once so Mobile TV uses it */
+  function sync() {
+    if (!window.CLOUD || !CLOUD.enabled || !/index\.html$|\/$/.test(location.pathname)) return;
+    CLOUD.kvGet('yt').then(function (r) {
+      if (!r || !r.value) return;
+      var a = JSON.stringify(r.value), b = JSON.stringify(remote());
+      if (a !== b) { try { localStorage.setItem(RKEY, a); } catch (e) {} if (b !== '{}' || !sessionStorage.getItem('yt_sync1')) { try { sessionStorage.setItem('yt_sync1', '1'); } catch (e) {} location.reload(); } }
+    }).catch(function () {});
+  }
+  sync();
   function apiKey() { try { return (localStorage.getItem(KAPI) || '').trim(); } catch (e) { return ''; } }
   function setApiKey(k) { try { if (k) localStorage.setItem(KAPI, String(k).trim()); else localStorage.removeItem(KAPI); } catch (e) {} }
 

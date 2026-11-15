@@ -1,12 +1,9 @@
-/* Articles சேமிப்பு — Firebase Firestore (REST) அல்லது சோதனை முறை (localStorage).
+/* Articles / Shopping / Events சேமிப்பு — Supabase (cloud.js) அல்லது சோதனை முறை (localStorage).
    கட்டுரை நிலை: pending (காத்திருப்பு) → approved (ஏற்றது) / rejected (நிராகரித்தது)
-   பொது பக்கத்தில் approved மட்டுமே தெரியும். ஒப்புதல் / நீக்கம் அட்மினுக்கு மட்டும் (Firestore rules + Firebase Auth). */
+   பொது பக்கத்தில் approved மட்டுமே தெரியும். ஒப்புதல் / நீக்கம் அட்மினுக்கு மட்டும் (Supabase Row Level Security + மின்னஞ்சல் உள்நுழைவு). */
 (function () {
   'use strict';
   var C = window.ARTICLES_CFG || {};
-  var cloud = !!(C.projectId && C.apiKey);
-  var AKEY = 'np_art_admin_v1';
-  var COL = { article: 'articles', shopping: 'shopping', events: 'events' };
   var LKEYS = { article: 'np_articles_local_v1', shopping: 'np_shopping_local_v1', events: 'np_events_local_v1' };
   var LIM = { name: 80, role: 120, title: 200, summary: 400, body: 30000, extra: 120 };
   var KINDS = ['article', 'shopping', 'events'];
@@ -16,59 +13,23 @@
   function jset(k, v, s) { try { (s ? sessionStorage : localStorage).setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 
-  /* ---------- Firestore REST ---------- */
-  var DOC = function () { return 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(C.projectId) + '/databases/(default)/documents'; };
-  function enc(a) {
-    return { fields: {
-      name: { stringValue: a.name }, role: { stringValue: a.role }, title: { stringValue: a.title },
-      summary: { stringValue: a.summary }, extra: { stringValue: a.extra || '' }, body: { stringValue: a.body }, photo: { stringValue: a.photo || '' },
-      cutout: { booleanValue: !!a.cutout }, status: { stringValue: a.status },
-      kind: { stringValue: a.kind || 'article' }, photos: { stringValue: a.photos || '' },
-      createdAt: { integerValue: String(a.createdAt) }
-    } };
+  /* ---------- Supabase (CLOUD) — table 'submissions' ---------- */
+  var CL = window.CLOUD;
+  var cloud = !!(CL && CL.enabled);
+  var FIELDS = ['name', 'role', 'title', 'summary', 'extra', 'body', 'photo', 'photos', 'cutout'];
+  function toRow(a) { var d = {}; FIELDS.forEach(function (k) { d[k] = a[k]; }); return { id: a.id || uid(), kind: a.kind || 'article', status: a.status, data: d, created_at: a.createdAt }; }
+  function fromRow(r) {
+    var d = r.data || {}, o = { id: r.id, kind: r.kind, status: r.status || 'pending', createdAt: +r.created_at || 0 };
+    FIELDS.forEach(function (k) { o[k] = d[k] != null ? d[k] : (k === 'cutout' ? false : ''); }); o.cutout = !!o.cutout; return o;
   }
-  function dec(d) {
-    var f = d.fields || {}, s = function (k) { return f[k] && f[k].stringValue != null ? f[k].stringValue : ''; };
-    return {
-      id: d.name.split('/').pop(), name: s('name'), role: s('role'), title: s('title'), summary: s('summary'), extra: s('extra'), body: s('body'),
-      photo: s('photo'), kind: s('kind') || 'article', photos: s('photos'), cutout: !!(f.cutout && f.cutout.booleanValue), status: s('status') || 'pending',
-      createdAt: f.createdAt && f.createdAt.integerValue ? +f.createdAt.integerValue : 0
-    };
-  }
-  function http(url, opt, tok) {
-    opt = opt || {}; opt.headers = Object.assign({ 'Content-Type': 'application/json' }, opt.headers || {});
-    if (tok) opt.headers.Authorization = 'Bearer ' + tok;
-    return fetch(url, opt).then(function (r) {
-      return r.text().then(function (t) {
-        var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
-        if (!r.ok) { var m = j && j.error && (j.error.message || j.error.status) || ('HTTP ' + r.status); var e = new Error(m); e.status = r.status; throw e; }
-        return j;
-      });
-    });
-  }
-  function query(col, status, tok) {
-    var sq = { from: [{ collectionId: col }], limit: 200 };
-    if (status) sq.where = { fieldFilter: { field: { fieldPath: 'status' }, op: 'EQUAL', value: { stringValue: status } } };
-    return http(DOC() + ':runQuery?key=' + encodeURIComponent(C.apiKey), { method: 'POST', body: JSON.stringify({ structuredQuery: sq }) }, tok)
-      .then(function (rows) { return (rows || []).filter(function (r) { return r.document; }).map(function (r) { return dec(r.document); }); });
+  function query(kind, status, admin) {
+    var q = 'submissions?kind=eq.' + encodeURIComponent(kind) + (status ? '&status=eq.' + status : '') + '&order=created_at.desc&limit=200&select=*';
+    return CL.rest(q, { cache: 'no-store' }, !!admin).then(function (rows) { return (rows || []).map(fromRow); });
   }
   var byNew = function (a, b) { return b.createdAt - a.createdAt; };
 
-  /* ---------- அட்மின் உள்நுழைவு (Firebase Auth REST) ---------- */
-  function session() { var s = jget(AKEY, true); return s && s.idToken ? s : null; }
-  function token() {
-    var s = session(); if (!s) return Promise.reject(new Error('Admin sign-in required'));
-    if (Date.now() < s.exp - 60000) return Promise.resolve(s.idToken);
-    return http('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(C.apiKey), {
-      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(s.refreshToken)
-    }).then(function (j) {
-      s.idToken = j.id_token; s.refreshToken = j.refresh_token; s.exp = Date.now() + (+j.expires_in) * 1000; jset(AKEY, s, true); return s.idToken;
-    }).catch(function () { try { sessionStorage.removeItem(AKEY); } catch (e) {} throw new Error('Session expired — sign in again'); });
-  }
-
   function make(kind) {
-  var col = COL[kind] || 'articles', LKEY = LKEYS[kind] || LKEYS.article, CKEY = 'np_' + kind + '_cache_v1';
+  var LKEY = LKEYS[kind] || LKEYS.article, CKEY = 'np_' + kind + '_cache_v1';
   var Store = {
     kind: kind,
     mode: cloud ? 'cloud' : 'local',
@@ -78,7 +39,7 @@
     /* பொது: ஏற்கப்பட்ட கட்டுரைகள் */
     listApproved: function () {
       if (!cloud) return Promise.resolve((jget(LKEY) || []).filter(function (a) { return a.status === 'approved'; }).sort(byNew));
-      return query(col, 'approved').then(function (l) { l.sort(byNew); jset(CKEY, l.slice(0, 30)); return l; })
+      return query(kind, 'approved').then(function (l) { l.sort(byNew); jset(CKEY, l.slice(0, 30)); return l; })
         .catch(function (e) { var c = jget(CKEY); if (c) return c; throw e; });
     },
     /* பொது: புதிய கட்டுரை → எப்போதும் pending */
@@ -98,40 +59,28 @@
         var l = jget(LKEY) || []; r.id = uid(); l.push(r);
         return jset(LKEY, l) ? Promise.resolve(r.id) : Promise.reject(new Error('Not enough storage — use a smaller image'));
       }
-      return http(DOC() + '/' + col + '?key=' + encodeURIComponent(C.apiKey), { method: 'POST', body: JSON.stringify(enc(r)) })
-        .then(function (d) { return d.name.split('/').pop(); });
+      var row = toRow(Object.assign({ id: uid() }, r));
+      return CL.rest('submissions', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) }).then(function () { return row.id; });
     },
 
     /* அட்மின் */
-    isAdmin: function () { return cloud ? !!session() : true; },
-    adminName: function () { var s = session(); return s ? s.email : ''; },
-    login: function (email, pass) {
-      if (!cloud) return Promise.resolve();
-      return http('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + encodeURIComponent(C.apiKey), {
-        method: 'POST', body: JSON.stringify({ email: email, password: pass, returnSecureToken: true })
-      }).then(function (j) {
-        jset(AKEY, { email: j.email, idToken: j.idToken, refreshToken: j.refreshToken, exp: Date.now() + (+j.expiresIn) * 1000 }, true);
-      }).catch(function (e) { throw new Error(/INVALID|EMAIL|PASSWORD|CREDENTIAL/i.test(e.message) ? 'Incorrect email or password' : e.message); });
-    },
-    logout: function () { try { sessionStorage.removeItem(AKEY); } catch (e) {} },
+    isAdmin: function () { return cloud ? CL.isAdmin() : true; },
+    adminName: function () { return cloud ? CL.email() : ''; },
+    login: function (email, pass) { return cloud ? CL.login(email, pass) : Promise.resolve(); },
+    logout: function () { if (cloud) CL.logout(); },
     listAll: function () {
       if (!cloud) return Promise.resolve((jget(LKEY) || []).slice().sort(byNew));
-      return token().then(function (t) { return query(col, '', t); }).then(function (l) { return l.sort(byNew); });
+      return query(kind, '', true);
     },
     setStatus: function (id, status) {
       if (!cloud) {
         var l = jget(LKEY) || []; l.forEach(function (a) { if (a.id === id) a.status = status; }); jset(LKEY, l); return Promise.resolve();
       }
-      return token().then(function (t) {
-        return http(DOC() + '/' + col + '/' + encodeURIComponent(id) + '?updateMask.fieldPaths=status&key=' + encodeURIComponent(C.apiKey),
-          { method: 'PATCH', body: JSON.stringify({ fields: { status: { stringValue: status } } }) }, t);
-      });
+      return CL.rest('submissions?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: status }) }, true);
     },
     remove: function (id) {
       if (!cloud) { jset(LKEY, (jget(LKEY) || []).filter(function (a) { return a.id !== id; })); return Promise.resolve(); }
-      return token().then(function (t) {
-        return http(DOC() + '/' + col + '/' + encodeURIComponent(id) + '?key=' + encodeURIComponent(C.apiKey), { method: 'DELETE' }, t);
-      });
+      return CL.rest('submissions?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }, true);
     }
   };
   return Store;

@@ -213,6 +213,8 @@ html,body{margin:0}
 <div class="st-toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="theme.js"></script>
+<script src="cloud-config.js"></script>
+<script src="cloud.js"></script>
 <script src="owner-gate.js"></script>
 <script src="articles-config.js"></script>
 <script src="article-store.js"></script>
@@ -472,12 +474,19 @@ html,body{margin:0}
     var f = e.target.files[0]; e.target.value = '';
     if (!f) return;
     if (!/pdf/i.test(f.type + f.name)) { toast('Choose a PDF file only'); return; }
-    f.arrayBuffer().then(function (buf) { return dbSet('pdf', { name: f.name, buf: buf }).then(function () { return dbSet('pg', 0); }); })
-      .then(function () { loadPdfInfo(); toast('✔ PDF added — shows on the front page'); })
-      .catch(function () { toast('⚠ Could not save the PDF'); });
+    var cloud = window.CLOUD && CLOUD.enabled && CLOUD.isAdmin();
+    f.arrayBuffer().then(function (buf) {
+      return dbSet('pdf', { name: f.name, buf: buf }).then(function () { return dbSet('pg', 0); }).then(function () {
+        if (!cloud) return;
+        toast('Publishing to all visitors…');
+        return CLOUD.putSlot('epaper', f).then(function (row) { return dbSet('pdf', { name: f.name, buf: buf, stamp: row && row.updated_at || '' }); });
+      });
+    })
+      .then(function () { loadPdfInfo(); toast(cloud ? '✔ PDF published — visitors see it now (replaces the previous one)' : '✔ PDF added — shows on the front page'); })
+      .catch(function (e) { toast('⚠ ' + (e && e.message ? e.message : 'Could not save the PDF')); });
   };
   $('#pdfDel').onclick = function () {
-    dbDel('pdf').then(function () { return dbDel('pg'); }).then(function () { loadPdfInfo(); toast('PDF removed'); });
+    dbDel('pdf').then(function () { return dbDel('pg'); }).then(function () { return window.CLOUD && CLOUD.enabled && CLOUD.isAdmin() ? CLOUD.clearSlot('epaper') : null; }).then(function () { loadPdfInfo(); toast('PDF removed'); }).catch(function (e) { toast('⚠ ' + e.message); });
   };
 
   /* ---------- E-Paper: தேதி, ஒலி ---------- */

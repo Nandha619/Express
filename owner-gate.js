@@ -57,12 +57,18 @@
       var enc = new TextEncoder(), key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
       return bytesToHex(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: hexToBytes(salt), iterations: 210000, hash: 'SHA-256' }, key, 256));
     }
+    var CL = window.CLOUD && window.CLOUD.enabled ? window.CLOUD : null;
     function show() {
-      setup = !read(); gate.hidden = false; lock.hidden = true; confirmWrap.hidden = !setup;
+      setup = CL ? false : !read(); gate.hidden = false; lock.hidden = true; confirmWrap.hidden = !setup;
       subtitle.textContent = setup ? 'First time — create the owner account' : 'Owner sign-in';
       submit.textContent = setup ? 'Create account and unlock' : 'Sign in';
       hint.textContent = setup ? 'Set a username and a strong password of at least 8 characters. They are stored on this device.' : 'Sign-in for private use. Do not share the password with anyone.';
-      msg.textContent = ''; pass.value = ''; confirm.value = ''; setTimeout(function () { user.focus(); }, 100);
+      if (CL) {
+        subtitle.textContent = 'Admin sign-in'; submit.textContent = 'Sign in'; user.type = 'email'; user.placeholder = 'Admin email'; user.removeAttribute('maxlength');
+        user.previousSibling.textContent = 'Email'; hint.textContent = 'Only the website owner can sign in here. Visitors do not need this page.';
+        if (!user.value) user.value = CL.adminEmail || '';
+      }
+      msg.textContent = ''; pass.value = ''; confirm.value = ''; setTimeout(function () { (CL && user.value ? pass : user).focus(); }, 100);
     }
     function unlock() { gate.hidden = true; lock.hidden = false; try { sessionStorage.setItem(SESS, '1'); localStorage.setItem('np_admin_device', '1'); } catch (e) {} }
     form.addEventListener('submit', async function (e) {
@@ -72,7 +78,9 @@
       if (!u || p.length < 8) { msg.textContent = 'Enter a username and a password of at least 8 characters.'; return; }
       submit.disabled = true;
       try {
-        if (setup) {
+        if (CL) {
+          await CL.login(u, p); failures = 0; unlock();
+        } else if (setup) {
           if (p !== confirm.value) { msg.textContent = 'The two passwords do not match.'; return; }
           var salt = bytesToHex(crypto.getRandomValues(new Uint8Array(16))), hash = await digest(p, salt);
           localStorage.setItem(KEY, JSON.stringify({ username: u, salt: salt, hash: hash, version: 1 })); unlock();
@@ -84,22 +92,22 @@
           }
           failures = 0; unlock();
         }
-      } catch (err) { msg.textContent = 'Error: ' + (err.message || 'Sign-in failed'); if (setup) localStorage.removeItem(KEY); }
+      } catch (err) { if (CL) { failures++; if (failures >= 5) { nextTry = Date.now() + 30000; failures = 0; } msg.textContent = err.message || 'Sign-in failed'; } else { msg.textContent = 'Error: ' + (err.message || 'Sign-in failed'); if (setup) localStorage.removeItem(KEY); } }
       finally { submit.disabled = false; }
     });
     if (slotEl) { slotEl.appendChild(lock); lock.classList.add('slotted'); }
-    lock.addEventListener('click', function () { try { sessionStorage.removeItem(SESS); } catch (e) {} show(); });
+    lock.addEventListener('click', function () { try { sessionStorage.removeItem(SESS); } catch (e) {} if (CL) CL.logout(); show(); });
 
     /* reload செய்தால் / புதிய tab-ல் எப்போதும் கேட்கும்; app ↔ settings மாறும்போது கேட்காது */
     var navType = ''; try { var n = performance.getEntriesByType('navigation')[0]; navType = n ? n.type : ''; } catch (e) {}
     var ok = false; try { ok = sessionStorage.getItem(SESS) === '1'; } catch (e) {}
-    if (ok && read() && navType !== 'reload') { gate.hidden = true; lock.hidden = false; } else show();
+    if (ok && (CL ? CL.isAdmin() : read()) && navType !== 'reload') { gate.hidden = true; lock.hidden = false; } else show();
 
     /* சிறிது நேரம் பின்னணியில் இருந்து திரும்பினால் மீண்டும் பூட்டும் */
     var hiddenAt = 0;
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) hiddenAt = Date.now();
-      else if (hiddenAt && Date.now() - hiddenAt > 120000 && gate.hidden) { try { sessionStorage.removeItem(SESS); } catch (e) {} show(); }
+      else if (hiddenAt && Date.now() - hiddenAt > 120000 && gate.hidden) { try { sessionStorage.removeItem(SESS); } catch (e) {} if (CL) CL.logout(); show(); }
     });
   }
   if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);

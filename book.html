@@ -5,7 +5,7 @@ details.book[open]>summary.bsum::after{transform:rotate(90deg)}
 details.book .btl{opacity:.75;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46%}
 details.book .bh{display:flex;justify-content:flex-end}
 .cvbox .thumb.cv{max-width:150px}
-</style><script>(function(){var m=new URLSearchParams(location.search).get('mode')||'';document.documentElement.classList.add('m-'+(m||'full'));if(m==='settings'){var l=document.createElement('link');l.rel='stylesheet';l.href='settings.css';document.head.appendChild(l)}})();</script><script src="media-store.js"></script><script src="video-lib.js"></script></head><body>
+</style><script>(function(){var m=new URLSearchParams(location.search).get('mode')||'';document.documentElement.classList.add('m-'+(m||'full'));if(m==='settings'){var l=document.createElement('link');l.rel='stylesheet';l.href='settings.css';document.head.appendChild(l)}})();</script><script src="cloud-config.js"></script><script src="cloud.js"></script><script src="media-store.js"></script><script src="video-lib.js"></script></head><body>
 <title>Book Video Studio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -390,7 +390,7 @@ function loadState() {
 var state = loadState();
 TOTAL = clamp(+state.dur || 90, 10, 300); state.dur = TOTAL;
 var saveT = 0;
-function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }, 400); }
+function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} pubState(); }, 400); }
 function getPath(p) { return p.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, state); }
 function setPath(p, v) { var ks = p.split('.'), o = state; for (var i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = v; }
 function curTheme() { if (state.theme === 'custom') return state.custom; return THEMES.filter(function (t) { return t.id === state.theme; })[0] || THEMES[0]; }
@@ -417,8 +417,56 @@ function videoFromFile(file) {
 
 /* ---------- media சேமிப்பு (செட்டிங் பக்கத்தில் சேர்த்தவை முதல் பக்கத்திலும் தெரிய) ---------- */
 function mkey(kind, id) { return 'bk:' + kind + (id ? ':' + id : ''); }
-function keep(kind, id, file) { if (window.MediaStore) MediaStore.put(mkey(kind, id), { file: file, name: file && file.name }); }
-function drop(kind, id) { if (window.MediaStore) MediaStore.del(mkey(kind, id)); }
+function keep(kind, id, file) { if (window.MediaStore) MediaStore.put(mkey(kind, id), { file: file, name: file && file.name }); pubMedia(kind, id, file); }
+function drop(kind, id) { if (window.MediaStore) MediaStore.del(mkey(kind, id)); pubMedia(kind, id, null); }
+
+/* ---------- பொது வெளியீடு: அட்மின் மாற்றம் → cloud (Supabase); பார்வையாளர்கள் cloud-ஐ மட்டும் படிக்கிறார்கள் ---------- */
+var PUBM = 'np_bk_pub_v1', pubT = 0;
+function cloudAdmin() { return window.CLOUD && CLOUD.enabled && CLOUD.isAdmin(); }
+function isOwnerDevice() { try { return localStorage.getItem('np_admin_device') === '1'; } catch (e) { return false; } }
+function pubMap() { try { return JSON.parse(localStorage.getItem(PUBM) || '{}') || {}; } catch (e) { return {}; } }
+function pubSave(m) { try { localStorage.setItem(PUBM, JSON.stringify(m)); } catch (e) {} }
+function pubMedia(kind, id, file) {
+  if (!cloudAdmin()) return;
+  var k = kind + (id ? ':' + id : ''), m = pubMap(), old = m[k];
+  var p = file ? CLOUD.upload('books/' + Date.now().toString(36) + '-' + (file.name || kind).replace(/[^\w.\-]+/g, '_').slice(-50), file, file.type).then(function (url) { return { url: url, path: 'books/' + url.split('/books/')[1], name: file.name || '', type: file.type || '' }; }) : Promise.resolve(null);
+  return p.then(function (rec) {
+    var mm = pubMap(); if (rec) mm[k] = rec; else delete mm[k]; pubSave(mm);
+    if (old && old.path) CLOUD.removeFiles([decodeURIComponent(old.path)]);
+    pubState();
+  }).catch(function (e) { setMsg && setMsg('⚠ Publish failed: ' + e.message); });
+}
+function pubState() {
+  if (!cloudAdmin()) return; clearTimeout(pubT);
+  pubT = setTimeout(function () { CLOUD.kvSet('books', { state: state, media: pubMap() }).catch(function () {}); }, 2000);
+}
+function fileFromUrl(rec) {
+  return fetch(rec.url).then(function (r) { if (!r.ok) throw new Error('x'); return r.blob(); }).then(function (b) { return new File([b], rec.name || 'file', { type: rec.type || b.type }); });
+}
+function applyMedia(kind, id, f) {
+  if (kind === 'logo') return imgFromFile(f).then(function (m) { media.logo = m; });
+  if (kind === 'cover') return imgFromFile(f).then(function (m) { media.covers[id] = m; });
+  if (kind === 'back') return imgFromFile(f).then(function (m) { media.backs[id] = m; });
+  if (kind === 'speaker') {
+    if (f.type && f.type.indexOf('video') === 0) return videoFromFile(f).then(function (m) { m.kind = 'video'; m.file = f; media.speaker = m; });
+    return imgFromFile(f).then(function (m) { m.kind = 'image'; media.speaker = m; });
+  }
+  if (kind === 'music') media.music = { file: f, name: f.name };
+}
+/* பார்வையாளர் (உரிமையாளர் சாதனம் அல்லாதவர்): cloud-ல் உள்ள புத்தக அலமாரி */
+function loadPublicBooks() {
+  if (!window.CLOUD || !CLOUD.enabled || isOwnerDevice()) return Promise.resolve(false);
+  return CLOUD.kvGet('books').then(function (r) {
+    if (!r || !r.value || !r.value.state) return false;
+    state = merge(clone(DEFAULT), r.value.state); TOTAL = clamp(+state.dur || 90, 10, 300); state.dur = TOTAL;
+    media.logo = null; media.speaker = null; media.music = null; media.covers = {}; media.backs = {};
+    var M = r.value.media || {};
+    return Promise.all(Object.keys(M).map(function (k) {
+      var i = k.indexOf(':'), kind = i < 0 ? k : k.slice(0, i), id = i < 0 ? '' : k.slice(i + 1);
+      return fileFromUrl(M[k]).then(function (f) { return applyMedia(kind, id, f); }).catch(function () {});
+    })).then(function () { try { fillForm(); $('#seek').max = TOTAL; syncPlayer(); } catch (e) {} renderBooks(); renderStatus(); dirty = true; try { if (window.parent !== window) window.parent.postMessage({ bkReady: 1 }, '*'); } catch (e) {} return true; });
+  }).catch(function () { return false; });
+}
 function restoreMedia() {
   if (!window.MediaStore) return;
   MediaStore.keys('bk:').then(function (keys) {
@@ -1326,7 +1374,18 @@ addEventListener('message', function (e) { if (e.origin === location.origin && e
 (function () { var m0 = null; if (parent !== window) try { m0 = localStorage.getItem('tk_ed_mode'); } catch (e) {} setEdMode(m0 || (innerWidth >= 900 ? 'desktop' : 'mobile'));
   addEventListener('resize', function () { if (parent === window) { var w = innerWidth >= 900 ? 'desktop' : 'mobile'; if (document.documentElement.classList.contains('bk-' + w) === false) setEdMode(w); } }); })();
 fillForm(); $('#seek').max = TOTAL; syncPlayer();
-restoreMedia();
+loadPublicBooks().then(function (ok) { if (!ok) restoreMedia(); });
+/* உரிமையாளர் உள்நுழைந்ததும்: ஏற்கனவே சாதனத்தில் உள்ள media + அலமாரியை ஒருமுறை cloud-க்கு அனுப்பு */
+(function () {
+  if (!window.CLOUD || !CLOUD.enabled || !window.MediaStore) return;
+  var iv = setInterval(function () {
+    if (!cloudAdmin()) return; clearInterval(iv);
+    MediaStore.keys('bk:').then(function (keys) {
+      var m = pubMap(), todo = keys.filter(function (k) { var p = k.split(':'); return !m[p[1] + (p[2] ? ':' + p.slice(2).join(':') : '')]; });
+      return todo.reduce(function (pr, k) { return pr.then(function () { return MediaStore.get(k).then(function (rec) { var p = k.split(':'); if (rec && rec.file) return pubMedia(p[1], p.slice(2).join(':'), rec.file); }); }); }, Promise.resolve());
+    }).then(pubState).catch(function () {});
+  }, 3000);
+})();
 loadFonts();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { dirty = true; });
 requestAnimationFrame(tick);

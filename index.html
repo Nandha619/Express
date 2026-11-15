@@ -11,7 +11,16 @@
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<title>NEWS STUDIO</title>
+<title>Express Media — Krishnagiri Express News | E-Paper, Mobile TV, Articles, Shopping, Events, Book Shelf</title>
+<meta name="description" content="Express Media (Krishnagiri Express News): இன்றைய E-Paper, Mobile TV செய்திகள், கட்டுரைகள், Shopping, Events, Book Shelf — ஒரே ஆப்பில்.">
+<meta name="keywords" content="Express Media, Krishnagiri Express News, Tamil news, E-Paper, Mobile TV, கிருஷ்ணகிரி செய்திகள்">
+<link rel="canonical" href="https://nandha619.github.io/Royal-Red-/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Express Media">
+<meta property="og:title" content="Express Media — Krishnagiri Express News">
+<meta property="og:description" content="E-Paper, Mobile TV, Articles, Shopping, Events, Book Shelf.">
+<meta property="og:url" content="https://nandha619.github.io/Royal-Red-/"><meta property="og:image" content="https://nandha619.github.io/Royal-Red-/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsMediaOrganization","name":"Express Media","alternateName":["Krishnagiri Express News","Express Media Krishnagiri"],"url":"https://nandha619.github.io/Royal-Red-/","logo":"https://nandha619.github.io/Royal-Red-/icon-512.png","sameAs":["https://www.youtube.com/channel/UCMrDnI4ZB7ZYt6h096ViHdg"]}</script>
 <script>(function(){try{var V='shelf-5';if(localStorage.getItem('shelf_build')!==V){localStorage.setItem('shelf_build',V);var j=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)j.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));if(window.caches)j.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));Promise.all(j).then(function(){location.reload()})}}catch(e){}})();</script>
 <style>
 :root{--red:#d71920;--dark:#101010;--gold:#e0a823}
@@ -618,6 +627,8 @@ function loadPdfJs(){
 }
 loadPdfJs().catch(function(){});
 </script>
+<script src="cloud-config.js"></script>
+<script src="cloud.js"></script>
 <script src="media-store.js"></script>
 <script src="youtube-config.js"></script>
 <script src="yt.js"></script>
@@ -830,21 +841,34 @@ function getFb(){
   });
   return fb;
 }
-async function openBuf(buf,name,page,save){
+async function openBuf(buf,name,page,save,stamp){
   $('#load').classList.add('on');
   try{
     await loadPdfJs();
     pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0))}).promise;
     curBuf=buf;curName=name;$('#empty').style.display='none';
-    if(save){dbSet('pdf',{name,buf});dbSet('pg',page||0)}
+    if(save){dbSet('pdf',{name,buf,stamp:stamp||''});dbSet('pg',page||0)}
     await getFb().open(pdf,page||0);
     const h=$('#hint');h.classList.remove('on');void h.offsetWidth;h.classList.add('on');
   }catch(err){console.error(err);alert('Could not open the PDF. Check your internet connection (pdf.js) or the file.')}
   $('#load').classList.remove('on');
 }
 /* செட்டிங்ஸில் பக்க அமைப்பு மாற்றினால் உடனே பொருந்தும் */
-(async()=>{const d=await dbGet('pdf');if(d&&d.buf){const p=await dbGet('pg');openBuf(d.buf,d.name,p||0,false)}})();
+(async()=>{
+  const d=await dbGet('pdf');if(d&&d.buf){const p=await dbGet('pg');openBuf(d.buf,d.name,p||0,false)}
+  /* பொது வெளியீடு: உரிமையாளர் பதிவேற்றிய E-Paper PDF எல்லா பார்வையாளர்களுக்கும் (புதியது வந்தால் பழையது மாறும்) */
+  if(!window.CLOUD||!CLOUD.enabled)return;
+  try{
+    const r=await CLOUD.kvGet('epaper');
+    if(!r||!r.value){if(d&&d.stamp){await dbSet('pdf',null);location.reload()}return}
+    const stamp=r.updated_at||r.value.path;
+    if(d&&d.stamp===stamp)return;
+    const res=await fetch(r.value.url,{cache:'no-store'});if(!res.ok)return;
+    const buf=await res.arrayBuffer();
+    await openBuf(buf,r.value.name||'E-Paper.pdf',0,true,stamp);
+  }catch(e){console.warn('cloud epaper',e)}
+})();
 </script><script src="theme.js"></script>
 <script>AppTheme.mount&&AppTheme.get&&(function(){})();</script>
 <script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script>

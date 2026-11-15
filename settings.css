@@ -316,3 +316,21 @@ html[data-app-theme="purplebright"]:not(.bright).m-settings input,html[data-app-
 html[data-app-theme="purplebright"]:not(.bright).m-settings button.alt,html[data-app-theme="purplebright"]:not(.bright) .sc button.alt,html[data-app-theme="purplebright"]:not(.bright).m-settings .btn:not(.primary){background:#fff;color:#4c1d95;border-color:#cdb8ee}
 html[data-app-theme="purplebright"]:not(.bright).m-settings .panel,html[data-app-theme="purplebright"]:not(.bright).m-settings details.sub,html[data-app-theme="purplebright"]:not(.bright).m-settings details.pn,html[data-app-theme="purplebright"]:not(.bright).m-settings .card,html[data-app-theme="purplebright"]:not(.bright) .st-sec,html[data-app-theme="purplebright"]:not(.bright).m-settings .ess{box-shadow:0 2px 10px rgba(91,33,182,.1)}
 html[data-app-theme="purplebright"]:not(.bright) .st-head h1{color:#fff}
+
+/* mono — pure black & white */
+html[data-app-theme="mono"]:not(.bright), html[data-app-theme="mono"]:not(.bright) .st-page{--s-bg:#ffffff;--s-card:#ffffff;--s-card2:#f2f2f2;--s-line:#111111;--s-field:#ffffff;--s-fg:#000000;--s-mut:#555555;--s-acc:#000000;--s-gold:#8c8c8c;color-scheme:light}
+html[data-app-theme="mono"]:not(.bright).m-settings,html[data-app-theme="mono"]:not(.bright).m-settings body,html[data-app-theme="mono"]:not(.bright) .st-page{background:#fff!important;color:#000}
+html[data-app-theme="mono"]:not(.bright) .st-top{background:#000!important;border-bottom:3px solid #fff!important;box-shadow:0 4px 0 #000}
+html[data-app-theme="mono"]:not(.bright) .st-head h1{color:#fff!important}
+html[data-app-theme="mono"]:not(.bright) .st-back{background:#fff!important;color:#000!important;border-color:#fff!important}
+html[data-app-theme="mono"]:not(.bright) #tabs.st-tabs{background:#000!important;border-top:3px solid #fff!important;box-shadow:0 -4px 0 #000!important}
+html[data-app-theme="mono"]:not(.bright) .st-tab{color:#fff!important}
+html[data-app-theme="mono"]:not(.bright) .st-tab[aria-selected=true],html[data-app-theme="mono"]:not(.bright).m-settings .stp,html[data-app-theme="mono"]:not(.bright) .pgr button[aria-selected=true]{background:#fff!important;color:#000!important}
+html[data-app-theme="mono"]:not(.bright).m-settings button.gold,html[data-app-theme="mono"]:not(.bright).m-settings .btn.primary,html[data-app-theme="mono"]:not(.bright) .sc .btn.primary,html[data-app-theme="mono"]:not(.bright) .sc button:not(.alt):not(.warn),html[data-app-theme="mono"]:not(.bright) .st-btn.primary{background:#000!important;color:#fff!important;box-shadow:none!important;border:2px solid #000!important}
+html[data-app-theme="mono"]:not(.bright).m-settings button.alt,html[data-app-theme="mono"]:not(.bright) .sc button.alt,html[data-app-theme="mono"]:not(.bright).m-settings .btn:not(.primary){background:#fff!important;color:#000!important;border:2px solid #000!important}
+html[data-app-theme="mono"]:not(.bright).m-settings button.warn,html[data-app-theme="mono"]:not(.bright) .sc button.warn{background:#fff!important;color:#000!important;border:2px dashed #000!important}
+html[data-app-theme="mono"]:not(.bright).m-settings .bar>div{background:#000}
+html[data-app-theme="mono"]:not(.bright) .sc,html[data-app-theme="mono"]:not(.bright).m-settings .panel,html[data-app-theme="mono"]:not(.bright).m-settings details.sub,html[data-app-theme="mono"]:not(.bright).m-settings details.pn,html[data-app-theme="mono"]:not(.bright).m-settings .card,html[data-app-theme="mono"]:not(.bright) .st-sec{background:#fff!important;border:2px solid #000!important;border-radius:6px!important;box-shadow:4px 4px 0 #000!important}
+html[data-app-theme="mono"]:not(.bright) .sc h2,html[data-app-theme="mono"]:not(.bright).m-settings h2,html[data-app-theme="mono"]:not(.bright).m-settings details[open]>summary{color:#000!important}
+html[data-app-theme="mono"]:not(.bright).m-settings input,html[data-app-theme="mono"]:not(.bright).m-settings select,html[data-app-theme="mono"]:not(.bright).m-settings textarea,html[data-app-theme="mono"]:not(.bright) .sc input,html[data-app-theme="mono"]:not(.bright) .sc select,html[data-app-theme="mono"]:not(.bright) .sc textarea{background:#fff!important;color:#000!important;border:2px solid #000!important}
+html[data-app-theme="mono"]:not(.bright).m-settings details>summary small,html[data-app-theme="mono"]:not(.bright).m-settings .note{color:#555}

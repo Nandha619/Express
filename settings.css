@@ -294,21 +294,21 @@ html[data-app-theme="midnight"]:not(.bright).m-settings .bar>div{background:line
 html[data-app-theme="midnight"]:not(.bright).m-settings,html[data-app-theme="midnight"]:not(.bright).m-settings body,html[data-app-theme="midnight"]:not(.bright) .st-page{background:#0b1220}
 
 /* purplenight */
-html[data-app-theme="purplenight"]:not(.bright), html[data-app-theme="purplenight"]:not(.bright) .st-page{--s-bg:#130a24;--s-card:#20133a;--s-card2:#170d2c;--s-line:#3a2766;--s-field:#110820;--s-fg:#f2ecff;--s-mut:#b7a6db;--s-acc:#67e8f9;--s-gold:#22d3ee}
-html[data-app-theme="purplenight"]:not(.bright) .st-top{background:linear-gradient(135deg,#2a0f55 0%,#4c1d95 60%,#6d28d9 100%);border-bottom-color:#22d3ee}
-html[data-app-theme="purplenight"]:not(.bright) #tabs.st-tabs{background:linear-gradient(0deg,#2a0f55 0%,#4c1d95 70%,#6d28d9 100%);border-top-color:#22d3ee}
-html[data-app-theme="purplenight"]:not(.bright) .st-tab[aria-selected=true],html[data-app-theme="purplenight"]:not(.bright).m-settings .stp,html[data-app-theme="purplenight"]:not(.bright) .pgr button[aria-selected=true]{background:linear-gradient(180deg,#67e8f9,#22d3ee);color:#06121a}
-html[data-app-theme="purplenight"]:not(.bright).m-settings button.gold,html[data-app-theme="purplenight"]:not(.bright).m-settings .btn.primary,html[data-app-theme="purplenight"]:not(.bright) .sc .btn.primary,html[data-app-theme="purplenight"]:not(.bright) .sc button:not(.alt):not(.warn),html[data-app-theme="purplenight"]:not(.bright) .st-btn.primary{background:linear-gradient(180deg,#67e8f9,#0891b2);color:#06121a;box-shadow:0 2px 8px rgba(124,58,237,.35)}
-html[data-app-theme="purplenight"]:not(.bright).m-settings .bar>div{background:linear-gradient(90deg,#6d28d9,#67e8f9)}
+html[data-app-theme="purplenight"]:not(.bright), html[data-app-theme="purplenight"]:not(.bright) .st-page{--s-bg:#130a24;--s-card:#20133a;--s-card2:#170d2c;--s-line:#3a2766;--s-field:#110820;--s-fg:#f2ecff;--s-mut:#b7a6db;--s-acc:#fff176;--s-gold:#ffe600}
+html[data-app-theme="purplenight"]:not(.bright) .st-top{background:linear-gradient(135deg,#2a0f55 0%,#4c1d95 60%,#6d28d9 100%);border-bottom-color:#ffe600}
+html[data-app-theme="purplenight"]:not(.bright) #tabs.st-tabs{background:linear-gradient(0deg,#2a0f55 0%,#4c1d95 70%,#6d28d9 100%);border-top-color:#ffe600}
+html[data-app-theme="purplenight"]:not(.bright) .st-tab[aria-selected=true],html[data-app-theme="purplenight"]:not(.bright).m-settings .stp,html[data-app-theme="purplenight"]:not(.bright) .pgr button[aria-selected=true]{background:linear-gradient(180deg,#fff176,#ffe600);color:#1a1400}
+html[data-app-theme="purplenight"]:not(.bright).m-settings button.gold,html[data-app-theme="purplenight"]:not(.bright).m-settings .btn.primary,html[data-app-theme="purplenight"]:not(.bright) .sc .btn.primary,html[data-app-theme="purplenight"]:not(.bright) .sc button:not(.alt):not(.warn),html[data-app-theme="purplenight"]:not(.bright) .st-btn.primary{background:linear-gradient(180deg,#fff176,#c9a800);color:#1a1400;box-shadow:0 2px 8px rgba(124,58,237,.35)}
+html[data-app-theme="purplenight"]:not(.bright).m-settings .bar>div{background:linear-gradient(90deg,#6d28d9,#fff176)}
 html[data-app-theme="purplenight"]:not(.bright).m-settings,html[data-app-theme="purplenight"]:not(.bright).m-settings body,html[data-app-theme="purplenight"]:not(.bright) .st-page{background:#130a24}
 
 /* purplebright */
-html[data-app-theme="purplebright"]:not(.bright), html[data-app-theme="purplebright"]:not(.bright) .st-page{--s-bg:#f6f0ff;--s-card:#ffffff;--s-card2:#efe5ff;--s-line:#dccbf5;--s-field:#ffffff;--s-fg:#24103f;--s-mut:#6d5a92;--s-acc:#6d28d9;--s-gold:#f472b6}
-html[data-app-theme="purplebright"]:not(.bright) .st-top{background:linear-gradient(135deg,#4c1d95 0%,#6d28d9 60%,#7c3aed 100%);border-bottom-color:#f472b6}
-html[data-app-theme="purplebright"]:not(.bright) #tabs.st-tabs{background:linear-gradient(0deg,#4c1d95 0%,#6d28d9 70%,#7c3aed 100%);border-top-color:#f472b6}
-html[data-app-theme="purplebright"]:not(.bright) .st-tab[aria-selected=true],html[data-app-theme="purplebright"]:not(.bright).m-settings .stp,html[data-app-theme="purplebright"]:not(.bright) .pgr button[aria-selected=true]{background:linear-gradient(180deg,#f9a8d4,#f472b6);color:#24103f}
+html[data-app-theme="purplebright"]:not(.bright), html[data-app-theme="purplebright"]:not(.bright) .st-page{--s-bg:#f6f0ff;--s-card:#ffffff;--s-card2:#efe5ff;--s-line:#dccbf5;--s-field:#ffffff;--s-fg:#24103f;--s-mut:#6d5a92;--s-acc:#6d28d9;--s-gold:#ffc400}
+html[data-app-theme="purplebright"]:not(.bright) .st-top{background:linear-gradient(135deg,#4c1d95 0%,#6d28d9 60%,#7c3aed 100%);border-bottom-color:#ffc400}
+html[data-app-theme="purplebright"]:not(.bright) #tabs.st-tabs{background:linear-gradient(0deg,#4c1d95 0%,#6d28d9 70%,#7c3aed 100%);border-top-color:#ffc400}
+html[data-app-theme="purplebright"]:not(.bright) .st-tab[aria-selected=true],html[data-app-theme="purplebright"]:not(.bright).m-settings .stp,html[data-app-theme="purplebright"]:not(.bright) .pgr button[aria-selected=true]{background:linear-gradient(180deg,#ffd84d,#ffc400);color:#24103f}
 html[data-app-theme="purplebright"]:not(.bright).m-settings button.gold,html[data-app-theme="purplebright"]:not(.bright).m-settings .btn.primary,html[data-app-theme="purplebright"]:not(.bright) .sc .btn.primary,html[data-app-theme="purplebright"]:not(.bright) .sc button:not(.alt):not(.warn),html[data-app-theme="purplebright"]:not(.bright) .st-btn.primary{background:linear-gradient(180deg,#8b5cf6,#6d28d9);color:#fff;box-shadow:0 2px 8px rgba(124,58,237,.35)}
-html[data-app-theme="purplebright"]:not(.bright).m-settings .bar>div{background:linear-gradient(90deg,#7c3aed,#f472b6)}
+html[data-app-theme="purplebright"]:not(.bright).m-settings .bar>div{background:linear-gradient(90deg,#7c3aed,#ffc400)}
 html[data-app-theme="purplebright"]:not(.bright).m-settings,html[data-app-theme="purplebright"]:not(.bright).m-settings body,html[data-app-theme="purplebright"]:not(.bright) .st-page{background:#f6f0ff}
 html[data-app-theme="purplebright"]:not(.bright).m-settings{color-scheme:light}
 html[data-app-theme="purplebright"]:not(.bright).m-settings h2,html[data-app-theme="purplebright"]:not(.bright) .sc h2,html[data-app-theme="purplebright"]:not(.bright).m-settings details[open]>summary{color:#4c1d95}

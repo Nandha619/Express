@@ -7,8 +7,8 @@
     sun:     { red: '#D71920', yel: '#FFC800', gold: '#D71920', page: '#F3F3F3', panel: '#FFFFFF', panel2: '#F1F1F1', ink: '#101010', tkb: '#070707' },
     ink:     { red: '#2B2A8C', yel: '#8E9CFF', gold: '#1B2160', page: '#EEF0FB', panel: '#FFFFFF', panel2: '#E3E6F6', ink: '#17153A', tkb: '#0A0D2E' },
     midnight:{ red: '#D9822B', yel: '#F0B36A', gold: '#1E3A8A', page: '#0B1220', panel: '#16213A', panel2: '#111A2E', ink: '#EAF0FF', tkb: '#050913' },
-    purplenight:{ red: '#A855F7', yel: '#22D3EE', gold: '#5B21B6', page: '#130A24', panel: '#20133A', panel2: '#170D2C', ink: '#F2ECFF', tkb: '#0A0516' },
-    purplebright:{ red: '#7C3AED', yel: '#F472B6', gold: '#4C1D95', page: '#F6F0FF', panel: '#FFFFFF', panel2: '#EEE3FF', ink: '#24103F', tkb: '#1A0B33' },
+    purplenight:{ red: '#A855F7', yel: '#FFE600', gold: '#5B21B6', page: '#130A24', panel: '#20133A', panel2: '#170D2C', ink: '#F2ECFF', tkb: '#0A0516' },
+    purplebright:{ red: '#7C3AED', yel: '#FFC400', gold: '#4C1D95', page: '#F6F0FF', panel: '#FFFFFF', panel2: '#EEE3FF', ink: '#24103F', tkb: '#1A0B33' },
     mono:    { red: '#111111', yel: '#8C8C8C', gold: '#000000', page: '#FFFFFF', panel: '#FFFFFF', panel2: '#F1F1F1', ink: '#000000', tkb: '#000000' },
     emerald: { red: '#0F6B57', yel: '#7DDB9A', gold: '#05342C', page: '#EAF5F0', panel: '#FFFFFF', panel2: '#DCEEE6', ink: '#07281F', tkb: '#042019' }
   };
@@ -20,8 +20,8 @@
     { id: 'emerald', name: 'Emerald', mode: 'light', bg: '#F1F8F5', panel: '#FFFFFF', fg: '#07281F', muted: '#4F6F65', line: '#CFE5DC', field: '#F8FDFB', accent: '#0F6B57', on: '#FFFFFF', gold: '#D9A520', goldText: '#0F6B57', deep: '#05342C', dark: '#07281F', acc1: '#14876E', acc2: '#0A4A3C', cv: CV.emerald },
     { id: 'mono', name: 'Black & White', mode: 'light', bg: '#FFFFFF', panel: '#FFFFFF', fg: '#000000', muted: '#555555', line: '#111111', field: '#F5F5F5', accent: '#000000', on: '#FFFFFF', gold: '#8C8C8C', goldText: '#000000', deep: '#000000', dark: '#000000', acc1: '#2B2B2B', acc2: '#000000', cv: CV.mono },
     { id: 'midnight', name: 'Midnight Blue', mode: 'dark', bg: '#0B1220', panel: '#16213A', fg: '#EAF0FF', muted: '#9FB0D3', line: '#26365A', field: '#111A2E', accent: '#D9822B', on: '#101010', gold: '#F0B36A', goldText: '#F0B36A', deep: '#1E3A8A', dark: '#050913', acc1: '#E89A4A', acc2: '#B8671C', cv: CV.midnight },
-    { id: 'purplenight', name: 'Purple Night', mode: 'dark', bg: '#130A24', panel: '#20133A', fg: '#F2ECFF', muted: '#B7A6DB', line: '#3A2766', field: '#170D2C', accent: '#22D3EE', on: '#06121A', gold: '#22D3EE', goldText: '#67E8F9', deep: '#5B21B6', dark: '#0A0516', acc1: '#67E8F9', acc2: '#0891B2', cv: CV.purplenight },
-    { id: 'purplebright', name: 'Purple Bright', mode: 'light', bg: '#F6F0FF', panel: '#FFFFFF', fg: '#24103F', muted: '#6D5A92', line: '#DCCBF5', field: '#FBF8FF', accent: '#7C3AED', on: '#FFFFFF', gold: '#F472B6', goldText: '#BE185D', deep: '#4C1D95', dark: '#24103F', acc1: '#9461F5', acc2: '#5B21B6', cv: CV.purplebright },
+    { id: 'purplenight', name: 'Purple Night', mode: 'dark', bg: '#130A24', panel: '#20133A', fg: '#F2ECFF', muted: '#B7A6DB', line: '#3A2766', field: '#170D2C', accent: '#FFE600', on: '#1A1400', gold: '#FFE600', goldText: '#FFF176', deep: '#5B21B6', dark: '#0A0516', acc1: '#FFF176', acc2: '#C9A800', cv: CV.purplenight },
+    { id: 'purplebright', name: 'Purple Bright', mode: 'light', bg: '#F6F0FF', panel: '#FFFFFF', fg: '#24103F', muted: '#6D5A92', line: '#DCCBF5', field: '#FBF8FF', accent: '#7C3AED', on: '#FFFFFF', gold: '#FFC400', goldText: '#7A5C00', deep: '#4C1D95', dark: '#24103F', acc1: '#9461F5', acc2: '#5B21B6', cv: CV.purplebright },
   ];
   function byId(id) { for (var i = 0; i < T.length; i++) if (T[i].id === id) return T[i]; return null; }
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }

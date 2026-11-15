@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /settings.html
-Sitemap: https://royalred.vercel.app/sitemap.xml
+Sitemap: https://expressmedia.vercel.app/sitemap.xml

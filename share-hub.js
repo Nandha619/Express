@@ -78,7 +78,7 @@
     function valid() { if (isMedia()) return true; if (!ti.value.trim() || !tx.value.trim()) { toast('Title and text are both required'); return false; } return true; }
     function publishSite() {
       var S = window.ArticleStore.forKind(ks.value), k = ks.value, t = tx.value.trim();
-      return S.submit({ kind: k, name: k === 'article' ? 'NEWS STUDIO' : '-', role: k === 'article' ? 'நிர்வாகம்' : '', title: ti.value.trim(), summary: t.slice(0, 280), body: t, photo: dataUrl, cutout: false, extra: '' })
+      return S.submit({ kind: k, name: k === 'article' ? 'Express Media' : '-', role: k === 'article' ? 'நிர்வாகம்' : '', title: ti.value.trim(), summary: t.slice(0, 280), body: t, photo: dataUrl, cutout: false, extra: '' })
         .then(function (id) { return S.setStatus(id, 'approved'); });
     }
     var b = h('div', 'st-row');

@@ -25,7 +25,7 @@
     '<div id="ownerGate" role="dialog" aria-modal="true" aria-labelledby="ownerTitle">' +
     '<section id="ownerCard">' +
     '<div id="ownerLogo">தீ</div>' +
-    '<h1 id="ownerTitle">NEWS STUDIO</h1>' +
+    '<h1 id="ownerTitle">Express Media</h1>' +
     '<p class="sub" id="ownerSubtitle">Owner sign-in</p>' +
     '<form id="ownerForm" autocomplete="on">' +
     '<label>Username<input id="ownerUser" name="username" autocomplete="username" required maxlength="50" placeholder="Your username"></label>' +

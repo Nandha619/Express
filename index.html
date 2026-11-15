@@ -6,7 +6,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="NEWS STUDIO">
+<meta name="apple-mobile-web-app-title" content="Express Media">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -604,7 +604,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
   <div id="subBar" role="menu" aria-label="Book Shelf sections"></div>
 </nav>
 <div id="main"><div id="stage">
-  <div id="empty"><div class="sheet"></div><h2>NEWS STUDIO</h2><p>Add a PDF in Settings → E-Paper and read it like a real newspaper by swiping the pages.</p><button class="big" id="pick">⚙ Add PDF in Settings</button></div>
+  <div id="empty"><div class="sheet"></div><h2>Express Media</h2><p>Add a PDF in Settings → E-Paper and read it like a real newspaper by swiping the pages.</p><button class="big" id="pick">⚙ Add PDF in Settings</button></div>
   <div id="hint"><span><i>◀</i> Drag or tap the page edge to turn <i style="animation-direction:reverse">▶</i> &nbsp;|&nbsp; Double-tap to zoom</span></div>
   <div id="load">Loading…</div>
 </div>
@@ -712,14 +712,14 @@ addEventListener('message',e=>{
 /* Share: one button — the phone's share sheet (title + link); the platform is chosen there */
 function ytLink(){return ytVid?'https://www.youtube.com/shorts/'+ytVid.id:'https://www.youtube.com/channel/'+YT.get().channelId}
 function ytShare(){
-  const url=ytLink(),title=(ytVid&&ytVid.title)||YT.get().channel||'NEWS STUDIO';
+  const url=ytLink(),title=(ytVid&&ytVid.title)||YT.get().channel||'Express Media';
   if(navigator.share){navigator.share({title:title,text:title,url:url}).catch(()=>{});return}
   $('#ytShMenu').hidden=false;
 }
 $('#ytShare').onclick=ytShare;
 $('#ytShMenu').onclick=ev=>{
   const b=ev.target.closest('button');if(!b)return;
-  const url=ytLink(),title=(ytVid&&ytVid.title)||YT.get().channel||'NEWS STUDIO',k=b.dataset.k;
+  const url=ytLink(),title=(ytVid&&ytVid.title)||YT.get().channel||'Express Media',k=b.dataset.k;
   if(k==='cp'){try{navigator.clipboard.writeText(title+'\n'+url)}catch(x){}toast('Link and caption copied — paste it in any app')}
   $('#ytShMenu').hidden=true;
 };

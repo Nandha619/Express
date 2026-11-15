@@ -1,6 +1,6 @@
 {
-  "name": "NEWS STUDIO",
-  "short_name": "NEWS STUDIO",
+  "name": "Express Media",
+  "short_name": "Express Media",
   "lang": "ta",
   "start_url": "index.html",
   "scope": "./",
@@ -35,7 +35,7 @@
     }
   ],
   "id": "./",
-  "description": "NEWS STUDIO — E-Paper, Mobile TV, Book Shelf",
+  "description": "Express Media — E-Paper, Mobile TV, Book Shelf",
   "categories": [
     "news",
     "productivity"

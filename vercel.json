@@ -26,5 +26,6 @@
   ],
   "outputDirectory": "public",
   "installCommand": "true",
-  "framework": null
+  "framework": null,
+  "buildCommand": "mkdir -p public && cp *.html *.js *.css *.json *.png *.svg *.xml *.txt public/"
 }

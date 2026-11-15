@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /settings.html
-Sitemap: https://nandha619.github.io/Royal-Red-/sitemap.xml
+Sitemap: https://royalred-express-c7cb.vercel.app/sitemap.xml

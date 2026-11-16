@@ -36,7 +36,15 @@
     S.tpl = Math.max(0, Math.min(2, S.tpl | 0)); S.fmt = Math.max(0, Math.min(2, S.fmt | 0));
     S.logoData = o.logoData || ''; S.qrData = o.qrData || '';
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save — storage is full'); } }
+  var MODE = '', brandT = 0;
+  var BRAND = ['logo1', 'logo2', 'logoCol1', 'useAccLogo', 'tagline', 'contactLbl', 'phone', 'acc', 'showQr', 'qrUrl', 'logoData', 'qrData', 'lg'];
+  function publishBrand() {
+    clearTimeout(brandT); brandT = setTimeout(function () {
+      if (MODE || !window.CLOUD || !CLOUD.enabled || !CLOUD.isAdmin()) return;
+      var o = {}; BRAND.forEach(function (k) { o[k] = S[k]; }); try { CLOUD.kvSet('cardbrand', o).catch(function () {}); } catch (e) {}
+    }, 2500);
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save — storage is full'); } publishBrand(); }
   function toast(m) { var t = document.getElementById('toast'); if (!t) return; t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2600); }
   function h(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   var LG = function () { return S.lg[S.tpl]; };
@@ -348,6 +356,18 @@
       else { download('image/jpeg', 'jpg', true); copyText(cap); toast('This browser cannot share pictures directly — saved the image and copied the caption'); }
     });
   }
+  function submitPub(b, msg) {
+    if (!S.headline.trim()) { msg.textContent = 'Type the headline first.'; return; }
+    if (!S.script.trim()) { msg.textContent = 'Write the news script first.'; return; }
+    b.disabled = true; msg.textContent = 'Sending…'; draw();
+    var out = document.createElement('canvas'), k = 720 / W; out.width = 720; out.height = Math.round(cv.height * k); out.getContext('2d').drawImage(cv, 0, 0, out.width, out.height);
+    var q = .82, d = out.toDataURL('image/jpeg', q); while (d.length * .75 > 300000 && q > .4) { q -= .08; d = out.toDataURL('image/jpeg', q); }
+    var ph = ''; if (photo) { var pc = document.createElement('canvas'), pk = Math.min(1, 900 / Math.max(photo.width, photo.height)); pc.width = Math.round(photo.width * pk); pc.height = Math.round(photo.height * pk); pc.getContext('2d').drawImage(photo, 0, 0, pc.width, pc.height); var pq = .8; ph = pc.toDataURL('image/jpeg', pq); while (ph.length * .75 > 200000 && pq > .4) { pq -= .1; ph = pc.toDataURL('image/jpeg', pq); } }
+    var body = JSON.stringify({ headline: S.headline, script: S.script, reporter: S.reporter, tpl: S.tpl, fmt: S.fmt });
+    window.ArticleStore.forKind('card').submit({ kind: 'card', title: S.headline.replace(/\s*\n\s*/g, ' ').trim(), name: S.reporter || '-', role: '-', summary: S.script.slice(0, 380), body: body, photo: d, photos: ph })
+      .then(function () { msg.textContent = '✔ Sent! It will show after approval.'; b.textContent = '✔ Submitted'; try { localStorage.removeItem('tk_card_pub'); } catch (e) {} setTimeout(function () { if (PUBOPT.done) PUBOPT.done(); }, 1600); })
+      .catch(function (e) { msg.textContent = '⚠ ' + (e && e.message || 'Could not send'); b.disabled = false; });
+  }
   /* ---------- build ---------- */
   function build(host) {
     host.innerHTML = ''; UI = {};
@@ -440,7 +460,10 @@
     ct.append(lab('Tagline (Classic)', txt('tagline')), lab('Contact line', txt('contactLbl')), lab('Phone / WhatsApp number', txt('phone')), lab('Card colour', th));
     bi.append(lg, qc, ct); br.appendChild(bi);
 
-    ed.append(ds, nw, lp, sh, br);
+    if (MODE) {
+      var sub = card('Send to the owner'), sbt = btn('📨 Submit for approval', 'st-btn primary', function () { submitPub(sbt, smsg); }), smsg = h('p', 'note', 'Preview above. The owner checks it before it appears in News Card.');
+      sub.append(sbt, smsg); ed.append(ds, nw, sub);
+    } else ed.append(ds, nw, lp, sh, br);
     host.appendChild(wrapEl);
     bindGestures();
   }
@@ -489,11 +512,27 @@
     }, { passive: false });
   }
 
-  function mount(host) {
+  /* opts.pub: visitor editor (own storage, brand from the owner, only Submit). Without opts: owner editor. */
+  function mount(host, opts) {
+    MODE = opts && opts.pub ? 'pub' : ''; KEY = MODE ? 'tk_card_pub' : 'tk_card'; PUBOPT = opts || {};
     css(); load(); root = host;
+    if (MODE && window.CLOUD && CLOUD.enabled) CLOUD.kvGet('cardbrand').then(function (r) {
+      if (!r || !r.value) return; BRAND.forEach(function (k) { if (r.value[k] != null) S[k] = r.value[k]; });
+      fromData(S.logoData, function (im) { logoImg = im; draw(); }); fromData(S.qrData, function (im) { qrImg = im; draw(); }); draw();
+    }).catch(function () {});
     fromData(S.logoData, function (im) { logoImg = im; draw(); });
     fromData(S.qrData, function (im) { qrImg = im; draw(); });
     build(host); fonts(); draw();
+    if (!MODE) importSub();
+  }
+  var PUBOPT = {};
+  /* owner: open a visitor's submission in this editor to correct, then Download / Share */
+  function importSub() {
+    var raw = null; try { raw = localStorage.getItem('nc_import'); } catch (e) {} if (!raw) return;
+    try { localStorage.removeItem('nc_import'); } catch (e) {}
+    var o; try { o = JSON.parse(raw); } catch (e) { return; }
+    S.headline = o.headline || ''; S.script = o.script || ''; S.reporter = o.reporter || ''; S.tpl = o.tpl | 0; S.fmt = o.fmt | 0; S.z = 1; S.px = 0; S.py = 0; S.date = todayTa(); save();
+    fromData(o.photo, function (im) { photo = im; build(root); draw(); toast('✔ Visitor card loaded — correct it, then Download / Share'); });
   }
   window.NewsCard = { mount: mount, draw: draw };
 })();

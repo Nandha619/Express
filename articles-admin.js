@@ -107,8 +107,8 @@
    ஒவ்வொரு பதிவும் அதன் சொந்த store மூலமே ஏற்கப்படும் / நிராகரிக்கப்படும் / நீக்கப்படும் (தரவு அமைப்பு மாறவில்லை). */
 (function () {
   'use strict';
-  var KINDS = ['article', 'shopping', 'events', 'book'];
-  var KIND = { article: ['📝', 'Articles', 'Article'], shopping: ['🛒', 'Shopping', 'Ad'], events: ['🎪', 'Events', 'Event'], book: ['📚', 'Books', 'Book'] };
+  var KINDS = ['article', 'shopping', 'events', 'book', 'card'];
+  var KIND = { article: ['📝', 'Articles', 'Article'], shopping: ['🛒', 'Shopping', 'Ad'], events: ['🎪', 'Events', 'Event'], book: ['📚', 'Books', 'Book'], card: ['🗞️', 'News Cards', 'News Card'] };
   var STAT = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' };
   var st = { box: null, typ: 'all', stat: 'pending', all: [], listed: false, onCount: null };
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -234,6 +234,16 @@
     bd.textContent = a.body; det.append(sm, bd); c.appendChild(det);
     var row = h('div', 'st-row');
     function btn(txt, cls, fn) { var b = h('button', cls, txt); b.type = 'button'; b.onclick = function () { b.disabled = true; fn().then(load).catch(function (e) { toast('⚠ ' + e.message); b.disabled = false; if (/sign-in|Session/i.test(e.message)) render(); }); }; row.appendChild(b); }
+    if (k === 'book') {
+      var ob = h('button', '', '🎬 Open in video editor (render & download MP4)'); ob.type = 'button';
+      ob.onclick = function () { try { localStorage.setItem('bk_import', JSON.stringify({ title: a.title, author: a.name, publisher: a.role, genre: a.extra, body: a.body, photo: a.photo, photos: a.photos })); } catch (e) { toast('⚠ Storage full'); return; } location.href = 'settings.html#shelf'; };
+      row.appendChild(ob);
+    }
+    if (k === 'card') {
+      var oc = h('button', '', '🗞️ Open in News Card editor (Download / Share)'); oc.type = 'button';
+      oc.onclick = function () { var j = {}; try { j = JSON.parse(a.body || '{}'); } catch (e) {} j.photo = a.photos || a.photo || ''; if (!j.headline) j.headline = a.title; try { localStorage.setItem('nc_import', JSON.stringify(j)); } catch (e) { toast('⚠ Storage full'); return; } location.href = 'settings.html#card'; };
+      row.appendChild(oc);
+    }
     if (a.status !== 'approved') btn('✔ Approve (show on front page)', '', function () { return (dt0 ? Sx.setUntil(a, dt0.value) : Promise.resolve()).then(function () { return Sx.setStatus(a.id, 'approved'); }).then(function () { toast('✔ Approved'); }); });
     if (a.status === 'approved') btn('⏸ Take off front page', 'alt', function () { return Sx.setStatus(a.id, 'pending').then(function () { toast('Moved back to pending'); }); });
     if (a.status === 'pending') btn('✖ Reject', 'alt', function () { return Sx.setStatus(a.id, 'rejected').then(function () { toast('Rejected'); }); });

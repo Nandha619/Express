@@ -21,7 +21,7 @@ create policy kv_write on public.kv for all using (public.is_owner()) with check
 -- 2) submissions: கட்டுரை / Shopping / Events (பொதுமக்கள் சேர்க்கலாம் → pending; அட்மின் ஏற்றால் மட்டும் தெரியும்)
 create table if not exists public.submissions (
   id text primary key,
-  kind text not null check (kind in ('article','shopping','events','book')),
+  kind text not null check (kind in ('article','shopping','events','book','card')),
   status text not null default 'pending' check (status in ('pending','approved','rejected')),
   data jsonb not null,
   created_at bigint not null

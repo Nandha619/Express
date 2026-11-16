@@ -1,0 +1,44 @@
+/* Express Media 24x7 — Events: public gallery of approved posters + floating "＋ Add Event" (design → preview → Submit). */
+(function () {
+  'use strict';
+  var root, host, S, all = [];
+  function h(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function css() {
+    if (document.getElementById('evCss')) return; var s = document.createElement('style'); s.id = 'evCss';
+    s.textContent = '#sec.ev{padding:0;background:var(--bg,#fffdf0);color:var(--fg,#101010)}.ev-w{padding:14px 14px 120px}.ev-w h1{margin:0 0 4px;font:800 21px/1.2 inherit;color:var(--accent,#d71920);border:0;padding:0;text-align:left;text-shadow:none}.ev-n{margin:0 0 12px;color:var(--muted,#666);font-size:13px}' +
+      '.ev-g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.ev-c{border:0;padding:0;border-radius:12px;overflow:hidden;background:var(--panel,#fff);box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;text-align:left;color:inherit}.ev-c img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover}.ev-c b{display:block;padding:8px 10px;font-size:13px;line-height:1.3}' +
+      '.ev-e{text-align:center;padding:40px 16px;color:var(--muted,#666);line-height:1.7}.ev-fab{position:sticky;bottom:14px;margin:0 14px 0 auto;width:max-content;z-index:30;display:flex;gap:8px;align-items:center;height:50px;padding:0 22px;border-radius:99px;border:0;background:var(--accent,#d71920);color:var(--on,#fff);font:800 15px inherit;font-family:inherit;box-shadow:0 8px 22px rgba(0,0,0,.35);cursor:pointer}' +
+      '.ev-ov{position:absolute;inset:0;z-index:30;overflow:auto;background:var(--bg,#fffdf0);color:var(--fg,#101010)}.ev-bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--panel,#fff);border-bottom:2px solid var(--accent,#d71920)}.ev-bar button{height:38px;min-width:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--field,#fff);color:var(--fg,#101010);font:800 15px inherit;cursor:pointer}.ev-bar .sp{flex:1}.ev-ov .bn-pv{top:54px}.ev-ov img.big{display:block;width:min(100%,520px);margin:12px auto;border-radius:12px}.ev-ov .ev-t{text-align:center;font-weight:800;padding:0 14px 20px}';
+    document.head.appendChild(s);
+  }
+  function closeOv() { if (host) [].forEach.call(host.querySelectorAll('.ev-ov'), function (e) { e.remove(); }); if (window.Banner && window.Banner.unmount) Banner.unmount(); }
+  function ov() { closeOv(); var o = h('div', 'ev-ov mk-ov'); host.appendChild(o); return o; }
+  function view(a) {
+    var o = ov(), bar = h('div', 'ev-bar'), bk = h('button', '', '←'); bk.type = 'button'; bk.onclick = closeOv; bar.appendChild(bk); bar.appendChild(h('b', 'sp', a.title));
+    var dl = h('button', '', '⬇'), sh = h('button', '', '⤴'); dl.type = sh.type = 'button';
+    var info = function () { return { title: a.title, text: (a.name && a.name !== '-' ? a.name : '') , view: 'events' }; };
+    dl.onclick = function () { ShareKit.dataBlob(a.photo).then(function (b) { ShareKit.saved(b, 'event-' + Date.now() + '.jpg', info()); }); };
+    sh.onclick = function () { ShareKit.dataBlob(a.photo).then(function (b) { var i = info(); i.blob = b; i.filename = 'event.jpg'; ShareKit.share(i); }); };
+    bar.append(dl, sh); o.appendChild(bar);
+    var im = h('img', 'big'); im.src = a.photo; im.alt = a.title; o.appendChild(im); o.appendChild(h('div', 'ev-t', a.title));
+  }
+  function add() {
+    var o = ov(), bar = h('div', 'ev-bar'), x = h('button', '', '✕'); x.type = 'button'; x.onclick = closeOv; bar.appendChild(x); bar.appendChild(h('b', 'sp', '🎪 Add your event')); o.appendChild(bar);
+    var m = h('div', 'bn'); o.appendChild(m);
+    Banner.mount(m, host, { submit: true, done: function () { closeOv(); load(); } });
+  }
+  function draw() {
+    var b = root.querySelector('.ev-b'); if (!b) return; b.innerHTML = '';
+    if (!all.length) { b.appendChild(h('div', 'ev-e', 'No events yet. Tap “＋ Add Event”, design your poster and submit — it shows here after the owner approves it.')); return; }
+    var g = h('div', 'ev-g'); all.forEach(function (a) { var c = h('button', 'ev-c'); c.type = 'button'; var im = h('img'); im.src = a.photo; im.alt = a.title; im.loading = 'lazy'; c.appendChild(im); c.appendChild(h('b', '', a.title)); c.onclick = function () { view(a); }; g.appendChild(c); }); b.appendChild(g);
+  }
+  function load() { S.listApproved('events').then(function (l) { all = l.filter(function (a) { return a.photo; }); draw(); }).catch(function () { all = []; draw(); }); }
+  window.EventsBoard = {
+    mount: function (sc, hostEl) {
+      css(); root = sc; host = hostEl || sc.parentNode; S = window.ArticleStore.forKind('events'); sc.classList.remove('art', 'mk'); sc.classList.add('ev'); closeOv();
+      sc.innerHTML = ''; var w = h('div', 'ev-w'); w.appendChild(h('h1', '', '🎪 Events')); w.appendChild(h('p', 'ev-n', 'Posters shared by our community.')); w.appendChild(h('div', 'ev-b')); sc.appendChild(w);
+      var fab = h('button', 'ev-fab', '＋ Add Event'); fab.type = 'button'; fab.onclick = add; sc.appendChild(fab); load();
+    },
+    unmount: function (sc) { closeOv(); if (sc) sc.classList.remove('ev'); }
+  };
+})();

@@ -655,6 +655,9 @@ loadPdfJs().catch(function(){});
 <script src="posts.js"></script>
 <script src="market.js"></script>
 <script src="banner.js"></script>
+<script src="events.js"></script>
+<script src="newscard.js"></script>
+<script src="newscard-public.js"></script>
 <script src="flipbook.js"></script>
 <script>
 const ADMIN=(()=>{try{return localStorage.getItem('np_admin_device')==='1'}catch(e){return false}})();
@@ -849,10 +852,11 @@ function openSub(){$('#subBar').classList.add('on');$('#shelfBtn').setAttribute(
 /* Books தவிர்த்த பிரிவுகள் — பார்வை மட்டும் (திருத்துதல் செட்டிங்ஸில்) */
 function renderSec(id){
   const sc=$('#sec');
-  if(id!=='shopping'&&window.Market)Market.unmount(sc);if(id!=='events'&&window.Banner)Banner.unmount(sc);
+  if(id!=='shopping'&&window.Market)Market.unmount(sc);if(id!=='events'&&window.EventsBoard)EventsBoard.unmount(sc);if(id!=='newscard'&&window.NewsCardPublic)NewsCardPublic.unmount(sc);
   if(id==='article'&&window.ArticleShelf){if(window.PostBoard)PostBoard.unmount(sc);ArticleShelf.mount(sc,$('#main'));return}
   if(window.ArticleShelf)ArticleShelf.unmount(sc);
   if((id==='shopping'||id==='events')&&window.PostBoard){PostBoard.mount(sc,$('#main'),id);return}
+  if(id==='newscard'&&window.NewsCardPublic){if(window.ArticleShelf)ArticleShelf.unmount(sc);if(window.PostBoard)PostBoard.unmount(sc);NewsCardPublic.mount(sc,$('#main'));return}
   if(id==='newscard'){if(window.ArticleShelf)ArticleShelf.unmount(sc);if(window.PostBoard)PostBoard.unmount(sc);sc.innerHTML='<div class="upc"><div class="upc-i">🗞️</div><h2>News Card</h2><span class="upc-b">UPCOMING · விரைவில்</span><p>Shareable news cards — headline, photo and script in one card — are coming soon to Express Media.</p></div>';return}
   const t=ls.get('np_s_'+id)||'';let meta=[];try{meta=JSON.parse(ls.get('np_si_'+id)||'[]')||[]}catch(e){}
   sc.innerHTML='<h2></h2><div class="gal"></div>'+(t.trim()?'<div class="body"></div>':'')+(!t.trim()&&!meta.length?'<div class="none">No content in this section.'+(ADMIN?'<br><a href="settings.html#sections">Add it in Settings</a>':'')+'</div>':'');

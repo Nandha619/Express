@@ -25,7 +25,7 @@
       var w = m[k]; w.arts.push(a);
       if (!w.photo && a.photo) { w.photo = a.photo; w.cutout = a.cutout; }
     });
-    order.sort(function (x, y) { return y.arts.length - x.arts.length || y.latest - x.latest; });
+    order.sort(function (x, y) { return y.latest - x.latest || y.arts.length - x.arts.length; });
     var top = order.slice(0, TOP); more = [];
     order.slice(TOP).forEach(function (w) { w.arts.forEach(function (a) { more.push(a); }); });
     more.sort(function (x, y) { return y.createdAt - x.createdAt; });
@@ -40,8 +40,6 @@
     as.innerHTML =
       '<div class="orn">❖ ❖ ❖</div><h1>கட்டுரைக் களஞ்சியம்</h1>' +
       '<button class="wr" id="aW" type="button">✍ நீங்களும் கட்டுரை எழுதுங்கள்</button>' +
-      '<section class="info" id="aI" aria-live="polite"><div class="lg" id="aL"></div>' +
-      '<div class="tx"><b id="aN"></b><span id="aR"></span><em id="aK"></em></div></section>' +
       '<section class="stage" id="aS" aria-label="எழுத்தாளர்கள்"><div class="row" id="aRow"></div></section>' +
       '<div class="ctl"><button class="arrow" id="aP" type="button" aria-label="முந்தைய எழுத்தாளர்">‹</button><div class="cnt" id="aC"></div><button class="arrow" id="aX" type="button" aria-label="அடுத்த எழுத்தாளர்">›</button></div>' +
       '<div class="cards" id="aCards"></div>' +
@@ -75,12 +73,12 @@
       } else {
         var w = it.w, pt = h('div', 'pt'), im = portrait(w);
         if (im) pt.appendChild(im); else pt.appendChild(h('div', 'ph', initial(w.name)));
-        lf.appendChild(pt); lf.appendChild(h('div', 'rb', w.name));
+        lf.appendChild(pt); var rb = h('div', 'rb'); rb.appendChild(h('b', '', w.name)); if (w.role && w.role !== '-') rb.appendChild(h('span', '', w.role)); lf.appendChild(rb);
       }
       d.appendChild(lf); row.appendChild(d); els.push(d);
     });
     var has = items.length > 0;
-    ['#aI', '#aS', '.ctl', '#aCards'].forEach(function (s) { var e = $(s); if (e) e.hidden = !has; });
+    ['#aS', '.ctl', '#aCards'].forEach(function (s) { var e = $(s); if (e) e.hidden = !has; });
     var m = $('#aM');
     if (!has) {
       m.hidden = false; m.innerHTML = '';
@@ -91,8 +89,8 @@
     pos = clamp(Math.round(pos), 0, Math.max(0, items.length - 1)); shown = -1; layout();
   }
   function size() {
-    var sw = $('#aS').clientWidth || 360, bw = clamp(sw * .44, 120, 180);
-    SP = clamp(sw * .34, 84, 170); var st = $('#aS').style; st.setProperty('--bw', bw + 'px'); st.setProperty('--bh', (bw * 1.22) + 'px');
+    var sw = $('#aS').clientWidth || 360, bw = clamp(sw * .5, 140, 210);
+    SP = clamp(sw * .34, 84, 170); var st = $('#aS').style; st.setProperty('--bw', bw + 'px'); st.setProperty('--bh', (bw * 1.3) + 'px');
   }
   function layout() {
     if (!$('#aS')) return; size(); var n = items.length;
@@ -105,25 +103,30 @@
     });
     if (!n) return; var c = clamp(Math.round(pos), 0, n - 1); if (c !== shown) { shown = c; show(c); }
   }
-  function artCard(a, showWho) {
-    var c = h('button', 'card'); c.type = 'button';
-    c.appendChild(h('div', 'k', '📝 ' + (showWho ? a.name + ' · ' : '') + dateTa(a.createdAt)));
-    c.appendChild(h('div', 'ct', a.title)); c.appendChild(h('p', '', a.summary)); c.appendChild(h('div', 'go', 'முழுக் கட்டுரையைப் படிக்க ▸'));
+  function artCard(a, showWho, big) {
+    var c = h('button', 'card' + (big ? ' lead' : '')); c.type = 'button';
+    if (a.photos) { var pi = h('img', 'ci'); pi.src = a.photos; pi.alt = ''; pi.loading = 'lazy'; pi.draggable = false; c.appendChild(pi); }
+    var tw = h('div', 'cw'); tw.appendChild(h('div', 'ct', a.title)); tw.appendChild(h('p', '', a.summary)); c.appendChild(tw);
+    c.appendChild(h('div', 'k', 'கட்டுரை · ' + (showWho ? a.name + ' · ' : '') + dateTa(a.createdAt)));
     c.onclick = function () { openReader(a); }; return c;
   }
   function show(i) {
     var it = items[i]; if (!it) return;
-    var lg = $('#aL'), box = $('#aCards'); lg.innerHTML = ''; box.innerHTML = '';
+    var box = $('#aCards'); box.innerHTML = '';
     if (it.more) {
-      lg.textContent = '📜'; $('#aN').textContent = 'மேலும் கட்டுரைகள்'; $('#aR').textContent = 'பிற எழுத்தாளர்களின் கட்டுரைத் தலைப்புகள்'; $('#aK').textContent = more.length + ' தலைப்புகள்';
-      var b = h('button', 'card morebtn'); b.type = 'button'; b.appendChild(h('div', 'ct', '📜 தலைப்புகளின் பட்டியலைக் காண்க')); b.appendChild(h('div', 'go', 'தொடுங்கள் ▸')); b.onclick = openList; box.appendChild(b);
+      box.appendChild(h('div', 'cnt2', '📜 ' + more.length + ' தலைப்புகள் · பிற எழுத்தாளர்களின் கட்டுரைகள்'));
+      var b = h('button', 'card morebtn'); b.type = 'button'; b.appendChild(h('div', 'ct', '📜 தலைப்புகளின் பட்டியலைக் காண்க')); b.onclick = openList; box.appendChild(b);
     } else {
-      var w = it.w, im = portrait(w); if (im) lg.appendChild(im); else lg.textContent = initial(w.name);
-      $('#aN').textContent = w.name; $('#aR').textContent = w.role; $('#aK').textContent = w.arts.length + ' கட்டுரை' + (w.arts.length > 1 ? 'கள்' : '');
-      w.arts.forEach(function (a) { box.appendChild(artCard(a)); });
+      var w = it.w, n = w.arts.length;
+      box.appendChild(h('div', 'cnt2', '✍ ' + w.name + ' · ' + n + ' கட்டுரை' + (n > 1 ? 'கள்' : '')));
+      box.appendChild(artCard(w.arts[0], false, true));            /* புதிய கட்டுரை முதலில் */
+      if (n > 1) {
+        var sg = h('div', 'sug'); sg.appendChild(h('div', 'sgh', 'இவரின் பிற கட்டுரைகள்'));
+        w.arts.slice(1).forEach(function (a) { var r = h('button', 'sgr'); r.type = 'button'; r.appendChild(h('span', 'sgt', a.title)); r.appendChild(h('span', 'sgd', dateTa(a.createdAt))); r.onclick = function () { openReader(a); }; sg.appendChild(r); });
+        box.appendChild(sg);
+      }
     }
     $('#aC').textContent = (i + 1) + ' / ' + items.length; $('#aP').disabled = i <= 0; $('#aX').disabled = i >= items.length - 1;
-    var inf = $('#aI'); inf.classList.remove('pop'); void inf.offsetWidth; inf.classList.add('pop');
   }
   function go(i) { pos = clamp(i, 0, Math.max(0, items.length - 1)); layout(); }
   function refresh() {

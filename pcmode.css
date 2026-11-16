@@ -15,6 +15,10 @@
   #side button{font:800 14px inherit;font-family:inherit;border:0;border-radius:10px;padding:10px 16px;background:#d71920;color:#fff;cursor:pointer;margin-left:auto}
   /* detail overlays (articles reader, forms, ad detail, poster maker) open on the right */
   .rd,.fm,.mk-ov{position:fixed!important;inset:auto!important;top:3vh!important;bottom:3vh!important;left:var(--pl)!important;right:3vw!important;border-radius:18px;box-shadow:0 10px 50px rgba(0,0,0,.6);z-index:20}
+  .ovl{position:fixed!important;inset:auto!important;top:3vh!important;bottom:3vh!important;left:var(--pl)!important;right:3vw!important;border-radius:18px;overflow:hidden;box-shadow:0 10px 50px rgba(0,0,0,.6);z-index:20}
+  /* Events: the poster maker opens on the right; the phone side keeps a pointer */
+  #sec.bn.on{position:fixed!important;inset:auto!important;top:3vh!important;bottom:3vh!important;left:var(--pl)!important;right:3vw!important;border-radius:18px;overflow:auto;z-index:20;box-shadow:0 10px 50px rgba(0,0,0,.6)}
+  #app.ev:after{content:"🎪  Events — design your poster on the right  ➜";position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font:800 18px/1.7 'Noto Sans Tamil',sans-serif;color:var(--fg,#fff);opacity:.85;pointer-events:none;z-index:1}
   .rd:before{display:none}
   .rd-pg{max-width:880px}.rd-body{font-size:calc(var(--rf,19px) + 3px)}
   #sec.on{animation:none}

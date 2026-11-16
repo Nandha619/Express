@@ -236,6 +236,7 @@ html,body{background:#000}
 #modeBtn:active{animation:none;transform:scale(.95)}
 @media (prefers-reduced-motion:reduce){#modeBtn,#modeBtn .ico{animation:none}}
 #bar{position:relative}
+.ovl{position:absolute;inset:0;z-index:14;background:#111}.ovl[hidden]{display:none}.ovl iframe{width:100%;height:100%;border:0;background:#fff}.ovx{position:absolute;top:8px;left:8px;z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.55);color:#fff;font:800 18px/1 inherit;cursor:pointer}.ovx.ovs{left:auto;right:8px}
 #subBar{display:none;position:absolute;left:8px;right:8px;bottom:calc(100% + 6px);z-index:30;gap:6px;padding:8px;border-radius:14px;background:var(--panel,#fff);border:1px solid var(--line,#ececec);box-shadow:0 10px 28px rgba(0,0,0,.45);overflow-x:auto;scrollbar-width:none}
 #subBar.on{display:flex;animation:dropIn2 .22s ease}
 /* ===== options bar moved to the BOTTOM ===== */
@@ -426,6 +427,8 @@ summary{cursor:pointer;padding:12px 16px;font-weight:800;color:var(--gold)}
 .mbox iframe,.mbox video{width:100%;height:100%;border:0;display:block}
 .mbox .mt{margin:10px 2px 0;font-weight:800;text-align:center}
 @media (prefers-reduced-motion:reduce){.dust,.bk.on .cv,.lg{animation:none}.info.pop{animation:none}.bk{transition:none}}
+.mine{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:30;border:0;border-radius:99px;padding:12px 22px;font:800 15px "Noto Sans Tamil",sans-serif;color:#2A1709;background:linear-gradient(#F3C960,#D49A22);box-shadow:0 6px 18px rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.25) inset;cursor:pointer;white-space:nowrap}.mine:active{transform:translateX(-50%) scale(.96)}
+body.emb{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
 </style>
 </head>
 <body>
@@ -444,6 +447,7 @@ summary{cursor:pointer;padding:12px 16px;font-weight:800;color:var(--gold)}
 <div class="row" id="row"></div>
 <div class="plank"></div>
 </section>
+<button type="button" class="mine" id="mine">📖 உங்கள் புத்தகங்களை இணையுங்கள்</button>
 
 <div class="bt"><h2 id="bt"></h2><span class="chip" id="gn" hidden></span></div>
 
@@ -576,6 +580,7 @@ if(P){try{P.playAt(i);return}catch(e){}}
 location.href='book.html#play='+i;
 }
 $('#vid').onclick=function(){play(shown)};
+$('#mine').onclick=function(){if(P&&P.addBooks){try{P.addBooks();return}catch(e){}}location.href='book.html?mode=maker'};
 if(P){document.body.classList.add('emb');document.querySelector('.hint').textContent='Tap the big book to play its video · v4'}
 
 /* ---------- studio-ல் கொடுத்த அட்டை / லோகோவை தானாக நினைவில் வைக்கும் (தனியாக எதையும் கொடுக்க வேண்டாம்) ---------- */
@@ -613,6 +618,8 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
   <div id="hint"><span><i>◀</i> Drag or tap the page edge to turn <i style="animation-direction:reverse">▶</i> &nbsp;|&nbsp; Double-tap to zoom</span></div>
   <div id="load">Loading…</div>
 </div>
+<div id="bkYt" class="ovl" hidden><button type="button" class="ovx" id="bkYtX" aria-label="Back">←</button><button type="button" class="ovx ovs" id="bkYtS" aria-label="Share">⤴</button><iframe id="bkYtF" title="Book video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+<div id="bkMk" class="ovl" hidden><button type="button" class="ovx" id="bkMkX" aria-label="Close">✕</button><iframe id="bkMkF" title="Add your books" allow="clipboard-write"></iframe></div>
 <div id="sec"></div><div id="tv"><div id="ytCover" hidden><i></i></div><button type="button" id="ytShare" hidden aria-label="Share this video" title="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><div id="ytShMenu" hidden><b>Share this video</b><button type="button" data-k="cp">Copy link + caption</button><button type="button" data-k="x">Close</button></div></div><div id="bk"></div><div id="lib"></div><div id="bkBar"><button type="button" id="bkBack" aria-label="Back to shelf" title="Shelf">←</button><button type="button" id="bkAgain" aria-label="Play again" title="Again">↻</button></div></div><div id="toast"></div>
 </div>
 <script>
@@ -751,6 +758,8 @@ document.addEventListener('pointerdown',()=>{if(yfr&&ytQuiet){ytQuiet=false;ytCm
 const isPC=()=>matchMedia('(min-width:1000px) and (min-height:520px)').matches;
 function show(v){
   if(!VIEWS.includes(v))v='paper';
+  closeOvl();
+  $('#app').classList.toggle('ev',v==='events');
   view=v;if(v!=='books')bkMode='shelf';
   $('#tv').classList.toggle('on',v==='tv');
   $('#bk').classList.toggle('on',v==='books');
@@ -799,10 +808,22 @@ function bkApi(){try{return bifr&&bifr.contentWindow.__shelfAPI||null}catch(e){r
 window.__shelfAPI={
   state(){const a=bkApi();return a?a.state():null},
   media(){const a=bkApi();return a?a.media():null},
-  playAt(i){bkMode='play';lastBook=i;show('books');const a=bkApi();if(a)setTimeout(()=>a.playSolo(i),250)},
+  addBooks(){closeOvl();$('#bkMkF').src='book.html?mode=maker';$('#bkMk').hidden=false},
+  playAt(i){
+    /* a book that has a YouTube link plays that video (the owner's channel); others use the built-in preview */
+    try{const a=bkApi(),st=a&&a.state(),b=st&&st.books&&st.books[i],id=b&&b.yt?YT.videoId(b.yt):'';if(id){openBkYt(id,b);return}}catch(e){}
+    bkMode='play';lastBook=i;show('books');const a=bkApi();if(a)setTimeout(()=>a.playSolo(i),250)},
   edit(){location.href='settings.html#shelf'},
   close(){show('paper')}
 };
+function closeOvl(){['bkYt','bkMk'].forEach(n=>{const o=$('#'+n);if(o&&!o.hidden){o.hidden=true;$('#'+n+'F').src='about:blank'}})}
+let bkYtCur=null;
+function openBkYt(id,b){
+  closeOvl();bkYtCur={id,b};
+  $('#bkYtF').src='https://www.youtube.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0&modestbranding=1';$('#bkYt').hidden=false;
+}
+$('#bkYtX').onclick=closeOvl;$('#bkMkX').onclick=closeOvl;
+$('#bkYtS').onclick=()=>{const b=(bkYtCur&&bkYtCur.b)||{};ShareKit.offer({head:'Share this book video',title:b.title||'Book',text:[b.title,b.author?'✍ '+b.author:'',b.newP?'₹'+b.newP:''].filter(Boolean).join('\n')+'\n\n🎬 https://www.youtube.com/watch?v='+bkYtCur.id,view:'books'})};
 function toShelf(){const a=bkApi();if(a)a.setMode('');bkMode='shelf';show('books')}
 function openLib(){
   ensureBk().then(()=>{

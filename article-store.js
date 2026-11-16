@@ -4,9 +4,9 @@
 (function () {
   'use strict';
   var C = window.ARTICLES_CFG || {};
-  var LKEYS = { article: 'np_articles_local_v1', shopping: 'np_shopping_local_v1', events: 'np_events_local_v1' };
+  var LKEYS = { article: 'np_articles_local_v1', shopping: 'np_shopping_local_v1', events: 'np_events_local_v1', book: 'np_book_local_v1' };
   var LIM = { name: 80, role: 120, title: 200, summary: 400, body: 30000, extra: 120 };
-  var KINDS = ['article', 'shopping', 'events'];
+  var KINDS = ['article', 'shopping', 'events', 'book'];
   var kindOf = function (a) { return a.kind || 'article'; };
 
   function jget(k, s) { try { return JSON.parse((s ? sessionStorage : localStorage).getItem(k) || 'null'); } catch (e) { return null; } }

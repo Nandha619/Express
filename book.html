@@ -467,6 +467,24 @@ function loadPublicBooks() {
     })).then(function () { try { fillForm(); $('#seek').max = TOTAL; syncPlayer(); } catch (e) {} renderBooks(); renderStatus(); dirty = true; try { if (window.parent !== window) window.parent.postMessage({ bkReady: 1 }, '*'); } catch (e) {} return true; });
   }).catch(function () { return false; });
 }
+/* files added before the owner was signed in (or before the cloud existed) are only on this device — publish them for everyone */
+function syncLocalToCloud() {
+  if (!cloudAdmin() || !window.MediaStore) return;
+  MediaStore.keys('bk:').then(function (keys) {
+    var m = pubMap(), todo = keys.filter(function (k) { var p = k.split(':'), id = p.slice(2).join(':'), key = p[1] + (id ? ':' + id : ''); return !m[key]; });
+    if (!todo.length) { pubState(); return; }
+    var n = 0;
+    return todo.reduce(function (pr, k) {
+      return pr.then(function () {
+        return MediaStore.get(k).then(function (rec) {
+          if (!rec || !rec.file) return; var p = k.split(':');
+          setMsg('☁ Publishing ' + (++n) + '/' + todo.length + ' to all visitors…');
+          return pubMedia(p[1], p.slice(2).join(':'), rec.file);
+        });
+      });
+    }, Promise.resolve()).then(function () { setMsg('✔ Published to all visitors'); pubState(); });
+  }).catch(function () {});
+}
 function restoreMedia() {
   if (!window.MediaStore) return;
   MediaStore.keys('bk:').then(function (keys) {
@@ -484,7 +502,7 @@ function restoreMedia() {
         if (kind === 'music') media.music = { file: f, name: f.name };
       }).catch(function () {});
     }));
-  }).then(function () { renderBooks(); renderStatus(); dirty = true; try { if (window.parent !== window) window.parent.postMessage({ bkReady: 1 }, '*'); } catch (e) {} });
+  }).then(function () { renderBooks(); renderStatus(); dirty = true; try { if (window.parent !== window) window.parent.postMessage({ bkReady: 1 }, '*'); } catch (e) {} setTimeout(syncLocalToCloud, 2500); });
 }
 
 /* ---------- canvas drawing ---------- */

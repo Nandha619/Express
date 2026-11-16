@@ -2,7 +2,7 @@
    After a download a small sheet offers Share; the shared text always carries the content's script + the Express Media link. */
 (function () {
   'use strict';
-  var LINK = 'https://expressmedia24x7.vercel.app/';
+  var LINK = 'https://expressmedia.vercel.app/';
   var css = '#skS{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:none;justify-content:center;padding:0 10px calc(env(safe-area-inset-bottom,0px) + 10px);pointer-events:none}' +
     '#skS.on{display:flex}#skS .b{pointer-events:auto;width:min(100%,440px);background:#fff;color:#111;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.45);padding:14px;font:600 14px/1.4 "Noto Sans Tamil",system-ui,sans-serif;animation:skUp .25s ease}' +
     '@keyframes skUp{from{transform:translateY(30px);opacity:0}}#skS h4{margin:0 0 4px;font:800 16px "Noto Sans Tamil",system-ui,sans-serif}#skS p{margin:0 0 10px;color:#555;font-size:13px;white-space:pre-line;max-height:5.6em;overflow:hidden}' +

@@ -19,7 +19,7 @@
     o.mute = c.mute !== false;
     o.loop = c.loop !== false;
     o.play = c.play === 'many' ? 'many' : 'one';
-    o.count = Math.max(2, Math.min(5, parseInt(c.count, 10) || 2));
+    o.count = Math.max(2, Math.min(10, parseInt(c.count, 10) || 2));
     o.script = String(c.script || '').slice(0, 3000);
     return o;
   }

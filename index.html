@@ -665,9 +665,11 @@ $('#pick').onclick=()=>{location.href='settings.html#epaper'};
 if(!ADMIN){const e=$('#empty');if(e){const p=e.querySelector('p');if(p)p.textContent='Today\'s issue will be out soon. Meanwhile, watch Mobile TV.';$('#pick').remove()}}
 /* ---------- app interface: காட்சிகள் மட்டும் — E-Paper | Mobile TV | Book Shelf ----------
    எல்லா மாற்றங்களும் (PDF, செய்தி, புத்தகம், தோற்றம்…) settings.html பக்கத்தில் செய்யப்படும். */
-const SECS=[['books','Books','📚'],['article','Articles','📝'],['shopping','Shopping','🛒'],['events','Events','🎪'],['newscard','News Card','🗞️']];
+const SITE=(()=>{try{return JSON.parse(localStorage.getItem('tk_site')||'{}')||{}}catch(e){return {}}})();
+const SECS_ALL=[['books','Books','📚'],['article','Articles','📝'],['shopping','Shopping','🛒'],['events','Events','🎪'],['newscard','News Card','🗞️']];
+const SECS=SECS_ALL.filter(x=>x[0]!=='newscard'||SITE.newscard!==false);
 const SEC_ONLY=['article','shopping','events','newscard'];
-const VIEWS=['paper','tv','books',...SEC_ONLY],SET_TAB={paper:'epaper',tv:'tv',books:'shelf',article:'articles',shopping:'shopping',events:'events',newscard:'sections'};
+const VIEWS=['paper','tv','books',...SEC_ONLY.filter(x=>x!=='newscard'||SITE.newscard!==false)],SET_TAB={paper:'epaper',tv:'tv',books:'shelf',article:'articles',shopping:'shopping',events:'events',newscard:'sections'};
 let names={};try{names=JSON.parse(ls.get('np_tabs')||'{}')||{}}catch(e){}
 const secName=id=>names[id]||(SECS.find(x=>x[0]===id)||[0,id])[1];
 let view='paper',bkMode='shelf',lastBook=0,ifr=null,bifr=null,lifr=null,yfr=null,tvSrc='',ytQuiet=false,ytAll=false,ytVid=null;
@@ -684,7 +686,7 @@ function tvRender(v){
     const url=YT.embedUrl(YT.get(),{all:ytAll});
     if(!yfr||yfr.dataset.u!==url){
       /* plays at once: with sound when the browser allows it (the viewer has already tapped the page), otherwise silently and the sound comes on at the first tap */
-      ytQuiet=!(navigator.userActivation&&navigator.userActivation.hasBeenActive);ytTried=false;ytState=-2;ytCover(true);setTimeout(()=>ytCover(false),6000);
+      ytQuiet=!(navigator.userActivation&&navigator.userActivation.hasBeenActive);ytTried=false;ytState=-2;ytCover(true);
       if(yfr)yfr.remove();
       yfr=document.createElement('iframe');yfr.className='ytf';yfr.title='Video';yfr.dataset.u=url;
       yfr.allow='autoplay; encrypted-media; picture-in-picture';yfr.src=YT.embedUrl(YT.get(),{all:ytAll,mute:ytQuiet});
@@ -700,6 +702,7 @@ function tvRender(v){
 function ytCmd(f,a){try{yfr.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:a||[]}),'https://www.youtube.com')}catch(e){}}
 /* Latest Short only: repeat it when it ends (the playlist would move on to older ones); remember which video is playing for Share */
 let ytEnd=0,ytState=-2,ytTried=false,ytIdx=0;
+['pointerdown','keydown','touchstart','wheel','scroll'].forEach(ev=>addEventListener(ev,()=>{if(ytQuiet&&yfr){ytQuiet=false;ytCmd('unMute');ytCmd('setVolume',[100]);ytCmd('playVideo')}},{passive:true,capture:true}));
 function ytCover(on){const c=$('#ytCover');if(c)c.hidden=!on}
 addEventListener('message',e=>{
   if(e.origin!=='https://www.youtube.com'||!yfr||e.source!==yfr.contentWindow)return;
@@ -897,6 +900,7 @@ async function openBuf(buf,name,page,save,stamp){
 <script>/* owner's logo (Settings → E-Paper → Logo) for every visitor: tab icon, home-screen icon, Book Shelf */
 (function(){function ap(u){if(!u)return;window.__cloudLogo=u;document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]').forEach(function(l){l.href=u;l.removeAttribute('type')})}
 ap(window.__cloudLogo);if(!window.CLOUD||!CLOUD.enabled)return;
+CLOUD.kvGet('site').then(function(r){var v=r&&r.value||{},a=JSON.stringify(v),b=localStorage.getItem('tk_site')||'{}';if(a!==b&&(v.newscard!==false)!==(JSON.parse(b).newscard!==false)){try{localStorage.setItem('tk_site',a)}catch(e){}location.reload()}else try{localStorage.setItem('tk_site',a)}catch(e){}}).catch(function(){});
 CLOUD.kvGet('logo').then(function(r){var u=r&&r.value&&r.value.url||'';try{if(u)localStorage.setItem('tk_logo',u);else localStorage.removeItem('tk_logo')}catch(e){}ap(u)}).catch(function(){})})();</script>
 <script>AppTheme.mount&&AppTheme.get&&(function(){})();</script>
 <script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script>

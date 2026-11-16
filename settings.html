@@ -110,7 +110,9 @@ html,body{margin:0}
   <section class="st-pane" id="p-tv" role="tabpanel"></section>
 
   <!-- ===== News Card: editable news poster ===== -->
-  <section class="st-pane" id="p-card" role="tabpanel"><div id="cardBox"></div></section>
+  <section class="st-pane" id="p-card" role="tabpanel"><div class="st-native"><div class="sc"><h2>👁 Show on the front page</h2>
+    <label class="toggle"><span>Show “News Card” (Upcoming) in the Book Shelf menu</span><input type="checkbox" id="ncShow"></label>
+    <p class="note">Saved for every visitor.</p></div></div><div id="cardBox"></div></section>
 
   <!-- ===== YouTube: channel · video to stream on Mobile TV ===== -->
   <section class="st-pane" id="p-yt" role="tabpanel">
@@ -136,8 +138,10 @@ html,body{margin:0}
             <button type="button" data-p="one" aria-pressed="true">🔁 One Short, repeat</button>
             <button type="button" data-p="many" aria-pressed="false">📋 Several, one after another</button>
           </div>
-          <label id="ytCountBox" style="display:none">How many newest Shorts <select id="ytCount"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
-          <p class="note">Daily 6 AM news: in YouTube Studio set each news Short to <b>Schedule → 6:00 AM</b>. The site then plays the newest 1 or 2 automatically — nothing to do here.</p>
+          <div id="ytCountBox" class="st-row" style="display:none;align-items:center;gap:10px"><span>How many newest Shorts</span>
+            <button type="button" class="alt" id="ytMinus" aria-label="Less">−</button>
+            <input id="ytNum" type="number" min="2" max="10" inputmode="numeric" style="width:70px;text-align:center;font-weight:800">
+            <button type="button" class="alt" id="ytPlus" aria-label="More">＋</button></div>
         </div>
       </div>
 
@@ -176,16 +180,7 @@ html,body{margin:0}
         <textarea id="ytScript" rows="6" maxlength="3000" placeholder="Type the news script of the video that is streaming now. It is published for all visitors."></textarea>
       </div>
 
-      <div class="sc">
-        <h2>Player options</h2>
-        <label class="toggle"><span>Repeat the video</span><input type="checkbox" id="ytLoop"></label>
-      </div>
 
-      <details class="st-sec"><summary>🌐 Public config <small>make this choice the default for every visitor</small></summary><div class="st-native">
-        <p class="note">Your choice is saved on this device. Visitors on other phones see what is set in <b>youtube-config.js</b> on the website. Copy this and send it to whoever updates the site (it contains no API key).</p>
-        <textarea id="ytPub" rows="9" readonly></textarea>
-        <div class="st-row"><button type="button" class="alt" id="ytCopy">⧉ Copy</button></div>
-      </div></details>
     </div>
   </section>
 
@@ -224,8 +219,8 @@ html,body{margin:0}
 <!-- section tabs: bottom bar -->
 <nav class="st-tabs" id="tabs" role="tablist" aria-label="Settings sections">
     <button class="st-tab" role="tab" data-t="epaper" type="button">📰 E-Paper</button>
-    <button class="st-tab" role="tab" data-t="tv" type="button">📺 Mobile TV</button>
-    <button class="st-tab" role="tab" data-t="yt" type="button">▶ YouTube</button>
+    <button class="st-tab" role="tab" data-t="tv" type="button">🎬 Video Studio</button>
+    <button class="st-tab" role="tab" data-t="yt" type="button">📺 Mobile TV</button>
     <button class="st-tab" role="tab" data-t="card" type="button">🗞 News Card</button>
     <button class="st-tab" role="tab" data-t="shelf" type="button">📚 Book Shelf</button>
     <button class="st-tab" role="tab" data-t="share" type="button">📣 Share</button>
@@ -266,15 +261,13 @@ html,body{margin:0}
     $('#ytNow').textContent = lab || 'Nothing chosen yet';
     if (!chanDirty) $('#ytChan').value = c.channel || '';
     $('#ytChName').textContent = c.channelId ? c.channelId : '—';
-    $('#ytLoop').checked = c.loop;
     if (document.activeElement !== $('#ytScript')) $('#ytScript').value = c.script || '';
     [].forEach.call(document.querySelectorAll('#ytMode button'), function (b) { b.setAttribute('aria-pressed', b.dataset.m === c.mode ? 'true' : 'false'); });
     $('#ytModeNote').textContent = NOTE[c.mode];
     $('#ytPlayBox').style.display = c.mode === 'latest' ? '' : 'none';
     [].forEach.call(document.querySelectorAll('#ytPlay button'), function (b) { b.setAttribute('aria-pressed', b.dataset.p === c.play ? 'true' : 'false'); });
-    $('#ytCountBox').style.display = c.play === 'many' ? '' : 'none'; $('#ytCount').value = String(c.count);
+    $('#ytCountBox').style.display = c.play === 'many' ? '' : 'none'; $('#ytNum').value = c.count;
     $('#ytVidBox').style.display = c.mode === 'video' ? '' : 'none';
-    $('#ytPub').value = YT.publicConfig();
     if (c.on && !ready) msg('Streaming is ON but nothing is chosen yet — Mobile TV will keep showing the studio video.', true);
     drawGrid(c);
     preview(c);
@@ -338,7 +331,10 @@ html,body{margin:0}
         msg(c.on ? (YT.ready(c) ? '✔ Mobile TV will stream YouTube' : 'Streaming ON — now choose what to stream', !YT.ready(c)) : 'Mobile TV shows the studio video again');
       };
       $('#ytPlay').onclick = function (e) { var b = e.target.closest('button'); if (b) save({ play: b.dataset.p }); };
-      $('#ytCount').onchange = function () { save({ count: +$('#ytCount').value }); };
+      var setN = function (n) { n = Math.max(2, Math.min(10, parseInt(n, 10) || 2)); save({ count: n }); };
+      $('#ytMinus').onclick = function () { setN(YT.get().count - 1); };
+      $('#ytPlus').onclick = function () { setN(YT.get().count + 1); };
+      $('#ytNum').onchange = function () { setN($('#ytNum').value); };
       $('#ytMode').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var c = save({ mode: b.dataset.m }); if (!YT.ready(c)) msg(c.mode === 'video' ? 'Pick a video below' : 'Connect your channel first (step 1)', true); else msg('✔ Saved'); };
       $('#ytConnect').onclick = connect;
       $('#ytChan').oninput = function () { chanDirty = true; };
@@ -349,12 +345,7 @@ html,body{margin:0}
       $('#ytChan').onkeydown = function (e) { if (e.key === 'Enter') connect(); };
       $('#ytKey').value = YT.apiKey();
       $('#ytKeySave').onclick = function () { YT.setApiKey($('#ytKey').value); msg($('#ytKey').value.trim() ? '✔ API key saved on this device' : 'API key removed'); };
-      $('#ytLoop').onchange = function (e) { save({ loop: e.target.checked }); };
       $('#ytScript').onchange = function (e) { save({ script: e.target.value }); toast('✔ Script published'); };
-      $('#ytCopy').onclick = function () {
-        var t = $('#ytPub'); t.select();
-        try { navigator.clipboard.writeText(t.value).then(function () { msg('✔ Copied'); }, function () { document.execCommand('copy'); msg('✔ Copied'); }); } catch (e) { try { document.execCommand('copy'); msg('✔ Copied'); } catch (x) {} }
-      };
     }
     render();
     if (YT.get().channelId && YT.apiKey() && !vids.length) loadVideos();
@@ -503,6 +494,16 @@ html,body{margin:0}
     CLOUD.kvGet('logo').then(function (r) { var u = r && r.value && r.value.url; $('#logoImg').style.display = u ? '' : 'none'; $('#logoNone').style.display = u ? 'none' : ''; if (u) $('#logoImg').src = u; }).catch(function () {});
   }
   cloudInfo();
+  (function () {
+    var ck = $('#ncShow'); if (!ck) return;
+    var cur = {}; try { cur = JSON.parse(localStorage.getItem('tk_site') || '{}') || {}; } catch (e) {}
+    ck.checked = cur.newscard !== false;
+    if (window.CLOUD && CLOUD.enabled) CLOUD.kvGet('site').then(function (r) { if (r && r.value) { cur = r.value; ck.checked = cur.newscard !== false; } }).catch(function () {});
+    ck.onchange = function () {
+      cur.newscard = ck.checked; try { localStorage.setItem('tk_site', JSON.stringify(cur)); } catch (e) {}
+      if (window.CLOUD && CLOUD.isAdmin()) CLOUD.kvSet('site', cur).then(function () { toast('✔ Saved for everyone'); }).catch(function (e) { toast('⚠ ' + e.message); }); else toast('Sign in as owner to publish');
+    };
+  })();
   $('#logoPick').onclick = function () { $('#logoFile').click(); };
   $('#logoFile').onchange = function (e) {
     var f = e.target.files[0]; e.target.value = ''; if (!f) return;

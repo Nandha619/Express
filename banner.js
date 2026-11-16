@@ -11,7 +11,7 @@
   function h(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function css() {
     if (document.getElementById('bnCss')) return; var s = document.createElement('style'); s.id = 'bnCss';
-    s.textContent = '#sec.bn{padding:0;background:var(--bg,#fffdf0);color:var(--fg,#101010)}.bn *{box-sizing:border-box}.bn-w{max-width:560px;margin:0 auto;padding:12px 14px 40px;display:grid;gap:12px;font:500 14px/1.45 system-ui,"Noto Sans Tamil",sans-serif}' +
+    s.textContent = '.bn-w.pubw:not(.ed)>*:not(.bn-pv){display:none}.bn-w.pubw:not(.ed) .bn-pv{position:relative;cursor:pointer}.bn-w.pubw:not(.ed) .bn-pv canvas{pointer-events:none}.bn-tap{display:none}.bn-w.pubw:not(.ed) .bn-tap{display:block;margin:10px auto 0;padding:10px 20px;border-radius:99px;border:0;background:var(--accent,#d71920);color:var(--on,#fff);font:800 15px inherit;font-family:inherit;cursor:pointer}.bn-w.pubw:not(.ed) .bn-pv canvas{height:min(62vh,560px)}.bn-back{background:var(--field,#fff)!important;color:var(--fg,#101010)!important;border:1px solid var(--line,#ddd)!important}#sec.bn{padding:0;background:var(--bg,#fffdf0);color:var(--fg,#101010)}.bn *{box-sizing:border-box}.bn-w{max-width:560px;margin:0 auto;padding:12px 14px 40px;display:grid;gap:12px;font:500 14px/1.45 system-ui,"Noto Sans Tamil",sans-serif}' +
       '.bn h1{margin:4px 0 0;font:800 22px/1.2 inherit;color:var(--accent,#d71920);text-align:center;text-shadow:none;border:0;padding:0}.bn-n{text-align:center;color:var(--muted,#666);font-size:12.5px;margin:0}' +
       '.bn-pv{position:sticky;top:0;z-index:3;display:grid;place-items:center;background:linear-gradient(180deg,var(--bg,#fffdf0) 85%,rgba(11,16,32,0));padding:6px 0 10px}.bn-pv canvas{height:min(52vh,470px);aspect-ratio:9/16;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.6);background:#222}' +
       '.bn-c{background:var(--panel,#fff);border:1px solid var(--line,#ddd);border-radius:14px;padding:12px;display:grid;gap:10px}.bn-c h3{margin:0;font:800 14px/1 inherit;color:#fff;display:flex;gap:8px;align-items:center;border:0;padding:0;text-shadow:none;text-align:left}.bn-c h3 i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--accent,#d71920);color:#1a0f0a;display:grid;place-items:center;font-size:12px}' +
@@ -91,6 +91,11 @@
     root.innerHTML = ''; var w = h('div', 'bn-w'); root.appendChild(w);
     w.appendChild(h('h1', '', '🎊 Greeting Poster')); w.appendChild(h('p', 'bn-n', 'Full-page photo + bold typography → ready to download or share.'));
     var pv = h('div', 'bn-pv'); cv = h('canvas'); cv.width = W; cv.height = H; pv.appendChild(cv); w.appendChild(pv);
+    if (opt.submit) {   /* visitor: card preview first; tapping it opens the edit options in the next window */
+      w.classList.add('pubw'); var tp = h('button', 'bn-tap', '👆 Tap the poster to edit'); tp.type = 'button';
+      tp.onclick = function () { w.classList.add('ed'); try { w.scrollIntoView(); } catch (e) {} }; pv.appendChild(tp); pv.onclick = function () { if (!w.classList.contains('ed')) tp.onclick(); };
+      var bk = h('button', 'bn-btn', '← Back to preview'); bk.type = 'button'; bk.onclick = function () { w.classList.remove('ed'); }; w.appendChild(bk); bk.className = 'bn-btn bn-back';
+    }
     var c1 = card(1, 'Occasion & headline'), sel = h('select'); OCC.forEach(function (o, i) { var op = h('option', '', o[0]); op.value = i; sel.appendChild(op); }); sel.value = st.occ;
     var r = h('div', 'bn-row'), i1 = inp('Line 1', st.l1, 20, function (v) { st.l1 = v; }), i2 = inp('Line 2 (big)', st.l2, 20, function (v) { st.l2 = v; });
     sel.onchange = function () { st.occ = +sel.value; if (OCC[st.occ][1] || OCC[st.occ][2]) { st.l1 = i1.value = OCC[st.occ][1]; st.l2 = i2.value = OCC[st.occ][2]; } redraw(); };

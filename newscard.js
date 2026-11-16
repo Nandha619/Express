@@ -57,6 +57,8 @@
       '.nc-pv{position:sticky;top:54px;z-index:4;display:grid;place-items:center;padding:6px 0;background:linear-gradient(180deg,var(--s-bg,#15100e) 88%,transparent)}' +
       '.nc-pv canvas{height:min(38vh,540px);width:auto;max-width:100%;border-radius:8px;background:#fff;box-shadow:0 6px 22px rgba(0,0,0,.55);touch-action:none;cursor:grab}' +
       '.nc-ed{display:grid;gap:10px;min-width:0}' +
+      '.nc.pubw .nc-pv{position:relative;top:0}.nc.pubw .nc-pv canvas{height:auto;width:min(100%,460px);pointer-events:none}.nc.pubw .nc-ed{display:none}.nc.pubw.ed .nc-ed{display:grid}.nc.pubw.ed .nc-pv{position:sticky;top:0}.nc.pubw.ed .nc-pv canvas{height:min(30vh,380px);width:auto;pointer-events:auto}' +
+      '.nc-tap{display:none}.nc.pubw:not(.ed) .nc-tap{display:block;margin:10px auto 0;padding:10px 20px;border-radius:99px;border:0;background:var(--accent,#d71920);color:var(--on,#fff);font:800 15px inherit;font-family:inherit;cursor:pointer}.nc.pubw:not(.ed) .nc-pv{cursor:pointer}.nc.pubw.ed .nc-pv{top:54px}' +
       '.nc textarea,.nc input[type=text]{width:100%;font:inherit;font-size:14px}' +
       '.nc textarea{min-height:84px;resize:vertical}' +
       '.nc .nc-act{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}' +
@@ -182,9 +184,17 @@
     /* photo */
     HIT.photo = [0, phY, W, phH];
     if (photo) cover(g, photo, 0, phY, W, phH); else emptyPhoto(g, 0, phY, W, phH, 0, false);
-    if (MODE === 'pub' && S.date) {   /* place & date over the photo */
-      var ov = g.createLinearGradient(0, phY + phH - 90, 0, phY + phH); ov.addColorStop(0, 'rgba(0,0,0,0)'); ov.addColorStop(1, 'rgba(0,0,0,.72)'); g.fillStyle = ov; g.fillRect(0, phY + phH - 90, W, 90);
-      g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '800 32px ' + FONT; g.fillStyle = '#fff'; shadowOn(g, 8, 2); g.fillText(S.date, 30, phY + phH - 30, W - 60); shadowOff(g);
+    var pl = (S.place || '').trim(), dt = MODE === 'pub' ? (S.date || '').trim() : '';
+    if (pl || dt) {   /* place (left) & date (right) over the top of the photo */
+      var ov = g.createLinearGradient(0, phY, 0, phY + 96); ov.addColorStop(0, 'rgba(0,0,0,.72)'); ov.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = ov; g.fillRect(0, phY, W, 96);
+      g.textBaseline = 'middle'; g.font = '800 32px ' + FONT; g.fillStyle = '#fff'; shadowOn(g, 8, 2);
+      g.textAlign = 'left'; if (pl) g.fillText(pl, 30, phY + 36, dt ? W * .56 : W - 60);
+      g.textAlign = 'right'; if (dt) g.fillText(dt, W - 30, phY + 36, pl ? W * .36 : W - 60); shadowOff(g);
+    }
+    if (MODE === 'pub') {   /* fixed watermark: right side, centre a little lower — white or black only */
+      var wc = S.wmc === 1 ? '#000' : '#fff', wy = phY + Math.round(phH * .6);
+      g.textAlign = 'right'; g.textBaseline = 'middle'; g.font = 'italic 900 38px ' + FONT; g.globalAlpha = .82; g.fillStyle = wc;
+      g.shadowColor = S.wmc === 1 ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.6)'; g.shadowBlur = 6; g.shadowOffsetY = 1; g.fillText('Express News', W - 28, wy, 360); shadowOff(g); g.globalAlpha = 1;
     }
     var ag = g.createLinearGradient(0, 0, W, 0); ag.addColorStop(0, A); ag.addColorStop(1, '#ffc83d'); g.fillStyle = ag; g.fillRect(0, phY + phH, W, 6);
     /* script */
@@ -367,7 +377,7 @@
     var out = document.createElement('canvas'), k = 720 / W; out.width = 720; out.height = Math.round(cv.height * k); out.getContext('2d').drawImage(cv, 0, 0, out.width, out.height);
     var q = .82, d = out.toDataURL('image/jpeg', q); while (d.length * .75 > 300000 && q > .4) { q -= .08; d = out.toDataURL('image/jpeg', q); }
     var ph = ''; if (photo) { var pc = document.createElement('canvas'), pk = Math.min(1, 900 / Math.max(photo.width, photo.height)); pc.width = Math.round(photo.width * pk); pc.height = Math.round(photo.height * pk); pc.getContext('2d').drawImage(photo, 0, 0, pc.width, pc.height); var pq = .8; ph = pc.toDataURL('image/jpeg', pq); while (ph.length * .75 > 200000 && pq > .4) { pq -= .1; ph = pc.toDataURL('image/jpeg', pq); } }
-    var body = JSON.stringify({ headline: S.headline, script: S.script, reporter: S.reporter, tpl: S.tpl, fmt: S.fmt });
+    var body = JSON.stringify({ headline: S.headline, script: S.script, reporter: S.reporter, place: S.place || '', date: S.date || '', tpl: S.tpl, fmt: S.fmt });
     window.ArticleStore.forKind('card').submit({ kind: 'card', title: S.headline.replace(/\s*\n\s*/g, ' ').trim(), name: S.reporter || '-', role: '-', summary: S.script.slice(0, 380), body: body, photo: d, photos: ph })
       .then(function () { msg.textContent = '✔ Sent! It will show after approval.'; b.textContent = '✔ Submitted'; try { localStorage.removeItem('tk_card_pub'); } catch (e) {} setTimeout(function () { if (PUBOPT.done) PUBOPT.done(); }, 1600); })
       .catch(function (e) { msg.textContent = '⚠ ' + (e && e.message || 'Could not send'); b.disabled = false; });
@@ -407,7 +417,7 @@
       lab('Reporter name', txt('reporter', 'நரேஷ்')),
       dateRow,
       btn('🆕 New news (clear headline, script, photo, reporter)', 'alt', function () {
-        S.headline = ''; S.script = ''; S.reporter = ''; S.date = todayTa(); S.caption = ''; S.z = 1; S.px = 0; S.py = 0; photo = null; save(); build(host); draw();
+        S.headline = ''; S.script = ''; S.reporter = ''; S.place = ''; S.date = todayTa(); S.caption = ''; S.z = 1; S.px = 0; S.py = 0; photo = null; save(); build(host); draw();
       })
     );
 
@@ -466,14 +476,23 @@
 
     if (MODE) {
       /* visitor editor: exactly five fields — title, photo, script, place & date (over the photo), reporter — then Submit. Classic · 4:5 only. */
-      var pc = card('Your news'), dI = txt('date', 'கிருஷ்ணகிரி, 16/ நவம்பர்/ 2026'), sbt = btn('📨 Final submit', 'st-btn primary', function () { submitPub(sbt, smsg); }), smsg = h('p', 'note', 'Preview above. The owner checks it before it appears in News Card.');
+      var pc = card('Your news'), dI = txt('date', 'தேதி — e.g. 16/ நவம்பர்/ 2026'), dRow = h('div', 'st-row'),
+        sbt = btn('📨 Final submit', 'st-btn primary', function () { submitPub(sbt, smsg); }), smsg = h('p', 'note', 'The owner checks it before it appears in News Card.');
+      dRow.append(dI, btn('📅 Today', 'alt', function () { S.date = todayTa(); dI.value = S.date; save(); redraw(); }));
+      var wm = h('details', 'st-sec'); wm.appendChild(h('summary', '', '⚙ Watermark colour'));
+      wm.appendChild(seg(['⚪ White', '⚫ Black'], function () { return S.wmc | 0; }, function (i) { S.wmc = i; save(); draw(); }));
+      var back = btn('← Back to preview', 'alt', function () { wrapEl.classList.remove('ed'); });
       pc.append(
+        back,
         lab('1 · Title (Enter = new line)', area('headline', 2)),
         h('p', 'note', '2 · Photo'), phRow, h('p', 'note', 'Drag the photo on the card to move it; pinch to zoom.'),
         lab('3 · Script', area('script', 5)),
-        lab('4 · Place & date (shown over the photo)', dI),
+        lab('4 · Place (shown over the top of the photo)', txt('place', 'கிருஷ்ணகிரி')),
+        lab('Date (type it, or tap Today)', dRow),
         lab('5 · Reporter name', txt('reporter', 'நரேஷ்')),
-        sbt, smsg);
+        wm, sbt, smsg);
+      var tap = h('button', 'nc-tap', '👆 Tap the card to write your news'); tap.type = 'button'; tap.onclick = function () { wrapEl.classList.add('ed'); try { wrapEl.scrollIntoView(); } catch (e) {} };
+      pv.appendChild(tap); pv.onclick = function () { if (!wrapEl.classList.contains('ed')) tap.onclick(); }; wrapEl.classList.add('pubw');
       ed.append(pc);
     } else ed.append(ds, nw, lp, sh, br);
     host.appendChild(wrapEl);
@@ -527,7 +546,7 @@
   /* opts.pub: visitor editor (own storage, brand from the owner, only Submit). Without opts: owner editor. */
   function mount(host, opts) {
     MODE = opts && opts.pub ? 'pub' : ''; KEY = MODE ? 'tk_card_pub' : 'tk_card'; PUBOPT = opts || {};
-    css(); load(); root = host; if (MODE) { S.tpl = 0; S.fmt = 0; }
+    css(); load(); root = host; if (MODE) { S.tpl = 0; S.fmt = 0; S.date = ''; }
     if (MODE && window.CLOUD && CLOUD.enabled) CLOUD.kvGet('cardbrand').then(function (r) {
       if (!r || !r.value) return; BRAND.forEach(function (k) { if (r.value[k] != null) S[k] = r.value[k]; });
       fromData(S.logoData, function (im) { logoImg = im; draw(); }); fromData(S.qrData, function (im) { qrImg = im; draw(); }); draw();
@@ -543,7 +562,7 @@
     var raw = null; try { raw = localStorage.getItem('nc_import'); } catch (e) {} if (!raw) return;
     try { localStorage.removeItem('nc_import'); } catch (e) {}
     var o; try { o = JSON.parse(raw); } catch (e) { return; }
-    S.headline = o.headline || ''; S.script = o.script || ''; S.reporter = o.reporter || ''; S.tpl = o.tpl | 0; S.fmt = o.fmt | 0; S.z = 1; S.px = 0; S.py = 0; S.date = todayTa(); save();
+    S.headline = o.headline || ''; S.script = o.script || ''; S.reporter = o.reporter || ''; S.place = o.place || ''; S.tpl = o.tpl | 0; S.fmt = o.fmt | 0; S.z = 1; S.px = 0; S.py = 0; S.date = todayTa(); save();
     fromData(o.photo, function (im) { photo = im; build(root); draw(); toast('✔ Visitor card loaded — correct it, then Download / Share'); });
   }
   window.NewsCard = { mount: mount, draw: draw };

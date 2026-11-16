@@ -1068,11 +1068,34 @@ function applyDur() {
   renderBooks(); syncPlayer(); dirty = true;
 }
 function speakerVideo() { return media.speaker && media.speaker.kind === 'video' ? media.speaker.el : null; }
+var mAud = null;
+function musicEl() {
+  if (!media.music) return null;
+  if (!mAud || mAud._f !== media.music.file) { if (mAud) { mAud.pause(); try { URL.revokeObjectURL(mAud.src); } catch (e) {} } mAud = new Audio(URL.createObjectURL(media.music.file)); mAud._f = media.music.file; mAud.loop = true; }
+  mAud.volume = clamp(+state.musicVol || 0, 0, 1);
+  return mAud;
+}
 function setPlaying(v) {
-  playing = v; var sv = speakerVideo();
-  if (sv) { if (v) { var d = sv.duration || 1; try { sv.currentTime = tNow % d; } catch (e) {} sv.play().catch(function () {}); } else sv.pause(); }
+  playing = v; var sv = speakerVideo(), ma = musicEl(), snd = v && !exporting;
+  if (sv) {
+    if (v) {
+      var d = sv.duration || 1; try { sv.currentTime = tNow % d; } catch (e) {}
+      sv.muted = !snd; sv.volume = 1;
+      var pr = sv.play();
+      /* the browser may refuse sound before a tap: play silently and switch the sound on at the first touch */
+      if (pr && pr.catch) pr.catch(function () { sv.muted = true; sv.play().catch(function () {}); });
+    } else sv.pause();
+  }
+  if (ma) { if (snd) { try { ma.currentTime = ma.duration ? tNow % ma.duration : 0; } catch (e) {} ma.play().catch(function () {}); } else ma.pause(); }
   syncPlayer();
 }
+['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+  addEventListener(ev, function () {
+    if (!playing || exporting) return;
+    var sv = speakerVideo(); if (sv && sv.muted) { sv.muted = false; sv.play().catch(function () {}); }
+    if (mAud && mAud.paused) mAud.play().catch(function () {});
+  }, { passive: true, capture: true });
+});
 function tick(ts) {
   if (playing) { var dt = Math.min(0.1, (ts - last) / 1000); tNow += dt; if (tNow >= TOTAL) { tNow = 0; var sv = speakerVideo(); if (sv) { try { sv.currentTime = 0; } catch (e) {} } } syncPlayer(); }
   last = ts;

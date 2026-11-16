@@ -6,21 +6,21 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Express Media">
+<meta name="apple-mobile-web-app-title" content="Express Media 24x7">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<title>Express Media — Krishnagiri Express News | E-Paper, Mobile TV, Articles, Shopping, Events, Book Shelf</title>
+<title>Express Media 24x7 — Krishnagiri Express News | E-Paper, Mobile TV, Articles, Shopping, Events, Book Shelf</title>
 <meta name="description" content="Express Media (Krishnagiri Express News): இன்றைய E-Paper, Mobile TV செய்திகள், கட்டுரைகள், Shopping, Events, Book Shelf — ஒரே ஆப்பில்.">
 <meta name="keywords" content="Express Media, Krishnagiri Express News, Tamil news, E-Paper, Mobile TV, கிருஷ்ணகிரி செய்திகள்">
-<link rel="canonical" href="https://expressmedia.vercel.app/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Express Media">
+<link rel="canonical" href="https://expressmedia24x7.vercel.app/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Express Media 24x7">
 <meta property="og:title" content="Express Media — Krishnagiri Express News">
 <meta property="og:description" content="E-Paper, Mobile TV, Articles, Shopping, Events, Book Shelf.">
-<meta property="og:url" content="https://expressmedia.vercel.app/"><meta property="og:image" content="https://expressmedia.vercel.app/icon-512.png">
+<meta property="og:url" content="https://expressmedia24x7.vercel.app/"><meta property="og:image" content="https://expressmedia24x7.vercel.app/icon-512.png">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsMediaOrganization","name":"Express Media","alternateName":["Krishnagiri Express News","Express Media Krishnagiri"],"url":"https://expressmedia.vercel.app/","logo":"https://expressmedia.vercel.app/icon-512.png","sameAs":["https://www.youtube.com/channel/UCMrDnI4ZB7ZYt6h096ViHdg"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsMediaOrganization","name":"Express Media 24x7","alternateName":["Krishnagiri Express News","Express Media Krishnagiri"],"url":"https://expressmedia24x7.vercel.app/","logo":"https://expressmedia24x7.vercel.app/icon-512.png","sameAs":["https://www.youtube.com/channel/UCMrDnI4ZB7ZYt6h096ViHdg"]}</script>
 <script>(function(){try{var V='shelf-5';if(localStorage.getItem('shelf_build')!==V){localStorage.setItem('shelf_build',V);var j=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)j.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));if(window.caches)j.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));Promise.all(j).then(function(){location.reload()})}}catch(e){}})();</script>
 <style>
 :root{--red:#d71920;--dark:#101010;--gold:#e0a823}
@@ -236,6 +236,7 @@ html,body{background:#000}
 #modeBtn:active{animation:none;transform:scale(.95)}
 @media (prefers-reduced-motion:reduce){#modeBtn,#modeBtn .ico{animation:none}}
 #bar{position:relative}
+#splash{position:fixed;inset:0;z-index:99999;background:#fff;display:grid;place-items:center;transition:opacity .5s}#splash img{width:min(86vw,560px);height:auto;animation:spl 1.2s ease both}#splash.off{opacity:0;pointer-events:none}@keyframes spl{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 .ovl{position:absolute;inset:0;z-index:14;background:#111}.ovl[hidden]{display:none}.ovl iframe{width:100%;height:100%;border:0;background:#fff}.ovx{position:absolute;top:8px;left:8px;z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.55);color:#fff;font:800 18px/1 inherit;cursor:pointer}.ovx.ovs{left:auto;right:8px}
 #subBar{display:none;position:absolute;left:8px;right:8px;bottom:calc(100% + 6px);z-index:30;gap:6px;padding:8px;border-radius:14px;background:var(--panel,#fff);border:1px solid var(--line,#ececec);box-shadow:0 10px 28px rgba(0,0,0,.45);overflow-x:auto;scrollbar-width:none}
 #subBar.on{display:flex;animation:dropIn2 .22s ease}
@@ -603,6 +604,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
 </body>
 </html>
 </script>
+<div id="splash" aria-hidden="true"><img src="logo-wide.png" alt="Express Media 24x7"></div>
 <aside id="side" aria-live="polite"></aside>
 <div id="app">
 <nav id="bar">
@@ -614,7 +616,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
   <div id="subBar" role="menu" aria-label="Book Shelf sections"></div>
 </nav>
 <div id="main"><div id="stage">
-  <div id="empty"><div class="sheet"></div><h2>Express Media</h2><p>Add a PDF in Settings → E-Paper and read it like a real newspaper by swiping the pages.</p><button class="big" id="pick">⚙ Add PDF in Settings</button></div>
+  <div id="empty"><div class="sheet"></div><img src="logo-wide.png" alt="Express Media 24x7" style="width:min(80%,340px);height:auto;margin:6px auto"><p>Add a PDF in Settings → E-Paper and read it like a real newspaper by swiping the pages.</p><button class="big" id="pick">⚙ Add PDF in Settings</button></div>
   <div id="hint"><span><i>◀</i> Drag or tap the page edge to turn <i style="animation-direction:reverse">▶</i> &nbsp;|&nbsp; Double-tap to zoom</span></div>
   <div id="load">Loading…</div>
 </div>
@@ -745,7 +747,7 @@ addEventListener('message',e=>{
 function ytLink(){return ytVid?'https://www.youtube.com/shorts/'+ytVid.id:'https://www.youtube.com/channel/'+YT.get().channelId}
 function ytShare(){
   const c=YT.get(),title=(ytVid&&ytVid.title)||c.title||c.channel||'Express Media',script=(c.script||'').trim();
-  ShareKit.offer({head:'Share this video',title:title,text:(script?script+'\n\n':'')+'🎬 '+ytLink(),view:'tv'});
+  ShareKit.offer({head:'Share this video',noCopy:true,title:title,text:(script?script+'\n\n':'')+'🎬 '+ytLink(),view:'tv'});
 }
 $('#ytShare').onclick=ytShare;
 $('#ytShMenu').onclick=ev=>{
@@ -918,6 +920,7 @@ async function openBuf(buf,name,page,save,stamp){
   }catch(e){console.warn('cloud epaper',e)}
 })();
 </script><script src="theme.js"></script>
+<script>setTimeout(function(){var s=document.getElementById('splash');if(s){s.classList.add('off');setTimeout(function(){s.remove()},600)}},1500);</script>
 <script>/* owner's logo (Settings → E-Paper → Logo) for every visitor: tab icon, home-screen icon, Book Shelf */
 (function(){function ap(u){if(!u)return;window.__cloudLogo=u;document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]').forEach(function(l){l.href=u;l.removeAttribute('type')})}
 ap(window.__cloudLogo);if(!window.CLOUD||!CLOUD.enabled)return;

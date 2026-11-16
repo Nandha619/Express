@@ -75,6 +75,12 @@
       ob.onclick = function () { try { localStorage.setItem('bk_import', JSON.stringify({ title: a.title, author: a.name, publisher: a.role, genre: a.extra, body: a.body, photo: a.photo, photos: a.photos })); } catch (e) { toast('⚠ Storage full'); return; } location.href = 'settings.html#shelf'; };
       row.appendChild(ob);
     }
+    var dt0 = null;
+    if (k === 'shopping') {
+      var wr = h('label', '', '📅 Show this ad until'); dt0 = h('input'); dt0.type = 'date';
+      var d30 = new Date(Date.now() + 30 * 864e5); dt0.value = a.until || d30.toISOString().slice(0, 10); wr.appendChild(dt0); c.appendChild(wr);
+      if (a.status === 'approved') btn('📅 Save date', 'alt', function () { return Sx.setUntil(a, dt0.value).then(function () { toast('✔ Date saved'); }); });
+    }
     if (a.status !== 'approved') btn('✔ Approve (show on front page)', '', function () { return S.setStatus(a.id, 'approved').then(function () { toast('✔ Approved'); }); });
       if (a.status === 'approved') btn('⏸ Take off front page', 'alt', function () { return S.setStatus(a.id, 'pending').then(function () { toast('Moved back to pending'); }); });
       if (a.status === 'pending') btn('✖ Reject', 'alt', function () { return S.setStatus(a.id, 'rejected').then(function () { toast('Rejected'); }); });
@@ -185,11 +191,33 @@
     var rf = h('button', 'alt', '↻ Refresh'); rf.type = 'button'; rf.onclick = load; tabs.appendChild(rf);
     if (S('article').mode === 'cloud') { var lo = h('button', 'warn', 'Sign out'); lo.type = 'button'; lo.onclick = function () { S('article').logout(); st.all = []; render(); }; tabs.appendChild(lo); }
     head.appendChild(tabs); box.appendChild(head);
+    if (st.typ === 'shopping') box.appendChild(payCard());
     var out = h('div'); out.style.cssText = 'display:grid;gap:12px'; box.appendChild(out);
     var rows = st.all.filter(function (a) { return inType(a) && a.status === st.stat; });
     if (!st.listed) { out.appendChild(h('div', 'st-empty', 'Loading…')); return; }
     if (!rows.length) { out.appendChild(h('div', 'st-empty', 'No posts in this section.')); return; }
     rows.forEach(function (a) { out.appendChild(card(a)); });
+  }
+
+  /* Shopping: the page buyers see after they submit an ad (your own JPG price list / QR + contact) */
+  function payCard() {
+    var c = h('div', 'sc'); c.appendChild(h('h2', '', '💳 Ad payment page (shown after a visitor submits an ad)'));
+    var CL = window.CLOUD, cur = { phone: '', fee: 'Ad fee ₹100 · valid 1 month', url: '' };
+    var img = h('img'); img.alt = ''; img.style.cssText = 'max-width:100%;max-height:260px;border-radius:10px;display:none;margin:6px 0';
+    var l1 = h('label', '', 'Fee text'), fee = h('input'); fee.type = 'text'; fee.maxLength = 120; l1.appendChild(fee);
+    var l2 = h('label', '', 'Contact phone / WhatsApp (shown as Call + WhatsApp buttons)'), ph = h('input'); ph.type = 'tel'; ph.maxLength = 15; l2.appendChild(ph);
+    var row = h('div', 'st-row'), up = h('button', '', '⬆ Upload JPG price list / QR'), sv = h('button', 'alt', '💾 Save text'), rm = h('button', 'warn', '🗑 Remove JPG'); [up, sv, rm].forEach(function (b) { b.type = 'button'; row.appendChild(b); });
+    var f = h('input'); f.type = 'file'; f.accept = 'image/*'; f.hidden = true;
+    c.append(img, l1, l2, row, f, h('p', 'note', 'Upload your own JPG (price list, GPay QR, contact). Visitors see it right after they submit an ad.'));
+    function paint() { fee.value = cur.fee; ph.value = cur.phone; img.style.display = cur.url ? '' : 'none'; if (cur.url) img.src = cur.url; }
+    paint();
+    if (CL && CL.enabled) CL.kvGet('shopcfg').then(function (r) { if (r && r.value) { cur = Object.assign(cur, r.value); paint(); } }).catch(function () {});
+    function save(extra) { cur.fee = fee.value; cur.phone = ph.value.replace(/[^\d+]/g, ''); if (extra) Object.assign(cur, extra); return CL.kvSet('shopcfg', cur).then(function () { toast('✔ Saved for everyone'); paint(); }).catch(function (e) { toast('⚠ ' + e.message); }); }
+    up.onclick = function () { f.click(); };
+    f.onchange = function () { var x = f.files[0]; if (!x) return; if (!(CL && CL.enabled && CL.isAdmin())) { toast('Sign in as admin'); return; } CL.putSlot('shoppay', x).then(function (row) { return save({ url: row && row.value && row.value.url || '' }); }).catch(function (e) { toast('⚠ ' + e.message); }); };
+    sv.onclick = function () { if (CL && CL.isAdmin()) save(); else toast('Sign in as admin'); };
+    rm.onclick = function () { if (CL && CL.isAdmin()) CL.clearSlot('shoppay').then(function () { return save({ url: '' }); }); };
+    return c;
   }
 
   function card(a) {
@@ -206,7 +234,7 @@
     bd.textContent = a.body; det.append(sm, bd); c.appendChild(det);
     var row = h('div', 'st-row');
     function btn(txt, cls, fn) { var b = h('button', cls, txt); b.type = 'button'; b.onclick = function () { b.disabled = true; fn().then(load).catch(function (e) { toast('⚠ ' + e.message); b.disabled = false; if (/sign-in|Session/i.test(e.message)) render(); }); }; row.appendChild(b); }
-    if (a.status !== 'approved') btn('✔ Approve (show on front page)', '', function () { return Sx.setStatus(a.id, 'approved').then(function () { toast('✔ Approved'); }); });
+    if (a.status !== 'approved') btn('✔ Approve (show on front page)', '', function () { return (dt0 ? Sx.setUntil(a, dt0.value) : Promise.resolve()).then(function () { return Sx.setStatus(a.id, 'approved'); }).then(function () { toast('✔ Approved'); }); });
     if (a.status === 'approved') btn('⏸ Take off front page', 'alt', function () { return Sx.setStatus(a.id, 'pending').then(function () { toast('Moved back to pending'); }); });
     if (a.status === 'pending') btn('✖ Reject', 'alt', function () { return Sx.setStatus(a.id, 'rejected').then(function () { toast('Rejected'); }); });
     btn('🗑 Delete', 'warn', function () { if (!confirm('Delete this post permanently?')) return Promise.reject(new Error('Cancelled')); return Sx.remove(a.id).then(function () { toast('Deleted'); }); });

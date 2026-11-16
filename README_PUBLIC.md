@@ -8,5 +8,5 @@
 5. (விருப்பம்) GitHub → Settings → Secrets → `SUPABASE_URL`, `SUPABASE_ANON_KEY` — வாரம் இருமுறை keep-alive.
 6. Settings பக்கத்தில் அட்மின் மின்னஞ்சல்/கடவுச்சொல்லால் உள்நுழையவும். E-Paper PDF, YouTube, Books, கட்டுரைகள் அனைத்தும் பொதுமக்களுக்குத் தெரியும்.
 
-SEO: Google Search Console + Bing Webmaster Tools-ல் `https://nandha619.github.io/Royal-Red-/` சேர்த்து sitemap.xml சமர்ப்பிக்கவும் (ChatGPT தேடல் Bing-ஐப் பயன்படுத்துகிறது). சொந்த domain (எ.கா. expressmedia.in) இருந்தால் "Express Media" தேடலில் வருவது எளிது.
+SEO: Google Search Console + Bing Webmaster Tools-ல் `https://expressmedia24x7.vercel.app/` சேர்த்து sitemap.xml சமர்ப்பிக்கவும் (ChatGPT தேடல் Bing-ஐப் பயன்படுத்துகிறது). சொந்த domain (எ.கா. expressmedia.in) இருந்தால் "Express Media" தேடலில் வருவது எளிது.
 இலவச வரம்புகள்: Storage 1 GB, கோப்பு ≤ 50 MB, bandwidth 5 GB/மாதம்.

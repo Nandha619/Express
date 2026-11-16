@@ -31,6 +31,7 @@
       '.mk-back{width:38px;height:38px;border-radius:50%;border:0;background:var(--field,#f4f1e4);color:#fff;font-size:18px}' +
       '.mk-gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:#000}.mk-gal::-webkit-scrollbar{display:none}.mk-gal img{flex:none;width:100%;max-height:62vh;object-fit:contain;scroll-snap-align:center}' +
       '.mk-in{padding:14px 16px 120px;max-width:640px;margin:0 auto}.mk-pr{font:800 26px/1.1 inherit;color:var(--g)}.mk-ti{font:700 19px/1.35 inherit;margin:6px 0}' +
+      '.mk-cats{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:10px 0;padding:2px 2px 6px}.mk-cats::-webkit-scrollbar{display:none}.mk-cc{flex:none;scroll-snap-align:start;border:1.5px solid var(--line,#ddd);background:var(--c);color:var(--t);border-radius:99px;padding:9px 16px;font:800 14px inherit;font-family:inherit;display:flex;gap:8px;align-items:center;cursor:pointer;white-space:nowrap}.mk-cc small{background:var(--g);color:var(--on,#fff);border-radius:99px;padding:1px 8px;font-size:11px}.mk-cc.on{background:var(--g);color:var(--on,#fff);border-color:var(--g)}.mk-cc.on small{background:rgba(255,255,255,.3)}' +
       '.mk-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.mk-chips span{background:var(--c);border:1px solid var(--line,#ddd);border-radius:99px;padding:4px 12px;font-size:12px;color:var(--fg,#101010)}' +
       '.mk-ds{white-space:pre-wrap;color:#d6dcee;margin:10px 0}.mk-sll{display:flex;align-items:center;gap:10px;background:var(--c);border-radius:14px;padding:12px;margin-top:12px}.mk-sll i{font-style:normal;width:42px;height:42px;border-radius:50%;background:#2a3350;display:grid;place-items:center;font-size:20px}' +
       '.mk-act{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;gap:10px;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 10px);background:rgba(11,16,32,.96);border-top:1px solid #222a45}' +
@@ -77,11 +78,16 @@
     if (!L.length) { var e2 = h('div', 'mk-empty'); e2.appendChild(h('b', '', 'Nothing found')); e2.append('Try a different word.'); b.appendChild(e2); return; }
     var groups = [], idx = {}; L.forEach(function (m) { if (!(m.key in idx)) { idx[m.key] = groups.length; groups.push({ t: m.cat, k: m.key, l: [] }); } groups[idx[m.key]].l.push(m); });
     if (!q) { var hw = h('section', 'mk-hero'); hw.appendChild(panel(L, true)); b.appendChild(hw); }
+    /* categories slide sideways like chips; the chosen category's ads show below */
+    if (!openCat || !groups.some(function (g) { return g.k === openCat; })) openCat = groups[0].k;
+    var strip = h('div', 'mk-cats'); strip.setAttribute('role', 'tablist');
     groups.forEach(function (g) {
-      var open = !!q || openCat === g.k, c = h('section', 'mk-cat' + (open ? ' open' : '')), hd = h('button', 'mk-ch'); hd.type = 'button';
-      hd.appendChild(h('h2', '', g.t)); hd.appendChild(h('small', '', g.l.length + (g.l.length > 1 ? ' ads' : ' ad'))); hd.appendChild(h('i', '', '▾'));
-      hd.onclick = function () { openCat = openCat === g.k ? '' : g.k; body(); }; c.appendChild(hd); if (open) c.appendChild(panel(g.l)); b.appendChild(c);
+      var bt = h('button', 'mk-cc' + (g.k === openCat ? ' on' : ''), g.t); bt.type = 'button'; bt.appendChild(h('small', '', g.l.length)); bt.setAttribute('aria-pressed', g.k === openCat ? 'true' : 'false');
+      bt.onclick = function () { openCat = g.k; body(); }; strip.appendChild(bt);
     });
+    b.appendChild(strip);
+    var cur = groups.filter(function (g) { return g.k === openCat; })[0]; if (cur) b.appendChild(panel(cur.l));
+    setTimeout(function () { var on = strip.querySelector('.on'); if (on) strip.scrollTo({ left: on.offsetLeft - 16, behavior: 'smooth' }); }, 30);
   }
   function ov() { closeOv(); var o = h('div', 'mk-ov'); host.appendChild(o); return o; }
   function closeOv() { if (host) [].forEach.call(host.querySelectorAll('.mk-ov'), function (e) { e.remove(); }); }
@@ -155,9 +161,21 @@
         body: Q('#mB').value.trim(), photo: imgs[0], photos: JSON.stringify(imgs.slice(1)), cutout: false };
       Q('#mS').disabled = true; Q('#mS').textContent = 'Sending…';
       S.submit(a).then(function () { try { localStorage.setItem('np_post_last', String(Date.now())); } catch (e) {}
-        fm.innerHTML = '<div class="mk-empty"><b>✔ Thank you!</b>Sent for admin approval. Your ad will appear here once approved.</div>'; var ok = h('button', 'mk-go', 'OK'); ok.type = 'button'; ok.onclick = function () { closeOv(); load(); }; fm.appendChild(ok);
+        fm.innerHTML = '<div class="mk-empty"><b>✔ Thank you!</b>Sent for admin approval. Your ad will appear here once approved.</div><div id="mkPay"></div>'; payPage(fm.querySelector('#mkPay')); var ok = h('button', 'mk-go', 'OK'); ok.type = 'button'; ok.onclick = function () { closeOv(); load(); }; fm.appendChild(ok);
       }).catch(function (x) { er('Could not send: ' + (x.message || '')); Q('#mS').disabled = false; Q('#mS').textContent = 'Submit'; });
     };
+  }
+  function payPage(box) {
+    if (!window.CLOUD || !CLOUD.enabled) return;
+    CLOUD.kvGet('shopcfg').then(function (r) {
+      var v = r && r.value; if (!v) return;
+      var w = h('div'); w.style.cssText = 'display:grid;gap:10px;margin:14px 0;text-align:center';
+      if (v.fee) { var f = h('b', '', v.fee); f.style.cssText = 'font-size:16px;color:var(--g)'; w.appendChild(f); }
+      if (v.url) { var im = h('img'); im.src = v.url; im.alt = 'Payment'; im.style.cssText = 'width:100%;border-radius:12px;border:1px solid var(--line,#ddd)'; w.appendChild(im); }
+      if (v.phone) { var row = h('div'); row.style.cssText = 'display:flex;gap:10px;justify-content:center'; var n = v.phone.replace(/[^\d]/g, ''); if (n.length === 10) n = '91' + n;
+        [['📞 Call', 'tel:' + v.phone], ['💬 WhatsApp', 'https://wa.me/' + n]].forEach(function (x) { var a = h('a', 'mk-go', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener'; a.style.cssText = 'text-decoration:none;display:grid;place-items:center;padding:0 18px'; row.appendChild(a); }); w.appendChild(row); }
+      box.appendChild(w);
+    }).catch(function () {});
   }
   function load() {
     S.listApproved('shopping').then(function (l) { all = l.map(parse); draw(); }).catch(function () { all = []; draw(); root.querySelector('.mk-list').appendChild(h('div', 'mk-empty', 'Could not load. Check your internet connection.')); });

@@ -153,19 +153,21 @@
     mi.setAttribute('aria-label', 'எழுத்தைச் சிறிதாக்கு'); pl.setAttribute('aria-label', 'எழுத்தைப் பெரிதாக்கு');
     var dlb = h('button', '', '⬇'), shb = h('button', '', '⤴'); dlb.setAttribute('aria-label', 'Download'); shb.setAttribute('aria-label', 'Share');
     var ainfo = function () { return { title: a.title, text: a.name + (a.role ? ' · ' + a.role : '') + '\n' + (a.summary || String(a.body).slice(0, 200)), view: 'article' }; };
-    var acard = function () { return window.ShareKit.card({ title: a.title, by: a.name, role: a.role, body: a.summary || String(a.body).slice(0, 400), photo: a.photo, view: 'article' }); };
+    var acard = function () { return window.ShareKit.card({ title: a.title, by: a.name, role: a.role, body: a.summary || String(a.body).slice(0, 400), photo: a.photo, hero: (/^data:image/.test(a.photos || '') ? a.photos : ''), view: 'article' }); };
     dlb.onclick = function () { if (window.ShareKit) acard().then(function (b) { ShareKit.saved(b, 'article-' + Date.now() + '.jpg', ainfo()); }); };
     shb.onclick = function () { if (window.ShareKit) acard().then(function (b) { var o = ainfo(); o.blob = b; o.filename = 'article.jpg'; ShareKit.share(o); }); };
     bar.append(back, sp, dlb, shb, mi, pl);
     var pg = h('div', 'rd-pg');
-    pg.appendChild(h('div', 'rd-orn', '❦ ❦ ❦'));
+    var hero = /^data:image/.test(a.photos || '') ? a.photos : '';
+    if (hero) { var hi = h('img', 'rd-hero'); hi.src = hero; hi.alt = a.title; hi.draggable = false; pg.appendChild(hi); } else pg.appendChild(h('div', 'rd-orn', '❦ ❦ ❦'));
     pg.appendChild(h('h1', 'rd-h', a.title));
-    var by = h('div', 'rd-by'), av = h('div', 'av'), im = portrait(a); if (im) av.appendChild(im); else av.textContent = initial(a.name);
-    var who = h('div'); who.appendChild(h('div', 'nm', a.name)); who.appendChild(h('div', 'rl', a.role)); by.append(av, who);
-    pg.appendChild(by); pg.appendChild(h('div', 'rd-dt', dateTa(a.createdAt)));
+    pg.appendChild(h('div', 'rd-dt', dateTa(a.createdAt)));
     var body = h('div', 'rd-body');
     String(a.body).replace(/\r/g, '').split(/\n\s*\n/).forEach(function (p) { p = p.trim(); if (p) { var e = h('p'); e.textContent = p; body.appendChild(e); } });
     pg.appendChild(body); pg.appendChild(h('div', 'rd-end', '❦'));
+    var by = h('div', 'rd-by'), av = h('div', 'av'), im = portrait(a); if (im) av.appendChild(im); else av.textContent = initial(a.name);
+    var who = h('div'); who.appendChild(h('div', 'nm', a.name)); who.appendChild(h('div', 'rl', a.role)); by.append(av, who);
+    pg.appendChild(by);
     rd.append(bar, pg); host.appendChild(rd);
     function setF(v) { rf = clamp(v, 15, 30); rd.style.setProperty('--rf', rf + 'px'); ls.s('np_art_fs', String(rf)); }
     mi.onclick = function () { setF(rf - 2); }; pl.onclick = function () { setF(rf + 2); };
@@ -175,7 +177,7 @@
 
   /* ---------- எழுதும் படிவம் ---------- */
   function openForm() {
-    closeOverlays(); var L = S.limits, photo = '', cut = false, busy = false, t0 = Date.now();
+    closeOverlays(); var L = S.limits, photo = '', artImg = '', cut = false, busy = false, t0 = Date.now();
     var fm = h('div', 'fm'), box = h('div', 'fm-box'); fm.appendChild(box);
     box.innerHTML =
       '<div class="fm-hd"><h2>✍ கட்டுரை எழுதுங்கள்</h2><button class="fm-x" type="button" aria-label="மூடு">✕</button></div>' +
@@ -188,6 +190,7 @@
       '<div class="fm-bar" id="fB" hidden><i></i></div><div id="fS"></div></div></div>' +
       '<div class="fm-ed" id="fEd" hidden></div>' +
       '<label>கட்டுரைத் தலைப்பு *<input type="text" id="fT" maxlength="' + L.title + '"></label>' +
+      '<div class="fm-ph"><div class="fm-prev" id="fAv">கட்டுரை படம்</div><div class="fm-pt"><div>கட்டுரைக்கான படம் (விருப்பம்) — கட்டுரையின் மேலே தெரியும்</div><label class="fm-btn" for="fA" style="margin:0">🖼 படம் தேர்வு</label><input type="file" id="fA" accept="image/*" hidden></div></div>' +
       '<label>கட்டுரை குறித்த சில வரிகள் *<small>முகப்பில் கட்டத்தில் தெரியும் (அதிகபட்சம் ' + L.summary + ' எழுத்துகள்)</small><textarea id="fU" maxlength="' + L.summary + '"></textarea></label>' +
       '<label>முழுக் கட்டுரை *<small>பத்திகளுக்கு இடையே ஒரு வெற்று வரி விடவும்</small><textarea class="lg" id="fG" maxlength="' + L.body + '"></textarea></label>' +
       '<input class="fm-hp" id="fH" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">' +
@@ -198,6 +201,15 @@
     host.appendChild(fm);
     var q = function (s) { return box.querySelector(s); }, err = function (m) { q('#fE').textContent = m || ''; };
     q('.fm-x').onclick = closeOverlays;
+    q('#fA').onchange = function () {
+      var f = this.files[0]; if (!f) return; var im = new Image(), u = URL.createObjectURL(f);
+      im.onload = function () {
+        var k = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); var qq = .85, d = c.toDataURL('image/jpeg', qq); while (d.length * .75 > 350000 && qq > .4) { qq -= .1; d = c.toDataURL('image/jpeg', qq); }
+        artImg = d; var pv = q('#fAv'); pv.innerHTML = ''; var i2 = h('img'); i2.src = d; i2.alt = ''; i2.style.cssText = 'width:100%;height:100%;object-fit:cover'; pv.appendChild(i2); URL.revokeObjectURL(u);
+      };
+      im.onerror = function () { err('படத்தைப் படிக்க முடியவில்லை'); }; im.src = u;
+    };
     /* ---------- புகைப்பட எடிட்டர்: இழு (நகர்த்து) · zoom in/out · சட்டத்துக்குள் crop · cut-out அல்லது அப்படியே ---------- */
     var FW = 300, FH = 400, ed = null;
     function openEditor(file) {
@@ -276,7 +288,7 @@
       if (q('#fH').value) { closeOverlays(); return; }                       /* bot trap */
       if (Date.now() - t0 < 4000) { err('சிறிது நேரம் கழித்து மீண்டும் அழுத்தவும்'); return; }
       var last = +ls.g('np_art_last') || 0; if (Date.now() - last < 30000) { err('அடுத்த கட்டுரையை சிறிது நேரம் கழித்து அனுப்பவும்'); return; }
-      var a = { name: q('#fN').value, role: q('#fR').value, title: q('#fT').value, summary: q('#fU').value, body: q('#fG').value, photo: photo, cutout: cut };
+      var a = { name: q('#fN').value, role: q('#fR').value, title: q('#fT').value, summary: q('#fU').value, body: q('#fG').value, photo: photo, photos: artImg, cutout: cut };
       if (!a.name.trim() || !a.role.trim() || !a.title.trim() || !a.summary.trim() || !a.body.trim()) { err('* குறித்த எல்லா புலங்களையும் நிரப்பவும்'); return; }
       q('#fSub').disabled = true; q('#fSub').textContent = 'அனுப்புகிறது…';
       S.submit(a).then(function () {

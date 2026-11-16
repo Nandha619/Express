@@ -2,7 +2,7 @@
    After a download a small sheet offers Share; the shared text always carries the content's script + the Express Media link. */
 (function () {
   'use strict';
-  var LINK = 'https://expressmedia.vercel.app/';
+  var LINK = 'https://expressmedia24x7.vercel.app/';
   var css = '#skS{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:none;justify-content:center;padding:0 10px calc(env(safe-area-inset-bottom,0px) + 10px);pointer-events:none}' +
     '#skS.on{display:flex}#skS .b{pointer-events:auto;width:min(100%,440px);background:#fff;color:#111;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.45);padding:14px;font:600 14px/1.4 "Noto Sans Tamil",system-ui,sans-serif;animation:skUp .25s ease}' +
     '@keyframes skUp{from{transform:translateY(30px);opacity:0}}#skS h4{margin:0 0 4px;font:800 16px "Noto Sans Tamil",system-ui,sans-serif}#skS p{margin:0 0 10px;color:#555;font-size:13px;white-space:pre-line;max-height:5.6em;overflow:hidden}' +
@@ -51,6 +51,7 @@
     s.querySelector('p').textContent = (o.text ? o.text.slice(0, 120) + '\n' : '') + linkFor(o.view);
     s.querySelector('.go').onclick = function () { share(o); };
     s.querySelector('.cp').onclick = function () { copy(caption(o)); };
+    s.querySelector('.cp').style.display = '';
     s.classList.add('on'); clearTimeout(tm); tm = setTimeout(function () { s.classList.remove('on'); }, 20000);
   }
   /* only Share (no download), e.g. a YouTube video: sheet with Share + Copy */
@@ -59,6 +60,7 @@
     s.querySelector('p').textContent = (o.text ? o.text.slice(0, 120) + '\n' : '') + linkFor(o.view);
     s.querySelector('.go').onclick = function () { share(o); };
     s.querySelector('.cp').onclick = function () { copy(caption(o)); };
+    s.querySelector('.cp').style.display = o.noCopy ? 'none' : '';
     s.classList.add('on'); clearTimeout(tm); tm = setTimeout(function () { s.classList.remove('on'); }, 20000);
   }
 
@@ -77,16 +79,18 @@
   function card(o) {
     var W = 1080, pad = 70, F = '"Noto Serif Tamil","Noto Sans Tamil",serif';
     var c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W;
-    return loadImg(o.photo).then(function (img) {
+    return Promise.all([loadImg(o.photo), loadImg(o.hero || ''), loadImg('logo-wide.png')]).then(function (imgs) {
+      var img = imgs[0], hero = imgs[1], LG = imgs[2];
       c.height = 3000; x.font = '800 62px ' + F; var tl = wrap(x, o.title, W - pad * 2).slice(0, 4);
       x.font = '600 40px ' + F; var bl = wrap(x, o.body, W - pad * 2 - 20).slice(0, 14);
-      var H = 140 + (img ? 250 : 0) + tl.length * 80 + 120 + bl.length * 66 + 220;
+      var H = 140 + (hero ? 560 : 0) + (img ? 250 : 0) + tl.length * 80 + 120 + bl.length * 66 + 220;
       c.height = Math.max(H, 900); x = c.getContext('2d');
       x.fillStyle = '#fff'; x.fillRect(0, 0, W, c.height);
       x.strokeStyle = 'rgba(150,120,60,.12)'; x.lineWidth = 2; for (var yy = 40; yy < c.height; yy += 44) { x.beginPath(); x.moveTo(0, yy); x.lineTo(W, yy); x.stroke(); }
       x.strokeStyle = '#b69a63'; x.lineWidth = 8; x.strokeRect(24, 24, W - 48, c.height - 48);
       x.fillStyle = '#a98a55'; [c.height / 2].forEach(function (cy) { x.beginPath(); x.arc(52, cy, 9, 0, 7); x.fill(); x.beginPath(); x.arc(W - 52, cy, 9, 0, 7); x.fill(); });
-      var y = 110; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#8E2B1B'; x.font = '700 34px ' + F; x.fillText('Express Media', W / 2, y); y += 70;
+      var y = 110; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#8E2B1B'; x.font = '700 34px ' + F; if (LG) { var lh = 90, lw = LG.width * lh / LG.height; x.drawImage(LG, W / 2 - lw / 2, y - lh / 2, lw, lh); y += 80; } else { x.fillText('Express Media 24x7', W / 2, y); y += 70; }
+      if (hero) { var hw = W - pad * 2, hh = 500, hk = Math.max(hw / hero.width, hh / hero.height); x.save(); x.beginPath(); x.rect(pad, y, hw, hh); x.clip(); x.drawImage(hero, pad + hw / 2 - hero.width * hk / 2, y + hh / 2 - hero.height * hk / 2, hero.width * hk, hero.height * hk); x.restore(); y += hh + 60; }
       if (img) { var r = 100; x.save(); x.beginPath(); x.arc(W / 2, y + r, r, 0, 7); x.clip(); var k = Math.max(2 * r / img.width, 2 * r / img.height); x.drawImage(img, W / 2 - img.width * k / 2, y + r - img.height * k * .35, img.width * k, img.height * k); x.restore(); x.strokeStyle = '#a98a55'; x.lineWidth = 6; x.beginPath(); x.arc(W / 2, y + r, r, 0, 7); x.stroke(); y += 2 * r + 50; }
       x.fillStyle = '#000'; x.font = '800 62px ' + F; tl.forEach(function (l) { x.fillText(l, W / 2, y); y += 80; });
       if (o.by) { y += 14; x.fillStyle = '#5a3412'; x.font = '700 36px ' + F; x.fillText(o.by + (o.role ? ' · ' + o.role : ''), W / 2, y); y += 70; }

@@ -16,7 +16,7 @@
   /* ---------- Supabase (CLOUD) — table 'submissions' ---------- */
   var CL = window.CLOUD;
   var cloud = !!(CL && CL.enabled);
-  var FIELDS = ['name', 'role', 'title', 'summary', 'extra', 'body', 'photo', 'photos', 'cutout'];
+  var FIELDS = ['name', 'role', 'title', 'summary', 'extra', 'body', 'photo', 'photos', 'cutout', 'until'];
   function toRow(a) { var d = {}; FIELDS.forEach(function (k) { d[k] = a[k]; }); return { id: a.id || uid(), kind: a.kind || 'article', status: a.status, data: d, created_at: a.createdAt }; }
   function fromRow(r) {
     var d = r.data || {}, o = { id: r.id, kind: r.kind, status: r.status || 'pending', createdAt: +r.created_at || 0 };
@@ -38,8 +38,9 @@
 
     /* பொது: ஏற்கப்பட்ட கட்டுரைகள் */
     listApproved: function () {
-      if (!cloud) return Promise.resolve((jget(LKEY) || []).filter(function (a) { return a.status === 'approved'; }).sort(byNew));
-      return query(kind, 'approved').then(function (l) { l.sort(byNew); jset(CKEY, l.slice(0, 30)); return l; })
+      var live = function (a) { return !a.until || a.until >= new Date().toISOString().slice(0, 10); };
+      if (!cloud) return Promise.resolve((jget(LKEY) || []).filter(function (a) { return a.status === 'approved' && live(a); }).sort(byNew));
+      return query(kind, 'approved').then(function (l) { l = l.filter(live); l.sort(byNew); jset(CKEY, l.slice(0, 30)); return l; })
         .catch(function (e) { var c = jget(CKEY); if (c) return c; throw e; });
     },
     /* பொது: புதிய கட்டுரை → எப்போதும் pending */
@@ -71,6 +72,11 @@
     listAll: function () {
       if (!cloud) return Promise.resolve((jget(LKEY) || []).slice().sort(byNew));
       return query(kind, '', true);
+    },
+    setUntil: function (a, until) {
+      if (!cloud) { var l = jget(LKEY) || []; l.forEach(function (x) { if (x.id === a.id) x.until = until; }); jset(LKEY, l); return Promise.resolve(); }
+      var o = Object.assign({}, a, { until: until || '' });
+      return CL.rest('submissions?id=eq.' + encodeURIComponent(a.id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ data: toRow(o).data }) }, true);
     },
     setStatus: function (id, status) {
       if (!cloud) {

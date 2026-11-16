@@ -160,3 +160,5 @@ color:#24140A;animation:rdin .35s ease}
 .rd-body{font-weight:600}
 .rd-orn,.rd-end{color:#8a6a35}
 .rd .tr{background:#fff}
+
+.rd-hero{display:block;width:100%;max-height:46vh;object-fit:cover;border-radius:10px;margin:0 auto 14px;border:1.5px solid #8A5A22}.rd-pg .rd-by{margin-top:22px}

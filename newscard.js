@@ -172,8 +172,8 @@
     g.fillStyle = A; g.fillText('>>>', 130, 297); var aw = g.measureText('>>> ').width;
     g.fillStyle = '#222'; g.fillText(S.tagline, 130 + aw, 297, 650 - aw);
     g.fillStyle = '#111'; g.fillRect(130 + tw + 12, 295, Math.max(0, 790 - (130 + tw + 12)), 2);
-    g.fillStyle = A; g.beginPath(); g.moveTo(822, 280); g.lineTo(1080, 280); g.lineTo(1080, 322); g.lineTo(806, 322); g.closePath(); g.fill();
-    g.textAlign = 'center'; g.font = 'italic 800 25px ' + FONT; g.fillStyle = '#fff'; g.fillText(S.date, 944, 302, 252);
+    if (MODE !== 'pub') { g.fillStyle = A; g.beginPath(); g.moveTo(822, 280); g.lineTo(1080, 280); g.lineTo(1080, 322); g.lineTo(806, 322); g.closePath(); g.fill();
+    g.textAlign = 'center'; g.font = 'italic 800 25px ' + FONT; g.fillStyle = '#fff'; g.fillText(S.date, 944, 302, 252); }
     /* headline */
     var f = fit(g, S.headline, '800', 66, 30, W - 70, headH, 1.12, 2), lh = f.size * 1.12;
     g.font = '800 ' + f.size + 'px ' + FONT; g.fillStyle = '#0a0a0a'; g.textAlign = 'center';
@@ -182,6 +182,10 @@
     /* photo */
     HIT.photo = [0, phY, W, phH];
     if (photo) cover(g, photo, 0, phY, W, phH); else emptyPhoto(g, 0, phY, W, phH, 0, false);
+    if (MODE === 'pub' && S.date) {   /* place & date over the photo */
+      var ov = g.createLinearGradient(0, phY + phH - 90, 0, phY + phH); ov.addColorStop(0, 'rgba(0,0,0,0)'); ov.addColorStop(1, 'rgba(0,0,0,.72)'); g.fillStyle = ov; g.fillRect(0, phY + phH - 90, W, 90);
+      g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '800 32px ' + FONT; g.fillStyle = '#fff'; shadowOn(g, 8, 2); g.fillText(S.date, 30, phY + phH - 30, W - 60); shadowOff(g);
+    }
     var ag = g.createLinearGradient(0, 0, W, 0); ag.addColorStop(0, A); ag.addColorStop(1, '#ffc83d'); g.fillStyle = ag; g.fillRect(0, phY + phH, W, 6);
     /* script */
     var sy0 = scriptY + 4, sh = scriptH - 8, sf = fit(g, S.script, '700', 42, 20, W - 80, sh, 1.3, 0), sl = sf.size * 1.3;
@@ -461,8 +465,16 @@
     bi.append(lg, qc, ct); br.appendChild(bi);
 
     if (MODE) {
-      var sub = card('Send to the owner'), sbt = btn('📨 Submit for approval', 'st-btn primary', function () { submitPub(sbt, smsg); }), smsg = h('p', 'note', 'Preview above. The owner checks it before it appears in News Card.');
-      sub.append(sbt, smsg); ed.append(ds, nw, sub);
+      /* visitor editor: exactly five fields — title, photo, script, place & date (over the photo), reporter — then Submit. Classic · 4:5 only. */
+      var pc = card('Your news'), dI = txt('date', 'கிருஷ்ணகிரி, 16/ நவம்பர்/ 2026'), sbt = btn('📨 Final submit', 'st-btn primary', function () { submitPub(sbt, smsg); }), smsg = h('p', 'note', 'Preview above. The owner checks it before it appears in News Card.');
+      pc.append(
+        lab('1 · Title (Enter = new line)', area('headline', 2)),
+        h('p', 'note', '2 · Photo'), phRow, h('p', 'note', 'Drag the photo on the card to move it; pinch to zoom.'),
+        lab('3 · Script', area('script', 5)),
+        lab('4 · Place & date (shown over the photo)', dI),
+        lab('5 · Reporter name', txt('reporter', 'நரேஷ்')),
+        sbt, smsg);
+      ed.append(pc);
     } else ed.append(ds, nw, lp, sh, br);
     host.appendChild(wrapEl);
     bindGestures();
@@ -515,7 +527,7 @@
   /* opts.pub: visitor editor (own storage, brand from the owner, only Submit). Without opts: owner editor. */
   function mount(host, opts) {
     MODE = opts && opts.pub ? 'pub' : ''; KEY = MODE ? 'tk_card_pub' : 'tk_card'; PUBOPT = opts || {};
-    css(); load(); root = host;
+    css(); load(); root = host; if (MODE) { S.tpl = 0; S.fmt = 0; }
     if (MODE && window.CLOUD && CLOUD.enabled) CLOUD.kvGet('cardbrand').then(function (r) {
       if (!r || !r.value) return; BRAND.forEach(function (k) { if (r.value[k] != null) S[k] = r.value[k]; });
       fromData(S.logoData, function (im) { logoImg = im; draw(); }); fromData(S.qrData, function (im) { qrImg = im; draw(); }); draw();

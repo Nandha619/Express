@@ -75,6 +75,7 @@ html,body{margin:0}
         <input type="file" id="pdfFile" accept="application/pdf,.pdf" hidden>
         <div class="st-row">
           <button type="button" id="pdfPick">⬆ Upload / replace PDF</button>
+          <button type="button" id="pdfPub">☁ Publish to everyone</button>
           <button type="button" class="warn" id="pdfDel">🗑 Remove PDF</button>
         </div>
         <div class="st-kv"><span>Published on</span><b id="pdfWhen">—</b></div>
@@ -482,7 +483,21 @@ html,body{margin:0}
   function dbSet(k, v) { return idb().then(function (d) { return new Promise(function (res, rej) { var t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = function () { rej(t.error); }; }); }); }
   function dbGet(k) { return idb().then(function (d) { return new Promise(function (res) { var q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = function () { res(q.result); }; q.onerror = function () { res(null); }; }); }).catch(function () { return null; }); }
   function dbDel(k) { return idb().then(function (d) { return new Promise(function (res) { var t = d.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = res; t.onerror = res; }); }).catch(function () {}); }
+  var pubBusy = false;
+  function pubLocal(manual) {
+    if (pubBusy) return; if (!(window.CLOUD && CLOUD.enabled && CLOUD.isAdmin())) { if (manual) toast('Sign in as owner first'); return; }
+    dbGet('pdf').then(function (d) {
+      if (!d || !d.buf) { if (manual) toast('Upload a PDF first'); return; }
+      return CLOUD.kvGet('epaper').then(function (r) {
+        if (!manual && r && r.value) return;
+        pubBusy = true; toast('Publishing PDF to all visitors…');
+        var f = new File([d.buf], d.name || 'E-Paper.pdf', { type: 'application/pdf' });
+        return CLOUD.putSlot('epaper', f).then(function (row) { return dbSet('pdf', { name: d.name, buf: d.buf, stamp: row && row.updated_at || '' }); }).then(function () { cloudInfo(); toast('✔ PDF published — visible on all devices'); });
+      });
+    }).catch(function (e) { toast('⚠ ' + (e && e.message || 'Could not publish')); }).then(function () { pubBusy = false; });
+  }
   function loadPdfInfo() {
+    setTimeout(function () { pubLocal(false); }, 1500);
     dbGet('pdf').then(function (d) {
       if (d && d.buf) { $('#pdfName').textContent = d.name || 'PDF'; $('#pdfSize').textContent = (d.buf.byteLength / 1048576).toFixed(1) + ' MB'; }
       else { $('#pdfName').textContent = 'None'; $('#pdfSize').textContent = '—'; }
@@ -512,6 +527,7 @@ html,body{margin:0}
     CLOUD.putSlot('logo', f).then(function () { cloudInfo(); toast('✔ Logo published for everyone'); }).catch(function (x) { toast('⚠ ' + x.message); });
   };
   $('#logoDel').onclick = function () { if (window.CLOUD && CLOUD.isAdmin()) CLOUD.clearSlot('logo').then(function () { cloudInfo(); toast('Logo removed'); }); };
+  $('#pdfPub').onclick = function () { pubLocal(true); };
   $('#pdfPick').onclick = function () { $('#pdfFile').click(); };
   $('#pdfFile').onchange = function (e) {
     var f = e.target.files[0]; e.target.value = '';

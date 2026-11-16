@@ -77,7 +77,15 @@ html,body{margin:0}
           <button type="button" id="pdfPick">⬆ Upload / replace PDF</button>
           <button type="button" class="warn" id="pdfDel">🗑 Remove PDF</button>
         </div>
-        <p class="note">The PDF added here shows on the front page as a flip-through E-Paper.</p>
+        <div class="st-kv"><span>Published on</span><b id="pdfWhen">—</b></div>
+        <p class="note">Upload once a week. The PDF is saved in the cloud, so it shows on every device as the default and stays until you upload the next one — the new file automatically replaces and deletes the old one.</p>
+      </div>
+      <div class="sc">
+        <h2>🖼 Logo</h2>
+        <div class="st-kv"><span>Current logo</span><b><img id="logoImg" alt="" style="height:44px;border-radius:8px;vertical-align:middle;display:none"> <span id="logoNone">None</span></b></div>
+        <input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
+        <div class="st-row"><button type="button" id="logoPick">⬆ Upload / replace logo</button><button type="button" class="warn" id="logoDel">🗑 Remove</button></div>
+        <p class="note">Square PNG (512×512) works best. It becomes the tab icon, home-screen icon and Book Shelf logo for everyone.</p>
       </div>
       <details class="st-sec"><summary>⚙ More options <small>file date · sound</small></summary><div class="st-native">
       <div class="sc">
@@ -123,6 +131,14 @@ html,body{margin:0}
           <button type="button" data-m="live" aria-pressed="false">🔴 Live stream</button>
         </div>
         <p class="note" id="ytModeNote"></p>
+        <div id="ytPlayBox">
+          <div class="yt-seg" id="ytPlay" role="group" aria-label="Play style">
+            <button type="button" data-p="one" aria-pressed="true">🔁 One Short, repeat</button>
+            <button type="button" data-p="many" aria-pressed="false">📋 Several, one after another</button>
+          </div>
+          <label id="ytCountBox" style="display:none">How many newest Shorts <select id="ytCount"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+          <p class="note">Daily 6 AM news: in YouTube Studio set each news Short to <b>Schedule → 6:00 AM</b>. The site then plays the newest 1 or 2 automatically — nothing to do here.</p>
+        </div>
       </div>
 
       <div class="sc">
@@ -153,6 +169,11 @@ html,body{margin:0}
           <input id="ytLink" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url">
         </label>
         <div class="st-row"><button type="button" class="st-btn primary" id="ytUse">✔ Use this video</button></div>
+      </div>
+
+      <div class="sc">
+        <h2>Video script <small>shown beside the video on PC · added to every Share</small></h2>
+        <textarea id="ytScript" rows="6" maxlength="3000" placeholder="Type the news script of the video that is streaming now. It is published for all visitors."></textarea>
       </div>
 
       <div class="sc">
@@ -246,8 +267,12 @@ html,body{margin:0}
     if (!chanDirty) $('#ytChan').value = c.channel || '';
     $('#ytChName').textContent = c.channelId ? c.channelId : '—';
     $('#ytLoop').checked = c.loop;
+    if (document.activeElement !== $('#ytScript')) $('#ytScript').value = c.script || '';
     [].forEach.call(document.querySelectorAll('#ytMode button'), function (b) { b.setAttribute('aria-pressed', b.dataset.m === c.mode ? 'true' : 'false'); });
     $('#ytModeNote').textContent = NOTE[c.mode];
+    $('#ytPlayBox').style.display = c.mode === 'latest' ? '' : 'none';
+    [].forEach.call(document.querySelectorAll('#ytPlay button'), function (b) { b.setAttribute('aria-pressed', b.dataset.p === c.play ? 'true' : 'false'); });
+    $('#ytCountBox').style.display = c.play === 'many' ? '' : 'none'; $('#ytCount').value = String(c.count);
     $('#ytVidBox').style.display = c.mode === 'video' ? '' : 'none';
     $('#ytPub').value = YT.publicConfig();
     if (c.on && !ready) msg('Streaming is ON but nothing is chosen yet — Mobile TV will keep showing the studio video.', true);
@@ -312,6 +337,8 @@ html,body{margin:0}
         var c = save({ on: e.target.checked });
         msg(c.on ? (YT.ready(c) ? '✔ Mobile TV will stream YouTube' : 'Streaming ON — now choose what to stream', !YT.ready(c)) : 'Mobile TV shows the studio video again');
       };
+      $('#ytPlay').onclick = function (e) { var b = e.target.closest('button'); if (b) save({ play: b.dataset.p }); };
+      $('#ytCount').onchange = function () { save({ count: +$('#ytCount').value }); };
       $('#ytMode').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var c = save({ mode: b.dataset.m }); if (!YT.ready(c)) msg(c.mode === 'video' ? 'Pick a video below' : 'Connect your channel first (step 1)', true); else msg('✔ Saved'); };
       $('#ytConnect').onclick = connect;
       $('#ytChan').oninput = function () { chanDirty = true; };
@@ -323,6 +350,7 @@ html,body{margin:0}
       $('#ytKey').value = YT.apiKey();
       $('#ytKeySave').onclick = function () { YT.setApiKey($('#ytKey').value); msg($('#ytKey').value.trim() ? '✔ API key saved on this device' : 'API key removed'); };
       $('#ytLoop').onchange = function (e) { save({ loop: e.target.checked }); };
+      $('#ytScript').onchange = function (e) { save({ script: e.target.value }); toast('✔ Script published'); };
       $('#ytCopy').onclick = function () {
         var t = $('#ytPub'); t.select();
         try { navigator.clipboard.writeText(t.value).then(function () { msg('✔ Copied'); }, function () { document.execCommand('copy'); msg('✔ Copied'); }); } catch (e) { try { document.execCommand('copy'); msg('✔ Copied'); } catch (x) {} }
@@ -469,6 +497,20 @@ html,body{margin:0}
       else { $('#pdfName').textContent = 'None'; $('#pdfSize').textContent = '—'; }
     });
   }
+  function cloudInfo() {
+    if (!window.CLOUD || !CLOUD.enabled) return;
+    CLOUD.kvGet('epaper').then(function (r) { $('#pdfWhen').textContent = r && r.updated_at ? new Date(r.updated_at).toLocaleString() : '—'; }).catch(function () {});
+    CLOUD.kvGet('logo').then(function (r) { var u = r && r.value && r.value.url; $('#logoImg').style.display = u ? '' : 'none'; $('#logoNone').style.display = u ? 'none' : ''; if (u) $('#logoImg').src = u; }).catch(function () {});
+  }
+  cloudInfo();
+  $('#logoPick').onclick = function () { $('#logoFile').click(); };
+  $('#logoFile').onchange = function (e) {
+    var f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (!/^image\//.test(f.type)) { toast('Choose an image'); return; }
+    if (!(window.CLOUD && CLOUD.enabled && CLOUD.isAdmin())) { toast('Sign in as owner first'); return; }
+    CLOUD.putSlot('logo', f).then(function () { cloudInfo(); toast('✔ Logo published for everyone'); }).catch(function (x) { toast('⚠ ' + x.message); });
+  };
+  $('#logoDel').onclick = function () { if (window.CLOUD && CLOUD.isAdmin()) CLOUD.clearSlot('logo').then(function () { cloudInfo(); toast('Logo removed'); }); };
   $('#pdfPick').onclick = function () { $('#pdfFile').click(); };
   $('#pdfFile').onchange = function (e) {
     var f = e.target.files[0]; e.target.value = '';
@@ -482,7 +524,7 @@ html,body{margin:0}
         return CLOUD.putSlot('epaper', f).then(function (row) { return dbSet('pdf', { name: f.name, buf: buf, stamp: row && row.updated_at || '' }); });
       });
     })
-      .then(function () { loadPdfInfo(); toast(cloud ? '✔ PDF published — visitors see it now (replaces the previous one)' : '✔ PDF added — shows on the front page'); })
+      .then(function () { loadPdfInfo(); cloudInfo(); toast(cloud ? '✔ PDF published — visitors see it now (replaces the previous one)' : '✔ PDF added — shows on the front page'); })
       .catch(function (e) { toast('⚠ ' + (e && e.message ? e.message : 'Could not save the PDF')); });
   };
   $('#pdfDel').onclick = function () {

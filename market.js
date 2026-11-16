@@ -25,7 +25,7 @@
       '.mk-ln{display:flex;align-items:center;gap:10px;width:100%;padding:6px;border-radius:10px;border:0;background:none;text-align:left}.mk-ln.on{background:#1e2644}.mk-ln img,.mk-ln u{flex:none;width:40px;height:40px;border-radius:8px;object-fit:cover;background:#2a3350;display:grid;place-items:center;text-decoration:none;font-size:18px}' +
       '.mk-ln span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:700}.mk-ln b{color:var(--g);font-size:13px;white-space:nowrap}' +
       '.mk-empty{margin:40px 20px;text-align:center;color:var(--m)}.mk-empty b{display:block;color:var(--t);font-size:17px;margin-bottom:6px}' +
-      '.mk-fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:30;display:flex;gap:8px;align-items:center;height:50px;padding:0 22px;border-radius:99px;border:0;background:linear-gradient(180deg,#e02a2a,#b3121a);color:#fff;font-weight:800;font-size:15px;box-shadow:0 8px 22px rgba(215,25,32,.5)}' +
+      '.mk-fab{position:sticky;bottom:14px;margin:14px 14px 0 auto;width:max-content;z-index:30;display:flex;gap:8px;align-items:center;height:50px;padding:0 22px;border-radius:99px;border:0;background:linear-gradient(180deg,#e02a2a,#b3121a);color:#fff;font-weight:800;font-size:15px;box-shadow:0 8px 22px rgba(215,25,32,.5)}' +
       '.mk-ov{position:fixed;inset:0;z-index:60;background:var(--b);color:var(--t);overflow-y:auto;overscroll-behavior:contain;font:500 14px/1.5 system-ui,sans-serif}.mk-ov button{font:inherit;cursor:pointer}' +
       '.mk-bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(11,16,32,.92);backdrop-filter:blur(8px)}.mk-bar b{font-size:16px}' +
       '.mk-back{width:38px;height:38px;border-radius:50%;border:0;background:#222a45;color:#fff;font-size:18px}' +
@@ -85,8 +85,13 @@
   }
   function ov() { closeOv(); var o = h('div', 'mk-ov'); host.appendChild(o); return o; }
   function closeOv() { if (host) [].forEach.call(host.querySelectorAll('.mk-ov'), function (e) { e.remove(); }); }
+  function adInfo(m) { return { title: m.a.title, text: m.a.title + ' — ' + (m.price || '') + (m.loc ? ' · ' + m.loc : '') + (m.phone ? ' · ' + m.phone : '') + (m.a.body && m.a.body !== m.a.summary ? '\n' + m.a.body : ''), view: 'shopping' }; }
+  function adBlob(m) { var SK = window.ShareKit; return m.imgs.length ? SK.dataBlob(m.imgs[0]) : SK.card({ title: m.a.title, by: m.price, role: m.loc, body: m.a.body || m.a.summary, view: 'shopping' }); }
+  function adDownload(m) { var SK = window.ShareKit; if (!SK) return; adBlob(m).then(function (b) { SK.saved(b, 'ad-' + Date.now() + (/png/.test(b.type) ? '.png' : '.jpg'), adInfo(m)); }); }
+  function adShare(m) { var SK = window.ShareKit; if (!SK) return; adBlob(m).then(function (b) { var i = adInfo(m); i.blob = b; i.filename = 'ad.' + (/png/.test(b.type) ? 'png' : 'jpg'); SK.share(i); }); }
   function detail(m) {
-    var o = ov(), bar = h('div', 'mk-bar'), bk = h('button', 'mk-back', '←'); bk.type = 'button'; bk.onclick = closeOv; bar.appendChild(bk); bar.appendChild(h('b', '', m.cat)); o.appendChild(bar);
+    var o = ov(), bar = h('div', 'mk-bar'), bk = h('button', 'mk-back', '←'); bk.type = 'button'; bk.onclick = closeOv; bar.appendChild(bk); bar.appendChild(h('b', '', m.cat));
+    var bdl = h('button', 'mk-back', '⬇'), bsh = h('button', 'mk-back', '⤴'); bdl.type = bsh.type = 'button'; bdl.style.marginLeft = 'auto'; bdl.setAttribute('aria-label', 'Download'); bsh.setAttribute('aria-label', 'Share'); bdl.onclick = function () { adDownload(m); }; bsh.onclick = function () { adShare(m); }; bar.append(bdl, bsh); o.appendChild(bar);
     if (m.imgs.length) { var g = h('div', 'mk-gal'); m.imgs.forEach(function (u) { var i = h('img'); i.src = u; i.alt = m.a.title; g.appendChild(i); }); o.appendChild(g); }
     var n = h('div', 'mk-in'); n.appendChild(h('div', 'mk-pr', m.price || 'Price on request')); n.appendChild(h('div', 'mk-ti', m.a.title));
     var ch = h('div', 'mk-chips'); if (m.loc) ch.appendChild(h('span', '', '📍 ' + m.loc)); if (m.det) m.det.split(' ; ').forEach(function (d) { ch.appendChild(h('span', '', d)); }); if (m.a.createdAt) ch.appendChild(h('span', '', '🕒 ' + new Date(m.a.createdAt).toLocaleDateString('en-IN'))); n.appendChild(ch);
@@ -97,7 +102,7 @@
       var ac = h('div', 'mk-act'), call = h('a', 'mk-call', '📞 Call'); call.href = 'tel:' + m.phone;
       var num = m.phone.replace(/^\+/, ''); if (num.length === 10) num = '91' + num;
       var wa = h('a', 'mk-wa', '🟢 WhatsApp'); wa.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent('Hello, I am interested in your ad "' + m.a.title + '" ' + (m.price ? '(' + m.price + ') ' : '') + '— is it still available?'); wa.target = '_blank'; wa.rel = 'noopener';
-      var sh = h('button', 'mk-sh', '📤'); sh.type = 'button'; sh.setAttribute('aria-label', 'Share'); sh.onclick = function () { var d = { title: m.a.title, text: m.a.title + ' — ' + m.price + (m.loc ? ' · ' + m.loc : '') + ' · ' + m.phone }; if (navigator.share) navigator.share(d).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(d.text); };
+      var sh = h('button', 'mk-sh', '📤'); sh.type = 'button'; sh.setAttribute('aria-label', 'Share'); sh.onclick = function () { adShare(m); };
       ac.append(call, wa, sh); o.appendChild(ac);
     }
   }

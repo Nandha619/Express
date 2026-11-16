@@ -249,7 +249,7 @@ html.m-view #vInfo{display:block;position:fixed;left:50%;bottom:calc(env(safe-ar
 <details class="sub" id="subPromo">
     <summary>🎬 Promo <small>tap for sub-settings</small></summary>
     <div class="subb">
-      <div class="row" style="align-items:center;flex-wrap:wrap;gap:14px"><label style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="gPrOn" style="width:auto"> 🎬 Promo animation over the video</label></div>
+      <div class="row" style="align-items:center;flex-wrap:wrap;gap:14px"><label style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="gPrOn" style="width:auto"> 🎬 Promo animation over the video</label><label style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="gPrSnd" style="width:auto"> 🔔 News sting sound when the promo appears</label></div>
 <div class="row"><label>Promo style<select id="gPrStyle"><option value="full">Full frame (channel break)</option><option value="band">Middle band</option></select></label><label>Seconds visible<input id="gPrDur" type="number" min="2" max="10"></label></div>
 <small>📍 On the timeline below the video preview, press “＋ Promo” where you want one. It pops up at that time; drag the gold bar to move it, tap it to change the time / text.</small>
 <details class="in"><summary>⌨ Set by numbers and words (advanced)</summary><div class="subb">
@@ -638,17 +638,43 @@ function promoTimes(it){
   const raw=(it.promoAt||"").trim();if(!raw)return null;const out=[];
   raw.split(/[,;\s]+/).forEach(x=>{if(!x)return;let v=null;const m=x.match(/^(\d+):(\d{1,2})$/);if(m)v=+m[1]*60+(+m[2]);else if(/^\d+(\.\d+)?$/.test(x))v=+x;if(v!=null&&isFinite(v)&&v>=0)out.push(v)});
   return out.length?[...new Set(out)].sort((a,b)=>a-b):null}
+/* ===== News-channel sting: plays ONLY when a promo appears (preview + exported video) ===== */
+function stingRender(sr){
+  const n=Math.round(sr*1.9),o=new Float32Array(n),TP=Math.PI*2;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647-.5;
+  /* 0–0.55 s rising whoosh (filtered noise) */
+  let lp=0;for(let i=0;i<Math.round(.55*sr);i++){const x=i/(.55*sr),a=Math.pow(x,1.6)*.38,k=.04+.5*x;lp+=k*(rnd()*2-lp);o[i]+=lp*a*2}
+  /* 0.5 s impact: low thump + noise burst */
+  for(let i=0;i<Math.round(.7*sr);i++){const t=i/sr,j=i+Math.round(.5*sr);if(j>=n)break;o[j]+=Math.sin(TP*(70-40*t)*t)*Math.exp(-t*7)*.8+rnd()*Math.exp(-t*30)*.5}
+  /* 0.62 s three-note brass-like fanfare then a chord */
+  const note=(t0,f,d,v)=>{for(let i=0;i<Math.round(d*sr);i++){const t=i/sr,j=i+Math.round(t0*sr);if(j>=n)break;const e=Math.min(1,t/.012)*Math.exp(-t*(2.4/d)*1.6);let y=0;for(let h=1;h<=5;h++)y+=Math.sin(TP*f*h*t)/h;o[j]+=y*e*v}};
+  note(.62,392,.22,.16);note(.84,523.25,.22,.16);note(1.06,659.25,.7,.14);note(1.06,392,.7,.1);note(1.06,523.25,.7,.1);
+  let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(o[i]));if(pk>0)for(let i=0;i<n;i++)o[i]*=.85/pk;
+  return o}
+let _stB=null,_stK=null;
+function PSND(it,u,key){
+  if(window._exp||typeof playing==="undefined"||!playing||G.prSnd===false||u<0||u>.4)return;
+  const k=items.indexOf(it)+"@"+key;if(k===_stK)return;_stK=k;
+  const c=acx();if(!c||c.state!=="running")return;
+  try{if(!_stB||_stB.sampleRate!==c.sampleRate){const d=stingRender(c.sampleRate);_stB=c.createBuffer(1,d.length,c.sampleRate);_stB.copyToChannel(d,0)}
+    const sn=c.createBufferSource();sn.buffer=_stB;sn.connect(c.destination);sn.start()}catch(e){}}
+/* start times of every promo of a story (same rules as PROMO) — used when the video is exported */
+function promoStarts(it,D){
+  if(G.prOn===false||!promoWords(it).length)return[];
+  const DU=clamp(+G.prDur||4,2,10),tl=promoTimes(it),end=D-(G.combo&&lastSeg(it)?EC:0),out=[];
+  if(G.combo&&!tl){const S0=D-DU-(lastSeg(it)?EC:0);return S0>=0?[S0]:[]}
+  if(tl){tl.forEach(x=>{if(x+DU<=end)out.push(x)});return out}
+  const E=clamp(+G.prEvery||30,5,180);for(let q=1;q*E+DU<=end;q++)out.push(q*E);return out}
 function PROMO(it,t,fx,fy,fw,fh){
   if(STILL||G.prOn===false)return;
   const words=promoWords(it);if(!words.length)return;
   const DU=clamp(+G.prDur||4,2,10),tl=promoTimes(it);let T0,k;
   /* தொகுப்பு முறை: புரோமோ எப்போதும் இந்தச் செய்தியின் கடைசியில் (கடைசிச் செய்தியில் End card-க்கு முன்) */
-  if(G.combo&&!tl){const D=durOf(it),S0=D-DU-(lastSeg(it)?EC:0),u=t-S0;if(S0<0||u<0||u>=DU)return;(G.prStyle==="band"?promoBand:promoFull)(words[Math.max(0,items.indexOf(it))%words.length],u,DU,fx,fy,fw,fh);return}
+  if(G.combo&&!tl){const D=durOf(it),S0=D-DU-(lastSeg(it)?EC:0),u=t-S0;if(S0<0||u<0||u>=DU)return;PSND(it,u,S0),(G.prStyle==="band"?promoBand:promoFull)(words[Math.max(0,items.indexOf(it))%words.length],u,DU,fx,fy,fw,fh);return}
   if(tl){k=-1;for(let i=0;i<tl.length;i++){if(t>=tl[i]&&t<tl[i]+DU){k=i;T0=tl[i];break}}if(k<0)return}
   else{const E=clamp(+G.prEvery||30,5,180),q=Math.floor(t/E);if(q<1)return;T0=q*E;k=q-1}
   const u=t-T0;
   if(u>=DU||T0+DU>durOf(it)-(G.combo&&lastSeg(it)?EC:0))return;
-  (G.prStyle==="band"?promoBand:promoFull)(words[k%words.length],u,DU,fx,fy,fw,fh)
+  PSND(it,u,T0),(G.prStyle==="band"?promoBand:promoFull)(words[k%words.length],u,DU,fx,fy,fw,fh)
 }
 /* பாணி 2: Middle band */
 function promoBand(text,u,DU,fx,fy,fw,fh){
@@ -971,7 +997,8 @@ $("#bAll").onclick=async()=>{setCard(false);if(!okRec()){$("#st").textContent="U
 
 /* ---------- editable watermark ---------- */
 [["gSfx","sfx"],["gTick","tick"],["gSfxP","sfxp"]].forEach(([i,k])=>{$("#"+i).onchange=e=>{G[k]=e.target.checked;save()}});
-function promoFill(){$("#gPrOn").checked=G.prOn!==false;$("#gPrDef").value=G.prDef==null?"BREAKING NEWS":G.prDef;$("#gPrEvery").value=G.prEvery||30;$("#gPrDur").value=G.prDur||4;promoAtInfo();$("#gPrStyle").value=G.prStyle==="band"?"band":"full"}
+function promoFill(){$("#gPrSnd").checked=G.prSnd!==false;$("#gPrOn").checked=G.prOn!==false;$("#gPrDef").value=G.prDef==null?"BREAKING NEWS":G.prDef;$("#gPrEvery").value=G.prEvery||30;$("#gPrDur").value=G.prDur||4;promoAtInfo();$("#gPrStyle").value=G.prStyle==="band"?"band":"full"}
+$("#gPrSnd").onchange=e=>{G.prSnd=e.target.checked;save()};
 $("#gPrOn").onchange=e=>{G.prOn=e.target.checked;save()};
 $("#gPrStyle").onchange=e=>{G.prStyle=e.target.value;save()};
 $("#gPrDef").oninput=e=>{G.prDef=e.target.value;save()};
@@ -1132,7 +1159,14 @@ function sfxRender(it,D,SR){
   let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(o[i]));if(pk>.9)for(let i=0;i<n;i++)o[i]*=.9/pk;
   return o}
 function addSfx(mix,it,D,SR){
-  return mix;   /* no effect sounds (whoosh / impact / beeps / ticks) — only the uploaded video's own audio */
+  if(G.prSnd===false||STILL)return mix;
+  const st=promoStarts(it,D);if(!st.length)return mix;
+  const len=Math.round(D*SR);if(!mix)mix={L:new Float32Array(len),R:new Float32Array(len)};
+  const d=stingRender(SR);
+  st.forEach(t=>{const o=Math.round(t*SR);for(let i=0;i<d.length&&o+i<len;i++){const v=d[i]*.9;mix.L[o+i]=Math.max(-1,Math.min(1,mix.L[o+i]+v));mix.R[o+i]=Math.max(-1,Math.min(1,mix.R[o+i]+v))}});
+  return mix}
+function addSfxOld(mix,it,D,SR){
+  return mix;
   if(G.sfx===false)return mix;const s=sfxRender(it,D,SR),len=Math.round(D*SR);
   if(!mix)mix={L:new Float32Array(len),R:new Float32Array(len)};
   for(let i=0;i<s.length&&i<len;i++){mix.L[i]=Math.max(-1,Math.min(1,mix.L[i]+s[i]));mix.R[i]=Math.max(-1,Math.min(1,mix.R[i]+s[i]))}

@@ -4,8 +4,8 @@
 (function () {
   'use strict';
   var KEY = 'tk_yt', KAPI = 'tk_yt_api';
-  var DEF = { on: false, mode: 'latest', channel: '', channelId: '', videoId: '', title: '', mute: true, loop: true };
-  var PUB = ['on', 'mode', 'channel', 'channelId', 'videoId', 'title', 'mute', 'loop'];
+  var DEF = { on: false, mode: 'latest', channel: '', channelId: '', videoId: '', title: '', mute: true, loop: true, script: '', play: 'one', count: 2 };
+  var PUB = ['on', 'mode', 'channel', 'channelId', 'videoId', 'title', 'mute', 'loop', 'script', 'play', 'count'];
 
   function jget(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function clean(c) {
@@ -18,6 +18,9 @@
     o.title = String(c.title || '').slice(0, 200);
     o.mute = c.mute !== false;
     o.loop = c.loop !== false;
+    o.play = c.play === 'many' ? 'many' : 'one';
+    o.count = Math.max(2, Math.min(5, parseInt(c.count, 10) || 2));
+    o.script = String(c.script || '').slice(0, 3000);
     return o;
   }
   /* Only what the owner changed on this device is stored (and only from this version on), so the website's
@@ -85,7 +88,7 @@
     try { if (/^https?:$/.test(location.protocol)) q.push('origin=' + encodeURIComponent(location.origin)); } catch (e) {}
     var base = 'https://www.youtube.com/embed/';
     if (c.mode === 'live') return c.channelId ? base + 'live_stream?channel=' + c.channelId + '&' + q.join('&') : '';
-    if (c.mode === 'latest' && /^[\w-]{11}$/.test(opt.vid || '')) {   /* the newest Short on its own: native repeat, no playlist buttons */
+    if (c.mode === 'latest' && c.play !== 'many' && /^[\w-]{11}$/.test(opt.vid || '')) {   /* the newest Short on its own: native repeat, no playlist buttons */
       q.push('loop=1', 'playlist=' + opt.vid);
       return base + opt.vid + '?' + q.join('&');
     }
@@ -101,7 +104,7 @@
   function label(c) {
     c = c || get();
     if (c.mode === 'live') return c.channelId ? 'Channel live stream' : '';
-    if (c.mode === 'latest') return c.channelId ? 'Latest Short (auto)' : '';
+    if (c.mode === 'latest') return c.channelId ? (c.play === 'many' ? 'Latest ' + c.count + ' Shorts, one after another' : 'Latest Short (repeat)') : '';
     return c.videoId ? (c.title || 'Video ' + c.videoId) : '';
   }
 

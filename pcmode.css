@@ -1,0 +1,25 @@
+/* Express Media — PC mode: left = phone view, right = explainer panel */
+#side{display:none}
+.upc{text-align:center;padding:60px 18px}.upc-i{font-size:64px}.upc h2{margin:10px 0}.upc-b{display:inline-block;background:#d71920;color:#fff;font-weight:800;font-size:12px;letter-spacing:.08em;padding:4px 12px;border-radius:99px}.upc p{margin:16px auto 0;max-width:30ch;line-height:1.7;opacity:.8}
+@media (min-width:1000px) and (min-height:520px){
+  :root{--aw:calc(100vh * 9 / 16);--aw:calc(100dvh * 9 / 16);--pl:calc(3vw + var(--aw) + 3vw)}
+  #app{left:3vw;right:auto;margin:0;width:var(--aw)}
+  html,body{background:radial-gradient(circle at 70% 20%,#2a0a0c,#0b0b0d 70%)}
+  #side{display:flex;flex-direction:column;position:fixed;z-index:0;top:3vh;bottom:3vh;left:var(--pl);right:3vw;border-radius:18px;background:#fffdf0;color:#101010;overflow:auto;box-shadow:0 10px 50px rgba(0,0,0,.6)}
+  #side .sd-h{display:flex;align-items:center;gap:12px;padding:18px 26px;border-bottom:3px solid #d71920;background:#fff;position:sticky;top:0}
+  #side .sd-h b{font-size:20px}#side .sd-h small{opacity:.6;display:block}
+  #side .sd-b{padding:26px 34px 40px;font:600 21px/2 'Noto Serif Tamil','Noto Sans Tamil',serif;white-space:pre-wrap;overflow-wrap:anywhere;max-width:900px}
+  #side .sd-t{font:800 28px/1.5 'Noto Sans Tamil',sans-serif;margin-bottom:10px;white-space:normal}
+  #side .sd-empty{margin:auto;text-align:center;padding:40px;max-width:520px;font:600 18px/1.8 'Noto Sans Tamil',sans-serif;color:#444}
+  #side .sd-empty i{display:block;font-style:normal;font-size:60px;margin-bottom:8px}
+  #side button{font:800 14px inherit;font-family:inherit;border:0;border-radius:10px;padding:10px 16px;background:#d71920;color:#fff;cursor:pointer;margin-left:auto}
+  /* detail overlays (articles reader, forms, ad detail, poster maker) open on the right */
+  .rd,.fm,.mk-ov{position:fixed!important;inset:auto!important;top:3vh!important;bottom:3vh!important;left:var(--pl)!important;right:3vw!important;border-radius:18px;box-shadow:0 10px 50px rgba(0,0,0,.6);z-index:20}
+  .rd:before{display:none}
+  .rd-pg{max-width:880px}.rd-body{font-size:calc(var(--rf,19px) + 3px)}
+  #sec.on{animation:none}
+  /* book video plays on the right while the shelf stays on the left */
+  #app.fs #bar{display:flex}
+  #app.fs #bk{position:fixed;inset:auto;top:3vh;bottom:3vh;left:var(--pl);right:3vw;z-index:20;border-radius:18px;overflow:hidden;box-shadow:0 10px 50px rgba(0,0,0,.6)}
+  #app.fs #bkBar{position:fixed;top:calc(3vh + 6px);left:var(--pl);right:3vw;z-index:21}
+}

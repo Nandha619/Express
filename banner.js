@@ -106,8 +106,9 @@
     var c4 = card(4, 'Footer line <span style="font-weight:600;color:#9aa4bd">(optional)</span>'); c4.appendChild(inp('e.g. From all your friends', st.foot, 60, function (v) { st.foot = v; })); w.appendChild(c4);
     var bt = h('div', 'bn-bt'), dl = h('button', 'bn-btn', '⬇ Download'), sh = h('button', 'bn-btn wa', '📤 Share'); dl.type = sh.type = 'button';
     function blob(cb) { draw(); cv.toBlob(cb, 'image/jpeg', .92); }
-    dl.onclick = function () { blob(function (b) { var u = URL.createObjectURL(b), a = h('a'); a.href = u; a.download = 'poster-' + Date.now() + '.jpg'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }); };
-    sh.onclick = function () { blob(function (b) { var f = new File([b], 'poster.jpg', { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: st.l1 + ' ' + st.l2, text: (st.l1 + ' ' + st.l2 + (st.name ? ' — ' + st.name : '') + (st.foot ? '\n' + st.foot : '')).trim() }).catch(function () {}); else dl.onclick(); }); };
+    var info = function () { return { title: (st.l1 + ' ' + st.l2).trim(), text: ((st.name ? st.name : '') + (st.foot ? '\n' + st.foot : '')).trim(), view: 'events' }; };
+    dl.onclick = function () { blob(function (b) { if (window.ShareKit) ShareKit.saved(b, 'poster-' + Date.now() + '.jpg', info()); }); };
+    sh.onclick = function () { blob(function (b) { var o = info(); o.blob = b; o.filename = 'poster.jpg'; if (window.ShareKit) ShareKit.share(o); }); };
     bt.append(dl, sh); w.appendChild(bt); draw();
   }
   window.Banner = {

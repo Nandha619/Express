@@ -140,3 +140,23 @@ color:#24140A;animation:rdin .35s ease}
 .fm-ed .ed-mode{display:grid;gap:6px;width:100%;font:700 14px "Noto Sans Tamil",sans-serif;color:#3A1F08}
 .fm-ed .ed-mode label{display:flex;gap:8px;align-items:center;margin:0;font-size:14px}
 .fm-ed .ed-b{display:flex;gap:10px;justify-content:space-between;width:100%}
+
+/* ===== White palm-leaf (ஓலைச்சுவடி) — white page, black ink, so the text is clear ===== */
+#sec.art{background:repeating-linear-gradient(0deg,rgba(150,120,60,.10) 0 1px,transparent 1px 30px),#fff;color:#111;--ai:#111;--am:#4a3a22}
+.as h1{text-shadow:none}
+.as .info{background:#fff;border:1.5px solid #a98a55;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.as .tx b{color:#000}
+.as .lf{background:repeating-linear-gradient(0deg,rgba(150,120,60,.12) 0 1px,transparent 1px 6px),linear-gradient(90deg,#f1e7cb,#fffdf6 14%,#fff 50%,#fffdf6 86%,#f1e7cb);border:2px solid #b69a63;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.as .lf:before,.as .lf:after{background:#a98a55;box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.as .arrow{background:#fff;border-color:#a98a55}
+.as .card{background:#fff;border-color:#c4a972;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.as .card .ct,.rd-h,.rd-by .nm,.rd-body{color:#000}
+.as .card p{color:#222}
+.rd{background-color:#fff;background-image:repeating-linear-gradient(0deg,rgba(150,120,60,.10) 0 1px,transparent 1px 34px);color:#000}
+.rd:before{box-shadow:inset 0 0 0 2px #c4a972;position:absolute}
+.rd-bar{background:#fff;border-bottom:2px solid #b69a63;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.rd-bar button{background:#fff;border-color:#a98a55;color:#2b1a08}
+.rd-by{border-color:#c4a972}
+.rd-body{font-weight:600}
+.rd-orn,.rd-end{color:#8a6a35}
+.rd .tr{background:#fff}

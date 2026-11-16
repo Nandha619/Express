@@ -39,7 +39,6 @@
     var as = h('div', 'as');
     as.innerHTML =
       '<div class="orn">❖ ❖ ❖</div><h1>கட்டுரைக் களஞ்சியம்</h1>' +
-      '<p class="hint">எழுத்தாளர்களை பக்கவாட்டில் தள்ளுங்கள் · தொட்டால் கட்டுரைகள்</p>' +
       '<button class="wr" id="aW" type="button">✍ நீங்களும் கட்டுரை எழுதுங்கள்</button>' +
       '<section class="info" id="aI" aria-live="polite"><div class="lg" id="aL"></div>' +
       '<div class="tx"><b id="aN"></b><span id="aR"></span><em id="aK"></em></div></section>' +
@@ -152,7 +151,12 @@
     var rd = h('div', 'rd'); rd.setAttribute('role', 'dialog'); rd.setAttribute('aria-label', a.title); rd.style.setProperty('--rf', rf + 'px');
     var bar = h('div', 'rd-bar'), back = h('button', 'back', '← திரும்பு'), sp = h('span', 'sp'), mi = h('button', '', 'A−'), pl = h('button', '', 'A+');
     mi.setAttribute('aria-label', 'எழுத்தைச் சிறிதாக்கு'); pl.setAttribute('aria-label', 'எழுத்தைப் பெரிதாக்கு');
-    bar.append(back, sp, mi, pl);
+    var dlb = h('button', '', '⬇'), shb = h('button', '', '⤴'); dlb.setAttribute('aria-label', 'Download'); shb.setAttribute('aria-label', 'Share');
+    var ainfo = function () { return { title: a.title, text: a.name + (a.role ? ' · ' + a.role : '') + '\n' + (a.summary || String(a.body).slice(0, 200)), view: 'article' }; };
+    var acard = function () { return window.ShareKit.card({ title: a.title, by: a.name, role: a.role, body: a.summary || String(a.body).slice(0, 400), photo: a.photo, view: 'article' }); };
+    dlb.onclick = function () { if (window.ShareKit) acard().then(function (b) { ShareKit.saved(b, 'article-' + Date.now() + '.jpg', ainfo()); }); };
+    shb.onclick = function () { if (window.ShareKit) acard().then(function (b) { var o = ainfo(); o.blob = b; o.filename = 'article.jpg'; ShareKit.share(o); }); };
+    bar.append(back, sp, dlb, shb, mi, pl);
     var pg = h('div', 'rd-pg');
     pg.appendChild(h('div', 'rd-orn', '❦ ❦ ❦'));
     pg.appendChild(h('h1', 'rd-h', a.title));

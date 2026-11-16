@@ -74,6 +74,7 @@ html,body{background:#000}
 #tv{overflow:hidden}
 /* the YouTube player is taller than the frame so its title/branding strips fall outside and are cropped; taps pass through it */
 #tv iframe.ytf{position:absolute;left:0;top:-80px;width:100%;height:calc(100% + 160px);background:#000;pointer-events:none}
+#ytCover{position:absolute;inset:0;z-index:2;background:#000;display:grid;place-items:center}#ytCover[hidden]{display:none}#ytCover i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:ytsp .8s linear infinite}@keyframes ytsp{to{transform:rotate(360deg)}}
 #ytShare{position:absolute;z-index:3;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);width:46px;height:46px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.55);color:#fff;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(3px);box-shadow:0 2px 10px rgba(0,0,0,.45)}
 #ytShare[hidden]{display:none}
 #ytShare svg{width:22px;height:22px;display:block}
@@ -273,6 +274,7 @@ html,body{background:#000}
 
 </style>
 <link rel="stylesheet" href="articles.css">
+<link rel="stylesheet" href="pcmode.css">
 <link rel="stylesheet" href="purple-themes.css">
 </head>
 <body><script type="text/plain" id="linkSrc">/* book.html உள்ளே தானாக ஏற்றப்படும் இணைப்பு */
@@ -335,7 +337,9 @@ function playSolo(i){
   var pb=$('#play');if(pb&&pb.textContent.trim()!=='Pause')pb.click();
   solo={t:setInterval(function(){var v=+seek.value;if(v>=b-0.55||v<a-0.5){stopSolo();pause()}},80)};
 }
-window.__shelfAPI={state:readState,media:readMedia,playSolo:playSolo,setMode:setMode};
+window.__cloudLogo=(()=>{try{return localStorage.getItem('tk_logo')||''}catch(e){return ''}})();
+window.__shelfAPI={
+  logo(){return window.__cloudLogo},state:readState,media:readMedia,playSolo:playSolo,setMode:setMode};
 })();
 </script>
 <script type="text/plain" id="shelfSrc"><!doctype html>
@@ -475,7 +479,7 @@ var studio={},X={extra:{}},books=[],els=[],pos=0,shown=-1,drag=false,SP=120,P=nu
 try{if(window.parent&&window.parent!==window&&window.parent.__shelfAPI)P=window.parent.__shelfAPI}catch(e){P=null}
 function pm(){try{return P?P.media():null}catch(e){return null}}
 function coverOf(b){var m=pm();if(m&&m.covers&&m.covers[b.id])return m.covers[b.id].url;return ex(b.id).cover||''}
-function logoOf(){var m=pm();if(m&&m.logo)return m.logo.url;return X.logo||''}
+function logoOf(){try{if(P&&P.logo&&P.logo())return P.logo()}catch(e){}var m=pm();if(m&&m.logo)return m.logo.url;return X.logo||''}
 
 function load(){
 studio=(P?P.state():jget(SK))||{};
@@ -594,6 +598,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
 </body>
 </html>
 </script>
+<aside id="side" aria-live="polite"></aside>
 <div id="app">
 <nav id="bar">
   <div class="top-switch-wrap">
@@ -608,7 +613,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
   <div id="hint"><span><i>◀</i> Drag or tap the page edge to turn <i style="animation-direction:reverse">▶</i> &nbsp;|&nbsp; Double-tap to zoom</span></div>
   <div id="load">Loading…</div>
 </div>
-<div id="sec"></div><div id="tv"><button type="button" id="ytShare" hidden aria-label="Share this video" title="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><div id="ytShMenu" hidden><b>Share this video</b><button type="button" data-k="cp">Copy link + caption</button><button type="button" data-k="x">Close</button></div></div><div id="bk"></div><div id="lib"></div><div id="bkBar"><button type="button" id="bkBack" aria-label="Back to shelf" title="Shelf">←</button><button type="button" id="bkAgain" aria-label="Play again" title="Again">↻</button></div></div><div id="toast"></div>
+<div id="sec"></div><div id="tv"><div id="ytCover" hidden><i></i></div><button type="button" id="ytShare" hidden aria-label="Share this video" title="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><div id="ytShMenu" hidden><b>Share this video</b><button type="button" data-k="cp">Copy link + caption</button><button type="button" data-k="x">Close</button></div></div><div id="bk"></div><div id="lib"></div><div id="bkBar"><button type="button" id="bkBack" aria-label="Back to shelf" title="Shelf">←</button><button type="button" id="bkAgain" aria-label="Play again" title="Again">↻</button></div></div><div id="toast"></div>
 </div>
 <script>
 /* pdf.js இனி பக்கத்தைத் தடுக்காது: பின்னணியில் ஏற்றப்படும்; PDF திறக்கும் முன் loadPdfJs() காத்திருக்கும் */
@@ -629,6 +634,8 @@ loadPdfJs().catch(function(){});
 </script>
 <script src="cloud-config.js"></script>
 <script src="cloud.js"></script>
+<script src="sharekit.js"></script>
+<script src="pcmode.js"></script>
 <script src="media-store.js"></script>
 <script src="youtube-config.js"></script>
 <script src="yt.js"></script>
@@ -658,9 +665,9 @@ $('#pick').onclick=()=>{location.href='settings.html#epaper'};
 if(!ADMIN){const e=$('#empty');if(e){const p=e.querySelector('p');if(p)p.textContent='Today\'s issue will be out soon. Meanwhile, watch Mobile TV.';$('#pick').remove()}}
 /* ---------- app interface: காட்சிகள் மட்டும் — E-Paper | Mobile TV | Book Shelf ----------
    எல்லா மாற்றங்களும் (PDF, செய்தி, புத்தகம், தோற்றம்…) settings.html பக்கத்தில் செய்யப்படும். */
-const SECS=[['books','Books','📚'],['article','Articles','📝'],['shopping','Shopping','🛒'],['events','Events','🎪']];
-const SEC_ONLY=['article','shopping','events'];
-const VIEWS=['paper','tv','books',...SEC_ONLY],SET_TAB={paper:'epaper',tv:'tv',books:'shelf',article:'articles',shopping:'shopping',events:'events'};
+const SECS=[['books','Books','📚'],['article','Articles','📝'],['shopping','Shopping','🛒'],['events','Events','🎪'],['newscard','News Card','🗞️']];
+const SEC_ONLY=['article','shopping','events','newscard'];
+const VIEWS=['paper','tv','books',...SEC_ONLY],SET_TAB={paper:'epaper',tv:'tv',books:'shelf',article:'articles',shopping:'shopping',events:'events',newscard:'sections'};
 let names={};try{names=JSON.parse(ls.get('np_tabs')||'{}')||{}}catch(e){}
 const secName=id=>names[id]||(SECS.find(x=>x[0]===id)||[0,id])[1];
 let view='paper',bkMode='shelf',lastBook=0,ifr=null,bifr=null,lifr=null,yfr=null,tvSrc='',ytQuiet=false,ytAll=false,ytVid=null;
@@ -669,7 +676,7 @@ const FRAME_ALLOW='camera;microphone;fullscreen;autoplay;clipboard-write;display
 const ytOn=()=>{try{const c=window.YT&&YT.get();return !!(c&&c.on&&YT.ready(c))}catch(e){return false}};
 function tvRender(v){
   const tv=$('#tv'),sh=$('#ytShare');
-  if(v!=='tv'){if(ifr){ifr.remove();ifr=null}if(yfr){yfr.remove();yfr=null}sh.hidden=true;$('#ytShMenu').hidden=true;return}
+  if(v!=='tv'){if(ifr){ifr.remove();ifr=null}if(yfr){yfr.remove();yfr=null}sh.hidden=true;$('#ytShMenu').hidden=true;ytCover(false);return}
   const has=ytOn();
   tvSrc=has?'yt':'studio';
   if(tvSrc==='yt'){
@@ -677,7 +684,7 @@ function tvRender(v){
     const url=YT.embedUrl(YT.get(),{all:ytAll});
     if(!yfr||yfr.dataset.u!==url){
       /* plays at once: with sound when the browser allows it (the viewer has already tapped the page), otherwise silently and the sound comes on at the first tap */
-      ytQuiet=!(navigator.userActivation&&navigator.userActivation.hasBeenActive);
+      ytQuiet=!(navigator.userActivation&&navigator.userActivation.hasBeenActive);ytTried=false;ytState=-2;ytCover(true);setTimeout(()=>ytCover(false),6000);
       if(yfr)yfr.remove();
       yfr=document.createElement('iframe');yfr.className='ytf';yfr.title='Video';yfr.dataset.u=url;
       yfr.allow='autoplay; encrypted-media; picture-in-picture';yfr.src=YT.embedUrl(YT.get(),{all:ytAll,mute:ytQuiet});
@@ -692,7 +699,8 @@ function tvRender(v){
 }
 function ytCmd(f,a){try{yfr.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:a||[]}),'https://www.youtube.com')}catch(e){}}
 /* Latest Short only: repeat it when it ends (the playlist would move on to older ones); remember which video is playing for Share */
-let ytEnd=0;
+let ytEnd=0,ytState=-2,ytTried=false,ytIdx=0;
+function ytCover(on){const c=$('#ytCover');if(c)c.hidden=!on}
 addEventListener('message',e=>{
   if(e.origin!=='https://www.youtube.com'||!yfr||e.source!==yfr.contentWindow)return;
   let d=e.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch(x){return}}
@@ -700,21 +708,34 @@ addEventListener('message',e=>{
   const vd=d.info&&d.info.videoData;
   if(vd&&vd.video_id&&/^[\w-]{11}$/.test(vd.video_id))ytVid={id:vd.video_id,title:String(vd.title||'')};
   /* newest Short found → play just that one on repeat (no playlist, so no next / previous buttons) */
-  if(ytVid&&YT.get().mode==='latest'&&yfr.dataset.single!=='1'){
+  if(ytVid&&YT.get().mode==='latest'&&YT.get().play!=='many'&&yfr.dataset.single!=='1'){
     yfr.dataset.single='1';
     yfr.src=YT.embedUrl(YT.get(),{vid:ytVid.id,mute:ytQuiet});
     return;
   }
   if(d.event==='onError'&&!ytAll){ytAll=true;yfr.remove();yfr=null;tvRender('tv');return}   /* no Shorts list for this channel → fall back to all uploads */
+  const ps=d.event==='onStateChange'?d.info:(d.event==='infoDelivery'&&d.info&&d.info.playerState!=null?d.info.playerState:null);
+  if(ps===1){
+    ytCover(false);
+    /* muted autoplay always works; try to switch the sound on once — if the browser refuses it pauses, so mute again and wait for the first tap */
+    if(ytQuiet&&!ytTried){ytTried=true;ytCmd('unMute');ytCmd('setVolume',[100]);setTimeout(()=>{if(ytState!==1){ytCmd('mute');ytCmd('playVideo')}else ytQuiet=false},1300)}
+  }
+  if(d.event==='infoDelivery'&&d.info&&d.info.playlistIndex!=null)ytIdx=d.info.playlistIndex;
+  /* several Shorts one after another: after the Nth (or when the list runs out) go back to the newest */
+  if(ps===0&&YT.get().mode==='latest'&&YT.get().play==='many'){
+    if(ytIdx>=YT.get().count-1)ytCmd('playVideoAt',[0]);
+    else setTimeout(()=>{if(ytState===0)ytCmd('playVideoAt',[0])},1800);
+  }
+  if(ps!=null)ytState=ps;
+  if(ps===2||ps===5||ps===-1){ytCover(true);if(ps===2)ytCmd('playVideo')}
   const ended=(d.event==='onStateChange'&&d.info===0)||(d.event==='infoDelivery'&&d.info&&d.info.playerState===0);
   if(ended&&YT.get().mode==='latest'&&Date.now()-ytEnd>2000){ytEnd=Date.now();ytCmd('playVideoAt',[0])}
 });
 /* Share: one button — the phone's share sheet (title + link); the platform is chosen there */
 function ytLink(){return ytVid?'https://www.youtube.com/shorts/'+ytVid.id:'https://www.youtube.com/channel/'+YT.get().channelId}
 function ytShare(){
-  const url=ytLink(),title=(ytVid&&ytVid.title)||YT.get().channel||'Express Media';
-  if(navigator.share){navigator.share({title:title,text:title,url:url}).catch(()=>{});return}
-  $('#ytShMenu').hidden=false;
+  const c=YT.get(),title=(ytVid&&ytVid.title)||c.title||c.channel||'Express Media',script=(c.script||'').trim();
+  ShareKit.offer({head:'Share this video',title:title,text:(script?script+'\n\n':'')+'🎬 '+ytLink(),view:'tv'});
 }
 $('#ytShare').onclick=ytShare;
 $('#ytShMenu').onclick=ev=>{
@@ -723,13 +744,14 @@ $('#ytShMenu').onclick=ev=>{
   if(k==='cp'){try{navigator.clipboard.writeText(title+'\n'+url)}catch(x){}toast('Link and caption copied — paste it in any app')}
   $('#ytShMenu').hidden=true;
 };
-document.addEventListener('pointerdown',()=>{if(yfr&&ytQuiet){ytQuiet=false;ytCmd('unMute');ytCmd('setVolume',[100])}},true);
+document.addEventListener('pointerdown',()=>{if(yfr&&ytQuiet){ytQuiet=false;ytCmd('unMute');ytCmd('setVolume',[100]);ytCmd('playVideo')}},true);
+const isPC=()=>matchMedia('(min-width:1000px) and (min-height:520px)').matches;
 function show(v){
   if(!VIEWS.includes(v))v='paper';
   view=v;if(v!=='books')bkMode='shelf';
   $('#tv').classList.toggle('on',v==='tv');
   $('#bk').classList.toggle('on',v==='books');
-  $('#lib').classList.toggle('on',v==='books'&&bkMode==='shelf');
+  $('#lib').classList.toggle('on',v==='books'&&(bkMode==='shelf'||isPC()));
   $('#bkBar').classList.toggle('on',v==='books'&&bkMode==='play');
   $('#app').classList.toggle('fs',v==='books'&&bkMode==='play');
   const isSec=SEC_ONLY.includes(v);
@@ -753,7 +775,8 @@ function show(v){
   tvRender(v);
   if(v==='books'){ensureBk();if(bkMode==='shelf'){const a=bkApi();if(a)a.setMode('')}}
   else{const a=bkApi();if(a)a.setMode('')}
-  if(v==='books'&&bkMode==='shelf')openLib();
+  if(v==='books'&&(bkMode==='shelf'||isPC()))openLib();
+  if(window.PCSide)PCSide.update(v);
   try{history.replaceState(null,'','#'+v)}catch(e){}
 }
 /* ===== Book Shelf: முதலில் புத்தக அலமாரி; தொட்ட புத்தகத்தின் வீடியோ மட்டும் ஓடும் ===== */
@@ -780,7 +803,7 @@ window.__shelfAPI={
 function toShelf(){const a=bkApi();if(a)a.setMode('');bkMode='shelf';show('books')}
 function openLib(){
   ensureBk().then(()=>{
-    if(view!=='books'||bkMode!=='shelf')return;
+    if(view!=='books'||(bkMode!=='shelf'&&!isPC()))return;
     if(lifr&&lifr.isConnected){try{lifr.contentWindow.__refresh()}catch(e){}return}
     lifr=document.createElement('iframe');lifr.allow='autoplay;fullscreen';lifr.srcdoc=rawSrc('shelfSrc');$('#lib').innerHTML='';$('#lib').appendChild(lifr);
   });
@@ -804,6 +827,7 @@ function renderSec(id){
   if(id==='article'&&window.ArticleShelf){if(window.PostBoard)PostBoard.unmount(sc);ArticleShelf.mount(sc,$('#main'));return}
   if(window.ArticleShelf)ArticleShelf.unmount(sc);
   if((id==='shopping'||id==='events')&&window.PostBoard){PostBoard.mount(sc,$('#main'),id);return}
+  if(id==='newscard'){if(window.ArticleShelf)ArticleShelf.unmount(sc);if(window.PostBoard)PostBoard.unmount(sc);sc.innerHTML='<div class="upc"><div class="upc-i">🗞️</div><h2>News Card</h2><span class="upc-b">UPCOMING · விரைவில்</span><p>Shareable news cards — headline, photo and script in one card — are coming soon to Express Media.</p></div>';return}
   const t=ls.get('np_s_'+id)||'';let meta=[];try{meta=JSON.parse(ls.get('np_si_'+id)||'[]')||[]}catch(e){}
   sc.innerHTML='<h2></h2><div class="gal"></div>'+(t.trim()?'<div class="body"></div>':'')+(!t.trim()&&!meta.length?'<div class="none">No content in this section.'+(ADMIN?'<br><a href="settings.html#sections">Add it in Settings</a>':'')+'</div>':'');
   sc.querySelector('h2').textContent=secName(id);
@@ -821,8 +845,8 @@ function renderSec(id){
 /* Download — E-Paper கீழ்க் கருவிப்பட்டியில் */
 function downloadPdf(){
   if(!curBuf){toast(ADMIN?'Add a PDF in Settings first':'Today\'s issue is not out yet');return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([curBuf],{type:'application/pdf'}));a.download='Theekkathir-'+dlDateStr()+'.pdf';document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Downloading PDF');
+  const d=dlDateStr();
+  ShareKit.saved(new Blob([curBuf],{type:'application/pdf'}),'Express-Media-'+d+'.pdf',{title:'Express Media E-Paper — '+d,text:'Today\'s E-Paper',view:'paper',done:'E-Paper PDF downloaded'});
 }
 /* செட்டிங்ஸில் இருந்து திரும்பும்போது (back / bfcache) புதிய தரவுடன் ஏற்று */
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
@@ -870,6 +894,10 @@ async function openBuf(buf,name,page,save,stamp){
   }catch(e){console.warn('cloud epaper',e)}
 })();
 </script><script src="theme.js"></script>
+<script>/* owner's logo (Settings → E-Paper → Logo) for every visitor: tab icon, home-screen icon, Book Shelf */
+(function(){function ap(u){if(!u)return;window.__cloudLogo=u;document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]').forEach(function(l){l.href=u;l.removeAttribute('type')})}
+ap(window.__cloudLogo);if(!window.CLOUD||!CLOUD.enabled)return;
+CLOUD.kvGet('logo').then(function(r){var u=r&&r.value&&r.value.url||'';try{if(u)localStorage.setItem('tk_logo',u);else localStorage.removeItem('tk_logo')}catch(e){}ap(u)}).catch(function(){})})();</script>
 <script>AppTheme.mount&&AppTheme.get&&(function(){})();</script>
 <script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script>
 

@@ -16,7 +16,7 @@
   function todayTa() { var d = new Date(); return d.getDate() + '/ ' + MONTHS[d.getMonth()] + '/ ' + d.getFullYear(); }
   var DEF = {
     tpl: 0, fmt: 0,
-    lh: 210,
+    lh: 232,
     logo1: 'கிருஷ்ணகிரி', logo2: 'எக்ஸ்பிரஸ்', logoCol1: '#141414', useAccLogo: true,
     tagline: 'மெய்ப்பொருள் காண்பது அறிவு', contactLbl: 'செய்தி & விளம்பர தொடர்புக்கு', phone: '9489-21-2424',
     acc: '#5b17b5', showQr: true, qrUrl: '',
@@ -50,10 +50,10 @@
   function h(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   var LG = function () { return S.lg[S.tpl]; };
   /* default channel logo (used until the owner uploads another one) */
-  (function () { var i = new Image(); i.onload = function () { defLogo = i; try { if (cv) draw(); } catch (e) {} }; i.src = 'logo-wide.png'; })();
+  (function () { var i = new Image(); i.onload = function () { defLogo = i; try { if (cv) draw(); } catch (e) {} }; i.src = 'logo-card.png'; })();
   /* Classic header: logo height (S.lh) drives the layout — a bigger logo pushes everything below it down */
-  function lhMax() { return H - 46 - Math.round(H * .23) - 6 - 214 - 300; }
-  function lhVal() { return Math.max(110, Math.min(lhMax(), +S.lh || 210)); }
+  function lhMax() { return H - 46 - Math.round(H * .25) - 6 - 244 - 300; }
+  function lhVal() { return Math.max(110, Math.min(lhMax(), +S.lh || 232)); }
 
   function css() {
     if (document.getElementById('ncCss')) return;
@@ -170,8 +170,8 @@
 
   /* ================= TEMPLATE 1 · CLASSIC (white, newspaper header) ================= */
   function drawClassic(g) {
-    var A = S.acc, lh = lhVal(), barH = 46, scriptH = Math.round(H * .23), barY = H - barH, scriptY = barY - scriptH,
-      tagY = 6 + lh + 24, top = 6 + lh + 48, headH = 166, phY = top + headH, phH = scriptY - phY - 6;
+    var A = S.acc, lh = lhVal(), barH = 46, scriptH = Math.round(H * .25), barY = H - barH, scriptY = barY - scriptH,
+      tagY = 6 + lh + 22, top = 6 + lh + 46, headH = 192, phY = top + headH, phH = scriptY - phY - 6;
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
     var qs = (S.showQr && qrImg) ? Math.min(lh, 250) : 0, lw0 = W - 48 - (qs ? qs + 24 : 0);
     logo(g, 24, 6, lw0, lh, false, true);
@@ -179,11 +179,11 @@
     if (qs) qr(g, W - 24 - qs, 6 + (lh - qs) / 2, qs, false);
     /* tagline — centred, with a rule on both sides */
     g.textBaseline = 'middle'; g.textAlign = 'center';
-    g.font = '800 28px ' + FONT; var tg = S.tagline || '', tw = Math.min(g.measureText(tg).width, W - 300);
+    g.font = '800 32px ' + FONT; var tg = S.tagline || '', tw = Math.min(g.measureText(tg).width, W - 300);
     g.fillStyle = '#1b1b1b'; g.fillText(tg, W / 2, tagY + 1, W - 300);
     g.fillStyle = A; g.fillRect(24, tagY - 2, Math.max(0, W / 2 - tw / 2 - 40 - 24), 5); g.fillRect(W / 2 + tw / 2 + 40, tagY - 2, Math.max(0, W / 2 - tw / 2 - 40 - 24), 5);
     /* headline — heavy, readable from a distance */
-    var f = fit(g, S.headline, '900', 88, 34, W - 60, headH, 1.08, 2), lh2 = f.size * 1.08;
+    var f = fit(g, S.headline, '900', 100, 38, W - 50, headH, 1.06, 2), lh2 = f.size * 1.06;
     g.font = '900 ' + f.size + 'px ' + FONT; g.fillStyle = '#050505'; g.textAlign = 'center'; g.textBaseline = 'middle';
     var y0 = top + headH / 2 - (f.lines.length - 1) * lh2 / 2 + 4;
     f.lines.forEach(function (l, i) { g.fillText(l, W / 2, y0 + i * lh2); });
@@ -192,10 +192,10 @@
     if (photo) cover(g, photo, 0, phY, W, phH); else emptyPhoto(g, 0, phY, W, phH, 0, false);
     var pl = (S.place || '').trim(), dt = (S.date || '').trim();
     if (pl || dt) {   /* place (left) & date (right) over the top of the photo */
-      var ov = g.createLinearGradient(0, phY, 0, phY + 96); ov.addColorStop(0, 'rgba(0,0,0,.72)'); ov.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = ov; g.fillRect(0, phY, W, 96);
-      g.textBaseline = 'middle'; g.font = '800 32px ' + FONT; g.fillStyle = '#fff'; shadowOn(g, 8, 2);
-      g.textAlign = 'left'; if (pl) g.fillText(pl, 30, phY + 36, dt ? W * .56 : W - 60);
-      g.textAlign = 'right'; if (dt) g.fillText(dt, W - 30, phY + 36, pl ? W * .36 : W - 60); shadowOff(g);
+      var ov = g.createLinearGradient(0, phY, 0, phY + 110); ov.addColorStop(0, 'rgba(0,0,0,.75)'); ov.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = ov; g.fillRect(0, phY, W, 110);
+      g.textBaseline = 'middle'; g.font = '900 40px ' + FONT; g.fillStyle = '#fff'; shadowOn(g, 8, 2);
+      g.textAlign = 'left'; if (pl) g.fillText(pl, 30, phY + 40, dt ? W * .56 : W - 60);
+      g.textAlign = 'right'; if (dt) g.fillText(dt, W - 30, phY + 40, pl ? W * .36 : W - 60); shadowOff(g);
     }
     if (MODE === 'pub') {   /* fixed watermark: right side, centre a little lower — white or black only */
       var wc = S.wmc === 1 ? '#000' : '#fff', wy = phY + Math.round(phH * .6);
@@ -204,7 +204,7 @@
     }
     var ag = g.createLinearGradient(0, 0, W, 0); ag.addColorStop(0, A); ag.addColorStop(1, '#ffc83d'); g.fillStyle = ag; g.fillRect(0, phY + phH, W, 6);
     /* script */
-    var sy0 = scriptY + 4, sh = scriptH - 8, sf = fit(g, S.script, '800', 54, 22, W - 90, sh, 1.28, 0), sl = sf.size * 1.28;
+    var sy0 = scriptY + 4, sh = scriptH - 8, sf = fit(g, S.script, '800', 64, 24, W - 84, sh, 1.22, 0), sl = sf.size * 1.22;
     g.font = '800 ' + sf.size + 'px ' + FONT; g.fillStyle = '#0a0a0a'; g.textAlign = 'center';
     var sy = sy0 + sh / 2 - (sf.lines.length - 1) * sl / 2;
     sf.lines.forEach(function (l, i) { g.fillText(l, W / 2 - 6, sy + i * sl); });

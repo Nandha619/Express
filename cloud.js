@@ -55,8 +55,11 @@
   function kvGet(key) {
     return rest('kv?key=eq.' + encodeURIComponent(key) + '&select=value,updated_at&limit=1', { cache: 'no-store' }).then(function (a) { return a && a[0] || null; });
   }
+  /* publish log: every public save is recorded, so Settings can show whether visitors really got it */
+  function plog(key, ok, err) { try { var l = JSON.parse(localStorage.getItem('np_pub_log') || '{}'); l[key] = { t: Date.now(), ok: ok, err: err || '' }; localStorage.setItem('np_pub_log', JSON.stringify(l)); } catch (e) {} }
   function kvSet(key, value) {
-    return rest('kv?on_conflict=key', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ key: key, value: value, updated_at: new Date().toISOString() }) }, true);
+    return rest('kv?on_conflict=key', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ key: key, value: value, updated_at: new Date().toISOString() }) }, true)
+      .then(function (r) { plog(key, true); return r; }, function (e) { plog(key, false, e.message); throw e; });
   }
   function kvDel(key) { return rest('kv?key=eq.' + encodeURIComponent(key), { method: 'DELETE' }, true); }
 

@@ -192,6 +192,13 @@ html,body{margin:0}
   <!-- ===== தோற்றம் ===== -->
   <section class="st-pane" id="p-theme" role="tabpanel">
     <div class="st-native">
+      <div class="sc" id="pubCard">
+        <h2>🌐 Public status</h2>
+        <p class="note" id="pubWho"></p>
+        <div id="pubRows"></div>
+        <div class="row"><button class="alt" id="pubNow" type="button">⟳ Check &amp; publish now</button></div>
+        <p class="note">Visitors only see what is published here. “Not published” means that setting is still only on your phone — open its tab once while signed in.</p>
+      </div>
       <div class="sc">
         <h2>🎨 App theme</h2>
         <div id="themes"></div>
@@ -572,6 +579,28 @@ html,body{margin:0}
 
   /* ---------- தோற்றம் ---------- */
   if (window.AppTheme) AppTheme.mount('#themes');
+  /* ---- Public status: what visitors really get ---- */
+  var PUBK = [['yt', '📺 Mobile TV (YouTube)'], ['studio', '🎬 Video Studio'], ['books', '📚 Book Shelf + book video links'], ['epaper', '📰 E-Paper PDF'], ['logo', '🖼 Logo'], ['site', '⚙ Front page menu'], ['cardbrand', '🪪 News Card branding']];
+  function pubStatus() {
+    var who = $('#pubWho'), rows = $('#pubRows'); if (!who || !rows) return;
+    if (!window.CLOUD || !CLOUD.enabled) { who.textContent = 'Cloud is off — nothing is public.'; rows.innerHTML = ''; return; }
+    who.textContent = CLOUD.isAdmin() ? '✔ Signed in as owner — your changes are published.' : '⚠ Not signed in — changes stay on this phone only. Tap the lock and sign in.';
+    CLOUD.rest('kv?select=key,updated_at', { cache: 'no-store' }).then(function (a) {
+      var m = {}; (a || []).forEach(function (r) { m[r.key] = r.updated_at; });
+      var lg = {}; try { lg = JSON.parse(localStorage.getItem('np_pub_log') || '{}'); } catch (e) {}
+      rows.innerHTML = PUBK.map(function (k) {
+        var t = m[k[0]], l = lg[k[0]], s = t ? '✔ ' + new Date(t).toLocaleString() : '✖ Not published';
+        if (l && !l.ok) s += ' · ⚠ last save failed: ' + String(l.err).slice(0, 80);
+        return '<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(128,128,160,.25);font-size:13px"><b>' + k[1] + '</b><span style="text-align:right;color:' + (t && !(l && !l.ok) ? '#1a7f37' : '#b3261e') + '">' + s + '</span></div>';
+      }).join('');
+    }).catch(function (e) { rows.textContent = '⚠ Could not read: ' + e.message; });
+  }
+  (function () { var b = $('#pubNow'); if (!b) return; b.onclick = function () {
+    if (!CLOUD.isAdmin()) { toast('⚠ Sign in first'); pubStatus(); return; }
+    try { YT.publish(); } catch (e) {}
+    try { var f = $('#prevFrame'); if (f && f.contentWindow) f.contentWindow.postMessage({ pubNow: 1 }, location.origin); } catch (e) {}
+    toast('Publishing…'); setTimeout(pubStatus, 3500); }; })();
+  pubStatus(); setInterval(function () { if (!document.hidden) pubStatus(); }, 20000);
 
   /* ---------- பிற பகுதிகள் (முன்பு Shelf மெனுவில் இருந்தவை) ---------- */
   var SECS = [['shopping', 'Shopping'], ['events', 'Events']];

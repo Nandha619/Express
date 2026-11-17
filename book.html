@@ -442,6 +442,7 @@ function pubMedia(kind, id, file) {
     pubState();
   }).catch(function (e) { setMsg && setMsg('⚠ Publish failed: ' + e.message); });
 }
+addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.pubNow) { try { syncLocalToCloud(); } catch (x) {} pubState(); } });
 function pubState() {
   if (MAKER || !cloudAdmin()) return; clearTimeout(pubT);
   pubT = setTimeout(function () { CLOUD.kvSet('books', { state: state, media: pubMap() }).catch(function () {}); }, 2000);

@@ -59,6 +59,7 @@
     }).catch(function () {});
   }
   sync();
+  if (/settings\.html/.test(location.pathname)) setTimeout(publish, 2500);
   function apiKey() { try { return (localStorage.getItem(KAPI) || '').trim(); } catch (e) { return ''; } }
   function setApiKey(k) { try { if (k) localStorage.setItem(KAPI, String(k).trim()); else localStorage.removeItem(KAPI); } catch (e) {} }
 
@@ -148,6 +149,6 @@
     get: get, set: set, apiKey: apiKey, setApiKey: setApiKey,
     videoId: videoId, channelRef: channelRef, thumb: thumb,
     embedUrl: embedUrl, label: label, ready: function (c) { return !!embedUrl(c || get()); },
-    resolveChannel: resolveChannel, listVideos: listVideos, titleOf: titleOf, publicConfig: publicConfig
+    publish: publish, resolveChannel: resolveChannel, listVideos: listVideos, titleOf: titleOf, publicConfig: publicConfig
   };
 })();

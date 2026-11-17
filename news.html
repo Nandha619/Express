@@ -89,6 +89,12 @@ html.m-view #tl{display:none}
 html.m-view #vInfo{display:block;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);transform:translateX(-50%);z-index:5;background:rgba(0,0,0,.62);color:#fff;font:800 12px "Noto Sans Tamil",sans-serif;padding:3px 12px;border-radius:99px;pointer-events:none}
 </style>
 <script>(function(){var m=new URLSearchParams(location.search).get('mode')||'';document.documentElement.classList.add('m-'+(m||'full'));if(m==='settings'){var l=document.createElement('link');l.rel='stylesheet';l.href='settings.css';document.head.appendChild(l)}})();</script>
+<script src="cloud-config.js"></script>
+<script src="cloud.js"></script>
+<script>/* Video Studio (Mobile TV) is public: visitors always get the owner's published version */
+(function(){try{if(!window.CLOUD||!CLOUD.enabled||localStorage.getItem('np_admin_device')==='1')return;
+CLOUD.kvGet('studio').then(function(r){if(!r||!r.value||!r.value.items)return;var a=JSON.stringify(r.value),b=localStorage.getItem('tk_studio2');
+if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('studio_sync',a);localStorage.setItem('tk_studio2',a);location.reload()}}).catch(function(){})}catch(e){}})();</script>
 <script src="media-store.js"></script>
 <script src="video-lib.js"></script>
 </head>
@@ -311,7 +317,9 @@ if(G.ticker==null){G.ticker=(items[0]&&items[0].ticker)||""}if(!G.v3){G.dur=90;G
 if(!G.tpl){const f=items[0]||{};G.tpl={breaking:f.breaking!==false,promo:f.promo||"",len:+f.len||30}}
 items.forEach(x=>{if(!x.len)x.len=G.tpl.len||30});
 const tplSt=()=>({breaking:G.tpl.breaking,promo:G.tpl.promo,len:G.tpl.len,zoom:1,px:0,py:0});
-const save=()=>{try{localStorage.setItem("tk_studio2",JSON.stringify({G,items}))}catch(e){}};
+let _pubT=0;const pubStudio=()=>{try{if(!window.CLOUD||!CLOUD.enabled||!CLOUD.isAdmin()||/mode=(view|maker)/.test(location.search))return;clearTimeout(_pubT);_pubT=setTimeout(()=>{CLOUD.kvSet('studio',{G,items}).catch(()=>{})},1500)}catch(e){}};
+const save=()=>{try{localStorage.setItem("tk_studio2",JSON.stringify({G,items}))}catch(e){}pubStudio()};
+setTimeout(pubStudio,2500);addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.pubNow)pubStudio()});
 function setLogo(u){const im=new Image();im.onload=()=>{logoImg=im};im.src=u}
 try{const l=localStorage.getItem("tk_logo");if(l)setLogo(l)}catch(e){}
 
@@ -935,7 +943,7 @@ $("#bRst").onclick=()=>{Object.assign(items[cur],{zoom:1,px:0,py:0});syncAdj()};
 setInterval(()=>{$("#mInfo").textContent=((media[cur]||[]).length)+" file(s) added";const n=window._pg||1;$("#pgInfo").textContent="Script pages: "+n+" · 6 s each · this news lasts "+Math.round(durOf(items[cur]))+" s (long text repeats the pages)"},700);
 
 /* ---------- saved settings (on this phone only, works offline) ---------- */
-$("#bSave").onclick=()=>{let ok=true;try{localStorage.setItem("tk_studio2",JSON.stringify({G,items}))}catch(e){ok=false}$("#st").textContent=ok?"✔ Settings saved on this device.":"⚠ This browser cannot save settings."};
+$("#bSave").onclick=()=>{let ok=true;try{localStorage.setItem("tk_studio2",JSON.stringify({G,items}))}catch(e){ok=false}pubStudio();$("#st").textContent=ok?"✔ Settings saved on this device.":"⚠ This browser cannot save settings."};
 
 /* ---------- animated end card (logo + text stay together) ---------- */
 function ENDCARD(it,t,D){

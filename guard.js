@@ -12,6 +12,29 @@
     'html.np-hide body{visibility:hidden!important}' +
     '@media print{html,body{display:none!important}}';
   document.head.appendChild(st);
+  /* always-on diagonal watermark: whatever is captured (screenshot, recording, photo of the screen) carries the source + time */
+  var wm = document.createElement('div');
+  wm.setAttribute('aria-hidden', 'true');
+  wm.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;background-repeat:repeat;opacity:1';
+  function tile() {
+    try {
+      var c = document.createElement('canvas'), W = 420, H = 260; c.width = W; c.height = H; var g = c.getContext('2d');
+      var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+      var tm = p(d.getDate()) + '-' + p(d.getMonth() + 1) + '-' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+      g.translate(W / 2, H / 2); g.rotate(-Math.PI / 7); g.textAlign = 'center'; g.textBaseline = 'middle';
+      var L = [['EXPRESS MEDIA 24x7', '800 22px sans-serif'], ['Screenshot copy · verify at expressmedia.vercel.app', '700 12px sans-serif'], [tm, '700 12px sans-serif']];
+      L.forEach(function (l, i) {
+        var y = (i - 1) * 24; g.font = l[1];
+        g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.32)'; g.strokeText(l[0], 0, y);
+        g.fillStyle = 'rgba(0,0,0,.30)'; g.fillText(l[0], 0, y);
+      });
+      wm.style.backgroundImage = 'url(' + c.toDataURL('image/png') + ')';
+      wm.style.backgroundSize = W + 'px ' + H + 'px';
+    } catch (e) {}
+  }
+  function putWm() { if (!wm.isConnected && document.body) document.body.appendChild(wm); tile(); }
+  if (document.body) putWm(); else document.addEventListener('DOMContentLoaded', putWm);
+  setInterval(tile, 30000);
   function typing(t) { return t && t.closest && t.closest('input,textarea,[contenteditable=true]'); }
   function stop(e) { if (!typing(e.target)) e.preventDefault(); }
   ['contextmenu', 'selectstart', 'dragstart', 'copy', 'cut'].forEach(function (n) { document.addEventListener(n, stop, true); });

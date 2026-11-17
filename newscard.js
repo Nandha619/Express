@@ -52,7 +52,7 @@
   /* default channel logo (used until the owner uploads another one) */
   (function () { var i = new Image(); i.onload = function () { defLogo = i; try { if (cv) draw(); } catch (e) {} }; i.src = 'logo-card.png'; })();
   /* Classic header: logo height (S.lh) drives the layout — a bigger logo pushes everything below it down */
-  function lhMax() { return H - 46 - Math.round(H * .24) - 6 - 206 - 300; }
+  function lhMax() { return H - 46 - Math.round(W * 9 / 16) - 6 - 206 - 200; }
   function lhVal() { return Math.max(110, Math.min(lhMax(), +S.lh || 236)); }
 
   function css() {
@@ -171,8 +171,8 @@
 
   /* ================= TEMPLATE 1 · CLASSIC (white, newspaper header) ================= */
   function drawClassic(g) {
-    var A = S.acc, lh = lhVal(), barH = 46, scriptH = Math.round(H * .24), barY = H - barH, scriptY = barY - scriptH,
-      tagY = lh + 16, top = lh + 32, headH = 174, phY = top + headH, phH = scriptY - phY - 6;
+    var A = S.acc, lh = lhVal(), barH = 46, barY = H - barH, tagY = lh + 16, top = lh + 32, headH = 174, phY = top + headH, phH = Math.max(200, Math.min(Math.round(W * 9 / 16), barY - phY - 6 - 200)),
+      scriptY = phY + phH + 6, scriptH = barY - scriptY;
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
     var qs = (S.showQr && qrImg) ? Math.min(lh, 250) : 0, lw0 = W - (qs ? qs + 16 : 0);
     logo(g, 0, 0, lw0, lh, false, true);

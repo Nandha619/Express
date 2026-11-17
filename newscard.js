@@ -16,7 +16,7 @@
   function todayTa() { var d = new Date(); return d.getDate() + '/ ' + MONTHS[d.getMonth()] + '/ ' + d.getFullYear(); }
   var DEF = {
     tpl: 0, fmt: 0,
-    lh: 236,
+    lh: 226,
     logo1: 'கிருஷ்ணகிரி', logo2: 'எக்ஸ்பிரஸ்', logoCol1: '#141414', useAccLogo: true,
     tagline: 'மெய்ப்பொருள் காண்பது அறிவு', contactLbl: 'செய்தி & விளம்பர தொடர்புக்கு', phone: '9489-21-2424',
     acc: '#5b17b5', showQr: true, qrUrl: '',
@@ -52,8 +52,8 @@
   /* default channel logo (used until the owner uploads another one) */
   (function () { var i = new Image(); i.onload = function () { defLogo = i; try { if (cv) draw(); } catch (e) {} }; i.src = 'logo-card.png'; })();
   /* Classic header: logo height (S.lh) drives the layout — a bigger logo pushes everything below it down */
-  function lhMax() { return H - 46 - 520 - 4 - 210 - 200; }
-  function lhVal() { return Math.max(110, Math.min(lhMax(), +S.lh || 236)); }
+  function lhMax() { return H - 46 - 500 - 4 - 192 - 200; }
+  function lhVal() { return Math.max(110, Math.min(lhMax(), +S.lh || 226)); }
 
   function css() {
     if (document.getElementById('ncCss')) return;
@@ -171,11 +171,11 @@
 
   /* ================= TEMPLATE 1 · CLASSIC (white, newspaper header) ================= */
   function drawClassic(g) {
-    var A = S.acc, lh = lhVal(), barH = 46, barY = H - barH, tagY = lh + 16, top = lh + 34, headH = 176, phY = top + headH, phH = Math.max(200, Math.min(520, barY - phY - 4 - 200)),
+    var A = S.acc, lh = lhVal(), barH = 46, barY = H - barH, tagY = lh + 12, top = lh + 28, headH = 164, phY = top + headH, phH = Math.max(200, Math.min(500, barY - phY - 4 - 200)),
       scriptY = phY + phH + 4, scriptH = barY - scriptY;
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
     var qs = (S.showQr && qrImg) ? Math.min(lh, 250) : 0, lw0 = W - (qs ? qs + 16 : 0);
-    logo(g, 6, 2, lw0 - 12, lh - 2, false, true);
+    logo(g, 20, 0, lw0 - 40, lh, false, true);
     HIT.logo = [0, 0, W, lh];
     if (qs) qr(g, W - 12 - qs, (lh - qs) / 2, qs, false);
     /* tagline — centred, with a rule on both sides */
@@ -204,7 +204,7 @@
     }
     var ag = g.createLinearGradient(0, 0, W, 0); ag.addColorStop(0, A); ag.addColorStop(1, '#ffc83d'); g.fillStyle = ag; g.fillRect(0, phY + phH, W, 4);
     /* script */
-    var sy0 = scriptY + 2, sh = scriptH - 4, sf = fit(g, S.script, '800', 70, 24, W - 70, sh, 1.2, 0), sl = sf.size * 1.2;
+    var sy0 = scriptY + 2, sh = scriptH - 4, sf = fit(g, S.script, '800', 82, 24, W - 64, sh, 1.18, 0), sl = sf.size * 1.18;
     g.font = '800 ' + sf.size + 'px ' + FONT; g.fillStyle = '#0a0a0a'; g.textAlign = 'center';
     var sy = sy0 + sh / 2 - (sf.lines.length - 1) * sl / 2;
     sf.lines.forEach(function (l, i) { g.fillText(l, W / 2, sy + i * sl); });

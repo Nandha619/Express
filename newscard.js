@@ -66,6 +66,7 @@
       '.nc.pubw .nc-pv{position:relative;top:0}.nc.pubw .nc-pv canvas{height:auto;width:min(100%,460px);pointer-events:none}.nc.pubw .nc-ed{display:none}.nc.pubw.ed .nc-ed{display:grid}.nc.pubw.ed .nc-pv{position:sticky;top:0}.nc.pubw.ed .nc-pv canvas{height:min(30vh,380px);width:auto;pointer-events:auto}' +
       '.nc-tap{display:none}.nc.pubw:not(.ed) .nc-tap{display:block;margin:10px auto 0;padding:10px 20px;border-radius:99px;border:0;background:var(--accent,#d71920);color:var(--on,#fff);font:800 15px inherit;font-family:inherit;cursor:pointer}.nc.pubw:not(.ed) .nc-pv{cursor:pointer}.nc.pubw.ed .nc-pv{top:54px}' +
       '.nc textarea,.nc input[type=text]{width:100%;font:inherit;font-size:14px}' +
+      '.nc-bts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.nc-bt{padding:12px 8px;border-radius:12px;border:1.5px solid rgba(128,128,150,.45);background:transparent;color:inherit;font:800 14px inherit;font-family:inherit;cursor:pointer}.nc-bt[aria-pressed=true]{background:var(--accent,#d71920);border-color:transparent;color:var(--on,#fff)}.nc-bt.ok:not([aria-pressed=true]){border-color:#1a7f37;color:#1a7f37}.nc-pnl:empty{display:none}.nc-pnl{padding:10px;border-radius:12px;border:1px solid rgba(128,128,150,.3);display:grid;gap:8px}' +
       '.nc textarea{min-height:84px;resize:vertical}' +
       '.nc .nc-act{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}' +
       '.nc .nc-seg{display:flex;gap:6px;flex-wrap:wrap}.nc .nc-seg button{flex:1 1 90px;min-height:40px}' +
@@ -487,14 +488,24 @@
       dRow.append(dI, btn('📅 Today', 'alt', function () { S.date = todayTa(); dI.value = S.date; save(); redraw(); }));
       var wm = h('details', 'st-sec'); wm.appendChild(h('summary', '', '⚙ Watermark colour'));
       wm.appendChild(seg(['⚪ White', '⚫ Black'], function () { return S.wmc | 0; }, function (i) { S.wmc = i; save(); draw(); }));
+      /* Title and Script are always open; photo, place, date and reporter are buttons that open one small panel */
+      var pnl = h('div', 'nc-pnl'), bts = h('div', 'nc-bts'), cur = '', P = {};
+      P.photo = [h('div', ''), '📷 Photo']; P.photo[0].append(phRow, h('p', 'note', 'Drag the photo on the card to move it; pinch to zoom.'));
+      P.place = [h('div', ''), '📍 Place']; P.place[0].append(txt('place', 'கிருஷ்ணகிரி'));
+      P.date = [h('div', ''), '📅 Date']; P.date[0].append(dRow);
+      P.rep = [h('div', ''), '✍ Reporter']; P.rep[0].append(txt('reporter', 'நரேஷ்'));
+      function filled(k) { return k === 'photo' ? !!photo : k === 'place' ? !!(S.place || '').trim() : k === 'date' ? !!(S.date || '').trim() : !!(S.reporter || '').trim(); }
+      function mkb() { Object.keys(P).forEach(function (k) { var b = P[k].btn; b.setAttribute('aria-pressed', cur === k ? 'true' : 'false'); b.className = 'nc-bt' + (filled(k) ? ' ok' : ''); b.textContent = (filled(k) ? '✔ ' : '') + P[k][1]; }); }
+      Object.keys(P).forEach(function (k) {
+        var b = h('button', 'nc-bt'); b.type = 'button'; P[k].btn = b;
+        b.onclick = function () { cur = cur === k ? '' : k; pnl.innerHTML = ''; if (cur) pnl.appendChild(P[cur][0]); mkb(); };
+        bts.appendChild(b);
+      });
+      mkb(); setInterval(function () { if (root && root.isConnected) mkb(); }, 1200);
       pc.append(
         lab('1 · Title (Enter = new line)', area('headline', 2)),
-        h('p', 'note', '2 · Photo'), phRow, h('p', 'note', 'Drag the photo on the card to move it; pinch to zoom.'),
-        lab('3 · Script', area('script', 5)),
-        lab('4 · Place (shown over the top of the photo)', txt('place', 'கிருஷ்ணகிரி')),
-        lab('Date (type it, or tap Today)', dRow),
-        lab('5 · Reporter name', txt('reporter', 'நரேஷ்')),
-        wm, sbt, smsg);
+        lab('2 · Script', area('script', 5)),
+        bts, pnl, wm, sbt, smsg);
       var tap = h('button', 'nc-tap', '👆 Tap the card to write your news'); tap.type = 'button'; tap.onclick = function () { wrapEl.classList.add('ed'); try { wrapEl.scrollIntoView(); } catch (e) {} };
       pv.appendChild(tap); pv.onclick = function () { if (!wrapEl.classList.contains('ed')) tap.onclick(); }; wrapEl.classList.add('pubw', 'ed');
       ed.append(pc);

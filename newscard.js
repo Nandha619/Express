@@ -29,13 +29,19 @@
   var S, H = 1350, defLogo = null, logoImg = null, qrImg = null, photo = null, cv, root, timer, fontsOK = false, UI = {};
   var HIT = { logo: null, photo: null };   /* rectangles from the last draw, in card pixels */
 
+  var DEMO_H = 'நீங்களும் செய்தியாளராகலாம்!',
+    DEMO_S = 'News Tab-ஐ கிளிக் செய்து, உங்கள் பகுதி செய்திகள், மக்கள் பிரச்சினைகள் மற்றும் முக்கிய நிகழ்வுகளை எங்களுடன் பகிருங்கள். ஆசிரியர் குழுவின் உண்மைத் தன்மை சரிபார்ப்புக்குப் பிறகு, உங்கள் செய்திகள் சமூக வலைதளங்களில் வெளியாகும். உங்கள் ஊர் செய்திகளுக்கு இனி நீங்களும் செய்தியாளர்!';
   function load() {
     var o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
-    S = Object.assign({}, DEF, o);
+    if (MODE) {   /* visitor: only the draft text is remembered — design always comes from the app (never an old saved layout) */
+      var dr = {}; ['headline', 'script', 'place', 'date', 'reporter', 'wmc'].forEach(function (k) { if (o[k] != null && o[k] !== '') dr[k] = o[k]; });
+      S = Object.assign({}, DEF, { headline: DEMO_H, script: DEMO_S }, dr); o = {};
+    } else S = Object.assign({}, DEF, o);
     if (!S.date) S.date = todayTa();
     if (!Array.isArray(S.lg) || S.lg.length < 3) S.lg = DEF.lg.map(function (x) { return Object.assign({}, x); });
     S.tpl = Math.max(0, Math.min(2, S.tpl | 0)); S.fmt = Math.max(0, Math.min(2, S.fmt | 0));
     S.logoData = o.logoData || ''; S.qrData = o.qrData || '';
+    if (!MODE && (o.logoV | 0) < 2) { S.logoData = ''; S.lh = DEF.lh; S.logoV = 2; }   /* one-time: the new default logo replaces any old uploaded one */
   }
   var MODE = '', brandT = 0;
   var BRAND = ['logo1', 'logo2', 'logoCol1', 'useAccLogo', 'tagline', 'contactLbl', 'phone', 'acc', 'showQr', 'qrUrl', 'logoData', 'qrData', 'lg', 'lh'];
@@ -376,15 +382,15 @@
     });
   }
   function submitPub(b, msg) {
-    if (!S.headline.trim()) { msg.textContent = 'Type the headline first.'; return; }
-    if (!S.script.trim()) { msg.textContent = 'Write the news script first.'; return; }
+    if (!S.headline.trim() || S.headline.trim() === DEMO_H) { msg.textContent = 'Write your own title first.'; return; }
+    if (!S.script.trim() || S.script.trim() === DEMO_S) { msg.textContent = 'Write your own news script first.'; return; }
     b.disabled = true; msg.textContent = 'Sending…'; draw();
     var out = document.createElement('canvas'), k = 720 / W; out.width = 720; out.height = Math.round(cv.height * k); out.getContext('2d').drawImage(cv, 0, 0, out.width, out.height);
     var q = .82, d = out.toDataURL('image/jpeg', q); while (d.length * .75 > 300000 && q > .4) { q -= .08; d = out.toDataURL('image/jpeg', q); }
     var ph = ''; if (photo) { var pc = document.createElement('canvas'), pk = Math.min(1, 900 / Math.max(photo.width, photo.height)); pc.width = Math.round(photo.width * pk); pc.height = Math.round(photo.height * pk); pc.getContext('2d').drawImage(photo, 0, 0, pc.width, pc.height); var pq = .8; ph = pc.toDataURL('image/jpeg', pq); while (ph.length * .75 > 200000 && pq > .4) { pq -= .1; ph = pc.toDataURL('image/jpeg', pq); } }
     var body = JSON.stringify({ headline: S.headline, script: S.script, reporter: S.reporter, place: S.place || '', date: S.date || '', tpl: S.tpl, fmt: S.fmt });
     window.ArticleStore.forKind('card').submit({ kind: 'card', title: S.headline.replace(/\s*\n\s*/g, ' ').trim(), name: S.reporter || '-', role: '-', summary: S.script.slice(0, 380), body: body, photo: d, photos: ph })
-      .then(function () { msg.textContent = '✔ Sent! It will show after approval.'; b.textContent = '✔ Submitted'; try { localStorage.removeItem('tk_card_pub'); } catch (e) {} setTimeout(function () { if (PUBOPT.done) PUBOPT.done(); }, 1600); })
+      .then(function () { msg.textContent = '✔ Sent! It will show after approval.'; b.textContent = '✔ Submitted'; try { localStorage.removeItem('tk_card_pub2'); localStorage.removeItem('tk_card_pub'); } catch (e) {} setTimeout(function () { if (PUBOPT.done) PUBOPT.done(); }, 1600); })
       .catch(function (e) { msg.textContent = '⚠ ' + (e && e.message || 'Could not send'); b.disabled = false; });
   }
   /* ---------- build ---------- */
@@ -560,18 +566,24 @@
 
   /* opts.pub: visitor editor (own storage, brand from the owner, only Submit). Without opts: owner editor. */
   function mount(host, opts) {
-    MODE = opts && opts.pub ? 'pub' : ''; KEY = MODE ? 'tk_card_pub' : 'tk_card'; PUBOPT = opts || {};
+    MODE = opts && opts.pub ? 'pub' : ''; KEY = MODE ? 'tk_card_pub2' : 'tk_card'; PUBOPT = opts || {};
     css(); load(); root = host; if (MODE) { S.tpl = 0; S.fmt = 0; S.date = ''; }
+    brandDone = !(MODE && window.CLOUD && CLOUD.enabled);
     if (MODE && window.CLOUD && CLOUD.enabled) CLOUD.kvGet('cardbrand').then(function (r) {
-      if (!r || !r.value) return; BRAND.forEach(function (k) { if (r.value[k] != null) S[k] = r.value[k]; });
+      brandDone = true; if (!r || !r.value) return; BRAND.forEach(function (k) { if (r.value[k] != null) S[k] = r.value[k]; });
       fromData(S.logoData, function (im) { logoImg = im; draw(); }); fromData(S.qrData, function (im) { qrImg = im; draw(); }); draw();
-    }).catch(function () {});
+    }).catch(function () { brandDone = true; });
     fromData(S.logoData, function (im) { logoImg = im; draw(); });
     fromData(S.qrData, function (im) { qrImg = im; draw(); });
     build(host); fonts(); draw();
+    if (opts && opts.ready) {   /* wait for logo, font and owner's brand, then hand back */
+      var t0 = Date.now(), iv = setInterval(function () {
+        if ((defLogo && fontsOK && brandDone) || Date.now() - t0 > 4500) { clearInterval(iv); try { draw(); } catch (e) {} opts.ready(cv); }
+      }, 120);
+    }
     if (!MODE) importSub();
   }
-  var PUBOPT = {};
+  var PUBOPT = {}, brandDone = false;
   /* owner: open a visitor's submission in this editor to correct, then Download / Share */
   function importSub() {
     var raw = null; try { raw = localStorage.getItem('nc_import'); } catch (e) {} if (!raw) return;

@@ -8,6 +8,7 @@
   function css() {
     if (document.getElementById('ncpCss')) return; var s = document.createElement('style'); s.id = 'ncpCss';
     s.textContent = '#sec.ncp{padding:0;background:var(--bg,#fffdf0);color:var(--fg,#101010)}.ncp-w{padding:14px 14px 120px}.ncp-w h1{margin:0 0 4px;font:800 21px/1.2 inherit;color:var(--accent,#d71920);border:0;padding:0;text-align:left;text-shadow:none}.ncp-n{margin:0 0 12px;color:var(--muted,#666);font-size:13px}' +
+      '.ncp-hero{display:grid;justify-items:center;gap:12px;margin:0 0 18px}.ncp-demo{border:0;padding:0;width:min(100%,520px);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 8px 26px rgba(0,0,0,.28);cursor:pointer}.ncp-demo .ncp-img{aspect-ratio:4/5;min-height:200px}.ncp-add{width:min(100%,520px);height:54px;border-radius:99px;border:0;background:var(--accent,#d71920);color:var(--on,#fff);font:800 18px inherit;font-family:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}.ncp-hint{margin:0;color:var(--muted,#666);font-size:13px;text-align:center}.ncp-h2{margin:6px 0 10px;font:800 17px inherit;color:var(--accent,#d71920);border:0;padding:0;text-align:left}' +
       '.ncp-g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.ncp-c{border:0;padding:0;border-radius:12px;overflow:hidden;background:var(--panel,#fff);box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;color:inherit;text-align:left}.ncp-c b{display:block;padding:8px 10px;font-size:13px;line-height:1.3}' +
       '.ncp-e{text-align:center;padding:40px 16px;color:var(--muted,#666);line-height:1.7}.ncp-fab{position:sticky;bottom:14px;margin:0 14px 0 auto;width:max-content;z-index:30;display:flex;gap:8px;align-items:center;height:50px;padding:0 22px;border-radius:99px;border:0;background:var(--accent,#d71920);color:var(--on,#fff);font:800 15px inherit;font-family:inherit;box-shadow:0 8px 22px rgba(0,0,0,.35);cursor:pointer}' +
       '.ncp-ov{position:absolute;inset:0;z-index:30;overflow:auto;background:var(--bg,#fffdf0);color:var(--fg,#101010)}.ncp-bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--panel,#fff);border-bottom:2px solid var(--accent,#d71920)}.ncp-bar button{height:38px;min-width:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--field,#fff);color:var(--fg,#101010);font:800 15px inherit;cursor:pointer}.ncp-bar .sp{flex:1}.ncp-t{text-align:center;font-weight:800;padding:0 14px 20px}' +
@@ -46,34 +47,38 @@
     var b = h('div', 'ncp-big ncp-guard'); b.appendChild(pic(a.photo, '', a)); b.appendChild(wm(14)); o.appendChild(b); o.appendChild(h('div', 'ncp-t', a.title));
   }
   function write() {
-    var o = ov(), bar = h('div', 'ncp-bar'), x = h('button', '', '✕'); x.type = 'button'; x.onclick = closeOv; bar.append(x, h('b', 'sp', '🗞️ செய்தி எழுது')); o.appendChild(bar);
+    var o = ov(), bar = h('div', 'ncp-bar'), x = h('button', '', '✕'); x.type = 'button'; x.onclick = closeOv; bar.append(x, h('b', 'sp', '✍ Add News')); o.appendChild(bar);
     var m = h('div'); m.style.padding = '10px'; o.appendChild(m);
     if (!window.NewsCard) { m.textContent = 'Editor not available.'; return; }
     NewsCard.mount(m, { pub: true, done: function () { closeOv(); load(); } });
   }
-  /* demo card (rendered once by the card maker itself, off-screen) */
+  /* demo card = the editable model, rendered by the card maker itself once logo, font and owner's brand are ready */
   var demoImg = '', demoQ = null;
   function demo(cb) {
     if (demoImg) return cb(demoImg); if (demoQ) return demoQ.push(cb); demoQ = [cb];
-    if (!window.NewsCard) return cb('');
+    if (!window.NewsCard) { demoQ = null; return cb(''); }
     var d = h('div'); d.style.cssText = 'position:fixed;left:-9999px;top:0;width:420px'; document.body.appendChild(d);
-    try { NewsCard.mount(d, { pub: true }); } catch (e) {}
-    setTimeout(function () { try { var c = d.querySelector('canvas'); demoImg = c ? c.toDataURL('image/jpeg', .6) : ''; } catch (e) {} d.remove(); var q = demoQ; demoQ = null; q.forEach(function (f) { f(demoImg); }); }, 1100);
+    function fin(c) { try { demoImg = c ? c.toDataURL('image/jpeg', .85) : ''; } catch (e) {} d.remove(); var q = demoQ; demoQ = null; (q || []).forEach(function (f) { f(demoImg); }); }
+    try { NewsCard.mount(d, { pub: true, fresh: true, ready: fin }); } catch (e) { fin(null); }
   }
   function draw() {
     var b = root.querySelector('.ncp-b'); if (!b) return; b.innerHTML = '';
-    var g = h('div', 'ncp-g ncp-guard'); b.appendChild(g);
-    var dc = h('button', 'ncp-c'); dc.type = 'button'; dc.style.position = 'relative'; var dv = h('div', 'ncp-img'); dv.style.background = 'rgba(128,128,128,.25)'; dc.appendChild(dv); dc.appendChild(h('b', '', '✍ செய்தி எழுது · tap to make yours')); dc.onclick = write; g.appendChild(dc);
-    demo(function (u) { if (u) { dv.style.backgroundImage = 'url("' + u + '")'; dv.style.backgroundSize = 'cover'; dv.style.backgroundPosition = 'center'; } });
-    all.forEach(function (a) { var c = h('button', 'ncp-c'); c.type = 'button'; c.style.position = 'relative'; c.appendChild(pic(a.photo, '', a)); c.appendChild(wm(4)); c.appendChild(h('b', '', a.title)); c.onclick = function () { view(a); }; g.appendChild(c); });
-    if (!all.length) b.appendChild(h('div', 'ncp-e', 'No news cards yet. Tap the demo card, write your news and submit — it shows here after the owner approves it.'));
+    var hero = h('div', 'ncp-hero'), card = h('button', 'ncp-demo'); card.type = 'button'; card.setAttribute('aria-label', 'Add news');
+    var dv = h('div', 'ncp-img'); dv.style.background = 'rgba(128,128,128,.18)'; card.appendChild(dv); card.onclick = write;
+    var add = h('button', 'ncp-add', '✍ Add News'); add.type = 'button'; add.onclick = write;
+    hero.append(card, add, h('p', 'ncp-hint', 'Tap the card or the button — write your title and script, add a photo, then submit.')); b.appendChild(hero);
+    demo(function (u) { if (u) { dv.style.backgroundImage = 'url("' + u + '")'; dv.style.backgroundSize = 'cover'; dv.style.aspectRatio = '4/5'; } });
+    if (all.length) {
+      b.appendChild(h('h2', 'ncp-h2', 'Latest News Cards'));
+      var g = h('div', 'ncp-g ncp-guard'); b.appendChild(g);
+      all.forEach(function (a) { var c = h('button', 'ncp-c'); c.type = 'button'; c.style.position = 'relative'; c.appendChild(pic(a.photo, '', a)); c.appendChild(wm(4)); c.appendChild(h('b', '', a.title)); c.onclick = function () { view(a); }; g.appendChild(c); });
+    }
   }
   function load() { S.listApproved('card').then(function (l) { all = l.filter(function (a) { return a.photo; }); draw(); }).catch(function () { all = []; draw(); }); }
   window.NewsCardPublic = {
     mount: function (sc, hostEl) {
       css(); root = sc; host = hostEl || sc.parentNode; S = window.ArticleStore.forKind('card'); sc.classList.remove('art', 'mk', 'ev'); sc.classList.add('ncp'); closeOv();
       sc.innerHTML = ''; var w = h('div', 'ncp-w'); w.appendChild(h('h1', '', '🗞️ News Card')); w.appendChild(h('p', 'ncp-n', 'Local news cards from our community.')); w.appendChild(h('div', 'ncp-b')); sc.appendChild(w);
-      var fab = h('button', 'ncp-fab', '✍ செய்தி எழுது'); fab.type = 'button'; fab.onclick = write; sc.appendChild(fab);
       guard(true); load();
     },
     unmount: function (sc) { closeOv(); guard(false); if (sc) { sc.classList.remove('ncp', 'ncp-hide'); } root = null; }

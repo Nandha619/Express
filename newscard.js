@@ -52,7 +52,7 @@
   /* default channel logo (used until the owner uploads another one) */
   (function () { var i = new Image(); i.onload = function () { defLogo = i; try { if (cv) draw(); } catch (e) {} }; i.src = 'logo-card.png'; })();
   /* Classic header: logo height (S.lh) drives the layout — a bigger logo pushes everything below it down */
-  function lhMax() { return H - 46 - Math.round(W * 9 / 16) - 6 - 206 - 200; }
+  function lhMax() { return H - 46 - Math.round(W * 9 / 16) - 4 - 199 - 200; }
   function lhVal() { return Math.max(110, Math.min(lhMax(), +S.lh || 236)); }
 
   function css() {
@@ -171,8 +171,8 @@
 
   /* ================= TEMPLATE 1 · CLASSIC (white, newspaper header) ================= */
   function drawClassic(g) {
-    var A = S.acc, lh = lhVal(), barH = 46, barY = H - barH, tagY = lh + 16, top = lh + 32, headH = 174, phY = top + headH, phH = Math.max(200, Math.min(Math.round(W * 9 / 16), barY - phY - 6 - 200)),
-      scriptY = phY + phH + 6, scriptH = barY - scriptY;
+    var A = S.acc, lh = lhVal(), barH = 46, barY = H - barH, tagY = lh + 10, top = lh + 23, headH = 176, phY = top + headH, phH = Math.max(200, Math.min(Math.round(W * 9 / 16), barY - phY - 4 - 200)),
+      scriptY = phY + phH + 4, scriptH = barY - scriptY;
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
     var qs = (S.showQr && qrImg) ? Math.min(lh, 250) : 0, lw0 = W - (qs ? qs + 16 : 0);
     logo(g, 0, 0, lw0, lh, false, true);
@@ -184,9 +184,9 @@
     g.fillStyle = '#1b1b1b'; g.fillText(tg, W / 2, tagY + 1, W - 300);
     g.fillStyle = A; g.fillRect(24, tagY - 1, Math.max(0, W / 2 - tw / 2 - 30 - 24), 3); g.fillRect(W / 2 + tw / 2 + 30, tagY - 1, Math.max(0, W / 2 - tw / 2 - 30 - 24), 3);
     /* headline — heavy, readable from a distance */
-    var f = fit(g, S.headline, '900', 100, 38, W - 50, headH, 1.06, 2), lh2 = f.size * 1.06;
+    var f = fit(g, S.headline, '900', 100, 38, W - 44, headH - 18, 1.04, 2), lh2 = f.size * 1.04;
     g.font = '900 ' + f.size + 'px ' + FONT; g.fillStyle = '#050505'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    var y0 = top + headH / 2 - (f.lines.length - 1) * lh2 / 2 + 4;
+    var y0 = top + headH / 2 - (f.lines.length - 1) * lh2 / 2 - 2;
     f.lines.forEach(function (l, i) { g.fillText(l, W / 2, y0 + i * lh2); });
     /* photo */
     HIT.photo = [0, phY, W, phH];
@@ -202,18 +202,17 @@
       g.textAlign = 'right'; g.textBaseline = 'middle'; g.font = 'italic 900 38px ' + FONT; g.globalAlpha = .82; g.fillStyle = wc;
       g.shadowColor = S.wmc === 1 ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.6)'; g.shadowBlur = 6; g.shadowOffsetY = 1; g.fillText('Express News', W - 28, wy, 360); shadowOff(g); g.globalAlpha = 1;
     }
-    var ag = g.createLinearGradient(0, 0, W, 0); ag.addColorStop(0, A); ag.addColorStop(1, '#ffc83d'); g.fillStyle = ag; g.fillRect(0, phY + phH, W, 6);
+    var ag = g.createLinearGradient(0, 0, W, 0); ag.addColorStop(0, A); ag.addColorStop(1, '#ffc83d'); g.fillStyle = ag; g.fillRect(0, phY + phH, W, 4);
     /* script */
-    var sy0 = scriptY + 4, sh = scriptH - 8, sf = fit(g, S.script, '800', 64, 24, W - 84, sh, 1.22, 0), sl = sf.size * 1.22;
+    var sy0 = scriptY + 2, sh = scriptH - 4, sf = fit(g, S.script, '800', 70, 24, W - 70, sh, 1.2, 0), sl = sf.size * 1.2;
     g.font = '800 ' + sf.size + 'px ' + FONT; g.fillStyle = '#0a0a0a'; g.textAlign = 'center';
     var sy = sy0 + sh / 2 - (sf.lines.length - 1) * sl / 2;
-    sf.lines.forEach(function (l, i) { g.fillText(l, W / 2 - 6, sy + i * sl); });
-    g.fillStyle = '#111'; g.fillRect(1064, scriptY + 20, 3, scriptH - 36); g.beginPath(); g.arc(1065.5, barY - 12, 6, 0, 7); g.fill();
+    sf.lines.forEach(function (l, i) { g.fillText(l, W / 2, sy + i * sl); });
     /* bottom bar */
-    var bg = g.createLinearGradient(0, 0, 716, 0); bg.addColorStop(0, A); bg.addColorStop(1, A); g.fillStyle = bg; g.fillRect(0, barY, 716, barH);
+    g.fillStyle = A; g.fillRect(0, barY, W, barH);
     g.textAlign = 'left'; g.font = '800 23px ' + FONT; g.fillStyle = '#fff'; var lw = Math.min(g.measureText(S.contactLbl).width, 330);
     g.fillText(S.contactLbl, 24, barY + barH / 2 + 1, 330); phone(g, 24 + lw + 16, barY + barH / 2, 31, '#fff', false);
-    if (S.reporter) { g.fillStyle = '#222'; g.textAlign = 'left'; g.font = '700 30px ' + FONT; g.fillText('✍', 782, barY + barH / 2 + 1); g.font = '800 30px ' + FONT; g.fillText(S.reporter, 846, barY + barH / 2 + 1, 205); }
+    if (S.reporter) { g.fillStyle = '#fff'; g.textAlign = 'right'; g.font = '800 30px ' + FONT; var rw = Math.min(g.measureText(S.reporter).width, 300); g.fillText(S.reporter, W - 24, barY + barH / 2 + 1, 300); g.font = '700 30px ' + FONT; g.fillText('✍', W - 24 - rw - 12, barY + barH / 2 + 1); }
   }
 
   /* ================= TEMPLATE 2 · BREAKING (full-bleed photo, broadcast look) ================= */

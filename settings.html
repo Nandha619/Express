@@ -64,6 +64,7 @@ html,body{margin:0}
 </header>
 
 <main class="st-body">
+  <nav class="st-subtabs" id="grp" role="tablist" aria-label="Section" hidden></nav>
 
   <!-- ===== E-Paper ===== -->
   <section class="st-pane" id="p-epaper" role="tabpanel">
@@ -80,13 +81,6 @@ html,body{margin:0}
         </div>
         <div class="st-kv"><span>Published on</span><b id="pdfWhen">—</b></div>
         <p class="note">Upload once a week. The PDF is saved in the cloud, so it shows on every device as the default and stays until you upload the next one — the new file automatically replaces and deletes the old one.</p>
-      </div>
-      <div class="sc">
-        <h2>🖼 Logo</h2>
-        <div class="st-kv"><span>Current logo</span><b><img id="logoImg" alt="" style="height:44px;border-radius:8px;vertical-align:middle;display:none"> <span id="logoNone">None</span></b></div>
-        <input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
-        <div class="st-row"><button type="button" id="logoPick">⬆ Upload / replace logo</button><button type="button" class="warn" id="logoDel">🗑 Remove</button></div>
-        <p class="note">Square PNG (512×512) works best. It becomes the tab icon, home-screen icon and Book Shelf logo for everyone.</p>
       </div>
       <details class="st-sec"><summary>⚙ More options <small>file date · sound</small></summary><div class="st-native">
       <div class="sc">
@@ -203,7 +197,14 @@ html,body{margin:0}
       <div class="sc">
         <h2>🎨 App theme</h2>
         <div id="themes"></div>
-        <p class="note">One choice sets the colours of E-Paper, Mobile TV and Book Shelf (the Settings screens keep the dark editor look).</p>
+        <p class="note">One choice changes the look of every public page (colours, shapes, graphics). Book Shelf and Articles keep their own looks. This admin panel always stays the same.</p>
+      </div>
+      <div class="sc">
+        <h2>🖼 Logo</h2>
+        <div class="st-kv"><span>Current logo</span><b><img id="logoImg" alt="" style="height:44px;border-radius:8px;vertical-align:middle;display:none"> <span id="logoNone">None</span></b></div>
+        <input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
+        <div class="st-row"><button type="button" id="logoPick">⬆ Upload / replace logo</button><button type="button" class="warn" id="logoDel">🗑 Remove</button></div>
+        <p class="note">Square PNG (512×512) works best. It becomes the tab icon, home-screen icon and Book Shelf logo for everyone.</p>
       </div>
     </div>
   </section>
@@ -220,11 +221,9 @@ html,body{margin:0}
 <!-- section tabs: bottom bar -->
 <nav class="st-tabs" id="tabs" role="tablist" aria-label="Settings sections">
     <button class="st-tab" role="tab" data-t="epaper" type="button">📰 E-Paper</button>
-    <button class="st-tab" role="tab" data-t="tv" type="button">🎬 Video Studio</button>
-    <button class="st-tab" role="tab" data-t="yt" type="button">📺 Mobile TV</button>
-    <button class="st-tab" role="tab" data-t="card" type="button">🗞 News Card</button>
+    <button class="st-tab" role="tab" data-t="tv" type="button">📺 Video &amp; TV</button>
     <button class="st-tab" role="tab" data-t="shelf" type="button">📚 Book Shelf</button>
-    <button class="st-tab" role="tab" data-t="share" type="button">📣 Share</button>
+    <button class="st-tab" role="tab" data-t="card" type="button">🗞 News Card</button>
     <button class="st-tab" role="tab" data-t="theme" type="button">🎨 Theme</button>
   </nav>
 <div class="st-toast" id="toast" role="status" aria-live="polite"></div>
@@ -411,6 +410,19 @@ html,body{margin:0}
   var VIEW_OF = { epaper: 'paper', tv: 'tv', yt: 'tv', card: 'tv', shelf: 'books', share: 'paper', theme: 'paper' };
   var SRC = { tv: 'news.html?mode=settings' };
   var cur = '', sub = 'books', wantKind = null;
+  /* five tabs; Video & TV and Book Shelf each hold related sub-pages (shown in #grp) */
+  var GRP = { tv: [['tv', '🎬 Video Studio'], ['yt', '📺 Mobile TV']], shelf: [['shelf', '📚 Books'], ['posts', '📥 Approvals'], ['share', '📣 Share']] };
+  var shareMode = 'share', LAST = { tv: 'tv', shelf: 'shelf' };
+  function tabOf(id) { return id === 'yt' ? 'tv' : id === 'share' ? 'shelf' : id; }
+  function renderGrp(id) {
+    var g = tabOf(id), box = $('#grp'), items = GRP[g]; if (!items) { box.hidden = true; return; }
+    box.hidden = false; box.innerHTML = '';
+    items.forEach(function (it) {
+      var k = it[0], on = (k === 'posts' || k === 'share') ? (id === 'share' && shareMode === k) : k === id;
+      var b = document.createElement('button'); b.type = 'button'; b.dataset.p = k; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.textContent = it[1] + (k === 'posts' && pendingN ? ' (' + pendingN + ')' : ''); box.appendChild(b);
+    });
+  }
   function tabNames() { try { return JSON.parse(ls.get('np_tabs') || '{}') || {}; } catch (e) { return {}; } }
   function buildSubtabs() {
     var nm = tabNames(), box = $('#subtabs'); box.innerHTML = '';
@@ -421,7 +433,7 @@ html,body{margin:0}
     });
   }
   function fitFrames() {
-    var h = Math.max(240, innerHeight - $('#top').offsetHeight - $('#tabs').offsetHeight - ($('#subtabs').offsetHeight || 0));
+    var h = Math.max(240, innerHeight - $('#top').offsetHeight - $('#tabs').offsetHeight - ($('#grp').hidden ? 0 : $('#grp').offsetHeight));
     [].forEach.call(document.querySelectorAll('.st-pane > iframe, .st-sub > iframe'), function (f) { f.style.height = h + 'px'; });
   }
   function openSub(k) {
@@ -437,12 +449,13 @@ html,body{margin:0}
   }
   function openTab(id, push) {
     var openApr = false;
-    if (OLDSUB[id]) { wantKind = OLDSUB[id]; id = 'share'; openApr = true; }
-    if (id === 'posts' || id === 'sections') { if (id === 'sections') wantKind = 'shopping'; id = 'share'; openApr = true; }
+    if (OLDSUB[id]) { wantKind = OLDSUB[id]; id = 'share'; openApr = true; shareMode = 'posts'; }
+    if (id === 'posts' || id === 'sections') { if (id === 'sections') wantKind = 'shopping'; id = 'share'; openApr = true; shareMode = 'posts'; }
     if (SUBS.indexOf(id) >= 0) { var want = id; id = 'shelf'; sub = want; }
     if (TABS.indexOf(id) < 0) id = 'epaper';
     cur = id;
-    [].forEach.call(document.querySelectorAll('.st-tab'), function (b) { b.setAttribute('aria-selected', b.dataset.t === id ? 'true' : 'false'); });
+    [].forEach.call(document.querySelectorAll('.st-tab'), function (b) { b.setAttribute('aria-selected', b.dataset.t === tabOf(id) ? 'true' : 'false'); });
+    if (tabOf(id) === 'tv') LAST.tv = id; if (tabOf(id) === 'shelf') LAST.shelf = id; renderGrp(id);
     TABS.forEach(function (t) { $('#p-' + t).classList.toggle('on', t === id); });
     if (SRC[id] && !$('#p-' + id + ' > iframe')) {
       var f = document.createElement('iframe');
@@ -460,18 +473,18 @@ html,body{margin:0}
     if (id === 'share') {
       if (window.ShareHub) { ShareHub.mount($('#shareBox')); }
       if (window.ArticleAdmin) ArticleAdmin.mountAll($('#aprBox'), wantKind);
-      if (openApr || pendingN) $('#secApr').open = true;
+      $('#secApr').hidden = shareMode !== 'posts'; $('#secPost').hidden = shareMode !== 'share'; $('#secApr').open = true; $('#secPost').open = true;
       wantKind = null;
     }
   }
-  $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('.st-tab'); if (b) { if (b.dataset.t === 'shelf') sub = sub || 'books'; openTab(b.dataset.t); } });
+  $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('.st-tab'); if (b) { var t = b.dataset.t; if (t === 'shelf') { sub = sub || 'books'; if (LAST.shelf === 'share') { openTab('share'); return; } } if (t === 'tv') { openTab(LAST.tv); return; } openTab(t); } });
+  $('#grp').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var k = b.dataset.p; if (k === 'posts' || k === 'share') { shareMode = k; openTab('share'); } else { openTab(k); } });
   $('#subtabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { openSub(b.dataset.s); try { history.replaceState(null, '', '#' + b.dataset.s); } catch (x) {} window.scrollTo(0, 0); } });
   /* காத்திருப்பு எண்ணிக்கை: "📚 Book Shelf" தாவலிலும் "📥 Posts" துணைத் தாவலிலும் */
   function badge() {
     var t = document.querySelector('.st-tab[data-t="shelf"]');
-    var s = document.querySelector('.st-tab[data-t="share"]');
-    if (s) s.textContent = '📣 Share' + (pendingN ? ' (' + pendingN + ')' : '');
-    if (t) t.textContent = '📚 Book Shelf';
+    if (t) t.textContent = '📚 Book Shelf' + (pendingN ? ' (' + pendingN + ')' : '');
+    renderGrp(cur || 'epaper');
     var an = $('#aprN'); if (an) an.textContent = pendingN ? '(' + pendingN + ' pending)' : '';
   }
   if (window.ArticleAdmin && ArticleAdmin.watchPending) ArticleAdmin.watchPending(function (n) { pendingN = n; badge(); });

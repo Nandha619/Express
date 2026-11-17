@@ -51,12 +51,22 @@
     if (!window.NewsCard) { m.textContent = 'Editor not available.'; return; }
     NewsCard.mount(m, { pub: true, done: function () { closeOv(); load(); } });
   }
+  /* demo card (rendered once by the card maker itself, off-screen) */
+  var demoImg = '', demoQ = null;
+  function demo(cb) {
+    if (demoImg) return cb(demoImg); if (demoQ) return demoQ.push(cb); demoQ = [cb];
+    if (!window.NewsCard) return cb('');
+    var d = h('div'); d.style.cssText = 'position:fixed;left:-9999px;top:0;width:420px'; document.body.appendChild(d);
+    try { NewsCard.mount(d, { pub: true }); } catch (e) {}
+    setTimeout(function () { try { var c = d.querySelector('canvas'); demoImg = c ? c.toDataURL('image/jpeg', .6) : ''; } catch (e) {} d.remove(); var q = demoQ; demoQ = null; q.forEach(function (f) { f(demoImg); }); }, 1100);
+  }
   function draw() {
     var b = root.querySelector('.ncp-b'); if (!b) return; b.innerHTML = '';
-    if (!all.length) { b.appendChild(h('div', 'ncp-e', 'No news cards yet. Tap “செய்தி எழுது”, write your news and submit — it shows here after the owner approves it.')); return; }
-    var g = h('div', 'ncp-g ncp-guard');
+    var g = h('div', 'ncp-g ncp-guard'); b.appendChild(g);
+    var dc = h('button', 'ncp-c'); dc.type = 'button'; dc.style.position = 'relative'; var dv = h('div', 'ncp-img'); dv.style.background = 'rgba(128,128,128,.25)'; dc.appendChild(dv); dc.appendChild(h('b', '', '✍ செய்தி எழுது · tap to make yours')); dc.onclick = write; g.appendChild(dc);
+    demo(function (u) { if (u) { dv.style.backgroundImage = 'url("' + u + '")'; dv.style.backgroundSize = 'cover'; dv.style.backgroundPosition = 'center'; } });
     all.forEach(function (a) { var c = h('button', 'ncp-c'); c.type = 'button'; c.style.position = 'relative'; c.appendChild(pic(a.photo)); c.appendChild(wm(4)); c.appendChild(h('b', '', a.title)); c.onclick = function () { view(a); }; g.appendChild(c); });
-    b.appendChild(g);
+    if (!all.length) b.appendChild(h('div', 'ncp-e', 'No news cards yet. Tap the demo card, write your news and submit — it shows here after the owner approves it.'));
   }
   function load() { S.listApproved('card').then(function (l) { all = l.filter(function (a) { return a.photo; }); draw(); }).catch(function () { all = []; draw(); }); }
   window.NewsCardPublic = {

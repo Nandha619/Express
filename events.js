@@ -27,10 +27,21 @@
     var m = h('div', 'bn'); o.appendChild(m);
     Banner.mount(m, host, { submit: true, done: function () { closeOv(); load(); } });
   }
+  /* demo poster (rendered once by the poster maker itself, off-screen) */
+  var demoImg = '', demoQ = null;
+  function demo(cb) {
+    if (demoImg) return cb(demoImg); if (demoQ) return demoQ.push(cb); demoQ = [cb];
+    var d = h('div', 'bn'); d.style.cssText = 'position:fixed;left:-9999px;top:0;width:420px'; document.body.appendChild(d);
+    try { Banner.mount(d, d, {}); } catch (e) {}
+    setTimeout(function () { try { var c = d.querySelector('canvas'); demoImg = c ? c.toDataURL('image/jpeg', .6) : ''; Banner.unmount(d); } catch (e) {} d.remove(); var q = demoQ; demoQ = null; q.forEach(function (f) { f(demoImg); }); }, 900);
+  }
   function draw() {
     var b = root.querySelector('.ev-b'); if (!b) return; b.innerHTML = '';
-    if (!all.length) { b.appendChild(h('div', 'ev-e', 'No events yet. Tap “＋ Add Event”, design your poster and submit — it shows here after the owner approves it.')); return; }
-    var g = h('div', 'ev-g'); all.forEach(function (a) { var c = h('button', 'ev-c'); c.type = 'button'; var im = h('img'); im.src = a.photo; im.alt = a.title; im.loading = 'lazy'; c.appendChild(im); c.appendChild(h('b', '', a.title)); c.onclick = function () { view(a); }; g.appendChild(c); }); b.appendChild(g);
+    var g = h('div', 'ev-g'); b.appendChild(g);
+    var dc = h('button', 'ev-c ev-demo'); dc.type = 'button'; var di = h('img'); di.alt = ''; di.style.background = 'rgba(128,128,128,.25)'; dc.appendChild(di); dc.appendChild(h('b', '', '＋ Add Event · tap to design yours')); dc.onclick = add; g.appendChild(dc);
+    demo(function (u) { if (u) di.src = u; });
+    all.forEach(function (a) { var c = h('button', 'ev-c'); c.type = 'button'; var im = h('img'); im.src = a.photo; im.alt = a.title; im.loading = 'lazy'; c.appendChild(im); c.appendChild(h('b', '', a.title)); c.onclick = function () { view(a); }; g.appendChild(c); });
+    if (!all.length) b.appendChild(h('div', 'ev-e', 'No events yet. Tap the demo card, design your poster and submit — it shows here after the owner approves it.'));
   }
   function load() { S.listApproved('events').then(function (l) { all = l.filter(function (a) { return a.photo; }); draw(); }).catch(function () { all = []; draw(); }); }
   window.EventsBoard = {

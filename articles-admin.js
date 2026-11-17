@@ -19,25 +19,16 @@
     var l1 = h('label', '', 'Section name (shown on the front page)'), nm = h('input'); nm.type = 'text'; nm.value = names[kind] || ''; nm.placeholder = K[1]; l1.appendChild(nm); c.appendChild(l1);
     nm.oninput = function () { var v = nm.value.trim(); if (v) names[kind] = v; else delete names[kind]; ls('np_tabs', JSON.stringify(names)); hd.textContent = K[0] + ' ' + (names[kind] || K[1]) + ' — admin approval'; };
     var mode = h('p', 'note', S.mode === 'cloud'
-      ? 'Shared mode (Firebase): posts written by anyone arrive here as pending.'
-      : '⚠ Test mode: data stays on this device only (localStorage). Fill articles-config.js for shared mode (README → Articles setup).');
+      ? 'Shared mode: posts written by anyone arrive here as pending.'
+      : '⚠ Test mode: data stays on this device only (localStorage).');
     c.appendChild(mode); box.appendChild(c);
     if (!S.isAdmin()) return login();
     panel();
   }
 
   function login() {
-    var c = h('div', 'sc'); c.appendChild(h('h2', '', '🔐 Admin sign-in'));
-    var l1 = h('label', '', 'Email'), em = h('input'); em.type = 'email'; em.autocomplete = 'username'; em.value = S.adminEmail || ''; l1.appendChild(em);
-    var l2 = h('label', '', 'Password'), pw = h('input'); pw.type = 'password'; pw.autocomplete = 'current-password'; l2.appendChild(pw);
-    var row = h('div', 'st-row'), go = h('button', '', 'Sign in'); go.type = 'button'; row.appendChild(go);
-    var msg = h('p', 'note', 'This is the admin account you created in Firebase Authentication (see README).');
-    function doLogin() {
-      go.disabled = true; msg.textContent = 'Checking…';
-      S.login(em.value.trim(), pw.value).then(render).catch(function (e) { msg.textContent = '⚠ ' + e.message; go.disabled = false; });
-    }
-    go.onclick = doLogin; pw.onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
-    c.append(l1, l2, row, msg); box.appendChild(c);
+    var c = h('div', 'sc'); c.appendChild(h('h2', '', '🔐 Admin sign-in')); c.appendChild(h('p', 'note', 'Sign in with the lock screen (one sign-in for the whole admin panel).'));
+    var go = h('button', '', '🔒 Open sign-in'); go.type = 'button'; go.onclick = function () { var l = document.getElementById('ownerLockBtn'); if (l) l.click(); else location.href = 'settings.html'; }; c.appendChild(go); box.appendChild(c);
   }
 
   function panel() {
@@ -144,7 +135,7 @@
     var c = h('div', 'sc'); c.appendChild(h('h2', '', '📥 Posts — admin approval'));
     c.appendChild(h('p', 'note', S('article').mode === 'cloud'
       ? 'Articles, Shopping and Events in one place. Pending posts arrive here; only approved ones show on the front page.'
-      : '⚠ Test mode: data stays on this device only (localStorage). Fill articles-config.js for shared mode (README → Articles setup).'));
+      : '⚠ Test mode: data stays on this device only (localStorage).'));
     var det = document.createElement('details'); det.className = 'in';
     var sm = h('summary', '', '✏ Section names (shown on the front page; one-time)'); det.appendChild(sm);
     var nm = names(), bd = h('div', 'subb'); bd.style.cssText = 'display:grid;gap:10px;padding:10px 0 0';
@@ -160,15 +151,8 @@
   }
 
   function login() {
-    var S0 = S('article');
-    var c = h('div', 'sc'); c.appendChild(h('h2', '', '🔐 Admin sign-in'));
-    var l1 = h('label', '', 'Email'), em = h('input'); em.type = 'email'; em.autocomplete = 'username'; em.value = S0.adminEmail || ''; l1.appendChild(em);
-    var l2 = h('label', '', 'Password'), pw = h('input'); pw.type = 'password'; pw.autocomplete = 'current-password'; l2.appendChild(pw);
-    var row = h('div', 'st-row'), go = h('button', '', 'Sign in'); go.type = 'button'; row.appendChild(go);
-    var msg = h('p', 'note', 'This is the admin account you created in Firebase Authentication (see README).');
-    function doLogin() { go.disabled = true; msg.textContent = 'Checking…'; S0.login(em.value.trim(), pw.value).then(load).catch(function (e) { msg.textContent = '⚠ ' + e.message; go.disabled = false; }); }
-    go.onclick = doLogin; pw.onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
-    c.append(l1, l2, row, msg); st.box.appendChild(c);
+    var c = h('div', 'sc'); c.appendChild(h('h2', '', '🔐 Admin sign-in')); c.appendChild(h('p', 'note', 'Sign in with the lock screen (one sign-in for the whole admin panel).'));
+    var go = h('button', '', '🔒 Open sign-in'); go.type = 'button'; go.onclick = function () { var l = document.getElementById('ownerLockBtn'); if (l) l.click(); else location.href = 'settings.html'; }; c.appendChild(go); st.box.appendChild(c);
   }
 
   function panel() {

@@ -171,6 +171,9 @@
     var by = h('div', 'rd-by'), av = h('div', 'av'), im = portrait(a); if (im) av.appendChild(im); else av.textContent = initial(a.name);
     var who = h('div'); who.appendChild(h('div', 'nm', a.name)); who.appendChild(h('div', 'rl', a.role)); by.append(av, who);
     pg.appendChild(by);
+    var fin = h('div', 'rd-fin'); fin.appendChild(h('p', '', 'இந்தக் கட்டுரையைப் பகிருங்கள்'));
+    var fr = h('div', 'rd-fr'), fd = h('button', 'rd-fb', '⬇ Download'), fs = h('button', 'rd-fb on', '⤴ Share'); fd.type = fs.type = 'button';
+    fd.onclick = function () { dlb.onclick(); }; fs.onclick = function () { shb.onclick(); }; fr.append(fd, fs); fin.appendChild(fr); pg.appendChild(fin);
     rd.append(bar, pg); host.appendChild(rd);
     function setF(v) { rf = clamp(v, 15, 30); rd.style.setProperty('--rf', rf + 'px'); ls.s('np_art_fs', String(rf)); }
     mi.onclick = function () { setF(rf - 2); }; pl.onclick = function () { setF(rf + 2); };

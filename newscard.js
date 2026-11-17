@@ -481,9 +481,7 @@
       dRow.append(dI, btn('📅 Today', 'alt', function () { S.date = todayTa(); dI.value = S.date; save(); redraw(); }));
       var wm = h('details', 'st-sec'); wm.appendChild(h('summary', '', '⚙ Watermark colour'));
       wm.appendChild(seg(['⚪ White', '⚫ Black'], function () { return S.wmc | 0; }, function (i) { S.wmc = i; save(); draw(); }));
-      var back = btn('← Back to preview', 'alt', function () { wrapEl.classList.remove('ed'); });
       pc.append(
-        back,
         lab('1 · Title (Enter = new line)', area('headline', 2)),
         h('p', 'note', '2 · Photo'), phRow, h('p', 'note', 'Drag the photo on the card to move it; pinch to zoom.'),
         lab('3 · Script', area('script', 5)),
@@ -492,7 +490,7 @@
         lab('5 · Reporter name', txt('reporter', 'நரேஷ்')),
         wm, sbt, smsg);
       var tap = h('button', 'nc-tap', '👆 Tap the card to write your news'); tap.type = 'button'; tap.onclick = function () { wrapEl.classList.add('ed'); try { wrapEl.scrollIntoView(); } catch (e) {} };
-      pv.appendChild(tap); pv.onclick = function () { if (!wrapEl.classList.contains('ed')) tap.onclick(); }; wrapEl.classList.add('pubw');
+      pv.appendChild(tap); pv.onclick = function () { if (!wrapEl.classList.contains('ed')) tap.onclick(); }; wrapEl.classList.add('pubw', 'ed');
       ed.append(pc);
     } else ed.append(ds, nw, lp, sh, br);
     host.appendChild(wrapEl);

@@ -280,31 +280,6 @@ html.m-settings .stage .phone{max-width:min(100%,240px)}
 #tabs .st-tab[aria-selected=true]{border-radius:10px}
 .st-top{border-bottom:3px solid #ffc83d}
 @media (min-width:700px){#tabs.st-tabs{justify-content:center}}
-
-/* Midnight Blue theme (blue + copper) — NEWSTheme('midnight'); the Bright switch still wins */
-html[data-app-theme="midnight"]:not(.bright), html[data-app-theme="midnight"]:not(.bright) .st-page{
-  --s-bg:#0b1220;--s-card:#16213a;--s-card2:#111a2e;--s-line:#26365a;--s-field:#0e1628;--s-fg:#eaf0ff;--s-mut:#9fb0d3;--s-acc:#f0b36a;--s-gold:#e89a4a}
-html[data-app-theme="midnight"]:not(.bright) .st-top{background:linear-gradient(135deg,#0f2250 0%,#1e3a8a 60%,#2b4fb0 100%);border-bottom-color:#d9822b}
-html[data-app-theme="midnight"]:not(.bright) #tabs.st-tabs{background:linear-gradient(0deg,#0f2250 0%,#1e3a8a 70%,#2b4fb0 100%);border-top-color:#d9822b}
-html[data-app-theme="midnight"]:not(.bright) .st-tab[aria-selected=true],
-html[data-app-theme="midnight"]:not(.bright).m-settings .stp,
-html[data-app-theme="midnight"]:not(.bright) .pgr button[aria-selected=true]{background:linear-gradient(180deg,#f0b36a,#d9822b);color:#14100a}
-html[data-app-theme="midnight"]:not(.bright).m-settings button.gold,html[data-app-theme="midnight"]:not(.bright).m-settings .btn.primary,html[data-app-theme="midnight"]:not(.bright) .sc .btn.primary,html[data-app-theme="midnight"]:not(.bright) .sc button:not(.alt):not(.warn),html[data-app-theme="midnight"]:not(.bright) .st-btn.primary{background:linear-gradient(180deg,#e89a4a,#b8671c);color:#14100a;box-shadow:0 2px 8px rgba(217,130,43,.4)}
-html[data-app-theme="midnight"]:not(.bright).m-settings .bar>div{background:linear-gradient(90deg,#1e3a8a,#f0b36a)}
-html[data-app-theme="midnight"]:not(.bright).m-settings,html[data-app-theme="midnight"]:not(.bright).m-settings body,html[data-app-theme="midnight"]:not(.bright) .st-page{background:#0b1220}
-
-/* purplenight — calm, flat */
-html[data-app-theme="purplenight"]:not(.bright), html[data-app-theme="purplenight"]:not(.bright) .st-page{--s-bg:#120a1f;--s-card:#1d1230;--s-card2:#241839;--s-line:#32204f;--s-field:#160c26;--s-fg:#f4f0ff;--s-mut:#a99dc8;--s-acc:#c4b1ff;--s-gold:#c4b1ff}
-html[data-app-theme="purplenight"]:not(.bright).m-settings,html[data-app-theme="purplenight"]:not(.bright).m-settings body,html[data-app-theme="purplenight"]:not(.bright) .st-page{background:#120a1f!important}
-html[data-app-theme="purplenight"]:not(.bright) .st-top{background:#1d1230!important;border-bottom:1px solid #32204f!important;box-shadow:none}
-html[data-app-theme="purplenight"]:not(.bright) .st-head h1{color:#f4f0ff!important}
-html[data-app-theme="purplenight"]:not(.bright) #tabs.st-tabs{background:#1d1230!important;border-top:1px solid #32204f!important;box-shadow:none!important}
-html[data-app-theme="purplenight"]:not(.bright) .st-tab{color:#a99dc8!important}
-html[data-app-theme="purplenight"]:not(.bright) .st-tab[aria-selected=true],html[data-app-theme="purplenight"]:not(.bright).m-settings .stp,html[data-app-theme="purplenight"]:not(.bright) .pgr button[aria-selected=true]{background:#2d1f4d!important;color:#e7deff!important}
-html[data-app-theme="purplenight"]:not(.bright).m-settings button.gold,html[data-app-theme="purplenight"]:not(.bright).m-settings .btn.primary,html[data-app-theme="purplenight"]:not(.bright) .sc .btn.primary,html[data-app-theme="purplenight"]:not(.bright) .sc button:not(.alt):not(.warn),html[data-app-theme="purplenight"]:not(.bright) .st-btn.primary{background:#8b6be0!important;color:#fff!important;box-shadow:none!important}
-html[data-app-theme="purplenight"]:not(.bright) .sc,html[data-app-theme="purplenight"]:not(.bright).m-settings .panel,html[data-app-theme="purplenight"]:not(.bright).m-settings details.sub,html[data-app-theme="purplenight"]:not(.bright).m-settings details.pn,html[data-app-theme="purplenight"]:not(.bright).m-settings .card,html[data-app-theme="purplenight"]:not(.bright) .st-sec{background:#1d1230!important;border:1px solid #32204f!important;box-shadow:none!important;border-radius:14px!important}
-html[data-app-theme="purplenight"]:not(.bright) .sc h2,html[data-app-theme="purplenight"]:not(.bright).m-settings h2{color:#e7deff!important}
-html[data-app-theme="purplenight"]:not(.bright).m-settings .bar>div{background:#8b6be0}
 /* purplebright — calm, light; section tabs at the top */
 html[data-app-theme="purplebright"]:not(.bright), html[data-app-theme="purplebright"]:not(.bright) .st-page{--s-bg:#faf7ff;--s-card:#ffffff;--s-card2:#f1eaff;--s-line:#e4d9f7;--s-field:#ffffff;--s-fg:#1e1033;--s-mut:#6b5c8a;--s-acc:#6d28d9;--s-gold:#8b5cf6;color-scheme:light}
 html[data-app-theme="purplebright"]:not(.bright).m-settings,html[data-app-theme="purplebright"]:not(.bright).m-settings body,html[data-app-theme="purplebright"]:not(.bright) .st-page{background:#faf7ff!important;color:#1e1033}
@@ -320,20 +295,3 @@ html[data-app-theme="purplebright"]:not(.bright).m-settings input,html[data-app-
 html[data-app-theme="purplebright"]:not(.bright) .sc,html[data-app-theme="purplebright"]:not(.bright).m-settings .panel,html[data-app-theme="purplebright"]:not(.bright).m-settings details.sub,html[data-app-theme="purplebright"]:not(.bright).m-settings details.pn,html[data-app-theme="purplebright"]:not(.bright).m-settings .card,html[data-app-theme="purplebright"]:not(.bright) .st-sec{background:#fff!important;border:1px solid #e4d9f7!important;box-shadow:0 1px 6px rgba(76,29,149,.06)!important;border-radius:14px!important}
 html[data-app-theme="purplebright"]:not(.bright) .sc h2,html[data-app-theme="purplebright"]:not(.bright).m-settings h2,html[data-app-theme="purplebright"]:not(.bright).m-settings details[open]>summary{color:#4c1d95!important}
 html[data-app-theme="purplebright"]:not(.bright).m-settings .bar>div{background:#6d28d9}
-/* mono — pure black & white */
-html[data-app-theme="mono"]:not(.bright), html[data-app-theme="mono"]:not(.bright) .st-page{--s-bg:#ffffff;--s-card:#ffffff;--s-card2:#f2f2f2;--s-line:#111111;--s-field:#ffffff;--s-fg:#000000;--s-mut:#555555;--s-acc:#000000;--s-gold:#8c8c8c;color-scheme:light}
-html[data-app-theme="mono"]:not(.bright).m-settings,html[data-app-theme="mono"]:not(.bright).m-settings body,html[data-app-theme="mono"]:not(.bright) .st-page{background:#fff!important;color:#000}
-html[data-app-theme="mono"]:not(.bright) .st-top{background:#000!important;border-bottom:3px solid #fff!important;box-shadow:0 4px 0 #000}
-html[data-app-theme="mono"]:not(.bright) .st-head h1{color:#fff!important}
-html[data-app-theme="mono"]:not(.bright) .st-back{background:#fff!important;color:#000!important;border-color:#fff!important}
-html[data-app-theme="mono"]:not(.bright) #tabs.st-tabs{background:#000!important;border-top:3px solid #fff!important;box-shadow:0 -4px 0 #000!important}
-html[data-app-theme="mono"]:not(.bright) .st-tab{color:#fff!important}
-html[data-app-theme="mono"]:not(.bright) .st-tab[aria-selected=true],html[data-app-theme="mono"]:not(.bright).m-settings .stp,html[data-app-theme="mono"]:not(.bright) .pgr button[aria-selected=true]{background:#fff!important;color:#000!important}
-html[data-app-theme="mono"]:not(.bright).m-settings button.gold,html[data-app-theme="mono"]:not(.bright).m-settings .btn.primary,html[data-app-theme="mono"]:not(.bright) .sc .btn.primary,html[data-app-theme="mono"]:not(.bright) .sc button:not(.alt):not(.warn),html[data-app-theme="mono"]:not(.bright) .st-btn.primary{background:#000!important;color:#fff!important;box-shadow:none!important;border:2px solid #000!important}
-html[data-app-theme="mono"]:not(.bright).m-settings button.alt,html[data-app-theme="mono"]:not(.bright) .sc button.alt,html[data-app-theme="mono"]:not(.bright).m-settings .btn:not(.primary){background:#fff!important;color:#000!important;border:2px solid #000!important}
-html[data-app-theme="mono"]:not(.bright).m-settings button.warn,html[data-app-theme="mono"]:not(.bright) .sc button.warn{background:#fff!important;color:#000!important;border:2px dashed #000!important}
-html[data-app-theme="mono"]:not(.bright).m-settings .bar>div{background:#000}
-html[data-app-theme="mono"]:not(.bright) .sc,html[data-app-theme="mono"]:not(.bright).m-settings .panel,html[data-app-theme="mono"]:not(.bright).m-settings details.sub,html[data-app-theme="mono"]:not(.bright).m-settings details.pn,html[data-app-theme="mono"]:not(.bright).m-settings .card,html[data-app-theme="mono"]:not(.bright) .st-sec{background:#fff!important;border:2px solid #000!important;border-radius:6px!important;box-shadow:4px 4px 0 #000!important}
-html[data-app-theme="mono"]:not(.bright) .sc h2,html[data-app-theme="mono"]:not(.bright).m-settings h2,html[data-app-theme="mono"]:not(.bright).m-settings details[open]>summary{color:#000!important}
-html[data-app-theme="mono"]:not(.bright).m-settings input,html[data-app-theme="mono"]:not(.bright).m-settings select,html[data-app-theme="mono"]:not(.bright).m-settings textarea,html[data-app-theme="mono"]:not(.bright) .sc input,html[data-app-theme="mono"]:not(.bright) .sc select,html[data-app-theme="mono"]:not(.bright) .sc textarea{background:#fff!important;color:#000!important;border:2px solid #000!important}
-html[data-app-theme="mono"]:not(.bright).m-settings details>summary small,html[data-app-theme="mono"]:not(.bright).m-settings .note{color:#555}

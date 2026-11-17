@@ -1,0 +1,44 @@
+/* Express Media 24x7 — shared PUBLIC look (ui.css)
+   One place that decides how headings, cards, floating buttons, bars and action buttons look on every public page
+   (Shopping, Events, News Card, Poster maker, Share sheet). The look changes with the chosen skin: html[data-skin="classic|purple|broadcast"].
+   Admin (settings.html) does NOT load this file. Articles and Book Shelf keep their own themes. */
+
+/* ---- tokens per skin ---- */
+html{--u-r:14px;--u-rs:10px;--u-sh:0 4px 14px rgba(0,0,0,.18);--u-sh2:0 8px 22px rgba(0,0,0,.35);--u-btn-r:99px;--u-hd-tr:none;--u-hd-ls:0;--u-card-bd:1px solid var(--line,#ddd)}
+html[data-skin="purple"]{--u-r:22px;--u-rs:16px;--u-sh:none;--u-sh2:0 6px 18px rgba(109,40,217,.28);--u-btn-r:99px;--u-card-bd:1px solid var(--line,#e4d9f7)}
+html[data-skin="broadcast"]{--u-r:3px;--u-rs:2px;--u-sh:0 3px 0 rgba(0,0,0,.35);--u-sh2:0 4px 0 rgba(0,0,0,.45);--u-btn-r:2px;--u-hd-tr:uppercase;--u-hd-ls:.04em;--u-card-bd:0}
+
+/* ---- heading of a public page ---- */
+html :is(#sec.mk h1,.ev-w h1,.ncp-w h1,.bn-w h1){font-weight:800;text-transform:var(--u-hd-tr);letter-spacing:var(--u-hd-ls);color:var(--accent,#d71920)}
+html[data-skin="classic"] :is(#sec.mk h1,.ev-w h1,.ncp-w h1,.bn-w h1){border-bottom:3px solid var(--gold,#e0a823)!important;padding-bottom:6px!important;display:inline-block}
+html[data-skin="purple"] :is(#sec.mk h1,.ev-w h1,.ncp-w h1,.bn-w h1){font-weight:700}
+html[data-skin="broadcast"] :is(#sec.mk h1,.ev-w h1,.ncp-w h1,.bn-w h1){background:var(--accent);color:var(--on,#fff)!important;padding:5px 14px 5px 12px!important;display:inline-block;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+
+/* ---- cards ---- */
+html :is(.mk-cat,.ev-c,.ncp-c,.bn-c,.ncp-ov .sc){border-radius:var(--u-r)!important;box-shadow:var(--u-sh)!important;border:var(--u-card-bd)!important;background:var(--panel,#fff)}
+html[data-skin="broadcast"] :is(.mk-cat,.ev-c,.ncp-c,.bn-c,.ncp-ov .sc){border-left:5px solid var(--accent)!important}
+html[data-skin="purple"] :is(.mk-cat,.ev-c,.ncp-c,.bn-c,.ncp-ov .sc){background:linear-gradient(180deg,var(--panel,#fff),var(--field,#fbf9ff))}
+
+/* ---- floating "＋ add / write" button ---- */
+html :is(.mk-fab,.ev-fab,.ncp-fab){border-radius:var(--u-btn-r)!important;box-shadow:var(--u-sh2)!important;background:linear-gradient(180deg,var(--acc1,var(--accent)),var(--acc2,var(--deep)))!important;color:var(--on,#fff)!important;border:0;font-weight:800}
+html[data-skin="broadcast"] :is(.mk-fab,.ev-fab,.ncp-fab){clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);padding:0 30px!important;text-transform:uppercase;letter-spacing:.04em}
+
+/* ---- top bar of an opened page + its round/square small buttons ---- */
+html :is(.mk-bar,.ev-bar,.ncp-bar){background:var(--panel,#fff)!important;border-bottom:2px solid var(--accent)!important;color:var(--fg)}
+html :is(.mk-bar,.ev-bar,.ncp-bar) button,html .mk-back{border-radius:var(--u-rs)!important;background:var(--field,#fff)!important;color:var(--fg)!important;border:1px solid var(--line,#ddd)!important}
+html[data-skin="purple"] :is(.mk-bar,.ev-bar,.ncp-bar) button,html[data-skin="purple"] .mk-back{border-radius:99px!important}
+
+/* ---- main action buttons (Submit / Tap to edit / Call …) ---- */
+html :is(.mk-go,.nc-tap,.bn-tap,.ncp-ov button.primary,.mk-call){border-radius:var(--u-btn-r)!important;background:linear-gradient(180deg,var(--acc1,var(--accent)),var(--acc2,var(--deep)))!important;color:var(--on,#fff)!important;border:0!important;font-weight:800;box-shadow:var(--u-sh)}
+html[data-skin="broadcast"] :is(.mk-go,.nc-tap,.bn-tap,.ncp-ov button.primary,.mk-call){text-transform:uppercase;letter-spacing:.04em}
+html :is(.bn-btn,.ncp-ov button){border-radius:var(--u-rs)}
+
+/* ---- Share / Download sheet (same for every page) ---- */
+html #skS .b{border-radius:var(--u-r)!important;background:var(--panel,#fff)!important;color:var(--fg,#111)!important;border-top:4px solid var(--accent)}
+html #skS .go{background:var(--accent)!important;color:var(--on,#fff)!important;border-radius:var(--u-btn-r)!important}
+html #skS .cp,html #skS .x{background:var(--field,#f0f0f0)!important;color:var(--fg,#111)!important;border-radius:var(--u-btn-r)!important}
+
+/* ---- skin graphics behind public pages ---- */
+html[data-skin="purple"] :is(#sec.mk,#sec.ev,#sec.ncp,#sec.bn){background:radial-gradient(120% 60% at 100% 0,rgba(139,92,246,.14),transparent 60%),var(--bg)!important}
+html[data-skin="broadcast"] :is(#sec.mk,#sec.ev,#sec.ncp,#sec.bn){background:repeating-linear-gradient(135deg,rgba(128,128,128,.06) 0 2px,transparent 2px 14px),var(--bg)!important;border-top:4px solid var(--accent)}
+html[data-skin="classic"] :is(#sec.mk,#sec.ev,#sec.ncp,#sec.bn){background:var(--bg)!important}

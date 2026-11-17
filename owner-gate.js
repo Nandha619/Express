@@ -4,16 +4,16 @@
 (function () {
   'use strict';
   var css = '' +
-    '#ownerGate{position:fixed;inset:0;z-index:999999;background:radial-gradient(ellipse at top,#4a0a10 0%,#1c0508 55%,#0a0204 100%);display:flex;align-items:center;justify-content:center;padding:20px;font-family:"Noto Sans Tamil","Latha","Nirmala UI",system-ui,sans-serif;color:#13233c;box-sizing:border-box}' +
+    '#ownerGate{position:fixed;inset:0;z-index:999999;background:radial-gradient(ellipse at top,#4C1D95 0%,#1E1033 60%,#0E0618 100%);display:flex;align-items:center;justify-content:center;padding:20px;font-family:"Noto Sans Tamil","Latha","Nirmala UI",system-ui,sans-serif;color:#13233c;box-sizing:border-box}' +
     '#ownerGate *{box-sizing:border-box}' +
     '#ownerGate[hidden]{display:none!important}' +
     '#ownerCard{width:min(100%,420px);background:#fff;border-radius:22px;padding:28px 24px;box-shadow:0 25px 80px #0008;text-align:center}' +
-    '#ownerLogo{width:76px;height:76px;border-radius:20px;margin:0 auto 12px;display:grid;place-items:center;background:linear-gradient(145deg,#FFD84D,#E0A400);color:#101010;font-size:34px;font-weight:900;box-shadow:0 8px 24px #e0a40044}' +
+    '#ownerLogo{width:76px;height:76px;border-radius:20px;margin:0 auto 12px;display:grid;place-items:center;background:linear-gradient(145deg,#8B5CF6,#5B21B6);color:#fff;font-size:34px;font-weight:900;box-shadow:0 8px 24px #e0a40044}' +
     '#ownerCard h1{font-size:23px;margin:8px 0 4px;color:#101b31;font-weight:800}' +
     '#ownerCard .sub{font-size:13px;color:#65718a;margin:0 0 22px}' +
     '#ownerCard label{display:grid;text-align:left;color:#33415b;font-weight:700;margin:12px 0;gap:6px;font-size:14px}' +
     '#ownerCard input{width:100%;font:inherit;background:#f7f9fc;border:1px solid #d5deed;border-radius:10px;padding:12px;color:#17233a}' +
-    '#ownerCard button{width:100%;margin-top:12px;border:0;font:inherit;font-weight:800;cursor:pointer;border-radius:10px;background:var(--accent,#B3121A);color:var(--on,#fff);padding:13px}' +
+    '#ownerCard button{width:100%;margin-top:12px;border:0;font:inherit;font-weight:800;cursor:pointer;border-radius:10px;background:#6D28D9;color:#fff;padding:13px}' +
     '#ownerCard .hint{font-size:12px;color:#66738b;margin-top:15px;line-height:1.6}' +
     '#ownerMsg{min-height:22px;font-size:13px;color:#c51c2c;margin-top:8px}' +
     '#ownerLockBtn{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:99990;width:38px;height:38px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;box-shadow:0 3px 12px #0003;font:inherit;font-size:17px;line-height:1;opacity:.75;background:var(--accent,#B3121A);color:var(--on,#fff);cursor:pointer}' +

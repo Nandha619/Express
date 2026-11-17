@@ -16,6 +16,7 @@
   function todayTa() { var d = new Date(); return d.getDate() + '/ ' + MONTHS[d.getMonth()] + '/ ' + d.getFullYear(); }
   var DEF = {
     tpl: 0, fmt: 0,
+    lh: 210,
     logo1: 'கிருஷ்ணகிரி', logo2: 'எக்ஸ்பிரஸ்', logoCol1: '#141414', useAccLogo: true,
     tagline: 'மெய்ப்பொருள் காண்பது அறிவு', contactLbl: 'செய்தி & விளம்பர தொடர்புக்கு', phone: '9489-21-2424',
     acc: '#5b17b5', showQr: true, qrUrl: '',
@@ -25,7 +26,7 @@
     reporter: '', date: '', caption: '', z: 1, px: 0, py: 0,
     lg: [{ x: 0, y: 0, s: 1 }, { x: 0, y: 0, s: 1 }, { x: 0, y: 0, s: 1 }]
   };
-  var S, H = 1350, logoImg = null, qrImg = null, photo = null, cv, root, timer, fontsOK = false, UI = {};
+  var S, H = 1350, defLogo = null, logoImg = null, qrImg = null, photo = null, cv, root, timer, fontsOK = false, UI = {};
   var HIT = { logo: null, photo: null };   /* rectangles from the last draw, in card pixels */
 
   function load() {
@@ -37,7 +38,7 @@
     S.logoData = o.logoData || ''; S.qrData = o.qrData || '';
   }
   var MODE = '', brandT = 0;
-  var BRAND = ['logo1', 'logo2', 'logoCol1', 'useAccLogo', 'tagline', 'contactLbl', 'phone', 'acc', 'showQr', 'qrUrl', 'logoData', 'qrData', 'lg'];
+  var BRAND = ['logo1', 'logo2', 'logoCol1', 'useAccLogo', 'tagline', 'contactLbl', 'phone', 'acc', 'showQr', 'qrUrl', 'logoData', 'qrData', 'lg', 'lh'];
   function publishBrand() {
     clearTimeout(brandT); brandT = setTimeout(function () {
       if (MODE || !window.CLOUD || !CLOUD.enabled || !CLOUD.isAdmin()) return;
@@ -48,6 +49,11 @@
   function toast(m) { var t = document.getElementById('toast'); if (!t) return; t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2600); }
   function h(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   var LG = function () { return S.lg[S.tpl]; };
+  /* default channel logo (used until the owner uploads another one) */
+  (function () { var i = new Image(); i.onload = function () { defLogo = i; try { if (cv) draw(); } catch (e) {} }; i.src = 'logo-wide.png'; })();
+  /* Classic header: logo height (S.lh) drives the layout — a bigger logo pushes everything below it down */
+  function lhMax() { return H - 46 - Math.round(H * .23) - 6 - 214 - 300; }
+  function lhVal() { return Math.max(110, Math.min(lhMax(), +S.lh || 210)); }
 
   function css() {
     if (document.getElementById('ncCss')) return;
@@ -127,14 +133,15 @@
   function shadowOff(g) { g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0; }
 
   /* logo: drawn inside its box (bx,by,bw,bh), then moved / scaled by the user's finger settings */
-  function logo(g, bx, by, bw, bh, plate) {
-    var l = LG(), cx = bx + bw / 2 + l.x, cy = by + bh / 2 + l.y;
+  function logo(g, bx, by, bw, bh, plate, fixed) {
+    var l = fixed ? { x: 0, y: 0, s: 1 } : LG(), cx = bx + bw / 2 + l.x, cy = by + bh / 2 + l.y;
     g.save(); g.translate(cx, cy); g.scale(l.s, l.s); g.translate(-bw / 2, -bh / 2);
     if (plate) { shadowOn(g, 22, 6); g.fillStyle = 'rgba(255,255,255,.96)'; rr(g, 0, 0, bw, bh, 22); g.fill(); shadowOff(g); }
     var pad = plate ? 14 : 0, iw = bw - pad * 2, ih = bh - pad * 2;
-    if (logoImg) {
-      var k = Math.min(iw / logoImg.width, ih / logoImg.height), dw = logoImg.width * k, dh = logoImg.height * k;
-      g.drawImage(logoImg, pad + (iw - dw) / 2, pad + (ih - dh) / 2, dw, dh);
+    var LI = logoImg || defLogo;
+    if (LI) {
+      var k = Math.min(iw / LI.width, ih / LI.height), dw = LI.width * k, dh = LI.height * k;
+      g.drawImage(LI, pad + (iw - dw) / 2, pad + (ih - dh) / 2, dw, dh);
     } else {
       g.textAlign = 'left'; g.textBaseline = 'middle';
       var a = fit(g, S.logo1, '900', Math.round(ih * .43), 24, iw * .67, ih * .5, 1, 1, 'italic');
@@ -163,28 +170,27 @@
 
   /* ================= TEMPLATE 1 · CLASSIC (white, newspaper header) ================= */
   function drawClassic(g) {
-    var A = S.acc, top = 332, headH = 134, barH = 46, scriptH = Math.round(H * .205), barY = H - barH, scriptY = barY - scriptH, phY = top + headH, phH = scriptY - phY - 6;
+    var A = S.acc, lh = lhVal(), barH = 46, scriptH = Math.round(H * .23), barY = H - barH, scriptY = barY - scriptH,
+      tagY = 6 + lh + 24, top = 6 + lh + 48, headH = 166, phY = top + headH, phH = scriptY - phY - 6;
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
-    logo(g, 24, 6, 780, 276, false);
-    qr(g, 818, 14, 250, false);
-    /* tagline + date */
-    g.textBaseline = 'middle'; g.textAlign = 'left';
-    g.fillStyle = A; g.fillRect(0, 293, 118, 5);
-    g.font = '800 25px ' + FONT; var tg = '>>> ' + S.tagline, tw = Math.min(g.measureText(tg).width, 650);
-    g.fillStyle = A; g.fillText('>>>', 130, 297); var aw = g.measureText('>>> ').width;
-    g.fillStyle = '#222'; g.fillText(S.tagline, 130 + aw, 297, 650 - aw);
-    g.fillStyle = '#111'; g.fillRect(130 + tw + 12, 295, Math.max(0, 790 - (130 + tw + 12)), 2);
-    if (MODE !== 'pub') { g.fillStyle = A; g.beginPath(); g.moveTo(822, 280); g.lineTo(1080, 280); g.lineTo(1080, 322); g.lineTo(806, 322); g.closePath(); g.fill();
-    g.textAlign = 'center'; g.font = 'italic 800 25px ' + FONT; g.fillStyle = '#fff'; g.fillText(S.date, 944, 302, 252); }
-    /* headline */
-    var f = fit(g, S.headline, '800', 66, 30, W - 70, headH, 1.12, 2), lh = f.size * 1.12;
-    g.font = '800 ' + f.size + 'px ' + FONT; g.fillStyle = '#0a0a0a'; g.textAlign = 'center';
-    var y0 = top + headH / 2 - (f.lines.length - 1) * lh / 2 + 4;
-    f.lines.forEach(function (l, i) { g.fillText(l, W / 2, y0 + i * lh); });
+    var qs = (S.showQr && qrImg) ? Math.min(lh, 250) : 0, lw0 = W - 48 - (qs ? qs + 24 : 0);
+    logo(g, 24, 6, lw0, lh, false, true);
+    HIT.logo = [0, 0, W, 6 + lh];
+    if (qs) qr(g, W - 24 - qs, 6 + (lh - qs) / 2, qs, false);
+    /* tagline — centred, with a rule on both sides */
+    g.textBaseline = 'middle'; g.textAlign = 'center';
+    g.font = '800 28px ' + FONT; var tg = S.tagline || '', tw = Math.min(g.measureText(tg).width, W - 300);
+    g.fillStyle = '#1b1b1b'; g.fillText(tg, W / 2, tagY + 1, W - 300);
+    g.fillStyle = A; g.fillRect(24, tagY - 2, Math.max(0, W / 2 - tw / 2 - 40 - 24), 5); g.fillRect(W / 2 + tw / 2 + 40, tagY - 2, Math.max(0, W / 2 - tw / 2 - 40 - 24), 5);
+    /* headline — heavy, readable from a distance */
+    var f = fit(g, S.headline, '900', 88, 34, W - 60, headH, 1.08, 2), lh2 = f.size * 1.08;
+    g.font = '900 ' + f.size + 'px ' + FONT; g.fillStyle = '#050505'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    var y0 = top + headH / 2 - (f.lines.length - 1) * lh2 / 2 + 4;
+    f.lines.forEach(function (l, i) { g.fillText(l, W / 2, y0 + i * lh2); });
     /* photo */
     HIT.photo = [0, phY, W, phH];
     if (photo) cover(g, photo, 0, phY, W, phH); else emptyPhoto(g, 0, phY, W, phH, 0, false);
-    var pl = (S.place || '').trim(), dt = MODE === 'pub' ? (S.date || '').trim() : '';
+    var pl = (S.place || '').trim(), dt = (S.date || '').trim();
     if (pl || dt) {   /* place (left) & date (right) over the top of the photo */
       var ov = g.createLinearGradient(0, phY, 0, phY + 96); ov.addColorStop(0, 'rgba(0,0,0,.72)'); ov.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = ov; g.fillRect(0, phY, W, 96);
       g.textBaseline = 'middle'; g.font = '800 32px ' + FONT; g.fillStyle = '#fff'; shadowOn(g, 8, 2);
@@ -198,8 +204,8 @@
     }
     var ag = g.createLinearGradient(0, 0, W, 0); ag.addColorStop(0, A); ag.addColorStop(1, '#ffc83d'); g.fillStyle = ag; g.fillRect(0, phY + phH, W, 6);
     /* script */
-    var sy0 = scriptY + 4, sh = scriptH - 8, sf = fit(g, S.script, '700', 42, 20, W - 80, sh, 1.3, 0), sl = sf.size * 1.3;
-    g.font = '700 ' + sf.size + 'px ' + FONT; g.fillStyle = '#0a0a0a'; g.textAlign = 'center';
+    var sy0 = scriptY + 4, sh = scriptH - 8, sf = fit(g, S.script, '800', 54, 22, W - 90, sh, 1.28, 0), sl = sf.size * 1.28;
+    g.font = '800 ' + sf.size + 'px ' + FONT; g.fillStyle = '#0a0a0a'; g.textAlign = 'center';
     var sy = sy0 + sh / 2 - (sf.lines.length - 1) * sl / 2;
     sf.lines.forEach(function (l, i) { g.fillText(l, W / 2 - 6, sy + i * sl); });
     g.fillStyle = '#111'; g.fillRect(1064, scriptY + 20, 3, scriptH - 36); g.beginPath(); g.arc(1065.5, barY - 12, 6, 0, 7); g.fill();
@@ -341,7 +347,7 @@
     function mark() { [].forEach.call(box.children, function (b, i) { b.setAttribute('aria-pressed', i === get() ? 'true' : 'false'); }); }
     mark(); return box;
   }
-  function syncSliders() { Object.keys(UI).forEach(function (k) { if (UI[k] && UI[k].sync) UI[k].sync(); }); }
+  function syncSliders() { Object.keys(UI).forEach(function (k) { if (UI[k] && UI[k].sync) UI[k].sync(); }); (UI.rows || []).forEach(function (r) { r.style.display = S.tpl === 0 ? 'none' : ''; }); }
 
   /* ---------- export / share ---------- */
   function toBlob(type) { return new Promise(function (r) { cv.toBlob(r, type, .93); }); }
@@ -422,14 +428,15 @@
     );
 
     /* 3 · logo position */
-    var lp = card('Logo position');
-    var ls = slider(function () { return LG().s; }, function (v) { LG().s = v; }, 0.3, 3, 0.01),
+    var lp = card('Logo (admin only — changes the public card)');
+    var ls = slider(function () { return S.tpl === 0 ? lhVal() / 100 : LG().s; }, function (v) { if (S.tpl === 0) S.lh = Math.round(v * 100); else LG().s = v; }, 0.3, 3.8, 0.01),
       lx = slider(function () { return LG().x; }, function (v) { LG().x = v; }, -560, 560, 2),
       ly = slider(function () { return LG().y; }, function (v) { LG().y = v; }, -700, 700, 2);
     UI.ls = ls; UI.lx = lx; UI.ly = ly;
-    lp.append(h('p', 'note', 'Touch the logo on the card and drag it left, right, up or down. Pinch with two fingers to make it bigger or smaller (mouse: wheel). Each template remembers its own logo position.'),
-      lab('Size', ls), lab('← Left · Right →', lx), lab('↑ Up · Down ↓', ly),
-      btn('↺ Reset logo position', 'alt', function () { S.lg[S.tpl] = { x: 0, y: 0, s: 1 }; syncSliders(); save(); draw(); }));
+    var lxr = lab('← Left · Right →', lx), lyr = lab('↑ Up · Down ↓', ly); UI.rows = [lxr, lyr];
+    lp.append(h('p', 'note', 'Classic: drag the logo DOWN on the card (or use Size) to make it bigger — everything below shrinks to make room. The logo stays centred. Other templates: drag it anywhere, pinch to resize.'),
+      lab('Size', ls), lxr, lyr,
+      btn('↺ Reset logo', 'alt', function () { S.lh = DEF.lh; S.lg[S.tpl] = { x: 0, y: 0, s: 1 }; syncSliders(); save(); draw(); }));
 
     /* 4 · share */
     var sh = card('Save & share');
@@ -494,7 +501,7 @@
       ed.append(pc);
     } else ed.append(ds, nw, lp, sh, br);
     host.appendChild(wrapEl);
-    bindGestures();
+    bindGestures(); syncSliders();
   }
 
   /* ---------- finger gestures: logo (drag + pinch) · photo (drag + pinch) ---------- */
@@ -502,10 +509,11 @@
     var pts = {}, mode = null, last = null, d0 = 0, base = 1;
     function toCard(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
     function inR(p, r) { return r && p[0] >= r[0] && p[0] <= r[0] + r[2] && p[1] >= r[1] && p[1] <= r[1] + r[3]; }
-    function pick(e) { var p = toCard(e); return inR(p, HIT.logo) ? 'logo' : (photo && inR(p, HIT.photo) ? 'photo' : null); }
-    function zRange() { return mode === 'logo' ? [0.3, 3] : [1, 4]; }
-    function getZ() { return mode === 'logo' ? LG().s : S.z; }
-    function setZ(v) { var r = zRange(); v = Math.max(r[0], Math.min(r[1], v)); if (mode === 'logo') LG().s = v; else S.z = v; }
+    function pick(e) { var p = toCard(e); return (MODE !== 'pub' && inR(p, HIT.logo)) ? 'logo' : (photo && inR(p, HIT.photo) ? 'photo' : null); }
+    var CL = function () { return mode === 'logo' && S.tpl === 0; };   /* classic: logo height, not position */
+    function zRange() { return CL() ? [1.1, lhMax() / 100] : mode === 'logo' ? [0.3, 3] : [1, 4]; }
+    function getZ() { return CL() ? lhVal() / 100 : mode === 'logo' ? LG().s : S.z; }
+    function setZ(v) { var r = zRange(); v = Math.max(r[0], Math.min(r[1], v)); if (CL()) S.lh = Math.round(v * 100); else if (mode === 'logo') LG().s = v; else S.z = v; }
     function dist() { var k = Object.keys(pts); return Math.hypot(pts[k[0]][0] - pts[k[1]][0], pts[k[0]][1] - pts[k[1]][1]); }
     cv.addEventListener('pointerdown', function (e) {
       var n = Object.keys(pts).length;
@@ -525,7 +533,7 @@
       if (Object.keys(pts).length >= 2) { if (d0 > 5) { setZ(base * dist() / d0); draw(); } }
       else if (last) {
         var s = W / cv.getBoundingClientRect().width, dx = (e.clientX - last[0]) * s, dy = (e.clientY - last[1]) * s; last = [e.clientX, e.clientY];
-        if (mode === 'logo') { LG().x += dx; LG().y += dy; } else { S.px += dx; S.py += dy; }
+        if (CL()) { S.lh = Math.max(110, Math.min(lhMax(), lhVal() + dy)); } else if (mode === 'logo') { LG().x += dx; LG().y += dy; } else { S.px += dx; S.py += dy; }
         draw();
       }
     });

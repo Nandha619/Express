@@ -54,9 +54,9 @@
   function panel(list, hero) {
     var p = h('div', 'mk-pan' + (hero ? ' hero' : '')), sd = h('div', 'mk-sd'), dots = h('div', 'mk-dots'), lines = h('div', hero ? 'mk-strip' : 'mk-lns'), k = 0;
     list.forEach(function (m, li) {
-      var b = h('button', 'mk-sl1'); b.type = 'button'; if (m.imgs[0]) { var i = h('img'); i.src = m.imgs[0]; i.alt = m.a.title; b.appendChild(i); }
+      var b = h('button', 'mk-sl1'); b.type = 'button'; if (m.imgs[0]) { var i = h('img'); S.img(i, m.a); i.alt = m.a.title; b.appendChild(i); }
       var d = h('div'); d.appendChild(h('b', '', m.a.title)); if (m.price) d.appendChild(h('span', '', m.price)); if (m.loc) d.appendChild(h('small', '', '📍 ' + m.loc)); b.appendChild(d); b.onclick = function () { detail(m); }; sd.appendChild(b);
-      dots.appendChild(h('i')); var ln = h('button', 'mk-ln'); ln.type = 'button'; if (m.imgs[0]) { var t = h('img'); t.src = m.imgs[0]; t.alt = ''; ln.appendChild(t); } else ln.appendChild(h('u', '', '🛒'));
+      dots.appendChild(h('i')); var ln = h('button', 'mk-ln'); ln.type = 'button'; if (m.imgs[0]) { var t = h('img'); S.img(t, m.a); t.alt = ''; ln.appendChild(t); } else ln.appendChild(h('u', '', '🛒'));
       ln.appendChild(h('span', '', m.a.title)); if (m.price && !hero) ln.appendChild(h('b', '', m.price)); ln.onclick = hero ? function () { sd.scrollTo({ left: li * sd.clientWidth, behavior: 'smooth' }); } : function () { detail(m); }; lines.appendChild(ln);
     });
     function mark() { k = Math.round(sd.scrollLeft / Math.max(1, sd.clientWidth)); [].forEach.call(dots.children, function (e, j) { e.className = j === k ? 'on' : ''; }); [].forEach.call(lines.children, function (e, j) { e.className = 'mk-ln' + (j === k ? ' on' : ''); if (hero && j === k) { var x = e.offsetLeft - (lines.clientWidth - e.offsetWidth) / 2; lines.scrollTo({ left: x, behavior: 'smooth' }); } }); }
@@ -95,7 +95,8 @@
   function adBlob(m) { var SK = window.ShareKit; return m.imgs.length ? SK.dataBlob(m.imgs[0]) : SK.card({ title: m.a.title, by: m.price, role: m.loc, body: m.a.body || m.a.summary, view: 'shopping' }); }
   function adDownload(m) { var SK = window.ShareKit; if (!SK) return; adBlob(m).then(function (b) { SK.saved(b, 'ad-' + Date.now() + (/png/.test(b.type) ? '.png' : '.jpg'), adInfo(m)); }); }
   function adShare(m) { var SK = window.ShareKit; if (!SK) return; adBlob(m).then(function (b) { var i = adInfo(m); i.blob = b; i.filename = 'ad.' + (/png/.test(b.type) ? 'png' : 'jpg'); SK.share(i); }); }
-  function detail(m) {
+  function detail(m) { S.full(m.a).then(function () { var n = parse(m.a); m.imgs = n.imgs; detail0(m); }); }
+  function detail0(m) {
     var o = ov(), bar = h('div', 'mk-bar'), bk = h('button', 'mk-back', '←'); bk.type = 'button'; bk.onclick = closeOv; bar.appendChild(bk); bar.appendChild(h('b', '', m.cat));
     var bdl = h('button', 'mk-back', '⬇'), bsh = h('button', 'mk-back', '⤴'); bdl.type = bsh.type = 'button'; bdl.style.marginLeft = 'auto'; bdl.setAttribute('aria-label', 'Download'); bsh.setAttribute('aria-label', 'Share'); bdl.onclick = function () { adDownload(m); }; bsh.onclick = function () { adShare(m); }; bar.append(bdl, bsh); o.appendChild(bar);
     if (m.imgs.length) { var g = h('div', 'mk-gal'); m.imgs.forEach(function (u) { var i = h('img'); i.src = u; i.alt = m.a.title; g.appendChild(i); }); o.appendChild(g); }

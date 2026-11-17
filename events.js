@@ -17,10 +17,10 @@
     var o = ov(), bar = h('div', 'ev-bar'), bk = h('button', '', '←'); bk.type = 'button'; bk.onclick = closeOv; bar.appendChild(bk); bar.appendChild(h('b', 'sp', a.title));
     var dl = h('button', '', '⬇'), sh = h('button', '', '⤴'); dl.type = sh.type = 'button';
     var info = function () { return { title: a.title, text: (a.name && a.name !== '-' ? a.name : '') , view: 'events' }; };
-    dl.onclick = function () { ShareKit.dataBlob(a.photo).then(function (b) { ShareKit.saved(b, 'event-' + Date.now() + '.jpg', info()); }); };
-    sh.onclick = function () { ShareKit.dataBlob(a.photo).then(function (b) { var i = info(); i.blob = b; i.filename = 'event.jpg'; ShareKit.share(i); }); };
+    dl.onclick = function () { S.full(a).then(function () { return ShareKit.dataBlob(a.photo); }).then(function (b) { ShareKit.saved(b, 'event-' + Date.now() + '.jpg', info()); }); };
+    sh.onclick = function () { S.full(a).then(function () { return ShareKit.dataBlob(a.photo); }).then(function (b) { var i = info(); i.blob = b; i.filename = 'event.jpg'; ShareKit.share(i); }); };
     bar.append(dl, sh); o.appendChild(bar);
-    var im = h('img', 'big'); im.src = a.photo; im.alt = a.title; o.appendChild(im); o.appendChild(h('div', 'ev-t', a.title));
+    var im = h('img', 'big'); S.img(im, a); im.alt = a.title; o.appendChild(im); o.appendChild(h('div', 'ev-t', a.title));
   }
   function add() {
     var o = ov(), bar = h('div', 'ev-bar'), x = h('button', '', '✕'); x.type = 'button'; x.onclick = closeOv; bar.appendChild(x); bar.appendChild(h('b', 'sp', '🎪 Add your event')); o.appendChild(bar);
@@ -40,7 +40,7 @@
     var g = h('div', 'ev-g'); b.appendChild(g);
     var dc = h('button', 'ev-c ev-demo'); dc.type = 'button'; var di = h('img'); di.alt = ''; di.style.background = 'rgba(128,128,128,.25)'; dc.appendChild(di); dc.appendChild(h('b', '', '＋ Add Event · tap to design yours')); dc.onclick = add; g.appendChild(dc);
     demo(function (u) { if (u) di.src = u; });
-    all.forEach(function (a) { var c = h('button', 'ev-c'); c.type = 'button'; var im = h('img'); im.src = a.photo; im.alt = a.title; im.loading = 'lazy'; c.appendChild(im); c.appendChild(h('b', '', a.title)); c.onclick = function () { view(a); }; g.appendChild(c); });
+    all.forEach(function (a) { var c = h('button', 'ev-c'); c.type = 'button'; var im = h('img'); S.img(im, a); im.alt = a.title; im.loading = 'lazy'; c.appendChild(im); c.appendChild(h('b', '', a.title)); c.onclick = function () { view(a); }; g.appendChild(c); });
     if (!all.length) b.appendChild(h('div', 'ev-e', 'No events yet. Tap the demo card, design your poster and submit — it shows here after the owner approves it.'));
   }
   function load() { S.listApproved('events').then(function (l) { all = l.filter(function (a) { return a.photo; }); draw(); }).catch(function () { all = []; draw(); }); }

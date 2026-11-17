@@ -35,7 +35,7 @@
     var g = h('div', 'pg');
     list.forEach(function (a) {
       var c = h('button', 'pc'); c.type = 'button';
-      if (a.photo) { var i = h('img'); i.src = a.photo; i.alt = a.title; i.loading = 'lazy'; c.appendChild(i); } else c.appendChild(h('div', 'pi', C.ico));
+      if (a.photo) { var i = h('img'); S.img(i, a); i.alt = a.title; i.loading = 'lazy'; c.appendChild(i); } else c.appendChild(h('div', 'pi', C.ico));
       var cap = h('div', 'cap'); cap.appendChild(h('div', 'pt2', a.title)); if (a.extra) cap.appendChild(h('div', 'px', a.extra)); c.appendChild(cap);
       c.onclick = function () { openDetail(a); }; g.appendChild(c);
     });
@@ -47,10 +47,11 @@
       draw([]); var m = h('div', 'msg', 'ஏற்ற முடியவில்லை. இணைய இணைப்பைச் சரிபார்க்கவும்.'); root.querySelector('.as').appendChild(m);
     });
   }
-  function openDetail(a) {
+  function openDetail(a) { S.full(a).then(function () { openDetail0(a); }); }
+  function openDetail0(a) {
     closeOv(); var rd = h('div', 'rd pd'), bar = h('div', 'rd-bar'), back = h('button', 'back', '← திரும்பு'); bar.appendChild(back);
     var pg = h('div', 'rd-pg'); pg.appendChild(h('div', 'rd-orn', '❖ ❖ ❖')); pg.appendChild(h('h1', 'rd-h', a.title));
-    if (a.photo) { var f = h('div', 'pd-im'), i = h('img'); i.src = a.photo; i.alt = a.title; f.appendChild(i); pg.appendChild(f); }
+    if (a.photo) { var f = h('div', 'pd-im'), i = h('img'); S.img(i, a); i.alt = a.title; f.appendChild(i); pg.appendChild(f); }
     var meta = h('div', 'pd-meta');
     if (a.extra) meta.appendChild(h('div', 'pd-x', (kind === 'shopping' ? '💰 ' : '🗓 ') + a.extra));
     if (a.name && a.name !== '-') meta.appendChild(h('div', '', (kind === 'shopping' ? '🏪 ' : '👤 ') + a.name));

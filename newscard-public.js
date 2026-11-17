@@ -21,7 +21,7 @@
     document.head.appendChild(s);
   }
   function wm(n) { var d = h('div', 'ncp-wm'); for (var i = 0; i < (n || 12); i++) d.appendChild(h('i', '', 'EXPRESS MEDIA 24x7')); return d; }
-  function pic(src, cls) { var d = h('div', 'ncp-img'); d.style.backgroundImage = 'url("' + src + '")'; return d; }
+  function pic(src, cls, a) { var d = h('div', 'ncp-img'); if (a && /^lazy:/.test(src)) { var im = new Image(); im.onload = function () { d.style.backgroundImage = 'url("' + im.src + '")'; }; S.img(im, a); } else d.style.backgroundImage = 'url("' + src + '")'; return d; }
   function onGuard(e) { if (root && root.contains(e.target)) e.preventDefault(); }
   function onVis() { var hid = document.hidden; if (root) root.classList.toggle('ncp-hide', hid); }
   function onBlur() { if (root) root.classList.add('ncp-hide'); }
@@ -43,7 +43,7 @@
   function ov() { closeOv(); var o = h('div', 'ncp-ov mk-ov'); host.appendChild(o); return o; }
   function view(a) {
     var o = ov(), bar = h('div', 'ncp-bar'), bk = h('button', '', '←'); bk.type = 'button'; bk.onclick = closeOv; bar.append(bk, h('b', 'sp', a.title)); o.appendChild(bar);
-    var b = h('div', 'ncp-big ncp-guard'); b.appendChild(pic(a.photo)); b.appendChild(wm(14)); o.appendChild(b); o.appendChild(h('div', 'ncp-t', a.title));
+    var b = h('div', 'ncp-big ncp-guard'); b.appendChild(pic(a.photo, '', a)); b.appendChild(wm(14)); o.appendChild(b); o.appendChild(h('div', 'ncp-t', a.title));
   }
   function write() {
     var o = ov(), bar = h('div', 'ncp-bar'), x = h('button', '', '✕'); x.type = 'button'; x.onclick = closeOv; bar.append(x, h('b', 'sp', '🗞️ செய்தி எழுது')); o.appendChild(bar);
@@ -65,7 +65,7 @@
     var g = h('div', 'ncp-g ncp-guard'); b.appendChild(g);
     var dc = h('button', 'ncp-c'); dc.type = 'button'; dc.style.position = 'relative'; var dv = h('div', 'ncp-img'); dv.style.background = 'rgba(128,128,128,.25)'; dc.appendChild(dv); dc.appendChild(h('b', '', '✍ செய்தி எழுது · tap to make yours')); dc.onclick = write; g.appendChild(dc);
     demo(function (u) { if (u) { dv.style.backgroundImage = 'url("' + u + '")'; dv.style.backgroundSize = 'cover'; dv.style.backgroundPosition = 'center'; } });
-    all.forEach(function (a) { var c = h('button', 'ncp-c'); c.type = 'button'; c.style.position = 'relative'; c.appendChild(pic(a.photo)); c.appendChild(wm(4)); c.appendChild(h('b', '', a.title)); c.onclick = function () { view(a); }; g.appendChild(c); });
+    all.forEach(function (a) { var c = h('button', 'ncp-c'); c.type = 'button'; c.style.position = 'relative'; c.appendChild(pic(a.photo, '', a)); c.appendChild(wm(4)); c.appendChild(h('b', '', a.title)); c.onclick = function () { view(a); }; g.appendChild(c); });
     if (!all.length) b.appendChild(h('div', 'ncp-e', 'No news cards yet. Tap the demo card, write your news and submit — it shows here after the owner approves it.'));
   }
   function load() { S.listApproved('card').then(function (l) { all = l.filter(function (a) { return a.photo; }); draw(); }).catch(function () { all = []; draw(); }); }

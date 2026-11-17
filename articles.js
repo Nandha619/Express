@@ -13,7 +13,7 @@
   function dateTa(ms) { try { return new Date(ms).toLocaleDateString('ta-IN', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } }
   function portrait(a, cls) {
     if (!a.photo) return null;
-    var im = h('img', a.cutout ? cls || '' : ((cls || '') + ' flat').trim()); im.alt = a.name; im.src = a.photo; im.draggable = false; return im;
+    var im = h('img', a.cutout ? cls || '' : ((cls || '') + ' flat').trim()); im.alt = a.name; S.img(im, a, 'photo'); im.draggable = false; return im;
   }
 
   /* ---------- எழுத்தாளர் குழுவாக்கம்: அதிக கட்டுரை → Top 5; மற்றவை → "மேலும்" ---------- */
@@ -23,7 +23,7 @@
       var k = a.name.trim().toLowerCase().replace(/\s+/g, ' ');
       if (!m[k]) { m[k] = { key: k, name: a.name, role: a.role, photo: '', cutout: false, arts: [], latest: a.createdAt }; order.push(m[k]); }
       var w = m[k]; w.arts.push(a);
-      if (!w.photo && a.photo) { w.photo = a.photo; w.cutout = a.cutout; }
+      if (!w.photo && a.photo) { w.photo = a.photo; w.id = a.id; w.cutout = a.cutout; }
     });
     order.sort(function (x, y) { return y.latest - x.latest || y.arts.length - x.arts.length; });
     var top = order.slice(0, TOP); more = [];
@@ -105,7 +105,7 @@
   }
   function artCard(a, showWho, big) {
     var c = h('button', 'card' + (big ? ' lead' : '')); c.type = 'button';
-    if (a.photos) { var pi = h('img', 'ci'); pi.src = a.photos; pi.alt = ''; pi.loading = 'lazy'; pi.draggable = false; c.appendChild(pi); }
+    if (a.photos) { var pi = h('img', 'ci'); S.img(pi, a, 'photos'); pi.alt = ''; pi.loading = 'lazy'; pi.draggable = false; c.appendChild(pi); }
     var tw = h('div', 'cw'); tw.appendChild(h('div', 'ct', a.title)); tw.appendChild(h('p', '', a.summary)); c.appendChild(tw);
     c.appendChild(h('div', 'k', 'கட்டுரை · ' + (showWho ? a.name + ' · ' : '') + dateTa(a.createdAt)));
     c.onclick = function () { openReader(a); }; return c;
@@ -148,8 +148,9 @@
   }
 
 /* ---------- வாசிப்புப் பக்கம் (பழங்காலத் தாள்) ---------- */
-  function openReader(a, from) {
-    if (!a) return; closeOverlays();
+  function openReader(a, from) { if (!a) return; S.full(a).then(function () { openReader0(a, from); }); }
+  function openReader0(a, from) {
+    closeOverlays();
     var rf = clamp(+ls.g('np_art_fs') || 19, 15, 30);
     var rd = h('div', 'rd'); rd.setAttribute('role', 'dialog'); rd.setAttribute('aria-label', a.title); rd.style.setProperty('--rf', rf + 'px');
     var bar = h('div', 'rd-bar'), back = h('button', 'back', '← திரும்பு'), sp = h('span', 'sp'), mi = h('button', '', 'A−'), pl = h('button', '', 'A+');

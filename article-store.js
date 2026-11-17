@@ -22,7 +22,31 @@
     var d = r.data || {}, o = { id: r.id, kind: r.kind, status: r.status || 'pending', createdAt: +r.created_at || 0 };
     FIELDS.forEach(function (k) { o[k] = d[k] != null ? d[k] : (k === 'cutout' ? false : ''); }); o.cutout = !!o.cutout; return o;
   }
+  /* பொது பட்டியல்: படங்கள் இல்லாத இலகு பார்வை (submissions_list) — படங்கள் தேவையானபோது மட்டும் தனியாக */
+  var LZ = 'lazy:';
+  function fromLite(r) {
+    var o = fromRow(r); o.photo = r.has_photo ? LZ + r.id : ''; o.photos = r.has_photos ? LZ + r.id : ''; o.body = r.has_body ? LZ + r.id : '';
+    return o;
+  }
+  var MEM = {}, IMGC = 'np-img-v1';
+  function getData(id) {
+    if (MEM[id]) return MEM[id];
+    var url = 'https://np.local/d/' + encodeURIComponent(id);
+    return MEM[id] = (window.caches ? caches.open(IMGC).then(function (c) { return c.match(url); }).then(function (m) { return m ? m.json() : null; }).catch(function () { return null; }) : Promise.resolve(null))
+      .then(function (d) {
+        if (d) return d;
+        return CL.rest('submissions?id=eq.' + encodeURIComponent(id) + '&select=data', { cache: 'force-cache' }).then(function (r) {
+          var dd = (r && r[0] && r[0].data) || {};
+          try { if (window.caches) caches.open(IMGC).then(function (c) { c.put(url, new Response(JSON.stringify(dd), { headers: { 'Content-Type': 'application/json' } })); }).catch(function () {}); } catch (e) {}
+          return dd;
+        });
+      }).catch(function (e) { delete MEM[id]; throw e; });
+  }
+  var isLz = function (v) { return typeof v === 'string' && v.indexOf(LZ) === 0; };
   function query(kind, status, admin) {
+    if (!admin && status === 'approved') {
+      return CL.rest('submissions_list?kind=eq.' + encodeURIComponent(kind) + '&status=eq.approved&order=created_at.desc&limit=60&select=*', {}).then(function (rows) { return (rows || []).map(fromLite); });
+    }
     var q = 'submissions?kind=eq.' + encodeURIComponent(kind) + (status ? '&status=eq.' + status : '') + '&order=created_at.desc&limit=200&select=*';
     return CL.rest(q, { cache: 'no-store' }, !!admin).then(function (rows) { return (rows || []).map(fromRow); });
   }
@@ -40,8 +64,19 @@
     listApproved: function () {
       var live = function (a) { return !a.until || a.until >= new Date().toISOString().slice(0, 10); };
       if (!cloud) return Promise.resolve((jget(LKEY) || []).filter(function (a) { return a.status === 'approved' && live(a); }).sort(byNew));
-      return query(kind, 'approved').then(function (l) { l = l.filter(live); l.sort(byNew); jset(CKEY, l.slice(0, 30)); return l; })
+      return query(kind, 'approved').then(function (l) { l = l.filter(live); l.sort(byNew); jset(CKEY, l.slice(0, 40)); return l; })
         .catch(function (e) { var c = jget(CKEY); if (c) return c; throw e; });
+    },
+    /* படத்தை தேவைப்படும்போது ஏற்று (el.src) */
+    img: function (el, a, field) {
+      field = field || 'photo'; var v = a[field];
+      if (!isLz(v)) { if (v) el.src = v; return; }
+      getData(a.id).then(function (d) { a[field] = d[field] || ''; if (a[field]) el.src = a[field]; }).catch(function () {});
+    },
+    /* முழு தரவு (body, photo, photos) */
+    full: function (a) {
+      if (![a.photo, a.photos, a.body].some(isLz)) return Promise.resolve(a);
+      return getData(a.id).then(function (d) { ['photo', 'photos', 'body'].forEach(function (k) { if (isLz(a[k])) a[k] = d[k] != null ? d[k] : ''; }); return a; }).catch(function () { return a; });
     },
     /* பொது: புதிய கட்டுரை → எப்போதும் pending */
     submit: function (a) {

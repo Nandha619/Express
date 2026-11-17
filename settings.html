@@ -105,9 +105,7 @@ html,body{margin:0}
   <section class="st-pane" id="p-tv" role="tabpanel"></section>
 
   <!-- ===== News Card: editable news poster ===== -->
-  <section class="st-pane" id="p-card" role="tabpanel"><div class="st-native"><div class="sc"><h2>👁 Show on the front page</h2>
-    <label class="toggle"><span>Show “News Card” (Upcoming) in the Book Shelf menu</span><input type="checkbox" id="ncShow"></label>
-    <p class="note">Saved for every visitor.</p></div></div><div id="cardBox"></div></section>
+  <section class="st-pane" id="p-card" role="tabpanel"><div id="cardBox"></div></section>
 
   <!-- ===== YouTube: channel · video to stream on Mobile TV ===== -->
   <section class="st-pane" id="p-yt" role="tabpanel">
@@ -206,6 +204,9 @@ html,body{margin:0}
         <div class="st-row"><button type="button" id="logoPick">⬆ Upload / replace logo</button><button type="button" class="warn" id="logoDel">🗑 Remove</button></div>
         <p class="note">Square PNG (512×512) works best. It becomes the tab icon, home-screen icon and Book Shelf logo for everyone.</p>
       </div>
+      <div class="sc"><h2>👁 Front page menu</h2>
+    <label class="toggle"><span>Show “News Card” in the Book Shelf menu</span><input type="checkbox" id="ncShow"></label>
+    <p class="note">Saved for every visitor.</p></div>
     </div>
   </section>
 
@@ -224,7 +225,7 @@ html,body{margin:0}
     <button class="st-tab" role="tab" data-t="tv" type="button">📺 Video &amp; TV</button>
     <button class="st-tab" role="tab" data-t="shelf" type="button">📚 Book Shelf</button>
     <button class="st-tab" role="tab" data-t="card" type="button">🗞 News Card</button>
-    <button class="st-tab" role="tab" data-t="theme" type="button">🎨 Theme</button>
+    <button class="st-tab" role="tab" data-t="theme" type="button">⚙ App Settings</button>
   </nav>
 <div class="st-toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -411,9 +412,9 @@ html,body{margin:0}
   var SRC = { tv: 'news.html?mode=settings' };
   var cur = '', sub = 'books', wantKind = null;
   /* five tabs; Video & TV and Book Shelf each hold related sub-pages (shown in #grp) */
-  var GRP = { tv: [['tv', '🎬 Video Studio'], ['yt', '📺 Mobile TV']], shelf: [['shelf', '📚 Books'], ['posts', '📥 Approvals'], ['share', '📣 Share']] };
-  var shareMode = 'share', LAST = { tv: 'tv', shelf: 'shelf' };
-  function tabOf(id) { return id === 'yt' ? 'tv' : id === 'share' ? 'shelf' : id; }
+  var GRP = { tv: [['tv', '🎬 Video Studio'], ['yt', '📺 Mobile TV']], shelf: [['shelf', '📚 Books'], ['share', '📣 Share']], theme: [['theme', '🎨 Look & logo'], ['posts', '📥 Approvals']] };
+  var shareMode = 'share', LAST = { tv: 'tv', shelf: 'shelf', theme: 'theme' };
+  function tabOf(id) { return id === 'yt' ? 'tv' : id === 'share' ? (shareMode === 'posts' ? 'theme' : 'shelf') : id; }
   function renderGrp(id) {
     var g = tabOf(id), box = $('#grp'), items = GRP[g]; if (!items) { box.hidden = true; return; }
     box.hidden = false; box.innerHTML = '';
@@ -455,7 +456,7 @@ html,body{margin:0}
     if (TABS.indexOf(id) < 0) id = 'epaper';
     cur = id;
     [].forEach.call(document.querySelectorAll('.st-tab'), function (b) { b.setAttribute('aria-selected', b.dataset.t === tabOf(id) ? 'true' : 'false'); });
-    if (tabOf(id) === 'tv') LAST.tv = id; if (tabOf(id) === 'shelf') LAST.shelf = id; renderGrp(id);
+    LAST[tabOf(id)] = id; renderGrp(id); try { var sb = document.querySelector('.st-tab[aria-selected=true]'), tb = $('#tabs'); if (sb && tb) tb.scrollLeft = sb.offsetLeft - (tb.clientWidth - sb.offsetWidth) / 2; } catch (e) {}
     TABS.forEach(function (t) { $('#p-' + t).classList.toggle('on', t === id); });
     if (SRC[id] && !$('#p-' + id + ' > iframe')) {
       var f = document.createElement('iframe');
@@ -477,13 +478,14 @@ html,body{margin:0}
       wantKind = null;
     }
   }
-  $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('.st-tab'); if (b) { var t = b.dataset.t; if (t === 'shelf') { sub = sub || 'books'; if (LAST.shelf === 'share') { openTab('share'); return; } } if (t === 'tv') { openTab(LAST.tv); return; } openTab(t); } });
+  $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('.st-tab'); if (b) { var t = b.dataset.t; if (t === 'shelf') { sub = sub || 'books'; if (LAST.shelf === 'share') { shareMode = 'share'; openTab('share'); return; } } if (t === 'tv') { openTab(LAST.tv); return; } if (t === 'theme' && LAST.theme === 'share') { shareMode = 'posts'; openTab('share'); return; } openTab(t); } });
   $('#grp').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var k = b.dataset.p; if (k === 'posts' || k === 'share') { shareMode = k; openTab('share'); } else { openTab(k); } });
   $('#subtabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { openSub(b.dataset.s); try { history.replaceState(null, '', '#' + b.dataset.s); } catch (x) {} window.scrollTo(0, 0); } });
   /* காத்திருப்பு எண்ணிக்கை: "📚 Book Shelf" தாவலிலும் "📥 Posts" துணைத் தாவலிலும் */
   function badge() {
     var t = document.querySelector('.st-tab[data-t="shelf"]');
-    if (t) t.textContent = '📚 Book Shelf' + (pendingN ? ' (' + pendingN + ')' : '');
+    var ap = document.querySelector('.st-tab[data-t="theme"]'); if (ap) ap.textContent = '⚙ App Settings' + (pendingN ? ' (' + pendingN + ')' : '');
+    if (t) t.textContent = '📚 Book Shelf';
     renderGrp(cur || 'epaper');
     var an = $('#aprN'); if (an) an.textContent = pendingN ? '(' + pendingN + ' pending)' : '';
   }

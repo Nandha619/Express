@@ -35,6 +35,27 @@
       root.classList.add('ncp-hide'); setTimeout(function () { onFocus(); }, 1200); if (e.ctrlKey || e.metaKey) e.preventDefault();
     }
   }
+  var wm = document.createElement('div'), wmT = 0;
+  wm.setAttribute('aria-hidden', 'true');
+  wm.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;background-repeat:repeat;opacity:1';
+  function tile() {
+    try {
+      var c = document.createElement('canvas'), W = 420, H = 260; c.width = W; c.height = H; var g = c.getContext('2d');
+      var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+      var tm = p(d.getDate()) + '-' + p(d.getMonth() + 1) + '-' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+      g.translate(W / 2, H / 2); g.rotate(-Math.PI / 7); g.textAlign = 'center'; g.textBaseline = 'middle';
+      var L = [['EXPRESS MEDIA 24x7', '800 22px sans-serif'], ['Screenshot copy · verify at expressmedia.vercel.app', '700 12px sans-serif'], [tm, '700 12px sans-serif']];
+      L.forEach(function (l, i) {
+        var y = (i - 1) * 24; g.font = l[1];
+        g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.32)'; g.strokeText(l[0], 0, y);
+        g.fillStyle = 'rgba(0,0,0,.30)'; g.fillText(l[0], 0, y);
+      });
+      wm.style.backgroundImage = 'url(' + c.toDataURL('image/png') + ')';
+      wm.style.backgroundSize = W + 'px ' + H + 'px';
+    } catch (e) {}
+  }
+  function wmOn() { try { if (localStorage.getItem('np_admin_device') === '1') return; } catch (e) {} if (!wm.isConnected) document.body.appendChild(wm); tile(); clearInterval(wmT); wmT = setInterval(tile, 30000); }
+  function wmOff() { clearInterval(wmT); wm.remove(); }
   function guard(on) {
     if (on === guardOn) return; guardOn = on; var f = on ? 'addEventListener' : 'removeEventListener';
     ['contextmenu', 'selectstart', 'dragstart', 'copy'].forEach(function (t) { document[f](t, onGuard, true); });
@@ -79,8 +100,8 @@
     mount: function (sc, hostEl) {
       css(); root = sc; host = hostEl || sc.parentNode; S = window.ArticleStore.forKind('card'); sc.classList.remove('art', 'mk', 'ev'); sc.classList.add('ncp'); closeOv();
       sc.innerHTML = ''; var w = h('div', 'ncp-w'); w.appendChild(h('h1', '', '🗞️ News Card')); w.appendChild(h('p', 'ncp-n', 'Local news cards from our community.')); w.appendChild(h('div', 'ncp-b')); sc.appendChild(w);
-      guard(true); load();
+      guard(true); wmOn(); load();
     },
-    unmount: function (sc) { closeOv(); guard(false); if (sc) { sc.classList.remove('ncp', 'ncp-hide'); } root = null; }
+    unmount: function (sc) { closeOv(); guard(false); wmOff(); if (sc) { sc.classList.remove('ncp', 'ncp-hide'); } root = null; }
   };
 })();

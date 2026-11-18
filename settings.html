@@ -49,6 +49,7 @@ html,body{margin:0}
 @media (prefers-reduced-motion:reduce){.st-pane > .st-native{animation:none}}
 </style>
 <link rel="stylesheet" href="purple-themes.css">
+<link rel="stylesheet" href="pcresolve.css">
 </head>
 <body class="st-page">
 
@@ -375,7 +376,7 @@ html,body{margin:0}
 
   /* ---------- Mobile / Computer layout: Computer = edit settings LEFT · live preview RIGHT ---------- */
   var edm = 'mobile', prevT = 0, prevSrc = '';
-  function pcOn() { return edm === 'desktop' && innerWidth >= 900; }
+  function pcOn() { return edm === 'desktop' && innerWidth >= 1000; }
   function frames() { return [].slice.call(document.querySelectorAll('.st-pane > iframe, .st-sub > iframe')); }
   function setEd(m, fromChild) {
     edm = m === 'desktop' ? 'desktop' : 'mobile'; ls.set('tk_ed_mode', edm);
@@ -385,14 +386,16 @@ html,body{margin:0}
   }
   /* முன்னோட்டம் தேவைப்படும் பகுதிகள் (Mobile TV / Books தங்களுக்குள் preview வைத்துள்ளன) */
   function prevView() {
-    if (cur === 'tv' || cur === 'yt' || cur === 'card') return '';
+    if (cur === 'yt') return 'tv';
+    if (cur === 'tv' || cur === 'card') return '';
     if (cur === 'shelf') return '';
     return cur === 'share' ? 'books' : 'paper';
   }
   function syncPrev(force) {
     var v = prevView(), on = pcOn() && !!v;
     $('.st-body').classList.toggle('noprev', !on);
-    document.body.classList.toggle('pc', edm === 'desktop');
+    $('.st-body').classList.toggle('wide', pcOn() && (cur === 'tv' || cur === 'shelf'));
+    document.body.classList.toggle('pc', edm === 'desktop' && innerWidth >= 1000);
     if (!on) return;
     var src = 'index.html#' + v, f = $('#prevFrame');
     if (!f.getAttribute('src') || prevSrc !== src) { prevSrc = src; f.src = src; }
@@ -404,7 +407,7 @@ html,body{margin:0}
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.edModeSync && e.data.edModeSync !== edm) setEd(e.data.edModeSync, true); });
   document.addEventListener('change', function (e) { if (e.target.closest('.st-native')) refreshPrev(); });
   document.addEventListener('click', function (e) { if (e.target.closest('.st-native button, .st-native label.toggle')) refreshPrev(); });
-  function autoEd() { var w = innerWidth >= 900 ? 'desktop' : 'mobile'; if (w !== edm) setEd(w); }
+  function autoEd() { var w = innerWidth >= 1000 ? 'desktop' : 'mobile'; if (w !== edm) setEd(w); }
   addEventListener('resize', function () { autoEd(); syncPrev(); });
 
   /* ---------- தாவல்கள் ---------- */
@@ -604,8 +607,8 @@ html,body{margin:0}
   /* ---------- பிற பகுதிகள் (முன்பு Shelf மெனுவில் இருந்தவை) ---------- */
   var SECS = [['shopping', 'Shopping'], ['events', 'Events']];
   var names = {}; try { names = JSON.parse(ls.get('np_tabs') || '{}') || {}; } catch (e) { names = {}; }
-  setEd(ls.get('tk_ed_mode') || (innerWidth >= 900 ? 'desktop' : 'mobile'));
-  setEd(innerWidth >= 900 ? 'desktop' : 'mobile', true);
+  setEd(ls.get('tk_ed_mode') || (innerWidth >= 1000 ? 'desktop' : 'mobile'));
+  setEd(innerWidth >= 1000 ? 'desktop' : 'mobile', true);
   openTab((location.hash || '').slice(1) || 'epaper', false);
 })();
 </script>

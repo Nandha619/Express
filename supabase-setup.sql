@@ -43,3 +43,15 @@ drop policy if exists files_read on storage.objects;
 drop policy if exists files_owner on storage.objects;
 create policy files_read  on storage.objects for select using (bucket_id = 'public-files');
 create policy files_owner on storage.objects for all using (bucket_id = 'public-files' and public.is_owner()) with check (bucket_id = 'public-files' and public.is_owner());
+
+-- Light public list (no images/body) — used by the app for fast lists
+create or replace view public.submissions_list with (security_invoker = true) as
+select id, kind, status, created_at,
+  (data - 'body' - 'photo' - 'photos') as data,
+  coalesce(length(data->>'photo'),0) > 0 as has_photo,
+  coalesce(length(data->>'photos'),0) > 2 as has_photos,
+  coalesce(length(data->>'body'),0) > 0 as has_body
+from public.submissions;
+grant select on public.submissions_list to anon, authenticated;
+
+create index if not exists submissions_kind_status_created on public.submissions (kind, status, created_at desc);

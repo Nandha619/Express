@@ -56,7 +56,8 @@
   function h(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   var LG = function () { return S.lg[S.tpl]; };
   /* default channel logo (used until the owner uploads another one) */
-  (function () { var i = new Image(); i.onload = function () { defLogo = i; try { if (cv) draw(); } catch (e) {} }; i.src = 'logo-card.png'; })();
+  var defReq = false;   /* default logo loads only when the card maker is opened — not on every page */
+  function loadDef() { if (defReq) return; defReq = true; var i = new Image(); i.onload = function () { defLogo = i; try { if (cv) draw(); } catch (e) {} }; i.src = 'logo-card.png'; }
   /* Classic header: logo height (S.lh) drives the layout — a bigger logo pushes everything below it down */
   function lhMax() { return H - 46 - 500 - 4 - 192 - 200; }
   function lhVal() { return Math.max(110, Math.min(lhMax(), +S.lh || 226)); }
@@ -575,7 +576,7 @@
     }).catch(function () { brandDone = true; });
     fromData(S.logoData, function (im) { logoImg = im; draw(); });
     fromData(S.qrData, function (im) { qrImg = im; draw(); });
-    build(host); fonts(); draw();
+    loadDef(); build(host); fonts(); draw();
     if (opts && opts.ready) {   /* wait for logo, font and owner's brand, then hand back */
       var t0 = Date.now(), iv = setInterval(function () {
         if ((defLogo && fontsOK && brandDone) || Date.now() - t0 > 4500) { clearInterval(iv); try { draw(); } catch (e) {} opts.ready(cv); }

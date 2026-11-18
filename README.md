@@ -31,7 +31,6 @@ Host the folder as a static site / PWA and open `index.html`.
 - `theme.js` — shared themes
 - `articles.js` / `articles.css` — Articles: எழுத்தாளர் அலமாரி, பழங்காலத் தாள் வாசிப்பு, எழுதும் படிவம்
 - `article-store.js` — Articles சேமிப்பு (Firebase Firestore REST / சோதனை முறை)
-- `articles-config.js` — Firebase அமைப்பு (3 மதிப்புகள்)
 - `articles-admin.js` — செட்டிங்ஸ் → Articles (அட்மின் ஒப்புதல்)
 - `cutout.js` — புகைப்படப் பின்னணி நீக்கம் (உருவம் மட்டும் PNG)
 - `yt.js` / `youtube-config.js` — YouTube: Settings → ▶ YouTube (connect channel, choose the video) and the player on the Mobile TV page. `youtube-config.js` holds the public default for all visitors (never put an API key in it)
@@ -43,40 +42,12 @@ Book Shelf → **Articles**: எழுத்தாளர் உருவம் �
 யார் வேண்டுமானாலும் "✍ நீங்களும் கட்டுரை எழுதுங்கள்" மூலம் அனுப்பலாம் → நிலை **காத்திருப்பு** → செட்டிங்ஸ் → **✍ Articles**-ல் அட்மின் **ஏற்றால் மட்டுமே** முதன்மைப் பக்கத்தில் தெரியும்.
 JPG புகைப்படம் பதிவேற்றினால் உருவம் மட்டும் வெட்டிய PNG ஆக மாறும் (சாதனத்திலேயே; முதல் முறை ~40 MB மாதிரி இறக்கம், இணையம் தேவை).
 
-### ஒருமுறை அமைப்பு (இலவச Firebase) — இது இல்லாமல் "சோதனை முறை" (அந்தச் சாதனத்தில் மட்டும்)
-1. https://console.firebase.google.com → புதிய project → **Build → Firestore Database** → Create (production mode).
-2. **Build → Authentication → Sign-in method → Email/Password** இயக்கி, **Users → Add user** மூலம் அட்மின் மின்னஞ்சல் + கடவுச்சொல் உருவாக்கவும்.
-3. **Project settings → General** → Web API Key மற்றும் Project ID-ஐ `articles-config.js`-ல் நிரப்பி (`adminEmail` உடன்) commit செய்யவும்.
-4. **Firestore → Rules** என்பதில் இதை ஒட்டி Publish (`ADMIN@EMAIL` → உங்கள் அட்மின் மின்னஞ்சல்):
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{db}/documents {
-    function isAdmin() { return request.auth != null && request.auth.token.email == 'ADMIN@EMAIL'; }
-    // articles, shopping, events — மூன்றுக்கும் ஒரே விதி
-    match /{col}/{id} {
-      allow read: if col in ['articles','shopping','events'] && (resource.data.status == 'approved' || isAdmin());
-      allow create: if col in ['articles','shopping','events']
-                    && request.resource.data.status == 'pending'
-                    && request.resource.data.keys().hasOnly(['name','role','title','summary','body','photo','cutout','status','createdAt','kind','extra'])
-                    && request.resource.data.name.size() <= 80
-                    && request.resource.data.role.size() <= 120
-                    && request.resource.data.title.size() <= 200
-                    && request.resource.data.summary.size() <= 400
-                    && request.resource.data.body.size() <= 30000
-                    && request.resource.data.photo.size() <= 800000;
-      allow update, delete: if col in ['articles','shopping','events'] && isAdmin();
-    }
-  }
-}
-```
-இந்த rules-ஆல் பொதுமக்கள் *காத்திருப்பு* கட்டுரையை உருவாக்க மட்டுமே முடியும்; ஒப்புதல் / நீக்கம் / காத்திருப்புப் பட்டியலைப் பார்த்தல் அட்மினுக்கு மட்டும்.
+### சேமிப்பு: Supabase (இலவசம்)
+தரவு: `supabase-setup.sql` (tables `kv`, `submissions`, view `submissions_list`, Storage bucket `public-files`). அமைப்பு: `cloud-config.js`. Admin உள்நுழைவு ஒரே இடத்தில் (owner-gate). `.github/workflows/keepalive.yml` வாரம் இருமுறை Supabase ஐ விழிப்புடன் வைக்கும்.
 
 ### தற்போதைய நிலை: முழுவதும் localStorage / IndexedDB (HTML மட்டும்)
-`articles-config.js` காலியாக இருப்பதால் Articles "சோதனை முறை"-ல் இயங்கும்: கட்டுரைகள், ஒப்புதல் நிலை, Shopping/Events படங்கள் அனைத்தும் அந்தச் சாதனத்தின் உலாவியிலேயே சேமிக்கப்படும்; சர்வர் எதுவும் தேவையில்லை.
 ### அடுத்த upgrade (இணையதளம் / ஒரே தரவு)க்கான தயாரிப்பு
 - எல்லா Articles தரவு அணுகலும் `article-store.js` (`window.ArticleStore`) ஒரே இடத்தில் உள்ளது: `listApproved / submit / listAll / setStatus / remove / login`. UI (`articles.js`, `articles-admin.js`) இந்த API-ஐ மட்டுமே அழைக்கும்.
-- பின்தளம் மாற்ற: `article-store.js`-ல் அதே முறைகளை புதிய சேவைக்கு (Firebase, அல்லது சொந்த API) செயல்படுத்தினால் போதும்; UI மாற்றம் தேவையில்லை. Firebase ஏற்கனவே எழுதப்பட்டுள்ளது — `articles-config.js` நிரப்பினால் இயங்கும்.
 - Shopping / Events படங்கள் (`MediaStore` + `np_si_*`) அதே முறையில் பின்னர் சேவையகத்திற்கு நகர்த்தலாம்.
 
 ### செட்டிங்ஸ் அமைப்பு

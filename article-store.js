@@ -3,7 +3,6 @@
    பொது பக்கத்தில் approved மட்டுமே தெரியும். ஒப்புதல் / நீக்கம் அட்மினுக்கு மட்டும் (Supabase Row Level Security + மின்னஞ்சல் உள்நுழைவு). */
 (function () {
   'use strict';
-  var C = window.ARTICLES_CFG || {};
   var LKEYS = { article: 'np_articles_local_v1', shopping: 'np_shopping_local_v1', events: 'np_events_local_v1', book: 'np_book_local_v1', card: 'np_card_local_v1' };
   var LIM = { name: 80, role: 120, title: 200, summary: 400, body: 30000, extra: 120 };
   var KINDS = ['article', 'shopping', 'events', 'book', 'card'];
@@ -17,9 +16,9 @@
   var CL = window.CLOUD;
   var cloud = !!(CL && CL.enabled);
   var FIELDS = ['name', 'role', 'title', 'summary', 'extra', 'body', 'photo', 'photos', 'cutout', 'until'];
-  function toRow(a) { var d = {}; FIELDS.forEach(function (k) { d[k] = a[k]; }); return { id: a.id || uid(), kind: a.kind || 'article', status: a.status, data: d, created_at: a.createdAt }; }
+  function toRow(a) { var d = {}; FIELDS.forEach(function (k) { d[k] = a[k]; }); return { id: a.id || uid(), kind: a.kind || 'article', status: a.status, data: d, created_at: a.createdAt ? new Date(+a.createdAt).toISOString() : undefined }; }
   function fromRow(r) {
-    var d = r.data || {}, o = { id: r.id, kind: r.kind, status: r.status || 'pending', createdAt: +r.created_at || 0 };
+    var d = r.data || {}, o = { id: r.id, kind: r.kind, status: r.status || 'pending', createdAt: (typeof r.created_at === 'number' ? r.created_at : Date.parse(r.created_at)) || 0 };
     FIELDS.forEach(function (k) { o[k] = d[k] != null ? d[k] : (k === 'cutout' ? false : ''); }); o.cutout = !!o.cutout; return o;
   }
   /* பொது பட்டியல்: படங்கள் இல்லாத இலகு பார்வை (submissions_list) — படங்கள் தேவையானபோது மட்டும் தனியாக */
@@ -58,7 +57,6 @@
     kind: kind,
     mode: cloud ? 'cloud' : 'local',
     limits: LIM,
-    adminEmail: C.adminEmail || '',
 
     /* பொது: ஏற்கப்பட்ட கட்டுரைகள் */
     listApproved: function () {

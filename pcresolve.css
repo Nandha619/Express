@@ -76,7 +76,7 @@
     grid-template-columns: minmax(340px, 38%) minmax(0, 1fr); grid-template-rows: 34px minmax(0, 1fr); align-items: stretch !important;
     overflow: hidden; background: #e9e2f7; gap: 0; position: relative;
   }
-  body.st-page.pc .st-body.noprev { grid-template-columns: minmax(0, 1fr); }
+  html[data-app-theme] body.st-page.pc main.st-body.noprev { grid-template-columns: minmax(0, 1fr); }
   /* viewer (left): phone window only */
   body.st-page.pc .st-body:not(.noprev) > .st-prev {
     display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 10px;

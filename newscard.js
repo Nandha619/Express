@@ -41,6 +41,7 @@
     if (!Array.isArray(S.lg) || S.lg.length < 3) S.lg = DEF.lg.map(function (x) { return Object.assign({}, x); });
     S.tpl = Math.max(0, Math.min(2, S.tpl | 0)); S.fmt = Math.max(0, Math.min(2, S.fmt | 0));
     S.logoData = o.logoData || ''; S.qrData = o.qrData || '';
+    if (!MODE && window.Brand && Brand.follow().card) { var bb = Brand.get(); if (bb.phone) S.phone = bb.phone; if (bb.tagline) S.tagline = bb.tagline; if (bb.logo) { S.logoData = bb.logo; S.logoV = 2; } }
     if (!MODE && (o.logoV | 0) < 2) { S.logoData = ''; S.lh = DEF.lh; S.logoV = 2; }   /* one-time: the new default logo replaces any old uploaded one */
   }
   var MODE = '', brandT = 0;

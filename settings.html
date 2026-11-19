@@ -49,7 +49,21 @@ html,body{margin:0}
 #grp{top:var(--tabsH,0)}
 #instCard:has(#instBtn[hidden]){display:none}
 .st-head h1{white-space:nowrap}
-#tabs{display:none!important}
+#tabs,html body.st-page #grp{display:none!important}
+#siteBtn{display:none!important}
+#home{display:none;padding:14px 12px 28px;max-width:760px;margin:0 auto;width:100%}
+body.at-home #home{display:block;grid-column:1/-1;grid-row:1/-1;overflow:auto}
+body.at-home .st-pane,body.at-home .st-prev{display:none!important}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:calc((min(100vw,760px) - 24px - 24px)/4);gap:8px}
+.tile{position:relative;border:0;border-radius:0;padding:10px;text-align:left;color:#fff;background:var(--tc,#6d28d9);display:flex;flex-direction:column;justify-content:flex-end;gap:2px;cursor:pointer;overflow:hidden;font:700 13px/1.2 var(--s-font,system-ui);min-height:0}
+.tile i{font-style:normal;font-size:30px;line-height:1;position:absolute;top:10px;left:10px}
+.tile.w{grid-column:span 2}.tile.l{grid-column:span 2;grid-row:span 2}
+.tile.l i{font-size:54px}
+.tile small{font-weight:600;font-size:11px;opacity:.9}
+.tile:active{transform:scale(.97)}
+.tile:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.tile b.n{position:absolute;top:8px;right:10px;font-size:26px;font-weight:800}
+@media(max-width:420px){.tile{font-size:12px}.tile i{font-size:24px}.tile.l i{font-size:44px}}
 #siteBtn[aria-pressed=true]{background:var(--s-acc);color:var(--s-on)}
 @media (prefers-reduced-motion:reduce){.st-pane > .st-native{animation:none}}
 </style>
@@ -72,6 +86,7 @@ html,body{margin:0}
 
 <main class="st-body">
   <nav class="st-subtabs" id="grp" role="tablist" aria-label="Section" hidden></nav>
+  <section id="home" aria-label="Home"><div class="tiles" id="tiles"></div></section>
 
   <!-- ===== E-Paper ===== -->
   <section class="st-pane" id="p-epaper" role="tabpanel">
@@ -418,6 +433,34 @@ html,body{margin:0}
   function autoEd() { var w = innerWidth >= 1000 ? 'desktop' : 'mobile'; if (w !== edm) setEd(w); }
   addEventListener('resize', function () { autoEd(); syncPrev(); });
 
+  /* ---------- Home: tile grid (one page, no tabs) ---------- */
+  var TILES = [['tv', '🎬', 'Video Studio', 'l', '#6d28d9'], ['shelf', '📚', 'Books', 'w', '#0e7490'], ['card', '🗞', 'News Card', '', '#be185d'], ['epaper', '📰', 'E-Paper', '', '#b45309'],
+    ['share', '📥', 'Inbox & Publish', 'w', '#1d4ed8'], ['yt', '📺', 'Mobile TV', '', '#047857'], ['theme', '🎨', 'Brand & Theme', 'w', '#7e22ce'], ['install', '📲', 'Install app', '', '#374151']];
+  function drawTiles() {
+    var box = $('#tiles'); box.innerHTML = '';
+    TILES.forEach(function (t) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'tile ' + t[3]; b.style.setProperty('--tc', t[4]); b.dataset.t = t[0];
+      var i = document.createElement('i'); i.textContent = t[1]; b.appendChild(i);
+      if (t[0] === 'share' && pendingN) { var n = document.createElement('b'); n.className = 'n'; n.textContent = pendingN; b.appendChild(n); }
+      var l = document.createElement('span'); l.textContent = t[2]; b.appendChild(l);
+      if (t[0] === 'share') { var sm = document.createElement('small'); sm.textContent = pendingN ? pendingN + ' waiting for approval' : 'Nothing waiting'; b.appendChild(sm); }
+      if (t[0] === 'install' && $('#instBtn') && $('#instBtn').hidden) b.hidden = true;
+      box.appendChild(b);
+    });
+  }
+  function goHome(push) {
+    document.body.classList.add('at-home'); $('.st-body').classList.add('noprev'); $('.st-body').classList.remove('wide'); cur = 'home'; drawTiles();
+    try { if (push !== false) history.replaceState(null, '', '#home'); } catch (e) {}
+    $('#back').href = 'index.html'; window.scrollTo(0, 0);
+    if (window.__yt) window.__yt.leave();
+  }
+  $('#tiles').addEventListener('click', function (e) {
+    var b = e.target.closest('.tile'); if (!b) return;
+    if (b.dataset.t === 'install') { var ib = $('#instBtn'); if (ib) ib.click(); return; }
+    openTab(b.dataset.t);
+  });
+  $('#back').addEventListener('click', function (e) { if (cur !== 'home') { e.preventDefault(); goHome(); } });
+
   /* ---------- tool strips: every editor shows one tool at a time ---------- */
   function kids(sel) { return [].slice.call(document.querySelectorAll(sel)); }
   function sc(sel) { var e = document.querySelector(sel); return e && e.closest('.sc'); }
@@ -487,6 +530,8 @@ html,body{margin:0}
     fitFrames(); syncPrev();
   }
   function openTab(id, push) {
+    if (id === 'home' || id === '') return goHome(push);
+    document.body.classList.remove('at-home');
     if (id === 'create') id = LAST.create || 'tv'; else if (id === 'site') id = LAST.site || 'theme'; else if (id === 'inbox') id = 'share';
     if (OLDSUB[id]) { wantKind = OLDSUB[id]; id = 'share'; }
     if (id === 'posts' || id === 'sections') { if (id === 'sections') wantKind = 'shopping'; id = 'share'; }
@@ -523,6 +568,7 @@ html,body{margin:0}
   /* காத்திருப்பு எண்ணிக்கை: "📚 Book Shelf" தாவலிலும் "📥 Posts" துணைத் தாவலிலும் */
   function badge() {
     var ib = document.querySelector('#grp button[data-p="share"]'); if (ib) ib.textContent = '📥 Inbox' + (pendingN ? ' (' + pendingN + ')' : '');
+    if (cur === 'home') drawTiles();
     var an = $('#aprN'); if (an) an.textContent = pendingN ? '(' + pendingN + ' pending)' : '';
   }
   if (window.ArticleAdmin && ArticleAdmin.watchPending) ArticleAdmin.watchPending(function (n) { pendingN = n; badge(); });
@@ -636,7 +682,7 @@ html,body{margin:0}
   var names = {}; try { names = JSON.parse(ls.get('np_tabs') || '{}') || {}; } catch (e) { names = {}; }
   setEd(ls.get('tk_ed_mode') || (innerWidth >= 1000 ? 'desktop' : 'mobile'));
   setEd(innerWidth >= 1000 ? 'desktop' : 'mobile', true);
-  openTab((location.hash || '').slice(1) || 'create', false);
+  openTab((location.hash || '').slice(1) || 'home', false);
 })();
 </script>
 <script>(function(){var bb=document.getElementById('brBtn');function ap(){var on=false;try{on=localStorage.getItem('tk_bright')==='1'}catch(e){}document.documentElement.classList.toggle('bright',on);bb.textContent=on?'🌙':'☀';[].forEach.call(document.querySelectorAll('iframe'),function(f){try{f.contentWindow.postMessage({bright:on},'*')}catch(e){}})}

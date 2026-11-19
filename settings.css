@@ -295,3 +295,11 @@ html[data-app-theme="purplebright"]:not(.bright).m-settings input,html[data-app-
 html[data-app-theme="purplebright"]:not(.bright) .sc,html[data-app-theme="purplebright"]:not(.bright).m-settings .panel,html[data-app-theme="purplebright"]:not(.bright).m-settings details.sub,html[data-app-theme="purplebright"]:not(.bright).m-settings details.pn,html[data-app-theme="purplebright"]:not(.bright).m-settings .card,html[data-app-theme="purplebright"]:not(.bright) .st-sec{background:#fff!important;border:1px solid #e4d9f7!important;box-shadow:0 1px 6px rgba(76,29,149,.06)!important;border-radius:14px!important}
 html[data-app-theme="purplebright"]:not(.bright) .sc h2,html[data-app-theme="purplebright"]:not(.bright).m-settings h2,html[data-app-theme="purplebright"]:not(.bright).m-settings details[open]>summary{color:#4c1d95!important}
 html[data-app-theme="purplebright"]:not(.bright).m-settings .bar>div{background:#6d28d9}
+
+/* Books: sticky action bar (Make MP4 + progress) */
+html.m-settings .pg-act{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;gap:4px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--s-card,#fff);border-top:1px solid var(--s-line,#ddd3f1);box-shadow:0 -4px 14px rgba(76,29,149,.12)}
+html.m-settings .pg-act-r{display:flex;gap:8px;align-items:center}
+html.m-settings .pg-act-r .bar{flex:1;margin:0!important}
+html.m-settings .pg-act .msg{margin:0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.m-settings .pg-act #exportBtn{min-height:42px;padding:0 18px}
+html.m-settings body.has-pgact{padding-bottom:96px}

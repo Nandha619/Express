@@ -5,7 +5,7 @@
   bright(); addEventListener('storage', bright); addEventListener('message', function (e) { if (e.data && e.data.bright !== undefined) { try { localStorage.setItem('tk_bright', e.data.bright ? '1' : '0'); } catch (_) {} bright(); } });
   if (!root.classList.contains('m-settings')) return;
   function $(s, r) { return (r || document).querySelector(s); }
-  function byTxt(t) { return [].filter.call(document.querySelectorAll('details.pn'), function (d) { return d.querySelector('summary').textContent.replace(/^[^A-Za-z]+/, '').indexOf(t) === 0; })[0]; }
+  function byTxt(t) { return [].filter.call(document.querySelectorAll('details.pn'), function (d) { return d.querySelector('summary').textContent.replace(/^[^A-Za-z]+/, '').indexOf(t.replace('Aa ', '')) === (t.indexOf('Aa ') === 0 ? 3 : 0); })[0]; }
   function build() {
     var key, tabs, anchor;
     if ($('#vsTools')) return;                /* Video Studio has its own tool strip */
@@ -15,9 +15,20 @@
         ['⚙', 'More', [g('subOut'), g('subBulk'), g('subMore'), g('subOnce')]]];
       var mh = $('.moreh'); if (mh) mh.style.display = 'none';
     } else if ($('.panels')) {                /* Books */
-      key = 'pg_bk'; anchor = $('.panels').firstElementChild;
+      key = 'pg_bk'; var exp = $('.exp'); anchor = exp || $('.panels').firstElementChild;
       tabs = [['🎤', 'Speaker', [byTxt('Speaker')]], ['📚', 'Books', [byTxt('Books')]], ['✎', 'Info', [byTxt('General info'), byTxt('Contact')]],
-        ['🎨', 'Look', [byTxt('Theme'), byTxt('What shows'), byTxt('Change words')]]];
+        ['🎨', 'Look', [byTxt('Theme'), byTxt('What shows'), byTxt('Aa Change words')]]];
+      if (exp) {                              /* export settings live in an Output tool; Make MP4 sits in a sticky bar */
+        tabs.push(['🎞', 'Output', [exp]]);
+        var eb = $('#exportBtn'), bar = document.createElement('div'); bar.className = 'pg-act'; bar.id = 'pgAct';
+        var row = document.createElement('div'); row.className = 'pg-act-r';
+        row.appendChild(eb); if ($('#cancelBtn')) row.appendChild($('#cancelBtn'));
+        var pr = $('#prog'); if (pr && pr.parentNode) { row.appendChild(pr.parentNode); }
+        var mg = $('#expMsg'); bar.appendChild(row); if (mg) bar.appendChild(mg);
+        document.body.appendChild(bar); document.body.classList.add('has-pgact');
+        var rs = $('#result');
+        if (rs && window.MutationObserver) new MutationObserver(function () { if (!rs.hidden) { var i = tabs.length - 1; show(i); exp.scrollIntoView({ block: 'start' }); } }).observe(rs, { attributes: true, attributeFilter: ['hidden'] });
+      }
     } else return;
     tabs.forEach(function (t) { t[2] = t[2].filter(Boolean); });
     var nav = document.createElement('div'); nav.className = 'pgr'; nav.style.order = '0'; nav.setAttribute('role', 'tablist');

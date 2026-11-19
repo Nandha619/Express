@@ -36,3 +36,10 @@ html.m-settings.ed-desktop #tl{position:fixed;left:16px;right:16px;bottom:8px;wi
 #tlSplit,#tlMerge{white-space:nowrap}
 html.m-settings.ed-desktop main{grid-template-columns:316px minmax(0,1fr)}
 html.m-settings.ed-desktop #cv{width:316px}
+
+/* generic tool strip (ToolStrip) — used by every admin editor */
+.ts-off{display:none!important}
+.vs-tools{top:var(--vs-top,0)}
+.vs-tools.ts-n2 button,.vs-tools.ts-n3 button{font-size:11px!important}
+.vs-tools.ts-n2 button i,.vs-tools.ts-n3 button i{font-size:18px}
+.st-body .vs-tools{margin:8px 10px 0}

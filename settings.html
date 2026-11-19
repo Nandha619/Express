@@ -49,6 +49,8 @@ html,body{margin:0}
 #grp{top:var(--tabsH,0)}
 #instCard:has(#instBtn[hidden]){display:none}
 .st-head h1{white-space:nowrap}
+#tabs{display:none!important}
+#siteBtn[aria-pressed=true]{background:var(--s-acc);color:var(--s-on)}
 @media (prefers-reduced-motion:reduce){.st-pane > .st-native{animation:none}}
 </style>
 <link rel="stylesheet" href="purple-themes.css">
@@ -61,6 +63,7 @@ html,body{margin:0}
   <div class="st-head">
     <a class="st-back" id="back" href="index.html">← Back</a>
     <h1>⚙ Settings</h1>
+    <button type="button" id="siteBtn" class="st-bright" title="Site settings" aria-label="Site settings">⚙</button>
     <button type="button" id="brBtn" class="st-bright" title="Bright / Dark" aria-label="Bright or dark mode">☀</button>
     <div class="st-mode" id="edMode" role="group" aria-label="Editor layout"><button type="button" data-m="mobile" aria-pressed="false">📱 Mobile</button><button type="button" data-m="desktop" aria-pressed="false">🖥 Computer</button></div>
     <span data-owner-slot style="display:flex;align-items:center"></span>
@@ -420,13 +423,13 @@ html,body{margin:0}
   function sc(sel) { var e = document.querySelector(sel); return e && e.closest('.sc'); }
   function initStrips() {
     if (!window.ToolStrip) return;
-    var ep = kids('#p-epaper > .st-native > *'); ToolStrip.build($('#p-epaper > .st-native'), [['📰', 'Issue', [ep[0]]], ['⚙', 'Options', [ep[1]]]], 'ts_epaper');
-    var yt = kids('#p-yt > .st-native > .sc'); ToolStrip.build($('#p-yt > .st-native'), [['▶', 'Stream', [yt[0], yt[1]]], ['🔗', 'Channel', [yt[2]]], ['🎬', 'Video', [yt[3]]], ['📝', 'Script', [yt[4]]]], 'ts_yt');
-    ToolStrip.build($('#p-theme > .st-native'), [['🌐', 'Status', [$('#pubCard')]], ['🎨', 'Theme', [sc('#themes')]], ['🖼', 'Logo', [sc('#logoImg')]], ['👁', 'Menu', [sc('#ncShow'), $('#instCard')]]], 'ts_theme');
+    var ep = kids('#p-epaper > .st-native > *'); ToolStrip.build($('#p-epaper > .st-native'), [['📰', 'Issue', [ep[0]]], ['⚙', 'Fine-tune', [ep[1]]]], 'ts_epaper');
+    var yt = kids('#p-yt > .st-native > .sc'); ToolStrip.build($('#p-yt > .st-native'), [['▶', 'Stream', [yt[0], yt[1]]], ['🔗', 'Source', [yt[2], yt[3]]], ['📝', 'Script', [yt[4]]]], 'ts_yt');
+    ToolStrip.build($('#p-theme > .st-native'), [['🖼', 'Brand', [$('#pubCard'), sc('#logoImg')]], ['🎨', 'Theme', [sc('#themes')]], ['👁', 'Menu', [sc('#ncShow'), $('#instCard')]]], 'ts_theme');
   }
   function cardStrip() {
     if (!window.ToolStrip) return; var c = kids('#cardBox .nc-ed > *'); if (c.length < 4) return;
-    ToolStrip.build($('#cardBox .nc-ed'), [['🎨', 'Design', [c[0]]], ['✎', 'News', [c[1]]], ['📤', 'Share', [c[3]]], ['🖼', 'Brand', [c[2], c[4]]]], 'ts_card');
+    ToolStrip.build($('#cardBox .nc-ed'), [['✎', 'Content', [c[1]]], ['🎨', 'Style', [c[0], c[2]]], ['📤', 'Output', [c[3]]], ['⚙', 'Fine-tune', c.slice(4)]], 'ts_card');
   }
   initStrips();
 
@@ -441,18 +444,20 @@ html,body{margin:0}
   var SRC = { tv: 'news.html?mode=settings' };
   var cur = '', sub = 'books', wantKind = null;
   /* five tabs; Video & TV and Book Shelf each hold related sub-pages (shown in #grp) */
-  var GRP = { create: [['tv', '🎬 Video Studio'], ['shelf', '📚 Books'], ['card', '🗞 News Card'], ['epaper', '📰 E-Paper']], site: [['yt', '📺 Mobile TV'], ['theme', '🎨 Look & logo']] };
-  var shareMode = 'share', LAST = { create: 'tv', site: 'yt' };
-  /* three tabs: Create (editors) · Inbox & Publish · Site */
-  function tabOf(id) { return id === 'share' ? 'inbox' : (id === 'yt' || id === 'theme') ? 'site' : 'create'; }
+  /* one level only: chips  Video · Books · News Card · E-Paper · Inbox ;  ⚙ (header) opens Site */
+  var GRP = { main: [['tv', '🎬 Video'], ['shelf', '📚 Books'], ['card', '🗞 News Card'], ['epaper', '📰 E-Paper'], ['share', '📥 Inbox']], site: [['theme', '🎨 Look & logo'], ['yt', '📺 Mobile TV']] };
+  var shareMode = 'share', LAST = { create: 'tv', site: 'theme' };
+  function tabOf(id) { return (id === 'yt' || id === 'theme') ? 'site' : 'main'; }
   function renderGrp(id) {
-    var g = tabOf(id), box = $('#grp'), items = GRP[g]; if (!items) { box.hidden = true; box.innerHTML = ''; return; }
+    var g = tabOf(id), box = $('#grp'), items = GRP[g].slice();
+    if (g === 'site') items.unshift([LAST.create || 'tv', '← Back']);
     box.hidden = false; box.innerHTML = '';
     items.forEach(function (it) {
       var b = document.createElement('button'); b.type = 'button'; b.dataset.p = it[0]; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', it[0] === id ? 'true' : 'false');
-      b.textContent = it[1]; box.appendChild(b);
+      b.textContent = it[0] === 'share' ? '📥 Inbox' + (pendingN ? ' (' + pendingN + ')' : '') : it[1]; box.appendChild(b);
     });
-    try { var on = box.querySelector('[aria-selected=true]'); if (on) box.scrollLeft = on.offsetLeft - 12; } catch (e) {}
+    var sb = $('#siteBtn'); if (sb) sb.setAttribute('aria-pressed', g === 'site' ? 'true' : 'false');
+    try { var on = box.querySelector('[aria-selected=true]'); if (on) box.scrollLeft = Math.max(0, on.offsetLeft - 12); } catch (e) {}
   }
   function tabNames() { try { return JSON.parse(ls.get('np_tabs') || '{}') || {}; } catch (e) { return {}; } }
   function buildSubtabs() {
@@ -482,14 +487,14 @@ html,body{margin:0}
     fitFrames(); syncPrev();
   }
   function openTab(id, push) {
-    if (id === 'create') id = LAST.create || 'tv'; else if (id === 'site') id = LAST.site || 'yt'; else if (id === 'inbox') id = 'share';
+    if (id === 'create') id = LAST.create || 'tv'; else if (id === 'site') id = LAST.site || 'theme'; else if (id === 'inbox') id = 'share';
     if (OLDSUB[id]) { wantKind = OLDSUB[id]; id = 'share'; }
     if (id === 'posts' || id === 'sections') { if (id === 'sections') wantKind = 'shopping'; id = 'share'; }
     if (SUBS.indexOf(id) >= 0) { var want = id; id = 'shelf'; sub = want; }
     if (TABS.indexOf(id) < 0) id = 'epaper';
     cur = id;
     [].forEach.call(document.querySelectorAll('.st-tab'), function (b) { b.setAttribute('aria-selected', b.dataset.t === tabOf(id) ? 'true' : 'false'); });
-    if (GRP[tabOf(id)]) LAST[tabOf(id)] = id; renderGrp(id); try { var sb = document.querySelector('.st-tab[aria-selected=true]'), tb = $('#tabs'); if (sb && tb) tb.scrollLeft = sb.offsetLeft - (tb.clientWidth - sb.offsetWidth) / 2; } catch (e) {}
+    if (id !== 'share') LAST[tabOf(id) === 'site' ? 'site' : 'create'] = id; renderGrp(id); try { var sb = document.querySelector('.st-tab[aria-selected=true]'), tb = $('#tabs'); if (sb && tb) tb.scrollLeft = sb.offsetLeft - (tb.clientWidth - sb.offsetWidth) / 2; } catch (e) {}
     TABS.forEach(function (t) { $('#p-' + t).classList.toggle('on', t === id); });
     if (SRC[id] && !$('#p-' + id + ' > iframe')) {
       var f = document.createElement('iframe');
@@ -512,11 +517,12 @@ html,body{margin:0}
     }
   }
   $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('.st-tab'); if (b) openTab(b.dataset.t); });
+  $('#siteBtn').addEventListener('click', function () { openTab(tabOf(cur) === 'site' ? (LAST.create || 'tv') : 'site'); });
   $('#grp').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) openTab(b.dataset.p); });
   $('#subtabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { openSub(b.dataset.s); try { history.replaceState(null, '', '#' + b.dataset.s); } catch (x) {} window.scrollTo(0, 0); } });
   /* காத்திருப்பு எண்ணிக்கை: "📚 Book Shelf" தாவலிலும் "📥 Posts" துணைத் தாவலிலும் */
   function badge() {
-    var ib = document.querySelector('.st-tab[data-t="inbox"]'); if (ib) ib.textContent = '📥 Inbox & Publish' + (pendingN ? ' (' + pendingN + ')' : '');
+    var ib = document.querySelector('#grp button[data-p="share"]'); if (ib) ib.textContent = '📥 Inbox' + (pendingN ? ' (' + pendingN + ')' : '');
     var an = $('#aprN'); if (an) an.textContent = pendingN ? '(' + pendingN + ' pending)' : '';
   }
   if (window.ArticleAdmin && ArticleAdmin.watchPending) ArticleAdmin.watchPending(function (n) { pendingN = n; badge(); });

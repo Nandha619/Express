@@ -110,14 +110,11 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
 <div id="vInfo"></div>
 <div class="panel" id="mainPanel">
   <h2>News Studio <small>Mobile TV template</small></h2>
-  <nav class="vs-tools" id="vsTools" role="tablist" aria-label="Video Studio tools">
-    <button type="button" role="tab" data-t="text" aria-selected="true"><i aria-hidden="true">✎</i><span>Text</span></button>
-    <button type="button" role="tab" data-t="video" aria-selected="false"><i aria-hidden="true">⬆</i><span>Video</span></button>
-    <button type="button" role="tab" data-t="ticker" aria-selected="false"><i aria-hidden="true">⏱</i><span>Ticker</span></button>
-    <button type="button" role="tab" data-t="wm" aria-selected="false"><i aria-hidden="true">◈</i><span>Mark</span></button>
-    <button type="button" role="tab" data-t="theme" aria-selected="false"><i aria-hidden="true">🎨</i><span>Theme</span></button>
+  <nav class="vs-tools" id="vsTools" role="tablist" aria-label="Video Studio">
+    <button type="button" role="tab" data-t="content" aria-selected="true"><i aria-hidden="true">✎</i><span>Content</span></button>
+    <button type="button" role="tab" data-t="style" aria-selected="false"><i aria-hidden="true">🎨</i><span>Style</span></button>
     <button type="button" role="tab" data-t="out" aria-selected="false"><i aria-hidden="true">🎞</i><span>Output</span></button>
-    <button type="button" role="tab" data-t="adv" aria-selected="false"><i aria-hidden="true">⚙</i><span>Advanced</span></button>
+    <button type="button" role="tab" data-t="adv" aria-selected="false"><i aria-hidden="true">⚙</i><span>Fine-tune</span></button>
   </nav>
   <div class="vs-pane" data-p="text">
   <section class="ess" id="essBox">
@@ -1669,10 +1666,11 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
 (function(){
   var tabs=[].slice.call(document.querySelectorAll('#vsTools button')),panes=[].slice.call(document.querySelectorAll('#mainPanel .vs-pane'));
   if(!tabs.length)return;
+  var G={text:'content',video:'content',ticker:'content',wm:'style',theme:'style',out:'out',adv:'adv'};
   function show(n){
-    if(!panes.some(function(p){return p.getAttribute('data-p')===n}))n='text';
+    n=G[n]||n;if(['content','style','out','adv'].indexOf(n)<0)n='content';
     tabs.forEach(function(b){var on=b.getAttribute('data-t')===n;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1});
-    panes.forEach(function(p){p.hidden=p.getAttribute('data-p')!==n});
+    panes.forEach(function(p){p.hidden=G[p.getAttribute('data-p')]!==n});
     try{sessionStorage.setItem('vs_tool',n)}catch(e){}
   }
   window.vsTool=show;
@@ -1680,9 +1678,9 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
     b.addEventListener('click',function(){show(b.getAttribute('data-t'))});
     b.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();var n=tabs[(i+d+tabs.length)%tabs.length];show(n.getAttribute('data-t'));n.focus()});
   });
-  var first='text';try{first=sessionStorage.getItem('vs_tool')||'text'}catch(e){}
+  var first='content';try{first=sessionStorage.getItem('vs_tool')||'content'}catch(e){}
   show(first);
-  if(typeof toEditor==='function'){var te=toEditor;toEditor=function(){show('text');te()}}
+  if(typeof toEditor==='function'){var te=toEditor;toEditor=function(){show('content');te()}}
   if(typeof wmBtn==='function'){var wb=wmBtn;wmBtn=function(){wb();if(typeof wmSel!=='undefined'&&wmSel)show('wm')}}
   /* tap the ticker or the headline / caption area of the preview → open that tool */
   var cvEl=document.getElementById('cv'),dn=null;

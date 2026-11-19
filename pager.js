@@ -16,8 +16,8 @@
       var mh = $('.moreh'); if (mh) mh.style.display = 'none';
     } else if ($('.panels')) {                /* Books */
       key = 'pg_bk'; var exp = $('.exp'); anchor = exp || $('.panels').firstElementChild;
-      tabs = [['🎤', 'Speaker', [byTxt('Speaker')]], ['📚', 'Books', [byTxt('Books')]], ['✎', 'Info', [byTxt('General info'), byTxt('Contact')]],
-        ['🎨', 'Look', [byTxt('Theme'), byTxt('What shows'), byTxt('Aa Change words')]]];
+      tabs = [['✎', 'Content', [byTxt('Speaker'), byTxt('Books'), byTxt('General info'), byTxt('Contact')]],
+        ['🎨', 'Style', [byTxt('Theme'), byTxt('What shows'), byTxt('Aa Change words')]]];
       if (exp) {                              /* export settings live in an Output tool; Make MP4 sits in a sticky bar */
         tabs.push(['🎞', 'Output', [exp]]);
         var eb = $('#exportBtn'), bar = document.createElement('div'); bar.className = 'pg-act'; bar.id = 'pgAct';
@@ -44,7 +44,7 @@
         var on = i === n; btns[i].setAttribute('aria-selected', on);
         t[2].forEach(function (el) {
           el.classList.toggle('pg-off', !on);
-          if (on && el.tagName === 'DETAILS' && el.classList.contains('pn')) { el.open = true; el.classList.toggle('pg-solo', t[2].length === 1); }
+          if (on && el.tagName === 'DETAILS' && el.classList.contains('pn')) { if (el === t[2][0]) el.open = true; el.classList.toggle('pg-solo', false); }
         });
       });
     }

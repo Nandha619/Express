@@ -9,6 +9,9 @@
       '.ev-g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.ev-c{border:0;padding:0;border-radius:12px;overflow:hidden;background:var(--panel,#fff);box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;text-align:left;color:inherit}.ev-c img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover}.ev-c b{display:block;padding:8px 10px;font-size:13px;line-height:1.3}' +
       '.ev-e{text-align:center;padding:40px 16px;color:var(--muted,#666);line-height:1.7}.ev-fab{position:sticky;bottom:14px;margin:0 14px 0 auto;width:max-content;z-index:30;display:flex;gap:8px;align-items:center;height:50px;padding:0 22px;border-radius:99px;border:0;background:var(--accent,#d71920);color:var(--on,#fff);font:800 15px inherit;font-family:inherit;box-shadow:0 8px 22px rgba(0,0,0,.35);cursor:pointer}' +
       '.ev-ov{position:absolute;inset:0;z-index:30;overflow:auto;background:var(--bg,#fffdf0);color:var(--fg,#101010)}.ev-bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--panel,#fff);border-bottom:2px solid var(--accent,#d71920)}.ev-bar button{height:38px;min-width:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--field,#fff);color:var(--fg,#101010);font:800 15px inherit;cursor:pointer}.ev-bar .sp{flex:1}.ev-ov .bn-pv{top:54px}.ev-ov img.big{display:block;width:min(100%,520px);margin:12px auto;border-radius:12px}.ev-ov .ev-t{text-align:center;font-weight:800;padding:0 14px 20px}';
+    s.textContent += '#sec.ev{overflow:hidden!important;background:#000!important}.ev-s{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.ev-s::-webkit-scrollbar{display:none}' +
+      '.ev-sl{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;position:relative;overflow:hidden;background:#000;border:0;padding:0;cursor:pointer;display:block}.ev-sl img{position:absolute;inset:0;width:100%;height:100%;display:block}.ev-sl img.bg{object-fit:cover;filter:blur(26px) brightness(.55);transform:scale(1.15)}.ev-sl img.fg{object-fit:contain}' +
+      '#sec.ev .ev-fab{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));right:16px;margin:0}';
     document.head.appendChild(s);
   }
   function closeOv() { if (host) [].forEach.call(host.querySelectorAll('.ev-ov'), function (e) { e.remove(); }); if (window.Banner && window.Banner.unmount) Banner.unmount(); }
@@ -35,21 +38,38 @@
     try { Banner.mount(d, d, {}); } catch (e) {}
     setTimeout(function () { try { var c = d.querySelector('canvas'); demoImg = c ? c.toDataURL('image/jpeg', .6) : ''; Banner.unmount(d); } catch (e) {} d.remove(); var q = demoQ; demoQ = null; q.forEach(function (f) { f(demoImg); }); }, 900);
   }
+  var timer = 0, strip = null;
+  function stopAuto() { clearInterval(timer); timer = 0; }
+  function startAuto() {
+    stopAuto(); if (!strip || strip.children.length < 2 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    timer = setInterval(function () {
+      if (!strip || !strip.isConnected) return stopAuto();
+      if (document.hidden || (host && host.querySelector('.ev-ov')) || strip.offsetParent === null) return;
+      var w = strip.clientWidth, n = strip.children.length, i = Math.round(strip.scrollLeft / w) + 1;
+      strip.scrollTo({ left: i >= n ? 0 : i * w, behavior: 'smooth' });
+    }, 5000);
+  }
+  function slide(src, a) {
+    var b = h('button', 'ev-sl'); b.type = 'button'; b.setAttribute('aria-label', a ? a.title : 'Add event');
+    var bg = h('img', 'bg'), fg = h('img', 'fg'); bg.alt = fg.alt = ''; bg.setAttribute('aria-hidden', 'true'); b.appendChild(bg); b.appendChild(fg);
+    if (a) { S.img(fg, a); fg.addEventListener('load', function () { bg.src = fg.src; }); fg.alt = a.title; } else { src(function (u) { if (u) fg.src = bg.src = u; }); }
+    return b;
+  }
   function draw() {
-    var b = root.querySelector('.ev-b'); if (!b) return; b.innerHTML = '';
-    var g = h('div', 'ev-g'); b.appendChild(g);
-    var dc = h('button', 'ev-c ev-demo'); dc.type = 'button'; var di = h('img'); di.alt = ''; di.style.background = 'rgba(128,128,128,.25)'; dc.appendChild(di); dc.appendChild(h('b', '', '＋ Add Event · tap to design yours')); dc.onclick = add; g.appendChild(dc);
-    demo(function (u) { if (u) di.src = u; });
-    all.forEach(function (a) { var c = h('button', 'ev-c'); c.type = 'button'; var im = h('img'); S.img(im, a); im.alt = a.title; im.loading = 'lazy'; c.appendChild(im); c.appendChild(h('b', '', a.title)); c.onclick = function () { view(a); }; g.appendChild(c); });
-    if (!all.length) b.appendChild(h('div', 'ev-e', 'No events yet. Tap the demo card, design your poster and submit — it shows here after the owner approves it.'));
+    var b = root.querySelector('.ev-b'); if (!b) return; stopAuto(); b.innerHTML = '';
+    strip = h('div', 'ev-s'); b.appendChild(strip);
+    if (!all.length) { var d = slide(demo, null); d.onclick = add; strip.appendChild(d); return; }
+    all.forEach(function (a) { var c = slide(null, a); c.onclick = function () { view(a); }; strip.appendChild(c); });
+    ['pointerdown', 'touchstart', 'wheel'].forEach(function (ev) { strip.addEventListener(ev, stopAuto, { passive: true }); });
+    strip.addEventListener('pointerup', function () { setTimeout(startAuto, 6000); }); startAuto();
   }
   function load() { S.listApproved('events').then(function (l) { all = l.filter(function (a) { return a.photo; }); draw(); }).catch(function () { all = []; draw(); }); }
   window.EventsBoard = {
     mount: function (sc, hostEl) {
       css(); root = sc; host = hostEl || sc.parentNode; S = window.ArticleStore.forKind('events'); sc.classList.remove('art', 'mk'); sc.classList.add('ev'); closeOv();
-      sc.innerHTML = ''; var w = h('div', 'ev-w'); w.appendChild(h('h1', '', '🎪 Events')); w.appendChild(h('p', 'ev-n', 'Posters shared by our community.')); w.appendChild(h('div', 'ev-b')); sc.appendChild(w);
+      sc.innerHTML = ''; var w = h('div', 'ev-b'); sc.appendChild(w);
       var fab = h('button', 'ev-fab', '＋ Add Event'); fab.type = 'button'; fab.onclick = add; sc.appendChild(fab); load();
     },
-    unmount: function (sc) { closeOv(); if (sc) sc.classList.remove('ev'); }
+    unmount: function (sc) { closeOv(); stopAuto(); if (sc) sc.classList.remove('ev'); }
   };
 })();

@@ -15,7 +15,7 @@
   /* ---------- Supabase (CLOUD) — table 'submissions' ---------- */
   var CL = window.CLOUD;
   var cloud = !!(CL && CL.enabled);
-  var FIELDS = ['name', 'role', 'title', 'summary', 'extra', 'body', 'photo', 'photos', 'cutout', 'until'];
+  var FIELDS = ['name', 'role', 'title', 'summary', 'extra', 'body', 'photo', 'photos', 'cutout', 'until', 'rev'];
   function toRow(a) { var d = {}; FIELDS.forEach(function (k) { d[k] = a[k]; }); return { id: a.id || uid(), kind: a.kind || 'article', status: a.status, data: d, created_at: a.createdAt ? new Date(+a.createdAt).toISOString() : undefined }; }
   function fromRow(r) {
     var d = r.data || {}, o = { id: r.id, kind: r.kind, status: r.status || 'pending', createdAt: (typeof r.created_at === 'number' ? r.created_at : Date.parse(r.created_at)) || 0 };
@@ -28,10 +28,11 @@
     return o;
   }
   var MEM = {}, IMGC = 'np-img-v1';
-  function getData(id) {
-    if (MEM[id]) return MEM[id];
-    var url = 'https://np.local/d/' + encodeURIComponent(id);
-    return MEM[id] = (window.caches ? caches.open(IMGC).then(function (c) { return c.match(url); }).then(function (m) { return m ? m.json() : null; }).catch(function () { return null; }) : Promise.resolve(null))
+  function getData(id, rev) {
+    var mk = id + '~' + (rev || '');
+    if (MEM[mk]) return MEM[mk];
+    var url = 'https://np.local/d/' + encodeURIComponent(id) + (rev ? '~' + encodeURIComponent(rev) : '');
+    return MEM[mk] = (window.caches ? caches.open(IMGC).then(function (c) { return c.match(url); }).then(function (m) { return m ? m.json() : null; }).catch(function () { return null; }) : Promise.resolve(null))
       .then(function (d) {
         if (d) return d;
         return CL.rest('submissions?id=eq.' + encodeURIComponent(id) + '&select=data', { cache: 'force-cache' }).then(function (r) {
@@ -39,7 +40,7 @@
           try { if (window.caches) caches.open(IMGC).then(function (c) { c.put(url, new Response(JSON.stringify(dd), { headers: { 'Content-Type': 'application/json' } })); }).catch(function () {}); } catch (e) {}
           return dd;
         });
-      }).catch(function (e) { delete MEM[id]; throw e; });
+      }).catch(function (e) { delete MEM[mk]; throw e; });
   }
   var isLz = function (v) { return typeof v === 'string' && v.indexOf(LZ) === 0; };
   function query(kind, status, admin) {
@@ -69,12 +70,12 @@
     img: function (el, a, field) {
       field = field || 'photo'; var v = a[field];
       if (!isLz(v)) { if (v) el.src = v; return; }
-      getData(a.id).then(function (d) { a[field] = d[field] || ''; if (a[field]) el.src = a[field]; }).catch(function () {});
+      getData(a.id, a.rev).then(function (d) { a[field] = d[field] || ''; if (a[field]) el.src = a[field]; }).catch(function () {});
     },
     /* முழு தரவு (body, photo, photos) */
     full: function (a) {
       if (![a.photo, a.photos, a.body].some(isLz)) return Promise.resolve(a);
-      return getData(a.id).then(function (d) { ['photo', 'photos', 'body'].forEach(function (k) { if (isLz(a[k])) a[k] = d[k] != null ? d[k] : ''; }); return a; }).catch(function () { return a; });
+      return getData(a.id, a.rev).then(function (d) { ['photo', 'photos', 'body'].forEach(function (k) { if (isLz(a[k])) a[k] = d[k] != null ? d[k] : ''; }); return a; }).catch(function () { return a; });
     },
     /* பொது: புதிய கட்டுரை → எப்போதும் pending */
     submit: function (a) {
@@ -109,6 +110,12 @@
     setUntil: function (a, until) {
       if (!cloud) { var l = jget(LKEY) || []; l.forEach(function (x) { if (x.id === a.id) x.until = until; }); jset(LKEY, l); return Promise.resolve(); }
       var o = Object.assign({}, a, { until: until || '' });
+      return CL.rest('submissions?id=eq.' + encodeURIComponent(a.id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ data: toRow(o).data }) }, true);
+    },
+    /* edit any field of a post (also after it is published); rev changes so other devices drop their cached copy */
+    update: function (a, f) {
+      var o = Object.assign({}, a, f, { rev: String(Date.now()) });
+      if (!cloud) { var l = jget(LKEY) || []; l.forEach(function (x) { if (x.id === a.id) Object.assign(x, f, { rev: o.rev }); }); return jset(LKEY, l) ? Promise.resolve() : Promise.reject(new Error('Not enough storage')); }
       return CL.rest('submissions?id=eq.' + encodeURIComponent(a.id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ data: toRow(o).data }) }, true);
     },
     setStatus: function (id, status) {

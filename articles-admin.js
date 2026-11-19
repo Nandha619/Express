@@ -204,6 +204,63 @@
     return c;
   }
 
+
+  /* ✏ Edit: any post, pending or already published */
+  var EF = {
+    article: [['title', 'Title'], ['name', 'Writer name'], ['role', 'Designation'], ['summary', 'Summary', 'ta'], ['body', 'Article', 'tb']],
+    shopping: [['title', 'Title'], ['name', 'Seller name'], ['role', 'Phone / contact'], ['extra', 'Price / category'], ['summary', 'Summary', 'ta'], ['body', 'Details', 'tb'], ['until', 'Show until', 'date']],
+    events: [['title', 'Title'], ['name', 'Name'], ['summary', 'Caption', 'ta']],
+    book: [['title', 'Title'], ['name', 'Author'], ['role', 'Publisher'], ['extra', 'Genre'], ['summary', 'Summary', 'ta'], ['body', 'Details', 'tb']],
+    card: [['title', 'Headline'], ['summary', 'Summary', 'ta']]
+  };
+  function shrink(file, max) {
+    return new Promise(function (ok, no) {
+      var r = new FileReader(); r.onerror = no; r.onload = function () {
+        var im = new Image(); im.onerror = no; im.onload = function () {
+          var s = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL(/png/i.test(file.type) ? 'image/png' : 'image/jpeg', .85));
+        }; im.src = r.result;
+      }; r.readAsDataURL(file);
+    });
+  }
+  function editBtn(a, k, Sx, host) {
+    var b = h('button', 'alt', '✏ Edit'); b.type = 'button';
+    b.onclick = function () {
+      if (host.querySelector('.ed-box')) { host.querySelector('.ed-box').remove(); return; }
+      b.disabled = true;
+      Sx.full(a).then(function () {
+        b.disabled = false;
+        var box = h('div', 'ed-box'); box.style.cssText = 'display:grid;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--s-line,#ccc)';
+        var ins = {}; var photo = a.photo || '';
+        (EF[k] || EF.article).forEach(function (f) {
+          var l = h('label', '', f[1]), i = f[2] === 'ta' || f[2] === 'tb' ? h('textarea') : h('input');
+          if (f[2] === 'ta' || f[2] === 'tb') i.rows = f[2] === 'tb' ? 8 : 3; if (f[2] === 'date') i.type = 'date'; else if (!i.rows) i.type = 'text';
+          i.value = a[f[0]] || ''; if (f[0] === 'name' || f[0] === 'role') { if (i.value === '-') i.value = ''; }
+          ins[f[0]] = i; l.appendChild(i); box.appendChild(l);
+        });
+        if (k !== 'card') {
+          var pl = h('div', 'st-row'), pv = h('img'); pv.style.cssText = 'width:56px;height:70px;object-fit:contain;border-radius:8px;display:' + (photo && photo.indexOf('lazy:') !== 0 ? '' : 'none'); if (photo && photo.indexOf('lazy:') !== 0) pv.src = photo;
+          var fi = h('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.hidden = true;
+          var up = h('button', 'alt', '🖼 Replace photo'), rm = h('button', 'alt', 'Remove photo'); up.type = rm.type = 'button';
+          up.onclick = function () { fi.click(); };
+          fi.onchange = function () { var x = fi.files[0]; if (!x) return; shrink(x, 1100).then(function (u) { photo = u; pv.src = u; pv.style.display = ''; }).catch(function () { toast('⚠ Could not read that image'); }); };
+          rm.onclick = function () { photo = ''; pv.style.display = 'none'; };
+          pl.append(pv, up, rm, fi); box.appendChild(pl);
+        }
+        var ar = h('div', 'st-row'), sv = h('button', '', '💾 Save changes'), cn = h('button', 'alt', 'Cancel'); sv.type = cn.type = 'button';
+        cn.onclick = function () { box.remove(); };
+        sv.onclick = function () {
+          var f = {}; Object.keys(ins).forEach(function (n) { var v = ins[n].value.trim(); if ((n === 'name' || n === 'role') && !v) v = '-'; f[n] = v; });
+          if (!f.title) { toast('Title is required'); return; }
+          if (k !== 'card') { f.photo = photo; if (photo !== a.photo && k === 'article') f.cutout = false; }
+          sv.disabled = true;
+          Sx.update(a, f).then(function () { toast('✔ Saved' + (a.status === 'approved' ? ' — live on the front page' : '')); load(); }).catch(function (e) { toast('⚠ ' + e.message); sv.disabled = false; });
+        };
+        ar.append(sv, cn); box.appendChild(ar); host.appendChild(box);
+      });
+    };
+    return b;
+  }
   function card(a) {
     var k = a._k, Sx = S(k), c = h('div', 'sc'), top = h('div'); top.style.cssText = 'display:flex;gap:12px;align-items:flex-start';
     var im = h('div'); im.style.cssText = 'width:64px;height:80px;flex:none;border-radius:10px;overflow:hidden;display:grid;place-items:center;font-weight:800;font-size:26px;background:repeating-conic-gradient(rgba(128,128,128,.18) 0 25%,transparent 0 50%) 0 0/12px 12px';
@@ -223,6 +280,7 @@
       ob.onclick = function () { try { localStorage.setItem('bk_import', JSON.stringify({ title: a.title, author: a.name, publisher: a.role, genre: a.extra, body: a.body, photo: a.photo, photos: a.photos })); } catch (e) { toast('⚠ Storage full'); return; } location.href = 'settings.html#shelf'; };
       row.appendChild(ob);
     }
+    row.appendChild(editBtn(a, k, Sx, c));
     if (k === 'card') {
       var oc = h('button', '', '🗞️ Open in News Card editor (Download / Share)'); oc.type = 'button';
       oc.onclick = function () { var j = {}; try { j = JSON.parse(a.body || '{}'); } catch (e) {} j.photo = a.photos || a.photo || ''; if (!j.headline) j.headline = a.title; try { localStorage.setItem('nc_import', JSON.stringify(j)); } catch (e) { toast('⚠ Storage full'); return; } location.href = 'settings.html#card'; };

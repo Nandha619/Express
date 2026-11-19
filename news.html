@@ -97,6 +97,7 @@ CLOUD.kvGet('studio').then(function(r){if(!r||!r.value||!r.value.items)return;va
 if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('studio_sync',a);localStorage.setItem('tk_studio2',a);location.reload()}}).catch(function(){})}catch(e){}})();</script>
 <script src="media-store.js"></script>
 <script src="video-lib.js"></script>
+<link rel="stylesheet" href="vstudio.css">
 </head>
 <body>
 <main>
@@ -109,9 +110,18 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
 <div id="vInfo"></div>
 <div class="panel" id="mainPanel">
   <h2>News Studio <small>Mobile TV template</small></h2>
-
+  <nav class="vs-tools" id="vsTools" role="tablist" aria-label="Video Studio tools">
+    <button type="button" role="tab" data-t="text" aria-selected="true"><i aria-hidden="true">✎</i><span>Text</span></button>
+    <button type="button" role="tab" data-t="video" aria-selected="false"><i aria-hidden="true">⬆</i><span>Video</span></button>
+    <button type="button" role="tab" data-t="ticker" aria-selected="false"><i aria-hidden="true">⏱</i><span>Ticker</span></button>
+    <button type="button" role="tab" data-t="wm" aria-selected="false"><i aria-hidden="true">◈</i><span>Mark</span></button>
+    <button type="button" role="tab" data-t="theme" aria-selected="false"><i aria-hidden="true">🎨</i><span>Theme</span></button>
+    <button type="button" role="tab" data-t="out" aria-selected="false"><i aria-hidden="true">🎞</i><span>Output</span></button>
+    <button type="button" role="tab" data-t="adv" aria-selected="false"><i aria-hidden="true">⚙</i><span>Advanced</span></button>
+  </nav>
+  <div class="vs-pane" data-p="text">
   <section class="ess" id="essBox">
-    <h3><span class="stp">1</span> ✎ Title &amp; caption <small id="nHead">News 1</small></h3>
+    <h3>✎ Title &amp; caption <small id="nHead">News 1</small></h3>
     <label>Title <small>max 2 lines — longer text gets a smaller font · line 1 black, line 2 red; *word* = red</small><textarea data-k="headline" rows="2"></textarea></label>
     <label>Caption <small>text fills the box with clear, large letters; whatever does not fit moves to the next page (sentence by sentence) · *word* = red · after a full stop (.) the next sentences can move to the next page</small><textarea data-k="script" rows="5"></textarea></label>
     <div class="row" style="align-items:end">
@@ -119,8 +129,89 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
       <label style="flex:0 0 130px">Pick date<input type="date" id="dPick"></label>
       <label>Place<input data-k="loc"></label>
     </div>
-    <details class="in" id="moreNews">
-      <summary>Timing &amp; promo <small>this news</small></summary>
+  </section>
+  </div>
+  <div class="vs-pane" data-p="video">
+  <section class="ess" id="vidBox">
+    <h3>⬆ Video <small>upload &amp; render</small></h3>
+    <div class="row"><button id="bVidUp" type="button">⬆ Upload video (max 3:00)</button><button id="bVidClr" class="alt" type="button">🗑 Remove</button></div>
+    <input type="file" id="fVid" accept="video/*" hidden>
+    <small id="vidInfo"></small>
+  </section>
+  <details class="sub" open id="subZoom">
+    <summary>Footage zoom <small>drag · pinch</small></summary>
+    <div class="subb">
+      <small>On the preview: <b>drag with a finger or the mouse</b> to move, <b>pinch / mouse wheel</b> to zoom. Each news keeps its own zoom.</small>
+      <div class="row"><button class="alt" id="bRst" type="button">↺ Reset zoom</button></div>
+      <details class="in"><summary>Precise (sliders)</summary><div class="subb"><label>Zoom<input type="range" data-k="zoom" min="1" max="4" step="0.01" value="1"></label><div class="row"><label>Left / right<input type="range" data-k="px" min="-540" max="540" step="2" value="0"></label><label>Up / down<input type="range" data-k="py" min="-600" max="600" step="2" value="0"></label></div></div></details>
+    </div>
+  </details>
+  </div>
+  <div class="vs-pane" data-p="ticker">
+  <section class="ess" id="tkBox">
+    <h3>⏱ Ticker <small>common for all news</small></h3>
+    <label>Ticker text <small>separate items with |</small><input id="gTicker" placeholder="Headline one | Headline two"></label>
+  </section>
+  </div>
+  <div class="vs-pane" data-p="wm">
+  <details class="sub" open id="subWm">
+    <summary>Watermark <small>drag · pinch</small></summary>
+    <div class="subb">
+      <label>Text<input id="gWm"></label>
+      <div class="row"><button class="alt" id="bWmEdit" type="button">✋ Adjust on preview</button></div>
+      <small>Tap the watermark on the preview (or the button), then drag to move; pinch, mouse wheel or the corner dot resizes; tap outside to finish.</small>
+      <details class="in"><summary>Precise (size · position · opacity · colour)</summary><div class="subb">
+        <div class="row"><label>Size<input type="range" id="gWmS" min="20" max="140" step="2"></label><label>Opacity<input type="range" id="gWmO" min="0.1" max="1" step="0.05"></label></div>
+        <div class="row"><label>Left / right<input type="range" id="gWmX" min="0" max="100"></label><label>Up / down<input type="range" id="gWmY" min="0" max="100"></label><label>Colour<input type="color" id="gWmC" style="padding:2px;height:34px"></label></div>
+      </div></details>
+    </div>
+  </details>
+  </div>
+  <div class="vs-pane" data-p="theme">
+  <details class="sub" open id="subTheme">
+    <summary>Video theme <small>colours of the video</small></summary>
+    <div class="subb">
+      <div id="appThemes"></div>
+      <div class="row"><button class="alt" id="myColBtn" type="button" aria-pressed="false">🎨 My colours</button></div>
+      <div id="myCols" hidden style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
+        <label>Main colour <input type="color" id="mc-red" style="display:block;width:100%;height:40px;padding:2px;border-radius:8px;cursor:pointer"></label>
+        <label>Highlight <input type="color" id="mc-yel" style="display:block;width:100%;height:40px;padding:2px;border-radius:8px;cursor:pointer"></label>
+        <label>Page background <input type="color" id="mc-page" style="display:block;width:100%;height:40px;padding:2px;border-radius:8px;cursor:pointer"></label>
+        <label>Panel <input type="color" id="mc-panel" style="display:block;width:100%;height:40px;padding:2px;border-radius:8px;cursor:pointer"></label>
+        <label>Text <input type="color" id="mc-ink" style="display:block;width:100%;height:40px;padding:2px;border-radius:8px;cursor:pointer"></label>
+        <button class="alt" id="mcReset" type="button">↺ Reset</button>
+      </div>
+      <small>Pick a ready theme or choose your own colours — the video and the front page use the same colours.</small>
+    </div>
+  </details>
+  </div>
+  <div class="vs-pane" data-p="out">
+  <details class="sub" open id="subOut">
+    <summary>Quality &amp; sound <small>when needed</small></summary>
+    <div class="subb">
+      <div class="row"><button class="alt" id="qHD" type="button">HD · 1080 · 30</button><button class="alt" id="qMid" type="button">Balanced · 1080 · 24</button><button class="alt" id="qFast" type="button">Fast · 720 · 20</button></div>
+      <details class="in"><summary>Resolution &amp; frame rate</summary><div class="subb"><div class="row">
+        <label>Resolution<select id="xRes"><option value="1080" selected>1080 × 1920 (HD, recommended)</option><option value="720">720 × 1280 (smaller, faster)</option></select></label>
+        <label>Frame rate<select id="xFps"><option value="20">Fast (20 fps)</option><option value="24">Balanced (24 fps)</option><option value="30" selected>Smooth (30 fps, recommended)</option></select></label>
+      </div></div></details>
+      <label class="chk" hidden><input type="checkbox" id="gSfx"> Sound effects in the MP4 (whoosh / impact)</label>
+      <label class="chk" hidden><input type="checkbox" id="gTick"> Typing tick sound</label>
+      <label class="chk" hidden><input type="checkbox" id="gSfxP"> Effects in the preview too</label>
+      <small>The sound of your uploaded video is always kept in the MP4.</small>
+    </div>
+  </details>
+  <details class="sub" open id="subCardPh" hidden>
+    <summary>Card photos <small>only for the news-card poster</small></summary>
+    <div class="subb">
+      <label>Photos for this news <small>used by the News card, not by the video</small><input type="file" id="fMedia" accept="video/*,image/*" multiple><small id="mInfo"></small></label>
+      <div class="row"><button class="alt" id="bClr" type="button">Clear photos</button></div>
+    </div>
+  </details>
+  <small id="renderNote">Keep this tab open while rendering. When it finishes, check the video and tap “Download” or “Share”.</small>
+  </div>
+  <div class="vs-pane" data-p="adv" hidden>
+    <details class="sub" id="moreNews">
+      <summary>Timing &amp; promo <small>news list · key word</small></summary>
       <div class="subb">
         <div class="tabs" id="tabs"></div>
         <div class="row">
@@ -137,85 +228,6 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
         <small id="pgInfo"></small>
       </div>
     </details>
-  </section>
-  <section class="ess" id="vidBox">
-    <h3><span class="stp">2</span> ⬆ Video <small>upload &amp; render</small></h3>
-    <div class="row"><button id="bVidUp" type="button">⬆ Upload video (max 3:00)</button><button id="bVidClr" class="alt" type="button">🗑 Remove</button></div>
-    <input type="file" id="fVid" accept="video/*" hidden>
-    <small id="vidInfo"></small>
-  
-  <div class="row">
-    <button id="bCombo" class="gold" type="button">⬇ Make MP4</button>
-    <button id="bPlay" class="alt">▶ Preview</button>
-    <button id="bCard" class="alt" hidden>🖼 Card</button>
-  </div>
-  <div id="st">Ready. 1080×1920 · 30 FPS</div><small id="net"></small>
-  <div class="bar" aria-hidden="true"><div id="xProg"></div></div>
-  <div class="row"><button id="xCancel" class="gold" hidden>Cancel</button></div>
-  </section>
-  <section class="ess" id="tkBox">
-    <h3><span class="stp">3</span> ⏱ Ticker <small>common for all news</small></h3>
-    <label>Ticker text <small>separate items with |</small><input id="gTicker" placeholder="Headline one | Headline two"></label>
-  </section>
-
-  <div class="moreh">⚙ More options <small>only when needed</small></div>
-  <details class="sub" id="subZoom">
-    <summary>Footage zoom <small>drag · pinch</small></summary>
-    <div class="subb">
-      <small>On the preview: <b>drag with a finger or the mouse</b> to move, <b>pinch / mouse wheel</b> to zoom. Each news keeps its own zoom.</small>
-      <div class="row"><button class="alt" id="bRst" type="button">↺ Reset zoom</button></div>
-      <details class="in"><summary>Precise (sliders)</summary><div class="subb"><label>Zoom<input type="range" data-k="zoom" min="1" max="4" step="0.01" value="1"></label><div class="row"><label>Left / right<input type="range" data-k="px" min="-540" max="540" step="2" value="0"></label><label>Up / down<input type="range" data-k="py" min="-600" max="600" step="2" value="0"></label></div></div></details>
-    </div>
-  </details>
-  <details class="sub" id="subWm">
-    <summary>Watermark <small>drag · pinch</small></summary>
-    <div class="subb">
-      <label>Text<input id="gWm"></label>
-      <div class="row"><button class="alt" id="bWmEdit" type="button">✋ Adjust on preview</button></div>
-      <small>Tap the watermark on the preview (or the button), then drag to move; pinch, mouse wheel or the corner dot resizes; tap outside to finish.</small>
-      <details class="in"><summary>Precise (size · position · opacity · colour)</summary><div class="subb">
-        <div class="row"><label>Size<input type="range" id="gWmS" min="20" max="140" step="2"></label><label>Opacity<input type="range" id="gWmO" min="0.1" max="1" step="0.05"></label></div>
-        <div class="row"><label>Left / right<input type="range" id="gWmX" min="0" max="100"></label><label>Up / down<input type="range" id="gWmY" min="0" max="100"></label><label>Colour<input type="color" id="gWmC" style="padding:2px;height:34px"></label></div>
-      </div></details>
-    </div>
-  </details>
-  <details class="sub" id="subOut">
-    <summary>Quality &amp; sound <small>when needed</small></summary>
-    <div class="subb">
-      <div class="row"><button class="alt" id="qHD" type="button">HD · 1080 · 30</button><button class="alt" id="qMid" type="button">Balanced · 1080 · 24</button><button class="alt" id="qFast" type="button">Fast · 720 · 20</button></div>
-      <details class="in"><summary>Resolution &amp; frame rate</summary><div class="subb"><div class="row">
-        <label>Resolution<select id="xRes"><option value="1080" selected>1080 × 1920 (HD, recommended)</option><option value="720">720 × 1280 (smaller, faster)</option></select></label>
-        <label>Frame rate<select id="xFps"><option value="20">Fast (20 fps)</option><option value="24">Balanced (24 fps)</option><option value="30" selected>Smooth (30 fps, recommended)</option></select></label>
-      </div></div></details>
-      <label class="chk" hidden><input type="checkbox" id="gSfx"> Sound effects in the MP4 (whoosh / impact)</label>
-      <label class="chk" hidden><input type="checkbox" id="gTick"> Typing tick sound</label>
-      <label class="chk" hidden><input type="checkbox" id="gSfxP"> Effects in the preview too</label>
-      <small>The sound of your uploaded video is always kept in the MP4.</small>
-    </div>
-  </details>
-  <details class="sub" id="subCardPh" hidden>
-    <summary>Card photos <small>only for the news-card poster</small></summary>
-    <div class="subb">
-      <label>Photos for this news <small>used by the News card, not by the video</small><input type="file" id="fMedia" accept="video/*,image/*" multiple><small id="mInfo"></small></label>
-      <div class="row"><button class="alt" id="bClr" type="button">Clear photos</button></div>
-    </div>
-  </details>
-  <details class="sub" id="subTheme">
-    <summary>Video theme <small>colours of the video</small></summary>
-    <div class="subb">
-      <div id="appThemes"></div>
-      <div class="row"><button class="alt" id="myColBtn" type="button" aria-pressed="false">🎨 My colours</button></div>
-      <div id="myCols" hidden style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
-        <label>Main colour <input type="color" id="mc-red" style="display:block;width:100%;height:40px;padding:2px;border-radius:8px;cursor:pointer"></label>
-        <label>Highlight <input type="color" id="mc-yel" style="display:block;width:100%;height:40px;padding:2px;border-radius:8px;cursor:pointer"></label>
-        <label>Page background <input type="color" id="mc-page" style="display:block;width:100%;height:40px;padding:2px;border-radius:8px;cursor:pointer"></label>
-        <label>Panel <input type="color" id="mc-panel" style="display:block;width:100%;height:40px;padding:2px;border-radius:8px;cursor:pointer"></label>
-        <label>Text <input type="color" id="mc-ink" style="display:block;width:100%;height:40px;padding:2px;border-radius:8px;cursor:pointer"></label>
-        <button class="alt" id="mcReset" type="button">↺ Reset</button>
-      </div>
-      <small>Pick a ready theme or choose your own colours — the video and the front page use the same colours.</small>
-    </div>
-  </details>
   <details class="sub" id="subBulk">
     <summary>Bulk paste news <small>occasionally</small></summary>
     <div class="subb">
@@ -243,7 +255,17 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
       <div class="row"><button class="alt" id="bOne" type="button">⬇ Make MP4 · this news only</button><button class="alt" id="bAll" type="button">⬇ Make MP4 · each news as own clip</button></div>
     </div>
   </details>
-  <small id="renderNote">Keep this tab open while rendering. When it finishes, check the video and tap “Download” or “Share”.</small>
+  </div>
+  <div class="vs-render" id="vsRender">
+  <div class="row">
+    <button id="bCombo" class="gold" type="button">⬇ Make MP4</button>
+    <button id="bPlay" class="alt">▶ Preview</button>
+    <button id="bCard" class="alt" hidden>🖼 Card</button>
+  </div>
+  <div id="st">Ready. 1080×1920 · 30 FPS</div><small id="net"></small>
+  <div class="bar" aria-hidden="true"><div id="xProg"></div></div>
+  <div class="row"><button id="xCancel" class="gold" hidden>Cancel</button></div>
+  </div>
   <!-- legacy controls: no longer shown (promo pop-ups and the Top-10 builder were removed from the editor);
        kept hidden so previously saved settings and the shared code still find their fields -->
   <div id="legacy" hidden>
@@ -1641,6 +1663,41 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
 })();
 /* force canvas colors from current theme right after mount */
 (function(){try{var id=AppTheme.get();var T=AppTheme.themes;for(var i=0;i<T.length;i++)if(T[i].id===id){window.onAppTheme(T[i]);break}}catch(e){}})();
+</script>
+<script>
+/* Video Studio tool strip: one tool at a time · tap the preview to jump to its tool */
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('#vsTools button')),panes=[].slice.call(document.querySelectorAll('#mainPanel .vs-pane'));
+  if(!tabs.length)return;
+  function show(n){
+    if(!panes.some(function(p){return p.getAttribute('data-p')===n}))n='text';
+    tabs.forEach(function(b){var on=b.getAttribute('data-t')===n;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1});
+    panes.forEach(function(p){p.hidden=p.getAttribute('data-p')!==n});
+    try{sessionStorage.setItem('vs_tool',n)}catch(e){}
+  }
+  window.vsTool=show;
+  tabs.forEach(function(b,i){
+    b.addEventListener('click',function(){show(b.getAttribute('data-t'))});
+    b.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();var n=tabs[(i+d+tabs.length)%tabs.length];show(n.getAttribute('data-t'));n.focus()});
+  });
+  var first='text';try{first=sessionStorage.getItem('vs_tool')||'text'}catch(e){}
+  show(first);
+  if(typeof toEditor==='function'){var te=toEditor;toEditor=function(){show('text');te()}}
+  if(typeof wmBtn==='function'){var wb=wmBtn;wmBtn=function(){wb();if(typeof wmSel!=='undefined'&&wmSel)show('wm')}}
+  /* tap the ticker or the headline / caption area of the preview → open that tool */
+  var cvEl=document.getElementById('cv'),dn=null;
+  if(cvEl){
+    cvEl.addEventListener('pointerdown',function(e){dn={x:e.clientX,y:e.clientY}});
+    cvEl.addEventListener('pointerup',function(e){
+      if(!dn)return;var moved=Math.hypot(e.clientX-dn.x,e.clientY-dn.y)>8;dn=null;
+      var mp=document.getElementById('mainPanel');
+      if(moved||!mp||!mp.offsetParent||(typeof wmSel!=='undefined'&&wmSel))return;
+      var r=cvEl.getBoundingClientRect(),y=(e.clientY-r.top)*H/r.height;
+      if(y>=TKY)show('ticker');
+      else if((y>=HB&&y<HLB)||y>=SBY)show('text');
+    });
+  }
+})();
 </script>
 <script src="pager.js"></script>
 </body>

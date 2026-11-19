@@ -8,6 +8,7 @@
   function byTxt(t) { return [].filter.call(document.querySelectorAll('details.pn'), function (d) { return d.querySelector('summary').textContent.replace(/^[^A-Za-z]+/, '').indexOf(t) === 0; })[0]; }
   function build() {
     var key, tabs, anchor;
+    if ($('#vsTools')) return;                /* Video Studio has its own tool strip */
     if ($('#essBox')) {                       /* Mobile TV */
       key = 'pg_tv'; anchor = $('#essBox'); var g = function (id) { return $('#' + id); };
       tabs = [['✎', 'Text', [g('essBox'), g('tkBox')]], ['⬆', 'Video', [g('vidBox'), g('renderNote')]], ['🎨', 'Look', [g('subZoom'), g('subWm'), g('subTheme'), g('subCardPh')]],

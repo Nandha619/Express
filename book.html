@@ -83,6 +83,7 @@ input[type=text], select, textarea { width: 100%; min-width: 0; font: inherit; c
 input[type=text]:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible, input[type=color]:focus-visible, input[type=range]:focus-visible, input[type=checkbox]:focus-visible, label.btn:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
 .btn { font: inherit; font-weight: 700; cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--fg); padding: 9px 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-align: center; }
 .btn:hover { border-color: var(--accent); }
+a.btn { text-decoration: none; }
 .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .btn.small { padding: 5px 10px; font-size: 13px; border-radius: 8px; }
 .btn.warn { color: var(--danger); }
@@ -201,6 +202,7 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
           <div class="up">
             <button class="btn primary" id="saveBtn" type="button">⬇ Download</button>
             <button class="btn" id="shareBtn" type="button">📤 Share</button>
+            <a class="btn" id="ytStudio" href="https://www.youtube.com/upload" target="_blank" rel="noopener" title="Download first, then choose the file in YouTube">▶ Upload to YouTube ↗</a>
             <span class="st" id="sizeTxt"></span>
             <span class="st" id="savedTxt" style="display:block"></span>
           </div>

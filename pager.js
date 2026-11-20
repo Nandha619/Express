@@ -31,7 +31,7 @@
       }
     } else return;
     tabs.forEach(function (t) { t[2] = t[2].filter(Boolean); });
-    var nav = document.createElement('div'); nav.className = 'pgr'; nav.style.order = '0'; nav.setAttribute('role', 'tablist');
+    var nav = document.createElement('div'); nav.className = 'pgr vs-tools'; nav.style.order = '0'; nav.setAttribute('role', 'tablist');
     var cur = 0; try { cur = Math.min(+sessionStorage.getItem(key) || 0, tabs.length - 1); } catch (e) {}
     var btns = tabs.map(function (t, i) {
       var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.innerHTML = '<i>' + t[0] + '</i><span>' + t[1] + '</span>';

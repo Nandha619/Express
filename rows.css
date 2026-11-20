@@ -1,0 +1,59 @@
+/* Express Media admin — one look for every setting.
+   ① left purple icon rail   ② rows: label left · control right (switch / number / select)   ③ Fine-tune = dark panel
+   Loaded by settings.html, news.html and book.html. */
+:is(html.m-settings, body.st-page) {
+  --rw-line: #d9cdf3; --rw-bg: #f3effb; --rw-fg: #1e1033; --rw-mut: #6b5c8a; --rw-acc: #6d28d9;
+}
+
+/* ① rail ------------------------------------------------------------------ */
+:is(html.m-settings, body.st-page) :has(> .vs-tools) { display: grid !important; grid-template-columns: 68px minmax(0, 1fr); column-gap: 10px; align-items: start; }
+:is(html.m-settings, body.st-page) :has(> .vs-tools) > * { grid-column: 2; min-width: 0; }
+:is(html.m-settings, body.st-page) :has(> .vs-tools) > .vs-tools {
+  grid-column: 1; grid-row: 1 / span 40; position: sticky; top: var(--vs-top, 0); align-self: start; z-index: 60;
+  display: flex !important; flex-direction: column; gap: 4px; padding: 10px 0; margin: 0 !important; border: 0; border-radius: 14px;
+  background: linear-gradient(180deg, #7c1fa0, #4a1678) !important; box-shadow: 0 4px 14px rgba(76, 29, 149, .25);
+}
+:is(html.m-settings, body.st-page) .vs-tools button {
+  display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 100%; min-height: 62px; padding: 6px 2px;
+  border: 0 !important; border-radius: 0 !important; background: transparent !important; color: #e9ddff !important; font-size: 10px !important; font-weight: 700; box-shadow: none !important;
+}
+:is(html.m-settings, body.st-page) .vs-tools button i { font-style: normal; font-size: 22px !important; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; }
+:is(html.m-settings, body.st-page) .vs-tools button[aria-selected=true] { color: #fff !important; }
+:is(html.m-settings, body.st-page) .vs-tools button[aria-selected=true] i { background: #1e1033; box-shadow: 0 0 0 3px rgba(255, 255, 255, .25); }
+/* the old PC top-tab look is replaced by the rail everywhere */
+html.ed-desktop .vs-tools { grid-template-columns: none !important; border: 0 !important; background: linear-gradient(180deg, #7c1fa0, #4a1678) !important; }
+
+/* ② rows ------------------------------------------------------------------ */
+:is(html.m-settings, body.st-page) :is(.sc, .panel, .body, .vs-pane, .nc-ed, details > div) label:not(.chk):has(> :is(input:not([type=file]):not([type=color]), select)),
+:is(html.m-settings, body.st-page) :is(.sc, .panel, .body, .vs-pane, .nc-ed, details > div) label.f {
+  display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 54%); align-items: center; gap: 10px; margin: 0 0 6px;
+  padding: 6px 10px; min-height: 46px; background: var(--rw-bg); border: 1px solid var(--rw-line); border-radius: 10px;
+  color: var(--rw-fg); font-size: 13px; font-weight: 600; line-height: 1.25;
+}
+:is(html.m-settings, body.st-page) label:not(.chk) > small, :is(html.m-settings, body.st-page) label.f > span { color: var(--rw-fg); font-size: 13px; font-weight: 600; opacity: 1; }
+:is(html.m-settings, body.st-page) label:not(.chk):has(> input:not([type=file]):not([type=color]):not([type=range]), > select) > :is(input, select) {
+  margin: 0 !important; min-height: 34px; background: #fff !important; border: 1px solid #c9bbe8 !important; border-radius: 8px !important; font-size: 13px; padding: 0 10px; width: 100%;
+}
+:is(html.m-settings, body.st-page) label:has(> input[type=range]) > input[type=range] { width: 100%; margin: 0 !important; }
+:is(html.m-settings, body.st-page) :is(.row, .grid2, .grid3) { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 0 !important; }
+:is(html.m-settings, body.st-page) .sc > h2, :is(html.m-settings, body.st-page) .panel > h2 { margin: 2px 0 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #4c1d95; display: flex; align-items: center; gap: 8px; }
+:is(html.m-settings, body.st-page) .sc > h2::after { content: ""; flex: 1; height: 1px; background: var(--rw-line); }
+:is(html.m-settings, body.st-page) .sc, :is(html.m-settings, body.st-page) details.pn, :is(html.m-settings, body.st-page) .vs-pane { border: 0 !important; box-shadow: none !important; background: transparent !important; padding: 4px 0 !important; }
+:is(html.m-settings, body.st-page) .sc textarea, :is(html.m-settings, body.st-page) .vs-pane textarea { border-radius: 10px !important; border: 1px solid #c9bbe8 !important; }
+:is(html.m-settings, body.st-page) .sc > button, :is(html.m-settings, body.st-page) .vs-pane > button { width: 100%; min-height: 44px; border-radius: 10px; margin-top: 4px; }
+
+/* ③ Fine-tune: dark panel -------------------------------------------------- */
+:is(html.m-settings, body.st-page) .ts-fine, :is(html.m-settings, body.st-page) .vs-pane[data-p=adv] {
+  background: #1f1f23 !important; color: #e8e8ee; border-radius: 14px !important; padding: 14px 12px !important;
+  --rw-bg: #2b2b31; --rw-line: #3a3a43; --rw-fg: #f1f1f5; --rw-mut: #a1a1ad; --rw-acc: #38bdf8;
+}
+:is(html.m-settings, body.st-page) :is(.ts-fine, .vs-pane[data-p=adv]) :is(h2, summary, label, small, .note, p, span) { color: #f1f1f5 !important; }
+:is(html.m-settings, body.st-page) :is(.ts-fine, .vs-pane[data-p=adv]) :is(input:not([type=checkbox]):not([type=range]), select, textarea) { background: #3a3a43 !important; color: #fff !important; border-color: #4b4b57 !important; }
+:is(html.m-settings, body.st-page) :is(.ts-fine, .vs-pane[data-p=adv]) :is(.sc, details) { background: transparent !important; }
+:is(html.m-settings, body.st-page) :is(.ts-fine, .vs-pane[data-p=adv]) :is(button:not(.alt)) { background: #38bdf8 !important; color: #06202e !important; border: 0 !important; }
+:is(html.m-settings, body.st-page) :is(.ts-fine, .vs-pane[data-p=adv]) :is(button.alt) { background: #3a3a43 !important; color: #fff !important; border: 0 !important; }
+:is(html.m-settings, body.st-page) :is(.ts-fine, .vs-pane[data-p=adv]) input[type=range] { accent-color: #38bdf8; }
+:is(html.m-settings, body.st-page) :is(.ts-fine, .vs-pane[data-p=adv]) label.chk { background: #2b2b31; border-color: #3a3a43; }
+
+:is(html.m-settings, body.st-page) :is(.ts-fine, .vs-pane[data-p=adv]) :is(details, details.sub, details.pn, details.st-sec) { background: #2b2b31 !important; border: 0 !important; color: #f1f1f5 !important; box-shadow: none !important; }
+:is(html.m-settings, body.st-page) :is(.ts-fine, .vs-pane[data-p=adv]) summary small { color: #a1a1ad !important; }

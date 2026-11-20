@@ -16,6 +16,7 @@
         var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab');
         b.innerHTML = '<i aria-hidden="true">' + t[0] + '</i><span>' + t[1] + '</span>'; b.onclick = function () { show(i); }; nav.appendChild(b); return b;
       });
+      tabs.forEach(function (t) { if (t[1] === 'Fine-tune') t[2].forEach(function (el) { el.classList.add('ts-fine'); }); });
       var first = tabs[0][2][0]; first.parentNode.insertBefore(nav, first);
       function show(n) {
         cur = n; try { sessionStorage.setItem(key, n); } catch (e) {}

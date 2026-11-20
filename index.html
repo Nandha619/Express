@@ -650,14 +650,14 @@ loadPdfJs().catch(function(){});
 <script src="youtube-config.js"></script>
 <script src="yt.js"></script>
 <script src="article-store.js"></script>
-<script src="cutout.js"></script>
-<script src="articles.js"></script>
-<script src="posts.js"></script>
-<script src="market.js"></script>
-<script src="banner.js"></script>
-<script src="events.js"></script>
-<script src="newscard.js"></script>
-<script src="newscard-public.js"></script>
+
+
+
+
+
+
+
+
 <script src="flipbook.js"></script>
 <script>
 const ADMIN=(()=>{try{return localStorage.getItem('np_admin_device')==='1'}catch(e){return false}})();
@@ -850,7 +850,15 @@ function openSub(){$('#subBar').classList.add('on');$('#shelfBtn').setAttribute(
   document.addEventListener('click',e=>{if(!e.target.closest('#subBar')&&!e.target.closest('#shelfBtn'))closeSub()});
 })();
 /* Books தவிர்த்த பிரிவுகள் — பார்வை மட்டும் (திருத்துதல் செட்டிங்ஸில்) */
+/* heavy section scripts load only when that section is first opened (faster first paint) */
+const LZ={},LZG={article:['cutout.js','articles.js'],shopping:['banner.js','posts.js','market.js'],events:['banner.js','posts.js','events.js'],newscard:['newscard.js','newscard-public.js']};
+function lzOne(src){return LZ[src]||(LZ[src]=new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{delete LZ[src];no()};document.head.appendChild(e)}))}
 function renderSec(id){
+  window.__want=id;const g=LZG[id];if(!g)return renderSec0(id);
+  let p=Promise.resolve();g.forEach(f=>{p=p.then(()=>lzOne(f))});
+  p.then(()=>{if(window.__want===id)renderSec0(id)}).catch(()=>{const sc=$('#sec');if(sc)sc.innerHTML='<div class="upc"><p>Could not load this section. Check your connection and try again.</p></div>'});
+}
+function renderSec0(id){
   const sc=$('#sec');
   if(id!=='shopping'&&window.Market)Market.unmount(sc);if(id!=='events'&&window.EventsBoard)EventsBoard.unmount(sc);if(id!=='newscard'&&window.NewsCardPublic)NewsCardPublic.unmount(sc);
   if(id==='article'&&window.ArticleShelf){if(window.PostBoard)PostBoard.unmount(sc);ArticleShelf.mount(sc,$('#main'));return}

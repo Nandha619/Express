@@ -210,7 +210,6 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
   <!-- ===== பகிர்: ஒரே இடத்தில் எழுதி இணையதளம் + Meta + WhatsApp ===== -->
   <section class="st-pane" id="p-share" role="tabpanel">
     <details class="st-sec" id="secApr"><summary>📥 Inbox — approve posts <b id="aprN"></b></summary><div class="st-native" id="aprBox"></div></details>
-    <details class="st-sec" id="secPost" open><summary>📣 Publish &amp; share</summary><div class="st-native" id="shareBox"></div></details>
   </section>
 
   <!-- ===== தோற்றம் ===== -->
@@ -281,7 +280,6 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
 <script src="articles-admin.js"></script>
 <script src="media-store.js"></script>
 <script src="video-lib.js"></script>
-<script src="share-hub.js"></script>
 <script src="youtube-config.js"></script>
 <script src="yt.js"></script>
 <script src="newscard.js"></script>
@@ -594,9 +592,8 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
     if (id === 'card' && window.NewsCard && !$('#cardBox').firstChild) { NewsCard.mount($('#cardBox')); setTimeout(cardStrip, 0); }
     if (window.__yt) { if (id === 'yt') window.__yt.mount(); else window.__yt.leave(); }
     if (id === 'share') {
-      if (window.ShareHub) { ShareHub.mount($('#shareBox')); }
       if (window.ArticleAdmin) ArticleAdmin.mountAll($('#aprBox'), wantKind);
-      $('#secApr').hidden = false; $('#secPost').hidden = false; $('#secApr').open = true; $('#secPost').open = true;
+      $('#secApr').hidden = false; $('#secApr').open = true;
       wantKind = null;
     }
   }

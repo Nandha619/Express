@@ -1,5 +1,5 @@
 /* NEWS CARD — Settings → 🗞 News Card.
-   3 templates (Classic · Breaking · Simple) × 3 sizes (4:5 all-apps · 1:1 · 9:16 story/status).
+   3 templates (Classic · Report · Simple) × 3 sizes (4:5 all-apps · 1:1 · 9:16 story/status).
    Everything on the card is editable. The logo can be dragged and pinched on the card itself.
    "Brand" items (logo, QR, tagline, contact, colour) are saved on this device; "News" items (headline, script,
    photo, reporter, date, tag) change for every card — "New news" clears them.
@@ -8,7 +8,7 @@
   'use strict';
   var W = 1080, KEY = 'tk_card';
   var SIZES = [['4:5', 'All apps', 1350], ['1:1', 'Square', 1080], ['9:16', 'Story / Status', 1920]];
-  var TPLS = ['📰 Classic', '🔴 Breaking', '✨ Simple'];
+  var TPLS = ['📰 Classic', '📑 Report', '✨ Simple'];
   var FONT = '"Noto Sans Tamil","Nirmala UI",Latha,"Tamil Sangam MN","Noto Sans",system-ui,sans-serif';
   var MONTHS = ['ஜனவரி', 'பிப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்', 'ஜூலை', 'ஆகஸ்ட்', 'செப்டம்பர்', 'அக்டோபர்', 'நவம்பர்', 'டிசம்பர்'];
   var ACC = [['Purple', '#5b17b5'], ['Red', '#c8102e'], ['Blue', '#1457c7'], ['Green', '#0f8a4b'], ['Orange', '#e8590c'], ['Black', '#1a1a1a']];
@@ -20,7 +20,7 @@
     logo1: 'கிருஷ்ணகிரி', logo2: 'எக்ஸ்பிரஸ்', logoCol1: '#141414', useAccLogo: true,
     tagline: 'மெய்ப்பொருள் காண்பது அறிவு', contactLbl: 'செய்தி & விளம்பர தொடர்புக்கு', phone: '9489-21-2424',
     acc: '#5b17b5', showQr: true, qrUrl: '',
-    tag: 'BREAKING NEWS',
+    slogan: 'நாம் வாசிப்போம்... மாற்றம் காண்போம்...', sub: '', cap: '', cols: 0,
     headline: 'புதிய வீட்டு வசதி வாரியத்திற்கு\nபுதிய தார் சாலை',
     script: 'கிருஷ்ணகிரி புதிய வீட்டு வசதி வாரியப் பகுதி மக்களின் நீண்ட நாள் கோரிக்கையை நிறைவேற்றும் வகையில், கிருஷ்ணகிரி சட்டமன்ற உறுப்பினர் தார் சாலை அமைக்கும் பணியை பூமி பூஜையுடன் துவக்கி வைத்தார்.',
     reporter: '', date: '', caption: '', z: 1, px: 0, py: 0,
@@ -45,7 +45,7 @@
     if (!MODE && (o.logoV | 0) < 2) { S.logoData = ''; S.lh = DEF.lh; S.logoV = 2; }   /* one-time: the new default logo replaces any old uploaded one */
   }
   var MODE = '', brandT = 0, BLANK = false;
-  var BRAND = ['logo1', 'logo2', 'logoCol1', 'useAccLogo', 'tagline', 'contactLbl', 'phone', 'acc', 'showQr', 'qrUrl', 'logoData', 'qrData', 'lg', 'lh'];
+  var BRAND = ['logo1', 'logo2', 'logoCol1', 'useAccLogo', 'tagline', 'contactLbl', 'phone', 'slogan', 'acc', 'showQr', 'qrUrl', 'logoData', 'qrData', 'lg', 'lh'];
   function publishBrand() {
     clearTimeout(brandT); brandT = setTimeout(function () {
       if (MODE || !window.CLOUD || !CLOUD.enabled || !CLOUD.isAdmin()) return;
@@ -177,10 +177,33 @@
     return tot;
   }
 
+  /* script text in 1 / 2 / 3 newspaper columns (reads down each column, then the next); returns font size used */
+  function colsText(g, text, x, y, w, hh, cols, wt, max, min, lh, col, rule) {
+    cols = Math.max(1, Math.min(3, cols | 0 || 1)); var gap = cols > 1 ? 34 : 0, cw = (w - gap * (cols - 1)) / cols, s = max, lines, per;
+    for (; s >= min; s -= 2) {
+      g.font = wt + ' ' + s + 'px ' + FONT; lines = wrap(g, text, cw); per = Math.max(1, Math.floor(hh / (s * lh)));
+      if (lines.length <= per * cols) break;
+    }
+    g.font = wt + ' ' + s + 'px ' + FONT; g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle';
+    var used = Math.min(cols, Math.max(1, Math.ceil(lines.length / per)));
+    if (cols > 1) { per = Math.max(1, Math.ceil(lines.length / cols)); used = Math.min(cols, Math.ceil(lines.length / per)); }
+    lines.forEach(function (l, i) { var c = Math.floor(i / per), r = i % per; g.fillText(l, x + c * (cw + gap), y + s * lh / 2 + r * s * lh, cw); });
+    if (rule && cols > 1) { g.fillStyle = rule; for (var k = 1; k < used; k++) g.fillRect(x + k * (cw + gap) - gap / 2 - 1, y + 2, 2, Math.min(hh, per * s * lh) - 4); }
+    return s;
+  }
+  function subLine(g, t, y, hh, col) {
+    if (!t) return; var f = fit(g, t, '700', 40, 22, W - 60, hh, 1.1, 1);
+    g.font = '700 ' + f.size + 'px ' + FONT; g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(f.lines[0] || '', W / 2, y + hh / 2, W - 60);
+  }
+  function capBar(g, t, y, hh, A) {
+    if (!t) return; g.fillStyle = '#14275c'; g.fillRect(22, y, W - 44, hh); g.fillStyle = '#d7141a'; g.fillRect(36, y + hh * .26, 12, hh * .48);
+    var f = fit(g, t, '800', 38, 20, W - 140, hh - 8, 1.1, 1); g.font = '800 ' + f.size + 'px ' + FONT; g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(f.lines[0] || '', 66, y + hh / 2 + 1, W - 140);
+  }
+
   /* ================= TEMPLATE 1 · CLASSIC (white, newspaper header) ================= */
   function drawClassic(g) {
-    var A = S.acc, lh = lhVal(), barH = 46, barY = H - barH, tagY = lh + 12, top = lh + 28, headH = 164, phY = top + headH, phH = Math.max(200, Math.min(500, barY - phY - 4 - 200)),
-      scriptY = phY + phH + 4, scriptH = barY - scriptY;
+    var A = S.acc, lh = lhVal(), barH = 46, barY = H - barH, tagY = lh + 12, top = lh + 28, headH = 164, subH = (S.sub || '').trim() ? 56 : 0, capH = (S.cap || '').trim() ? 62 : 0, phY = top + headH + subH, phH = Math.max(200, Math.min(500, barY - phY - 4 - 200 - capH)),
+      scriptY = phY + phH + 4 + capH, scriptH = barY - scriptY;
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
     var qs = (S.showQr && qrImg) ? Math.min(lh, 250) : 0, lw0 = W - (qs ? qs + 16 : 0);
     logo(g, 20, 0, lw0 - 40, lh, false, true);
@@ -196,6 +219,7 @@
     g.font = '900 ' + f.size + 'px ' + FONT; g.fillStyle = '#050505'; g.textAlign = 'center'; g.textBaseline = 'middle';
     var y0 = top + headH / 2 - (f.lines.length - 1) * lh2 / 2 - 2;
     f.lines.forEach(function (l, i) { g.fillText(l, W / 2, y0 + i * lh2); });
+    subLine(g, (S.sub || '').trim(), top + headH - 4, subH, '#333');
     /* photo */
     HIT.photo = [0, phY, W, phH];
     if (photo) cover(g, photo, 0, phY, W, phH); else emptyPhoto(g, 0, phY, W, phH, 0, false);
@@ -211,11 +235,13 @@
       g.shadowColor = S.wmc === 1 ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.6)'; g.shadowBlur = 6; g.shadowOffsetY = 1; g.fillText('Express News', W - 28, wy, 360); shadowOff(g); g.globalAlpha = 1;
     }
     var ag = g.createLinearGradient(0, 0, W, 0); ag.addColorStop(0, A); ag.addColorStop(1, '#ffc83d'); g.fillStyle = ag; g.fillRect(0, phY + phH, W, 4);
+    capBar(g, (S.cap || '').trim(), phY + phH + 4, capH, A);
     /* script */
+    if ((S.cols | 0) > 1) colsText(g, S.script, 30, scriptY + 8, W - 60, scriptH - 16, S.cols, '800', 56, 22, 1.2, '#0a0a0a', 'rgba(0,0,0,.35)'); else {
     var sy0 = scriptY + 2, sh = scriptH - 4, sf = fit(g, S.script, '800', 82, 24, W - 64, sh, 1.18, 0), sl = sf.size * 1.18;
     g.font = '800 ' + sf.size + 'px ' + FONT; g.fillStyle = '#0a0a0a'; g.textAlign = 'center';
     var sy = sy0 + sh / 2 - (sf.lines.length - 1) * sl / 2;
-    sf.lines.forEach(function (l, i) { g.fillText(l, W / 2, sy + i * sl); });
+    sf.lines.forEach(function (l, i) { g.fillText(l, W / 2, sy + i * sl); }); }
     /* bottom bar */
     var bg = g.createLinearGradient(0, 0, 716, 0); bg.addColorStop(0, A); bg.addColorStop(1, A); g.fillStyle = bg; g.fillRect(0, barY, 716, barH);
     g.textAlign = 'left'; g.font = '800 23px ' + FONT; g.fillStyle = '#fff'; var lw = Math.min(g.measureText(S.contactLbl).width, 330);
@@ -223,40 +249,43 @@
     if (S.reporter) { g.fillStyle = '#222'; g.textAlign = 'left'; g.font = '700 30px ' + FONT; g.fillText('✍', 782, barY + barH / 2 + 1); g.font = '800 30px ' + FONT; g.fillText(S.reporter, 846, barY + barH / 2 + 1, 205); }
   }
 
-  /* ================= TEMPLATE 2 · BREAKING (full-bleed photo, broadcast look) ================= */
-  function drawBreaking(g) {
-    var A = S.acc, P = H > 1500 ? 140 : 0, barH = 70, barY = H - P - barH, scriptH = Math.round(H * .15), scriptY = barY - 20 - scriptH,
-      headH = Math.round(H * .19), headY = scriptY - 16 - headH, tagH = 68, tagY = headY - tagH - 16;
-    g.fillStyle = '#0a0d14'; g.fillRect(0, 0, W, H);
-    HIT.photo = [0, 0, W, H];
-    if (photo) cover(g, photo, 0, 0, W, H); else emptyPhoto(g, 0, 0, W, H, 0, true);
-    var t = g.createLinearGradient(0, 0, 0, 330 + P); t.addColorStop(0, 'rgba(0,0,0,.7)'); t.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = t; g.fillRect(0, 0, W, 330 + P);
-    var b = g.createLinearGradient(0, tagY - 160, 0, H); b.addColorStop(0, 'rgba(0,0,0,0)'); b.addColorStop(.45, 'rgba(0,0,0,.78)'); b.addColorStop(1, 'rgba(0,0,0,.95)'); g.fillStyle = b; g.fillRect(0, tagY - 160, W, H - tagY + 160);
-    logo(g, 36, 36 + P * .35, 470, 150, true);
-    qr(g, W - 36 - 176, 44 + P * .35, 176, true);
-    /* tag */
-    g.textBaseline = 'middle'; g.textAlign = 'left';
-    var tag = (S.tag || '').toUpperCase(), tf = '900 40px ' + FONT; g.font = 'italic ' + tf; var tw = Math.max(120, g.measureText(tag).width) + 70;
-    shadowOn(g, 20, 6); g.fillStyle = '#e11d2e'; g.beginPath(); g.moveTo(44 + 20, tagY); g.lineTo(44 + tw + 20, tagY); g.lineTo(44 + tw, tagY + tagH); g.lineTo(44, tagY + tagH); g.closePath(); g.fill(); shadowOff(g);
-    g.fillStyle = '#fff'; g.fillRect(44 + 6, tagY + 14, 8, tagH - 28);
-    g.fillStyle = '#fff'; g.font = 'italic ' + tf; g.fillText(tag, 44 + 36, tagY + tagH / 2 + 2, tw - 60);
-    g.font = '700 27px ' + FONT; g.fillStyle = 'rgba(255,255,255,.92)'; shadowOn(g, 8, 2); g.fillText(S.date, 44 + tw + 40, tagY + tagH / 2 + 2, W - tw - 130); shadowOff(g);
-    /* headline */
-    var f = fit(g, S.headline, '900', 78, 34, W - 88, headH, 1.14, 3), lh = f.size * 1.14;
-    g.font = '900 ' + f.size + 'px ' + FONT; g.fillStyle = '#fff'; g.textAlign = 'left'; shadowOn(g, 14, 3);
-    f.lines.forEach(function (l, i) { g.fillText(l, 44, headY + f.size * .6 + i * lh); }); shadowOff(g);
-    /* script */
-    g.fillStyle = A; g.fillRect(30, scriptY + 4, 7, scriptH - 8);
-    var sf = fit(g, S.script, '700', 36, 20, W - 100, scriptH, 1.3, 0), sl = sf.size * 1.3;
-    g.font = '700 ' + sf.size + 'px ' + FONT; g.fillStyle = '#f1f1f1'; shadowOn(g, 8, 2);
-    var sy = scriptY + scriptH / 2 - (sf.lines.length - 1) * sl / 2;
-    sf.lines.forEach(function (l, i) { g.fillText(l, 56, sy + i * sl); }); shadowOff(g);
-    /* bar */
-    g.fillStyle = A; g.fillRect(0, barY, W, barH);
-    g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, barY, W, 4);
-    g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = '800 23px ' + FONT; var lw = Math.min(g.measureText(S.contactLbl).width, 330);
-    g.fillText(S.contactLbl, 32, barY + barH / 2 + 2, 330); phone(g, 32 + lw + 16, barY + barH / 2, 32, '#fff', false);
-    if (S.reporter) { g.textAlign = 'right'; g.font = '800 30px ' + FONT; g.fillStyle = '#fff'; g.fillText(S.reporter, W - 32, barY + barH / 2 + 2, 230); var rw = Math.min(g.measureText(S.reporter).width, 230); g.textAlign = 'left'; g.font = '700 28px ' + FONT; g.fillText('✍', W - 32 - rw - 42, barY + barH / 2 + 2); }
+  /* ================= TEMPLATE 2 · REPORT (white newspaper card: two-colour title, sub-titles, script in columns) ================= */
+  function drawReport(g) {
+    var A = S.acc, lh = 190, barH = 64, barY = H - barH, tagY = lh + 14, top = lh + 40, headH = 170, sub = (S.sub || '').trim(), cap = (S.cap || '').trim(),
+      subH = sub ? 54 : 0, capH = cap ? 62 : 0, rep = (S.reporter || '').trim() ? 40 : 0, phY = top + headH + subH + 8, scriptH = Math.max(150, Math.round(H * .2)),
+      phH = Math.max(220, barY - phY - capH - 14 - rep - scriptH - 10), cols = Math.max(1, Math.min(3, S.cols | 0 || 3));
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    var qs = (S.showQr && qrImg) ? 176 : 0;
+    logo(g, 20, 0, W - 40 - (qs ? qs + 16 : 0), lh, false, true); HIT.logo = [0, 0, W - qs - 16, lh];
+    if (qs) qr(g, W - 14 - qs, 14, qs, false);
+    /* tagline between two rules + date pill on the right */
+    var pw = 268; g.textBaseline = 'middle'; g.textAlign = 'center'; g.font = '800 27px ' + FONT;
+    var tg = S.tagline || '', cx = (W - pw) / 2, tw = Math.min(g.measureText(tg).width, W - pw - 330);
+    g.fillStyle = '#1b1b1b'; g.fillText(tg, cx, tagY + 1, W - pw - 330);
+    g.fillRect(24, tagY - 1, Math.max(0, cx - tw / 2 - 24 - 20), 4); g.fillRect(cx + tw / 2 + 20, tagY - 1, Math.max(0, W - pw - 14 - (cx + tw / 2 + 20)), 4);
+    g.fillStyle = A; g.fillRect(W - pw, tagY - 25, pw, 50); g.fillStyle = '#fff'; g.font = '800 28px ' + FONT; g.fillText(S.date || '', W - pw / 2, tagY + 1, pw - 20);
+    /* title — first line black, the rest red */
+    var f = fit(g, S.headline, '900', 90, 36, W - 36, headH - 10, 1.08, 3), l2 = f.size * 1.08;
+    g.font = '900 ' + f.size + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+    var y0 = top + headH / 2 - (f.lines.length - 1) * l2 / 2;
+    f.lines.forEach(function (l, i) { g.fillStyle = i === 0 ? '#050505' : '#d7141a'; g.fillText(l, W / 2, y0 + i * l2, W - 30); });
+    subLine(g, sub, top + headH - 2, subH, '#333');
+    /* photo (side margins) */
+    var px = 34, pw2 = W - 68; HIT.photo = [px, phY, pw2, phH];
+    if (photo) cover(g, photo, px, phY, pw2, phH); else emptyPhoto(g, px, phY, pw2, phH, 0, false);
+    var pl = (S.place || '').trim();
+    if (pl) { g.textBaseline = 'middle'; g.textAlign = 'left'; g.font = '600 32px ' + FONT; g.fillStyle = '#fff'; shadowOn(g, 6, 1); g.fillText(pl, px + 18, phY + 32, pw2 * .7); shadowOff(g); }
+    capBar(g, cap, phY + phH + 8, capH, A);
+    /* script in columns */
+    var sy = phY + phH + 8 + capH + 12;
+    colsText(g, S.script, 22, sy, W - 44, scriptH, cols, '800', 46, 20, 1.22, '#0a0a0a', 'rgba(0,0,0,.55)');
+    if (rep) { g.textAlign = 'right'; g.textBaseline = 'middle'; g.font = '800 28px ' + FONT; g.fillStyle = A; g.fillText('✍ ' + S.reporter, W - 26, barY - rep / 2 - 2, W * .6); }
+    /* bottom bar: purple (contact) + red (slogan) */
+    g.fillStyle = A; g.beginPath(); g.moveTo(0, barY); g.lineTo(732, barY); g.lineTo(704, H); g.lineTo(0, H); g.closePath(); g.fill();
+    g.fillStyle = '#e11d1d'; g.beginPath(); g.moveTo(732, barY); g.lineTo(W, barY); g.lineTo(W, H); g.lineTo(704, H); g.closePath(); g.fill();
+    g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '800 24px ' + FONT; g.fillStyle = '#fff'; var lw = Math.min(g.measureText(S.contactLbl).width, 330);
+    g.fillText(S.contactLbl, 24, barY + barH / 2 + 1, 330); phone(g, 24 + lw + 16, barY + barH / 2, 34, '#fff', false);
+    g.textAlign = 'center'; g.font = '800 23px ' + FONT; g.fillStyle = '#fff'; g.fillText(S.slogan || '', 732 + (W - 732) / 2 + 6, barY + barH / 2 + 1, W - 732 - 56);
   }
 
   /* ================= TEMPLATE 3 · SIMPLE (clean, rounded photo, footer card) ================= */
@@ -273,18 +302,18 @@
     qr(g, phX + phW - 22 - 150, phY + 22, 150, true);
     /* tag chip + date on photo */
     g.textBaseline = 'middle'; g.textAlign = 'left'; g.font = '900 31px ' + FONT;
-    var tag = S.tag || '', tw = Math.max(90, g.measureText(tag).width) + 44, cy = phY + phH - 44;
+    var tag = S.date || '', tw = Math.max(90, g.measureText(tag).width) + 44, cy = phY + phH - 44;
     g.fillStyle = A; rr(g, phX + 24, cy - 28, tw, 56, 28); g.fill(); g.fillStyle = '#fff'; g.fillText(tag, phX + 24 + 22, cy + 2, tw - 36);
-    g.textAlign = 'right'; g.font = '700 26px ' + FONT; g.fillStyle = '#fff'; shadowOn(g, 8, 2); g.fillText(S.date, phX + phW - 26, cy + 2, phW - tw - 90); shadowOff(g);
     /* headline */
     var f = fit(g, S.headline, '800', 62, 30, W - 2 * M - 40, headH, 1.15, 3), lh = f.size * 1.15;
     g.font = '800 ' + f.size + 'px ' + FONT; g.fillStyle = '#12121a'; g.textAlign = 'left';
     f.lines.forEach(function (l, i) { g.fillText(l, M + 14, headY + f.size * .58 + i * lh); });
     g.fillStyle = A; rr(g, M + 14, ruleY, 96, 8, 4); g.fill();
     /* script */
+    if ((S.cols | 0) > 1) colsText(g, S.script, M + 14, scriptY, W - 2 * M - 28, scriptH, S.cols, '600', 40, 18, 1.32, '#2b2b33', 'rgba(0,0,0,.25)'); else {
     var sf = fit(g, S.script, '600', 36, 19, W - 2 * M - 40, scriptH, 1.32, 0), sl = sf.size * 1.32;
     g.font = '600 ' + sf.size + 'px ' + FONT; g.fillStyle = '#2b2b33'; g.textAlign = 'left';
-    sf.lines.forEach(function (l, i) { g.fillText(l, M + 14, scriptY + sf.size * .6 + i * sl); });
+    sf.lines.forEach(function (l, i) { g.fillText(l, M + 14, scriptY + sf.size * .6 + i * sl); }); }
     /* footer card */
     shadowOn(g, 16, 4); g.fillStyle = '#fff'; rr(g, M, footY, W - 2 * M, 100, 26); g.fill(); shadowOff(g);
     g.fillStyle = A; rr(g, M, footY, 12, 100, 6); g.fill();
@@ -300,7 +329,7 @@
     cv.style.aspectRatio = W + ' / ' + H;
     var g = cv.getContext('2d'); g.clearRect(0, 0, W, H); shadowOff(g); g.textBaseline = 'middle';
     HIT.logo = null; HIT.photo = null;
-    [drawClassic, drawBreaking, drawSimple][S.tpl](g);
+    [drawClassic, drawReport, drawSimple][S.tpl](g);
   }
   function redraw() { clearTimeout(timer); timer = setTimeout(draw, 30); }
 
@@ -420,13 +449,16 @@
     }), btn('✖ Remove', 'alt', function () { photo = null; draw(); }), btn('↺ Reset', 'alt', resetPhoto));
     var det = h('details', 'st-sec'); det.appendChild(h('summary', '', '🔍 Photo position — precise'));
     var di = h('div', 'st-native'); di.append(lab('Zoom', zr), lab('← →', pxr), lab('↑ ↓', pyr)); det.appendChild(di);
+    var subRow = h('div', 'ncx'), colRow = h('div', 'ncx');
+    subRow.append(lab('Sub-title — under the title (optional)', txt('sub', 'e.g. a short second line')), lab('Photo sub-title — under the photo (optional)', txt('cap', 'e.g. கீழே உள்ள படம்: …')));
+    colRow.append(h('p', 'note', 'Script columns'), seg(['1 column', '2 columns', '3 columns'], function () { return Math.max(1, Math.min(3, S.cols | 0 || (S.tpl === 1 ? 3 : 1))) - 1; }, function (i) { S.cols = i + 1; save(); draw(); }));
+    UI.ncx = { sync: function () { subRow.style.display = S.tpl === 2 ? 'none' : ''; } };
     var dIn = txt('date', '14/ ஜூலை/ 2026'), dateRow = h('div', 'st-row');
     dateRow.append(lab('Date', dIn), btn('↻ Today', 'alt', function () { S.date = todayTa(); dIn.value = S.date; save(); redraw(); }));
     nw.append(
       lab('Headline (up to 2–3 lines — Enter = new line)', area('headline', 2)),
       phRow, h('p', 'note', 'Drag the photo on the card to move it; pinch (or mouse wheel) to zoom.'), det,
-      lab('Script', area('script', 5)),
-      lab('Label — “BREAKING NEWS”, “JUST IN”, “செய்தி”… (Breaking & Simple)', txt('tag', 'BREAKING NEWS')),
+      subRow, lab('Script', area('script', 5)), colRow,
       lab('Reporter name', txt('reporter', 'நரேஷ்')),
       dateRow,
       btn('🆕 New news (clear headline, script, photo, reporter)', 'alt', function () {

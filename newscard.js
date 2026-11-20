@@ -35,7 +35,7 @@
     var o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
     if (MODE) {   /* visitor: only the draft text is remembered — design always comes from the app (never an old saved layout) */
       var dr = {}; ['headline', 'script', 'place', 'date', 'reporter', 'wmc'].forEach(function (k) { if (o[k] != null && o[k] !== '') dr[k] = o[k]; });
-      S = Object.assign({}, DEF, { headline: DEMO_H, script: DEMO_S }, dr); o = {};
+      S = Object.assign({}, DEF, BLANK ? { headline: '', script: '' } : { headline: DEMO_H, script: DEMO_S }, dr); o = {};
     } else S = Object.assign({}, DEF, o);
     if (!S.date) S.date = todayTa();
     if (!Array.isArray(S.lg) || S.lg.length < 3) S.lg = DEF.lg.map(function (x) { return Object.assign({}, x); });
@@ -44,7 +44,7 @@
     if (!MODE && window.Brand && Brand.follow().card) { var bb = Brand.get(); if (bb.phone) S.phone = bb.phone; if (bb.tagline) S.tagline = bb.tagline; if (bb.qr) S.qrUrl = bb.qr; if (bb.logo) { S.logoData = bb.logo; S.logoV = 2; } }
     if (!MODE && (o.logoV | 0) < 2) { S.logoData = ''; S.lh = DEF.lh; S.logoV = 2; }   /* one-time: the new default logo replaces any old uploaded one */
   }
-  var MODE = '', brandT = 0;
+  var MODE = '', brandT = 0, BLANK = false;
   var BRAND = ['logo1', 'logo2', 'logoCol1', 'useAccLogo', 'tagline', 'contactLbl', 'phone', 'acc', 'showQr', 'qrUrl', 'logoData', 'qrData', 'lg', 'lh'];
   function publishBrand() {
     clearTimeout(brandT); brandT = setTimeout(function () {
@@ -71,7 +71,7 @@
       '.nc-pv{position:sticky;top:54px;z-index:4;display:grid;place-items:center;padding:6px 0;background:linear-gradient(180deg,var(--s-bg,#15100e) 88%,transparent)}' +
       '.nc-pv canvas{height:min(38vh,540px);width:auto;max-width:100%;border-radius:8px;background:#fff;box-shadow:0 6px 22px rgba(0,0,0,.55);touch-action:none;cursor:grab}' +
       '.nc-ed{display:grid;gap:10px;min-width:0}' +
-      '.nc.pubw .nc-pv{position:relative;top:0}.nc.pubw .nc-pv canvas{height:auto;width:min(100%,460px);pointer-events:none}.nc.pubw .nc-ed{display:none}.nc.pubw.ed .nc-ed{display:grid}.nc.pubw.ed .nc-pv{position:sticky;top:0}.nc.pubw.ed .nc-pv canvas{height:min(30vh,380px);width:auto;pointer-events:auto}' +
+      '.nc.pubw.blank .nc-pv{display:none!important}.nc.pubw .nc-pv{position:relative;top:0}.nc.pubw .nc-pv canvas{height:auto;width:min(100%,460px);pointer-events:none}.nc.pubw .nc-ed{display:none}.nc.pubw.ed .nc-ed{display:grid}.nc.pubw.ed .nc-pv{position:sticky;top:0}.nc.pubw.ed .nc-pv canvas{height:min(30vh,380px);width:auto;pointer-events:auto}' +
       '.nc-tap{display:none}.nc.pubw:not(.ed) .nc-tap{display:block;margin:10px auto 0;padding:10px 20px;border-radius:99px;border:0;background:var(--accent,#d71920);color:var(--on,#fff);font:800 15px inherit;font-family:inherit;cursor:pointer}.nc.pubw:not(.ed) .nc-pv{cursor:pointer}.nc.pubw.ed .nc-pv{top:54px}' +
       '.nc textarea,.nc input[type=text]{width:100%;font:inherit;font-size:14px}' +
       '.nc-bts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.nc-bt{padding:12px 8px;border-radius:12px;border:1.5px solid rgba(128,128,150,.45);background:transparent;color:inherit;font:800 14px inherit;font-family:inherit;cursor:pointer}.nc-bt[aria-pressed=true]{background:var(--accent,#d71920);border-color:transparent;color:var(--on,#fff)}.nc-bt.ok:not([aria-pressed=true]){border-color:#1a7f37;color:#1a7f37}.nc-pnl:empty{display:none}.nc-pnl{padding:10px;border-radius:12px;border:1px solid rgba(128,128,150,.3);display:grid;gap:8px}' +
@@ -514,7 +514,7 @@
         lab('2 · Script', area('script', 5)),
         bts, pnl, wm, sbt, smsg);
       var tap = h('button', 'nc-tap', '👆 Tap the card to write your news'); tap.type = 'button'; tap.onclick = function () { wrapEl.classList.add('ed'); try { wrapEl.scrollIntoView(); } catch (e) {} };
-      pv.appendChild(tap); pv.onclick = function () { if (!wrapEl.classList.contains('ed')) tap.onclick(); }; wrapEl.classList.add('pubw', 'ed');
+      pv.appendChild(tap); pv.onclick = function () { if (!wrapEl.classList.contains('ed')) tap.onclick(); }; wrapEl.classList.add('pubw', 'ed'); if (BLANK) wrapEl.classList.add('blank');
       ed.append(pc);
     } else ed.append(ds, nw, lp, sh, br);
     host.appendChild(wrapEl);
@@ -568,7 +568,7 @@
 
   /* opts.pub: visitor editor (own storage, brand from the owner, only Submit). Without opts: owner editor. */
   function mount(host, opts) {
-    MODE = opts && opts.pub ? 'pub' : ''; KEY = MODE ? 'tk_card_pub2' : 'tk_card'; PUBOPT = opts || {};
+    BLANK = !!(opts && opts.blank); MODE = opts && opts.pub ? 'pub' : ''; KEY = MODE ? 'tk_card_pub2' : 'tk_card'; PUBOPT = opts || {};
     css(); load(); root = host; if (MODE) { S.tpl = 0; S.fmt = 0; S.date = ''; }
     brandDone = !(MODE && window.CLOUD && CLOUD.enabled);
     if (MODE && window.CLOUD && CLOUD.enabled) CLOUD.kvGet('cardbrand').then(function (r) {

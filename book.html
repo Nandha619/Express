@@ -224,13 +224,14 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
             </div>
             <div class="grid2">
               <label class="f"><span>Company / publisher name</span><input type="text" id="f-org" data-p="org"></label>
+              <label class="f"><span>Call-to-action line</span><input type="text" id="f-cta" data-p="cta"></label>
+            </div>
+            <details class="pn" id="fairSet" style="margin-top:10px"><summary>🎪 Book fair settings (hidden)</summary><div class="body"><div class="grid2">
               <label class="f"><span>Festival name</span><input type="text" id="f-fest" data-p="fest"></label>
               <label class="f"><span>Date</span><input type="text" id="f-date" data-p="date"></label>
               <label class="f"><span>Place</span><input type="text" id="f-place" data-p="place"></label>
               <label class="f"><span>Stall no.</span><input type="text" id="f-stall" data-p="stall"></label>
-              <label class="f"><span>Call-to-action line</span><input type="text" id="f-cta" data-p="cta"></label>
-            </div>
-            
+            </div></div></details>
           </div>
         </details>
 
@@ -1500,5 +1501,5 @@ requestAnimationFrame(tick);
 
 <script src="pager.js"></script>
 <script src="brand.js"></script>
-<script>addEventListener("load",function(){setTimeout(function(){try{Brand.apply("books")}catch(e){}},900)});</script>
+<script>addEventListener("load",function(){setTimeout(function(){try{Brand.sync().then(function(){Brand.apply("books")})}catch(e){}},900)});</script>
 </body></html>

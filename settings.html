@@ -47,7 +47,7 @@ html,body{margin:0}
 .sc textarea[readonly]{font:12px/1.4 ui-monospace,Consolas,monospace}
 .st-sub > iframe{display:block;width:100%;border:0;background:var(--s-bg)}
 #grp{top:var(--tabsH,0)}
-#instCard:has(#instBtn[hidden]){display:none}
+#instCard{display:none!important}
 .st-head h1{white-space:nowrap}
 #tabs,html body.st-page #grp{display:none!important}
 #siteBtn{display:none!important}
@@ -495,6 +495,8 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
   }
   initStrips();
   (function brandInit() {
+    Brand.sync().then(function (ch) { if (ch) fill(); });
+    function fill() { var b = Brand.get(); $('#brPh').value = b.phone || ''; $('#brWeb').value = b.web || ''; $('#brIg').value = b.ig || ''; $('#brQr').value = b.qr || ''; $('#brTag').value = b.tagline || ''; $('#brWm').value = b.wm || ''; }
     var b = Brand.get(), f = Brand.follow();
     $('#brPh').value = b.phone || ''; $('#brWeb').value = b.web || ''; $('#brIg').value = b.ig || ''; $('#brTag').value = b.tagline || ''; $('#brQr').value = b.qr || ''; $('#brWm').value = b.wm || '';
     $('#fwV').checked = f.video; $('#fwB').checked = f.books; $('#fwC').checked = f.card;

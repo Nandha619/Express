@@ -26,7 +26,7 @@
     var im = h('img', 'big'); S.img(im, a); im.alt = a.title; o.appendChild(im); o.appendChild(h('div', 'ev-t', a.title));
   }
   function add() {
-    var o = ov(), bar = h('div', 'ev-bar'), x = h('button', '', '✕'); x.type = 'button'; x.onclick = closeOv; bar.appendChild(x); bar.appendChild(h('b', 'sp', '🎪 Add your event')); o.appendChild(bar);
+    var o = ov(), bar = h('div', 'ev-bar'), x = h('button', '', '←'); x.type = 'button'; x.setAttribute('aria-label', 'Back'); x.onclick = closeOv; bar.appendChild(x); bar.appendChild(h('b', 'sp', '🎪 Add your event')); o.appendChild(bar);
     var m = h('div', 'bn'); o.appendChild(m);
     Banner.mount(m, host, { submit: true, done: function () { closeOv(); load(); } });
   }
@@ -58,7 +58,7 @@
   function draw() {
     var b = root.querySelector('.ev-b'); if (!b) return; stopAuto(); b.innerHTML = '';
     strip = h('div', 'ev-s'); b.appendChild(strip);
-    if (!all.length) { var d = slide(demo, null); d.onclick = add; strip.appendChild(d); return; }
+    var d = slide(demo, null); d.onclick = add; strip.appendChild(d);   /* first slide = demo + preview, then the approved posters */
     all.forEach(function (a) { var c = slide(null, a); c.onclick = function () { view(a); }; strip.appendChild(c); });
     ['pointerdown', 'touchstart', 'wheel'].forEach(function (ev) { strip.addEventListener(ev, stopAuto, { passive: true }); });
     strip.addEventListener('pointerup', function () { setTimeout(startAuto, 6000); }); startAuto();

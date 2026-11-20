@@ -68,10 +68,10 @@
     var b = h('div', 'ncp-big ncp-guard'); b.appendChild(pic(a.photo, '', a)); b.appendChild(wm(14)); o.appendChild(b); o.appendChild(h('div', 'ncp-t', a.title));
   }
   function write() {
-    var o = ov(), bar = h('div', 'ncp-bar'), x = h('button', '', '✕'); x.type = 'button'; x.onclick = closeOv; bar.append(x, h('b', 'sp', '✍ Add News')); o.appendChild(bar);
+    var o = ov(), bar = h('div', 'ncp-bar'), x = h('button', '', '✕'); x.type = 'button'; x.textContent = '←'; x.setAttribute('aria-label', 'Back'); x.onclick = closeOv; bar.append(x, h('b', 'sp', '✍ Add News')); o.appendChild(bar);
     var m = h('div'); m.style.padding = '10px'; o.appendChild(m);
     if (!window.NewsCard) { m.textContent = 'Editor not available.'; return; }
-    NewsCard.mount(m, { pub: true, done: function () { closeOv(); load(); } });
+    NewsCard.mount(m, { pub: true, blank: true, done: function () { closeOv(); load(); } });
   }
   /* demo card = the editable model, rendered by the card maker itself once logo, font and owner's brand are ready */
   var demoImg = '', demoQ = null;

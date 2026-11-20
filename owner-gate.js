@@ -8,7 +8,7 @@
     '#ownerGate *{box-sizing:border-box}' +
     '#ownerGate[hidden]{display:none!important}' +
     '#ownerCard{width:min(100%,420px);background:#fff;border-radius:22px;padding:28px 24px;box-shadow:0 25px 80px #0008;text-align:center}' +
-    '#ownerLogo{width:76px;height:76px;border-radius:20px;margin:0 auto 12px;display:grid;place-items:center;background:linear-gradient(145deg,#8B5CF6,#5B21B6);color:#fff;font-size:34px;font-weight:900;box-shadow:0 8px 24px #e0a40044}' +
+    '#ownerLogo{width:84px;height:84px;border-radius:20px;margin:0 auto 12px;display:block;object-fit:cover;box-shadow:0 8px 24px #0003}' +
     '#ownerCard h1{font-size:23px;margin:8px 0 4px;color:#101b31;font-weight:800}' +
     '#ownerCard .sub{font-size:13px;color:#65718a;margin:0 0 22px}' +
     '#ownerCard label{display:grid;text-align:left;color:#33415b;font-weight:700;margin:12px 0;gap:6px;font-size:14px}' +
@@ -24,7 +24,7 @@
   var html = '' +
     '<div id="ownerGate" role="dialog" aria-modal="true" aria-labelledby="ownerTitle">' +
     '<section id="ownerCard">' +
-    '<div id="ownerLogo">தீ</div>' +
+    '<img id="ownerLogo" src="icon-192.png" alt="Express Media 24x7">' +
     '<h1 id="ownerTitle">Express Media</h1>' +
     '<p class="sub" id="ownerSubtitle">Owner sign-in</p>' +
     '<form id="ownerForm" autocomplete="on">' +

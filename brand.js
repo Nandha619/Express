@@ -6,7 +6,26 @@
   function w(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   var Brand = {
     get: function () { return j(KEY, {}); },
-    set: function (o) { var b = Object.assign(Brand.get(), o); b.v = Date.now(); return w(KEY, b); },
+    set: function (o) {
+      var b = Object.assign(Brand.get(), o); b.v = Date.now(); var ok = w(KEY, b);
+      try { if (window.CLOUD && CLOUD.enabled && CLOUD.isAdmin()) CLOUD.kvSet('brand', b).catch(function () {}); } catch (e) {}
+      return ok;
+    },
+    /* cloud copy ('brand' in kv) is the master: newer copy wins, so every device shows the same Brand */
+    sync: function () {
+      return new Promise(function (ok) {
+        try {
+          if (!(window.CLOUD && CLOUD.enabled)) return ok(false);
+          CLOUD.kvGet('brand').then(function (r) {
+            var rv = r && r.value, lv = Brand.get();
+            if (rv && (rv.v || 0) > (lv.v || 0)) { w(KEY, rv); ok(true); }
+            else if (lv.v && (!rv || (lv.v || 0) > (rv.v || 0)) && CLOUD.isAdmin()) { CLOUD.kvSet('brand', lv).catch(function () {}); ok(false); }
+            else ok(false);
+          }).catch(function () { ok(false); });
+        } catch (e) { ok(false); }
+        setTimeout(function () { ok(false); }, 4000);
+      });
+    },
     follow: function () { return Object.assign({ video: true, books: true, card: true }, j(FK, {})); },
     setFollow: function (o) { return w(FK, Object.assign(Brand.follow(), o)); },
     /* fill an editor's own fields from Brand (fires the editor's own input handlers so it saves normally) */

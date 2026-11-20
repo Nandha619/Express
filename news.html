@@ -148,7 +148,7 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
   <div class="vs-pane" data-p="ticker">
   <section class="ess" id="tkBox">
     <h3>⏱ Ticker <small>common for all news</small></h3>
-    <label>Ticker text <small>separate items with |</small><input id="gTicker" placeholder="Headline one | Headline two"></label>
+    <label>Ticker text <small>separate items with |</small><textarea id="gTicker" rows="5" style="min-height:120px;font-size:15px;line-height:1.5;resize:vertical;width:100%" placeholder="Headline one | Headline two"></textarea></label>
   </section>
   </div>
   <div class="vs-pane" data-p="wm">
@@ -1482,7 +1482,7 @@ function labelApply(v){
 $("#gLabel").oninput=e=>{if(e.target.value.trim())labelApply(e.target.value)};
 $("#gLabel").onchange=e=>{if(!e.target.value.trim())e.target.value=labelVal();else labelApply(e.target.value)};
 ["gBrk"].forEach(i=>{const e=$("#"+i);if(e)e.addEventListener("input",()=>{G.label=e.value;labelFill()})});
-const gt=$("#gTicker");gt.oninput=()=>{G.ticker=gt.value;save()};gt.value=G.ticker||"";
+const gt=$("#gTicker");gt.oninput=()=>{G.ticker=gt.value.replace(/\n+/g,' ');save()};gt.value=G.ticker||"";
 const endOn=$("#gEndOn");endOn.onchange=()=>{G.endOn=endOn.checked;save()};
 
 const preset=(res,fps)=>{const a=$("#xRes"),b=$("#xFps");a.value=res;b.value=fps;[a,b].forEach(x=>x.dispatchEvent(new Event("change")));$("#st").textContent="✔ Quality: "+res+" × "+(res==="1080"?1920:1280)+" · "+fps+" fps"};
@@ -1701,6 +1701,6 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
 </script>
 <script src="pager.js"></script>
 <script src="brand.js"></script>
-<script>addEventListener("load",function(){setTimeout(function(){try{Brand.apply("video")}catch(e){}},900)});</script>
+<script>addEventListener("load",function(){setTimeout(function(){try{Brand.sync().then(function(){Brand.apply("video")})}catch(e){}},900)});</script>
 </body>
 </html>

@@ -178,20 +178,23 @@
   }
 
   /* script text in 1 / 2 / 3 newspaper columns (reads down each column, then the next); returns font size used */
+  function wrapP(g, text, maxW) {   /* wrapped lines, each flagged if it ends a paragraph */
+    var out = []; String(text || '').split('\n').forEach(function (para) { var ls = wrap(g, para, maxW); ls.forEach(function (l, i) { out.push({ t: l, last: i === ls.length - 1 }); }); }); return out;
+  }
   function colsText(g, text, x, y, w, hh, cols, wt, max, min, lh, col, rule, just) {
     cols = Math.max(1, Math.min(3, cols | 0 || 1)); var gap = cols > 1 ? 34 : 0, cw = (w - gap * (cols - 1)) / cols, s = max, lines, per;
     for (; s >= min; s -= 2) {
-      g.font = wt + ' ' + s + 'px ' + FONT; lines = wrap(g, text, cw); per = Math.max(1, Math.floor(hh / (s * lh)));
+      g.font = wt + ' ' + s + 'px ' + FONT; lines = wrapP(g, text, cw); per = Math.max(1, Math.floor(hh / (s * lh)));
       if (lines.length <= per * cols) break;
     }
     g.font = wt + ' ' + s + 'px ' + FONT; g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle';
-    var used = Math.min(cols, Math.max(1, Math.ceil(lines.length / per)));
-    if (cols > 1) { per = Math.max(1, Math.ceil(lines.length / cols)); used = Math.min(cols, Math.ceil(lines.length / per)); }
-    lines.forEach(function (l, i) {
-      var c = Math.floor(i / per), r = i % per, lx = x + c * (cw + gap), ly = y + s * lh / 2 + r * s * lh, wd = l.split(' ');
-      if (just && wd.length > 1 && i < lines.length - 1 && g.measureText(l).width > cw * .72) {   /* justified: spread the spare width between the words (a short line = end of a paragraph, left as is) */
+    per = cols > 1 ? Math.max(1, Math.ceil(lines.length / cols)) : per; var used = Math.min(cols, Math.max(1, Math.ceil(lines.length / per)));
+    lines.forEach(function (L, i) {
+      var c = Math.floor(i / per), r = i % per, lx = x + c * (cw + gap), ly = y + s * lh / 2 + r * s * lh, l = L.t, wd = l.split(' ');
+      /* newspaper justification: every line is stretched to both edges by word spacing only; just the last line of a paragraph stays left */
+      if (just && !L.last && wd.length > 1) {
         var tw = 0; wd.forEach(function (q) { tw += g.measureText(q).width; }); var sp = (cw - tw) / (wd.length - 1), cx = lx;
-        if (sp > 0 && sp < s * 1.6) { wd.forEach(function (q) { g.fillText(q, cx, ly); cx += g.measureText(q).width + sp; }); return; }
+        if (sp > 0 && sp < s * 2.2) { wd.forEach(function (q) { g.fillText(q, cx, ly); cx += g.measureText(q).width + sp; }); return; }
       }
       g.fillText(l, lx, ly, cw);
     });
@@ -245,7 +248,7 @@
     var ag = g.createLinearGradient(0, 0, W, 0); ag.addColorStop(0, A); ag.addColorStop(1, '#ffc83d'); g.fillStyle = ag; g.fillRect(0, phY + phH, W, 4);
     capBar(g, (S.cap || '').trim(), phY + phH + 4, capH, A);
     /* script */
-    if ((S.cols | 0) > 1) colsText(g, S.script, 30, scriptY + 8, W - 60, scriptH - 16, S.cols, '800', 56, 22, 1.2, '#0a0a0a', 'rgba(0,0,0,.35)'); else {
+    if ((S.cols | 0) > 1 || S.just === true) colsText(g, S.script, 30, scriptY + 8, W - 60, scriptH - 16, S.cols, '800', 56, 22, 1.2, '#0a0a0a', 'rgba(0,0,0,.35)', S.just === true); else {
     var sy0 = scriptY + 2, sh = scriptH - 4, sf = fit(g, S.script, '800', 82, 24, W - 64, sh, 1.18, 0), sl = sf.size * 1.18;
     g.font = '800 ' + sf.size + 'px ' + FONT; g.fillStyle = '#0a0a0a'; g.textAlign = 'center';
     var sy = sy0 + sh / 2 - (sf.lines.length - 1) * sl / 2;
@@ -318,7 +321,7 @@
     f.lines.forEach(function (l, i) { g.fillText(l, M + 14, headY + f.size * .58 + i * lh); });
     g.fillStyle = A; rr(g, M + 14, ruleY, 96, 8, 4); g.fill();
     /* script */
-    if ((S.cols | 0) > 1) colsText(g, S.script, M + 14, scriptY, W - 2 * M - 28, scriptH, S.cols, '600', 40, 18, 1.32, '#2b2b33', 'rgba(0,0,0,.25)'); else {
+    if ((S.cols | 0) > 1 || S.just === true) colsText(g, S.script, M + 14, scriptY, W - 2 * M - 28, scriptH, S.cols, '600', 40, 18, 1.32, '#2b2b33', 'rgba(0,0,0,.25)', S.just === true); else {
     var sf = fit(g, S.script, '600', 36, 19, W - 2 * M - 40, scriptH, 1.32, 0), sl = sf.size * 1.32;
     g.font = '600 ' + sf.size + 'px ' + FONT; g.fillStyle = '#2b2b33'; g.textAlign = 'left';
     sf.lines.forEach(function (l, i) { g.fillText(l, M + 14, scriptY + sf.size * .6 + i * sl); }); }
@@ -460,7 +463,7 @@
     var subRow = h('div', 'ncx'), colRow = h('div', 'ncx');
     subRow.append(lab('Sub-title — under the title (optional)', txt('sub', 'e.g. a short second line')), lab('Photo sub-title — under the photo (optional)', txt('cap', 'e.g. கீழே உள்ள படம்: …')));
     colRow.append(h('p', 'note', 'Script columns'), seg(['1 column', '2 columns', '3 columns'], function () { return Math.max(1, Math.min(3, S.cols | 0 || (S.tpl === 1 ? 3 : 1))) - 1; }, function (i) { S.cols = i + 1; save(); draw(); }));
-    var jt = h('label', 'toggle'); jt.appendChild(h('span', '', 'Justify script (Report template)')); var jk = h('input'); jk.type = 'checkbox'; jk.checked = S.just !== false; jk.onchange = function () { S.just = jk.checked; save(); draw(); }; jt.appendChild(jk); colRow.appendChild(jt);
+    var jt = h('label', 'toggle'); jt.appendChild(h('span', '', 'Justify script — newspaper style (on in Report)')); var jk = h('input'); jk.type = 'checkbox'; jk.checked = S.tpl === 1 ? S.just !== false : S.just === true; jk.onchange = function () { S.just = jk.checked; save(); draw(); }; UI.jk = { sync: function () { jk.checked = S.tpl === 1 ? S.just !== false : S.just === true; } }; jt.appendChild(jk); colRow.appendChild(jt);
     UI.ncx = { sync: function () { subRow.style.display = S.tpl === 2 ? 'none' : ''; } };
     var dIn = txt('date', '14/ ஜூலை/ 2026'), dateRow = h('div', 'st-row');
     dateRow.append(lab('Date', dIn), btn('↻ Today', 'alt', function () { S.date = todayTa(); dIn.value = S.date; save(); redraw(); }));

@@ -51,19 +51,20 @@ html,body{margin:0}
 .st-head h1{white-space:nowrap}
 #tabs,html body.st-page #grp{display:none!important}
 #siteBtn{display:none!important}
-#home{display:none;padding:14px 12px 28px;max-width:760px;margin:0 auto;width:100%}
-body.at-home #home{display:block;grid-column:1/-1;grid-row:1/-1;overflow:auto}
+#home{display:none;padding:6px;width:100%;box-sizing:border-box}
+body.at-home #home{display:block;grid-column:1/-1;grid-row:1/-1;overflow:hidden;height:var(--homeH,calc(100dvh - 56px))}
 body.at-home .st-pane,body.at-home .st-prev{display:none!important}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:calc((min(100vw,760px) - 24px - 24px)/4);gap:8px}
-.tile{position:relative;border:0;border-radius:0;padding:10px;text-align:left;color:#fff;background:var(--tc,#6d28d9);display:flex;flex-direction:column;justify-content:flex-end;gap:2px;cursor:pointer;overflow:hidden;font:700 13px/1.2 var(--s-font,system-ui);min-height:0}
-.tile i{font-style:normal;font-size:30px;line-height:1;position:absolute;top:10px;left:10px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:6px;height:100%}
+.tile{position:relative;border:0;border-radius:0;padding:12px;text-align:left;color:#fff;background:var(--tc,#6d28d9);display:flex;flex-direction:column;justify-content:flex-end;gap:3px;cursor:pointer;overflow:hidden;font:800 clamp(14px,3.6vw,22px)/1.15 var(--s-font,system-ui);min-height:0}
+.tile i{font-style:normal;font-size:clamp(30px,9vw,60px);line-height:1;position:absolute;top:12px;left:12px}
 .tile.w{grid-column:span 2}.tile.l{grid-column:span 2;grid-row:span 2}
-.tile.l i{font-size:54px}
-.tile small{font-weight:600;font-size:11px;opacity:.9}
+.tile.l i{font-size:clamp(56px,20vw,120px)}
+.tile.l{font-size:clamp(18px,5vw,30px)}
+.tile small{font-weight:600;font-size:clamp(11px,2.6vw,15px);opacity:.92}
+.tile b.n{position:absolute;top:10px;right:14px;font-size:clamp(30px,9vw,64px);font-weight:800;line-height:1}
 .tile:active{transform:scale(.97)}
 .tile:focus-visible{outline:3px solid #fff;outline-offset:-5px}
 .tile b.n{position:absolute;top:8px;right:10px;font-size:26px;font-weight:800}
-@media(max-width:420px){.tile{font-size:12px}.tile i{font-size:24px}.tile.l i{font-size:44px}}
 #siteBtn[aria-pressed=true]{background:var(--s-acc);color:var(--s-on)}
 @media (prefers-reduced-motion:reduce){.st-pane > .st-native{animation:none}}
 </style>
@@ -446,7 +447,7 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
 
   /* ---------- Home: tile grid (one page, no tabs) ---------- */
   var TILES = [['tv', '🎬', 'Video Studio', 'l', '#6d28d9'], ['shelf', '📚', 'Books', 'w', '#0e7490'], ['card', '🗞', 'News Card', '', '#be185d'], ['epaper', '📰', 'E-Paper', '', '#b45309'],
-    ['share', '📥', 'Inbox & Publish', 'w', '#1d4ed8'], ['yt', '📺', 'Mobile TV', '', '#047857'], ['theme', '🎨', 'Brand & Theme', 'w', '#7e22ce'], ['install', '📲', 'Install app', '', '#374151']];
+    ['share', '📥', 'Inbox & Publish', 'l', '#1d4ed8'], ['yt', '📺', 'Mobile TV', 'w', '#047857'], ['theme', '🎨', 'Brand & Theme', '', '#7e22ce'], ['install', '📲', 'Install app', '', '#374151']];
   function drawTiles() {
     var box = $('#tiles'); box.innerHTML = '';
     TILES.forEach(function (t) {
@@ -456,11 +457,14 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
       var l = document.createElement('span'); l.textContent = t[2]; b.appendChild(l);
       if (t[0] === 'share') { var sm = document.createElement('small'); sm.textContent = pendingN ? pendingN + ' waiting for approval' : 'Nothing waiting'; b.appendChild(sm); }
       if (t[0] === 'install' && $('#instBtn') && $('#instBtn').hidden) b.hidden = true;
+      if (t[0] === 'theme' && $('#instBtn') && $('#instBtn').hidden) b.className = 'tile w';
       box.appendChild(b);
     });
   }
+  function homeFit() { document.documentElement.style.setProperty('--homeH', Math.max(320, innerHeight - $('#top').offsetHeight) + 'px'); }
+  addEventListener('resize', function () { if (cur === 'home') homeFit(); });
   function goHome(push) {
-    document.body.classList.add('at-home'); $('.st-body').classList.add('noprev'); $('.st-body').classList.remove('wide'); cur = 'home'; drawTiles();
+    document.body.classList.add('at-home'); $('.st-body').classList.add('noprev'); homeFit(); $('.st-body').classList.remove('wide'); cur = 'home'; drawTiles();
     try { if (push !== false) history.replaceState(null, '', '#home'); } catch (e) {}
     $('#back').href = 'index.html'; window.scrollTo(0, 0);
     if (window.__yt) window.__yt.leave();

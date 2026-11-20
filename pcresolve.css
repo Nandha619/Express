@@ -139,5 +139,5 @@
 
 @media (min-width: 1000px) and (min-height: 560px) {
   html[data-app-theme] body.st-page.pc main.st-body { grid-template-rows: 0 minmax(0, 1fr); }
-  body.st-page.pc.at-home #home { padding-top: 28px; }
+  body.st-page.pc.at-home #home { height: 100%; }
 }

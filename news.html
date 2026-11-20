@@ -323,6 +323,7 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
   <small>Add photos under “Card photos” first. On the card, drag to move; tap the date / place to edit.</small>
 </div>
 </main>
+<script>function __every(f,ms){return setInterval(function(){if(!document.hidden&&innerWidth>0)f()},ms)}</script>
 <script>
 let SBY=1140;let GOLD="#FFC800",RED="#D71920",YEL="#FFC800",PAGE="#f3f3f3",PANEL="#ffffff",PANEL2="#f1f1f1",INK="#101010",TKB="#070707",TKT="#ffffff",YR="255,200,0";const _sh=(h,f)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=f<0?0:255,p=Math.abs(f);r=Math.round(r+(m-r)*p);g=Math.round(g+(m-g)*p);b=Math.round(b+(m-b)*p);return "#"+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)};let VY=536,VH=600,HB=256,BRH=70,HLB=524;const VX=20,VW=1040,TKY=1814,GAP=12,TT=1180,TH=560,TW=940,W=1080,H=1920,FONT='"Noto Sans Tamil","Latha","Nirmala UI","Tamil Sangam MN",sans-serif';
 const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
@@ -960,7 +961,7 @@ cv.addEventListener("pointerup",e=>{if(!tap)return;tap=null;if(wmTap){wmTap=fals
 $("#dPick").onchange=e=>{const v=e.target.value;if(!v)return;const [y,m,d]=v.split("-");const it=items[cur];it.date=d+"-"+m+"-"+y;it.dm=true;save();fill();e.target.value=""};
 cv.addEventListener("wheel",e=>{if(!inFrame(e))return;e.preventDefault();if(wmSel&&WMB){wmScale(e.deltaY<0?1.06:.94);return}const it=tgt();it.zoom=clamp((it.zoom||1)*(e.deltaY<0?1.06:.94),1,4);syncAdj()},{passive:false});
 $("#bRst").onclick=()=>{Object.assign(items[cur],{zoom:1,px:0,py:0});syncAdj()};
-setInterval(()=>{$("#mInfo").textContent=((media[cur]||[]).length)+" file(s) added";const n=window._pg||1;$("#pgInfo").textContent="Script pages: "+n+" · 6 s each · this news lasts "+Math.round(durOf(items[cur]))+" s (long text repeats the pages)"},700);
+__every(()=>{$("#mInfo").textContent=((media[cur]||[]).length)+" file(s) added";const n=window._pg||1;$("#pgInfo").textContent="Script pages: "+n+" · 6 s each · this news lasts "+Math.round(durOf(items[cur]))+" s (long text repeats the pages)"},700);
 
 /* ---------- saved settings (on this phone only, works offline) ---------- */
 $("#bSave").onclick=()=>{let ok=true;try{localStorage.setItem("tk_studio2",JSON.stringify({G,items}))}catch(e){ok=false}pubStudio();$("#st").textContent=ok?"✔ Settings saved on this device.":"⚠ This browser cannot save settings."};
@@ -1305,7 +1306,7 @@ $("#bCP").onclick=()=>{
   if(window._cp){window._cp=false;$("#bCP").textContent="▶ Preview all";return}
   G.combo=true;$("#gCombo").checked=true;save();comboInfo();
   window._cp=true;$("#bCP").textContent="⏹ Stop";playing=true;$("#bPlay").textContent="⏸ Preview";sel(comboRange().a)};
-setInterval(comboInfo,700);
+__every(comboInfo,700);
 
 /* ---------- thumbnail: every headline of the video, numbered ---------- */
 const headTxt=it=>plain(it.headline).replace(/\s*\n\s*/g," ").replace(/\s+/g," ").trim();
@@ -1463,7 +1464,7 @@ window.onAppTheme=function(t){
 if(VIEW){
   const st=document.querySelector(".stage"),vi=document.getElementById("vInfo");
   st.addEventListener("click",e=>{if(items.length<2)return;const x=e.clientX/innerWidth;sel(x<.33?(cur-1+items.length)%items.length:(cur+1)%items.length)});
-  setInterval(()=>{vi.textContent=items.length>1?(cur+1)+" / "+items.length:""},400);
+  __every(()=>{vi.textContent=items.length>1?(cur+1)+" / "+items.length:""},400);
 }
 </script>
 <script>

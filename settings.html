@@ -239,6 +239,7 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
         <label>Phone / WhatsApp<input id="brPh" type="text" inputmode="tel"></label>
         <label>Website<input id="brWeb" type="text"></label>
         <label>Instagram ID<input id="brIg" type="text"></label>
+        <label>QR link (Books &amp; News Card)<input id="brQr" type="text"></label>
         <label>Tagline (News Card)<input id="brTag" type="text"></label>
         <label>Watermark text (Video)<input id="brWm" type="text"></label>
         <p class="note">Logo: use the logo card below — it is shared too.</p>
@@ -433,7 +434,7 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
     document.body.classList.toggle('pc', edm === 'desktop' && innerWidth >= 1000);
     if (!on) return;
     var src = 'index.html#' + v, f = $('#prevFrame');
-    if (!f.getAttribute('src') || prevSrc !== src) { prevSrc = src; f.src = src; }
+    if (!f.getAttribute('src') || prevSrc !== src) { prevSrc = src; setTimeout(function () { if (prevSrc === src) f.src = src; }, 350); }
     else if (force === 'reload') { try { f.contentWindow.location.reload(); } catch (e) { f.src = src; } }
   }
   function refreshPrev() { clearTimeout(prevT); prevT = setTimeout(function () { if (pcOn() && prevView()) syncPrev('reload'); }, 900); }
@@ -488,19 +489,21 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
   }
   function cardStrip() {
     if (!window.ToolStrip) return; var c = kids('#cardBox .nc-ed > *'); if (c.length < 4) return;
-    ToolStrip.build($('#cardBox .nc-ed'), [['✎', 'Content', [c[1]]], ['🎨', 'Style', [c[0], c[2]]], ['📤', 'Output', [c[3]]], ['⚙', 'Fine-tune', c.slice(4)]], 'ts_card');
+    var fol = Brand.follow().card, tl = [['✎', 'Content', [c[1]]], ['🎨', 'Style', [c[0], c[2]]], ['📤', 'Output', [c[3]]]];
+    if (fol) c.slice(4).forEach(function (e) { e.style.setProperty('display', 'none', 'important'); }); else tl.push(['⚙', 'Fine-tune', c.slice(4)]);
+    ToolStrip.build($('#cardBox .nc-ed'), tl, 'ts_card');
   }
   initStrips();
   (function brandInit() {
     var b = Brand.get(), f = Brand.follow();
-    $('#brPh').value = b.phone || ''; $('#brWeb').value = b.web || ''; $('#brIg').value = b.ig || ''; $('#brTag').value = b.tagline || ''; $('#brWm').value = b.wm || '';
+    $('#brPh').value = b.phone || ''; $('#brWeb').value = b.web || ''; $('#brIg').value = b.ig || ''; $('#brTag').value = b.tagline || ''; $('#brQr').value = b.qr || ''; $('#brWm').value = b.wm || '';
     $('#fwV').checked = f.video; $('#fwB').checked = f.books; $('#fwC').checked = f.card;
     function reloadEditors() {
       [].forEach.call(document.querySelectorAll('.st-pane > iframe'), function (fr) { try { fr.contentWindow.location.reload(); } catch (e) {} });
       var cb = $('#cardBox'); if (cb) cb.innerHTML = '';
     }
     $('#brSave').onclick = function () {
-      Brand.set({ phone: $('#brPh').value.trim(), web: $('#brWeb').value.trim(), ig: $('#brIg').value.trim(), tagline: $('#brTag').value.trim(), wm: $('#brWm').value.trim() });
+      Brand.set({ phone: $('#brPh').value.trim(), web: $('#brWeb').value.trim(), ig: $('#brIg').value.trim(), tagline: $('#brTag').value.trim(), qr: $('#brQr').value.trim(), wm: $('#brWm').value.trim() });
       Brand.setFollow({ video: $('#fwV').checked, books: $('#fwB').checked, card: $('#fwC').checked });
       reloadEditors(); toast('✔ Brand saved — Video, Books and News Card updated');
     };

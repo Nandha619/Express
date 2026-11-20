@@ -13,8 +13,13 @@
     apply: function (page) {
       var b = Brand.get(); if (!Brand.follow()[page]) return;
       function set(id, v) { var e = document.getElementById(id); if (!e || !v || e.value === v) return; e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }
-      var map = { video: [['gPh', b.phone], ['gWm', b.wm]], books: [['f-wa', b.phone], ['f-web', b.web], ['f-ig', b.ig]] }[page] || [];
+      var map = { video: [['gPh', b.phone], ['gWm', b.wm]], books: [['f-wa', b.phone], ['f-web', b.web], ['f-ig', b.ig], ['f-qr', b.qr]] }[page] || [];
       map.forEach(function (m) { set(m[0], m[1]); });
+      /* the duplicate boxes are hidden while the editor follows Brand — one place to change */
+      function hide(el) { if (el) el.style.setProperty('display', 'none', 'important'); }
+      var q = function (id) { return document.getElementById(id); };
+      if (page === 'books' && q('f-wa')) hide(q('f-wa').closest('details'));
+      if (page === 'video') { if (q('gPh')) hide(q('gPh').closest('.row')); if (q('gWm')) hide(q('gWm').closest('label')); }
       var fid = { video: 'fLogo', books: 'logoFile' }[page], fe = fid && document.getElementById(fid), ak = 'np_brand_logo_' + page;
       if (b.logo && fe && localStorage.getItem(ak) !== String(b.lv || b.v)) {
         fetch(b.logo).then(function (r) { return r.blob(); }).then(function (bl) {

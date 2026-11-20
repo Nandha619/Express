@@ -1458,6 +1458,10 @@ window.onAppTheme=function(t){
     r.style.setProperty("--gold",YEL);r.style.setProperty("--warm",YEL);r.style.setProperty("--yel",YEL);r.style.setProperty("--red",RED);r.style.setProperty("--stg",TKB);
   }catch(err){console.warn("onAppTheme",err)}
 };
+/* the video has its OWN theme (tk_tv_theme): app-wide theme changes never touch it, and picking here never changes the app */
+(function(){var base=window.onAppTheme;window.onAppTheme=function(t){
+  try{if(!(t&&t.cv&&!t.id)){var id=localStorage.getItem("tk_tv_theme");if(id&&window.AppTheme){var T=AppTheme.themes;for(var i=0;i<T.length;i++)if(T[i].id===id){t=T[i];break}}}}catch(e){}
+  base(t)}})();
 </script>
 <script>
 /* காட்சிப் பக்கம் (?mode=view): தொட்டால் முந்தைய / அடுத்த செய்தி; எண் காட்டி */
@@ -1658,7 +1662,7 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
   /* preset தேர்வு → My colours அணையும் (capture: theme.js கைப்பிடிக்கு முன்) */
   var box=document.getElementById("appThemes");
   box.addEventListener("click",function(e){if(e.target.closest(".at-sw")&&on()){lss(A,"0");show()}},true);
-  AppTheme.mount("#appThemes");show();
+  AppTheme.mount("#appThemes",{key:"tk_tv_theme",onPick:function(t){window.onAppTheme(t)}});show();
 })();
 /* force canvas colors from current theme right after mount */
 (function(){try{var id=AppTheme.get();var T=AppTheme.themes;for(var i=0;i<T.length;i++)if(T[i].id===id){window.onAppTheme(T[i]);break}}catch(e){}})();

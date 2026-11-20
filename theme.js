@@ -74,23 +74,26 @@
     apply(id);
   }
   /* Theme picker: step 1 = skin (look & layout), step 2 = colour of that skin. One picker for the whole app. */
-  function mount(sel) {
+  function mount(sel, opts) {
+    var scoped = opts && opts.key, sid = null;   /* scoped picker: keeps its own choice, never changes the app theme */
+    function curId() { if (!scoped) return current; if (!sid) { try { sid = localStorage.getItem(opts.key); } catch (e) {} } return (byId(sid) || byId(current) || T[0]).id; }
     var box = typeof sel === 'string' ? document.querySelector(sel) : sel; if (!box) return;
     css(); box.classList.remove('at-row'); box.classList.add('at-box');
     function draw() {
-      var cur = byId(current) || T[0];
+      var cur = byId(curId()) || T[0];
       box.innerHTML = '<div class="at-lab">1 · Look</div><div class="at-row">' + SKINS.map(function (k) {
         var first = T.filter(function (t) { return t.skin === k.id; })[0];
         return '<button type="button" class="at-sk alt" data-skin="' + k.id + '" aria-pressed="' + (k.id === cur.skin) + '"><i class="at-pv at-' + k.id + '" style="--a:' + first.accent + ';--b:' + first.bg + ';--p:' + first.panel + '"></i><b>' + k.name + '</b><small>' + k.note + '</small></button>';
       }).join('') + '</div><div class="at-lab">2 · Colour</div><div class="at-row">' + T.filter(function (t) { return t.skin === cur.skin; }).map(function (t) {
-        return '<button type="button" class="at-sw alt" data-id="' + t.id + '" aria-pressed="' + (t.id === current) + '"><i style="background:linear-gradient(135deg,' + t.accent + ',' + t.deep + ')"></i>' + t.name + '</button>';
+        return '<button type="button" class="at-sw alt" data-id="' + t.id + '" aria-pressed="' + (t.id === cur.id) + '"><i style="background:linear-gradient(135deg,' + t.accent + ',' + t.deep + ')"></i>' + t.name + '</button>';
       }).join('') + '</div>';
     }
     draw();
     box.onclick = function (e) {
       var k = e.target.closest('.at-sk'), b = e.target.closest('.at-sw');
-      if (k) { var f = T.filter(function (t) { return t.skin === k.dataset.skin; })[0]; set(f.id); draw(); }
-      else if (b) { set(b.dataset.id); draw(); }
+      var id = k ? T.filter(function (t) { return t.skin === k.dataset.skin; })[0].id : b ? b.dataset.id : null; if (!id) return;
+      if (scoped) { sid = id; try { localStorage.setItem(opts.key, id); } catch (er) {} if (opts.onPick) { try { opts.onPick(byId(id)); } catch (er) {} } draw(); }
+      else { set(id); draw(); }
     };
   }
   window.addEventListener('message', function (e) { if (e.data && e.data.appTheme) apply(e.data.appTheme); });

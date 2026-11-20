@@ -36,5 +36,11 @@
   "outputDirectory": "public",
   "installCommand": "true",
   "framework": null,
-  "buildCommand": "mkdir -p public && cp *.html *.js *.css *.json *.png *.svg *.xml *.txt public/"
+  "buildCommand": "mkdir -p public && cp *.html *.js *.css *.json *.png *.svg *.xml *.txt public/",
+  "crons": [
+    {
+      "path": "/api/ping",
+      "schedule": "23 4 * * *"
+    }
+  ]
 }

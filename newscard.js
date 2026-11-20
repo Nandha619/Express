@@ -178,7 +178,7 @@
   }
 
   /* script text in 1 / 2 / 3 newspaper columns (reads down each column, then the next); returns font size used */
-  function colsText(g, text, x, y, w, hh, cols, wt, max, min, lh, col, rule) {
+  function colsText(g, text, x, y, w, hh, cols, wt, max, min, lh, col, rule, just) {
     cols = Math.max(1, Math.min(3, cols | 0 || 1)); var gap = cols > 1 ? 34 : 0, cw = (w - gap * (cols - 1)) / cols, s = max, lines, per;
     for (; s >= min; s -= 2) {
       g.font = wt + ' ' + s + 'px ' + FONT; lines = wrap(g, text, cw); per = Math.max(1, Math.floor(hh / (s * lh)));
@@ -187,12 +187,20 @@
     g.font = wt + ' ' + s + 'px ' + FONT; g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle';
     var used = Math.min(cols, Math.max(1, Math.ceil(lines.length / per)));
     if (cols > 1) { per = Math.max(1, Math.ceil(lines.length / cols)); used = Math.min(cols, Math.ceil(lines.length / per)); }
-    lines.forEach(function (l, i) { var c = Math.floor(i / per), r = i % per; g.fillText(l, x + c * (cw + gap), y + s * lh / 2 + r * s * lh, cw); });
+    lines.forEach(function (l, i) {
+      var c = Math.floor(i / per), r = i % per, lx = x + c * (cw + gap), ly = y + s * lh / 2 + r * s * lh, wd = l.split(' ');
+      if (just && wd.length > 1 && i < lines.length - 1 && g.measureText(l).width > cw * .72) {   /* justified: spread the spare width between the words (a short line = end of a paragraph, left as is) */
+        var tw = 0; wd.forEach(function (q) { tw += g.measureText(q).width; }); var sp = (cw - tw) / (wd.length - 1), cx = lx;
+        if (sp > 0 && sp < s * 1.6) { wd.forEach(function (q) { g.fillText(q, cx, ly); cx += g.measureText(q).width + sp; }); return; }
+      }
+      g.fillText(l, lx, ly, cw);
+    });
     if (rule && cols > 1) { g.fillStyle = rule; for (var k = 1; k < used; k++) g.fillRect(x + k * (cw + gap) - gap / 2 - 1, y + 2, 2, Math.min(hh, per * s * lh) - 4); }
     return s;
   }
-  function subLine(g, t, y, hh, col) {
-    if (!t) return; var f = fit(g, t, '700', 40, 22, W - 60, hh, 1.1, 1);
+  function subLine(g, t, y, hh, col, strip) {
+    if (!t) return; var f = fit(g, t, '700', 40, 22, W - 60, hh - (strip ? 8 : 0), 1.1, 1);
+    if (strip) { g.fillStyle = strip; g.fillRect(0, y, W, hh); }
     g.font = '700 ' + f.size + 'px ' + FONT; g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(f.lines[0] || '', W / 2, y + hh / 2, W - 60);
   }
   function capBar(g, t, y, hh, A) {
@@ -251,34 +259,34 @@
 
   /* ================= TEMPLATE 2 · REPORT (white newspaper card: two-colour title, sub-titles, script in columns) ================= */
   function drawReport(g) {
-    var A = S.acc, lh = 190, barH = 64, barY = H - barH, tagY = lh + 14, top = lh + 40, headH = 170, sub = (S.sub || '').trim(), cap = (S.cap || '').trim(),
-      subH = sub ? 54 : 0, capH = cap ? 62 : 0, rep = (S.reporter || '').trim() ? 40 : 0, phY = top + headH + subH + 8, scriptH = Math.max(150, Math.round(H * .2)),
-      phH = Math.max(220, barY - phY - capH - 14 - rep - scriptH - 10), cols = Math.max(1, Math.min(3, S.cols | 0 || 3));
+    var A = S.acc, LI = logoImg || defLogo, lh = LI ? Math.max(120, Math.min(320, Math.round(W * LI.height / LI.width))) : 190, barH = 64, barY = H - barH, tagY = lh + 26, top = lh + 56, headH = 170, sub = (S.sub || '').trim(), cap = (S.cap || '').trim(),
+      subH = sub ? 62 : 0, capH = cap ? 62 : 0, rep = (S.reporter || '').trim() ? 40 : 0, phY = top + headH + subH + 8, pw2 = W - 68, phH = Math.round(pw2 * 9 / 16), cols = Math.max(1, Math.min(3, S.cols | 0 || 3));
+    var scriptH = Math.max(110, barY - (phY + phH + 8 + capH + 12) - rep - 8);
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
-    var qs = (S.showQr && qrImg) ? 176 : 0;
-    logo(g, 20, 0, W - 40 - (qs ? qs + 16 : 0), lh, false, true); HIT.logo = [0, 0, W - qs - 16, lh];
-    if (qs) qr(g, W - 14 - qs, 14, qs, false);
-    /* tagline between two rules + date pill on the right */
+    /* logo: edge to edge, from the top corner — no side gaps */
+    logo(g, 0, 0, W, lh, false, true); HIT.logo = [0, 0, W, lh];
+    /* tagline centred under the logo, between two rules; date pill on the right */
     var pw = 268; g.textBaseline = 'middle'; g.textAlign = 'center'; g.font = '800 27px ' + FONT;
-    var tg = S.tagline || '', cx = (W - pw) / 2, tw = Math.min(g.measureText(tg).width, W - pw - 330);
-    g.fillStyle = '#1b1b1b'; g.fillText(tg, cx, tagY + 1, W - pw - 330);
-    g.fillRect(24, tagY - 1, Math.max(0, cx - tw / 2 - 24 - 20), 4); g.fillRect(cx + tw / 2 + 20, tagY - 1, Math.max(0, W - pw - 14 - (cx + tw / 2 + 20)), 4);
+    var tg = S.tagline || '', cx = W / 2, tw = Math.min(g.measureText(tg).width, W - 2 * (pw + 60));
+    g.fillStyle = '#1b1b1b'; g.fillText(tg, cx, tagY + 1, W - 2 * (pw + 60));
+    g.fillRect(24, tagY - 1, Math.max(0, cx - tw / 2 - 20 - 24), 4); g.fillRect(cx + tw / 2 + 20, tagY - 1, Math.max(0, W - pw - 14 - (cx + tw / 2 + 20)), 4);
     g.fillStyle = A; g.fillRect(W - pw, tagY - 25, pw, 50); g.fillStyle = '#fff'; g.font = '800 28px ' + FONT; g.fillText(S.date || '', W - pw / 2, tagY + 1, pw - 20);
     /* title — first line black, the rest red */
     var f = fit(g, S.headline, '900', 90, 36, W - 36, headH - 10, 1.08, 3), l2 = f.size * 1.08;
     g.font = '900 ' + f.size + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
     var y0 = top + headH / 2 - (f.lines.length - 1) * l2 / 2;
     f.lines.forEach(function (l, i) { g.fillStyle = i === 0 ? '#050505' : '#d7141a'; g.fillText(l, W / 2, y0 + i * l2, W - 30); });
-    subLine(g, sub, top + headH - 2, subH, '#333');
-    /* photo (side margins) */
-    var px = 34, pw2 = W - 68; HIT.photo = [px, phY, pw2, phH];
+    subLine(g, sub, top + headH - 2, subH, '#fff', A);
+    /* photo (16:9, side margins) */
+    var px = 34; HIT.photo = [px, phY, pw2, phH];
     if (photo) cover(g, photo, px, phY, pw2, phH); else emptyPhoto(g, px, phY, pw2, phH, 0, false);
     var pl = (S.place || '').trim();
     if (pl) { g.textBaseline = 'middle'; g.textAlign = 'left'; g.font = '600 32px ' + FONT; g.fillStyle = '#fff'; shadowOn(g, 6, 1); g.fillText(pl, px + 18, phY + 32, pw2 * .7); shadowOff(g); }
+    if (S.showQr && qrImg) qr(g, px + pw2 - 150 - 12, phY + phH - 150 - 12, 150, true);
     capBar(g, cap, phY + phH + 8, capH, A);
     /* script in columns */
     var sy = phY + phH + 8 + capH + 12;
-    colsText(g, S.script, 22, sy, W - 44, scriptH, cols, '800', 46, 20, 1.22, '#0a0a0a', 'rgba(0,0,0,.55)');
+    colsText(g, S.script, 22, sy, W - 44, scriptH, cols, '800', 46, 20, 1.22, '#0a0a0a', 'rgba(0,0,0,.55)', S.just !== false);
     if (rep) { g.textAlign = 'right'; g.textBaseline = 'middle'; g.font = '800 28px ' + FONT; g.fillStyle = A; g.fillText('✍ ' + S.reporter, W - 26, barY - rep / 2 - 2, W * .6); }
     /* bottom bar: purple (contact) + red (slogan) */
     g.fillStyle = A; g.beginPath(); g.moveTo(0, barY); g.lineTo(732, barY); g.lineTo(704, H); g.lineTo(0, H); g.closePath(); g.fill();
@@ -452,6 +460,7 @@
     var subRow = h('div', 'ncx'), colRow = h('div', 'ncx');
     subRow.append(lab('Sub-title — under the title (optional)', txt('sub', 'e.g. a short second line')), lab('Photo sub-title — under the photo (optional)', txt('cap', 'e.g. கீழே உள்ள படம்: …')));
     colRow.append(h('p', 'note', 'Script columns'), seg(['1 column', '2 columns', '3 columns'], function () { return Math.max(1, Math.min(3, S.cols | 0 || (S.tpl === 1 ? 3 : 1))) - 1; }, function (i) { S.cols = i + 1; save(); draw(); }));
+    var jt = h('label', 'toggle'); jt.appendChild(h('span', '', 'Justify script (Report template)')); var jk = h('input'); jk.type = 'checkbox'; jk.checked = S.just !== false; jk.onchange = function () { S.just = jk.checked; save(); draw(); }; jt.appendChild(jk); colRow.appendChild(jt);
     UI.ncx = { sync: function () { subRow.style.display = S.tpl === 2 ? 'none' : ''; } };
     var dIn = txt('date', '14/ ஜூலை/ 2026'), dateRow = h('div', 'st-row');
     dateRow.append(lab('Date', dIn), btn('↻ Today', 'alt', function () { S.date = todayTa(); dIn.value = S.date; save(); redraw(); }));

@@ -479,7 +479,7 @@ function draw(it,t){
   ctx.fillStyle=PANEL;ctx.fillRect(vx,vy,vw,vh);ctx.fillStyle="#161616";ctx.fillRect(vx+8,vy+8,vw-16,vh-16);
   const fx=vx+12,fy=vy+12,fw=vw-24,fh=vh-24,ML=MLF(it),uz=(it.zoom||1)*(1+.03*(t/D));
   const SL=G.slide||3,nM=ML.length,si=nM?Math.max(0,Math.floor(t/SL))%nM:0,st2=t%SL,nx=nM?(si+1)%nM:0;
-  if(!STILL&&!window._exp)ML.forEach((m,i)=>{if(m.type!=="v")return;if(m.one){oneSync(m,t);return}const on=i===si||(nM>1&&i===nx&&st2>SL-.6);if(on&&!m.el._on){m.el._on=true;m.el.currentTime=0;m.el.play().catch(()=>{})}else if(!on&&m.el._on){m.el._on=false;m.el.pause()}m.el.muted=!(rec&&i===si)});
+  if(!STILL&&!window._exp)ML.forEach((m,i)=>{if(m.type!=="v")return;if(m.one){oneSync(m,t);return}const on=i===si||(nM>1&&i===nx&&st2>SL-.6);if(!playing&&!rec&&m.el._on){m.el._on=false;m.el.pause()}else if(on&&!m.el._on&&(playing||rec)){m.el._on=true;m.el.currentTime=0;m.el.play().catch(()=>{})}else if(!on&&m.el._on){m.el._on=false;m.el.pause()}m.el.muted=!(rec&&i===si)});
   const dm=(m,al)=>{ctx.save();ctx.globalAlpha=al;if(m.type==="v"){if(m.el.readyState>=2){cover(m.el,m.el.videoWidth,m.el.videoHeight,fx,fy,fw,fh,uz,it.px,it.py);if(window._exp)snapFrame(m)}else if(window._exp&&m._lc)cover(m._lc,m._lc.width,m._lc.height,fx,fy,fw,fh,uz,it.px,it.py)}else cover(m.el,m.el.naturalWidth,m.el.naturalHeight,fx,fy,fw,fh,uz,it.px,it.py);ctx.restore()};
   if(nM){dm(ML[si],p);if(nM>1&&st2>SL-.5)dm(ML[nx],p*ease((st2-(SL-.5))/.5))}
   else{ctx.save();ctx.fillStyle="#242424";ctx.fillRect(fx,fy,fw,fh);const gg=ctx.createLinearGradient(fx+((t*260)%1500)-400,0,fx+((t*260)%1500),0);gg.addColorStop(0,"rgba(255,255,255,0)");gg.addColorStop(.5,"rgba(255,255,255,.1)");gg.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=gg;ctx.fillRect(fx,fy,fw,fh);ctx.fillStyle="#9a9a9a";ctx.font=`700 44px ${FONT}`;ctx.textAlign="center";ctx.fillText("Video / photo here",W/2,vy+vh/2+14);ctx.restore();ctx.textAlign="left"}
@@ -875,9 +875,10 @@ function CONTACT(t){
 }
 
 /* ---------- loop ---------- */
-let startT=performance.now(),rec=false,playing=true;
+let startT=performance.now(),rec=false,playing=document.documentElement.classList.contains("m-view");   /* settings: preview starts STOPPED (tap ▶ Preview) — only the visitor view autoplays */
+window._act=0;["pointerdown","pointermove","input","change","keydown","wheel","click"].forEach(function(e){addEventListener(e,function(){window._act=performance.now()},true)});
 const VIEW=document.documentElement.classList.contains("m-view");
-function loop(now){if(window._exp){requestAnimationFrame(loop);return}if(cardMode&&items[cur].card){STILL=true;try{draw(items[cur].card,4)}catch(e){console.error(e)}requestAnimationFrame(loop);return}STILL=false;let t=Math.max(0,(now-startT)/1000);const DD=durOf(items[cur]);
+function loop(now){if(window._exp){requestAnimationFrame(loop);return}if(cardMode&&items[cur].card){STILL=true;try{draw(items[cur].card,4)}catch(e){console.error(e)}requestAnimationFrame(loop);return}if(!playing&&!rec&&window._scrub==null&&now-window._act>1200&&now-(loop._l||0)<300){requestAnimationFrame(loop);return}loop._l=now;STILL=false;let t=Math.max(0,(now-startT)/1000);const DD=durOf(items[cur]);
 /* காட்சிப் பக்கம்: ஒரு செய்தி முடிந்ததும் அடுத்த செய்திக்குத் தானாகச் செல்லும் */
 if(playing&&!rec&&t>=DD){sel(cur>=items.length-1?0:cur+1);requestAnimationFrame(loop);return}
 if(VIEW&&!rec&&items.length>1&&t>=DD){sel((cur+1)%items.length);requestAnimationFrame(loop);return}

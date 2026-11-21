@@ -351,7 +351,7 @@
     if (sub) { subLine(g, sub, y, 54, '#fff', A); y += 54; }
     y += 8;
     /* photo 16:9 */
-var px = 34, pw2 = W - 68, repH = hasRep ? 50 : 0, phY = y, phH = Math.round(pw2 * 9 / 16), minPh = Math.round(pw2 * .42);
+var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), minPh = Math.round(pw2 * .42);
     /* give the script room to be easy to read: if it would need small type, the photo area gets a little shorter (never taller than 16:9) */
     for (; phH > minPh; phH -= 20) {
       var sh0 = Math.max(100, barY - (phY + phH + 6 + (cap ? 58 : 0) + 8) - repH - 4), pb = (ppImg && S.ppOn !== false) ? { w: Math.round(Math.min(200, sh0 - 6) * 35 / 45), h: Math.min(200, sh0 - 6) } : null;
@@ -368,17 +368,12 @@ var px = 34, pw2 = W - 68, repH = hasRep ? 50 : 0, phY = y, phH = Math.round(pw2
     var scriptH = Math.max(100, barY - y - repH - 4), ob = null;
     if (ppImg && S.ppOn !== false) { var ph = Math.min(200, scriptH - 6), pww = Math.round(ph * 35 / 45); ob = { w: pww, h: ph }; cover(g, ppImg, 22, y + 2, pww, ph); g.strokeStyle = '#222'; g.lineWidth = 2; g.strokeRect(22, y + 2, pww, ph); }
     colsText(g, S.script, 22, y, W - 44, scriptH, cols, '700', 54, 20, 1.28, '#000', 'rgba(0,0,0,.55)', S.just !== false, ob);
-    /* reporter: white name in a red box, bottom right */
-    if (hasRep) {
-      g.font = '800 27px ' + FONT; g.textAlign = 'left'; g.textBaseline = 'middle'; var rt = '✍ ' + S.reporter, rw = Math.min(g.measureText(rt).width + 36, W * .7);
-      g.fillStyle = '#d7141a'; g.fillRect(W - 22 - rw, barY - 44, rw, 40); g.fillStyle = '#fff'; g.fillText(rt, W - 22 - rw + 18, barY - 23, rw - 30);
-    }
-    /* bottom bar: purple (contact) + red (slogan) */
+    /* bottom bar: purple (contact) + red (reporter name; the slogan only when no reporter is given) */
     g.fillStyle = A; g.beginPath(); g.moveTo(0, barY); g.lineTo(732, barY); g.lineTo(704, H); g.lineTo(0, H); g.closePath(); g.fill();
     g.fillStyle = '#e11d1d'; g.beginPath(); g.moveTo(732, barY); g.lineTo(W, barY); g.lineTo(W, H); g.lineTo(704, H); g.closePath(); g.fill();
     g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '800 24px ' + FONT; g.fillStyle = '#fff'; var lw = Math.min(g.measureText(S.contactLbl).width, 330);
     g.fillText(S.contactLbl, 24, barY + barH / 2 + 1, 330); phone(g, 24 + lw + 16, barY + barH / 2, 34, '#fff', false);
-    g.textAlign = 'center'; g.font = '800 23px ' + FONT; g.fillStyle = '#fff'; g.fillText(S.slogan || '', 732 + (W - 732) / 2 + 6, barY + barH / 2 + 1, W - 732 - 56);
+    g.textAlign = 'center'; g.font = '800 ' + (hasRep ? 30 : 23) + 'px ' + FONT; g.fillStyle = '#fff'; g.fillText(hasRep ? '✍ ' + S.reporter.trim() : (S.slogan || ''), 732 + (W - 732) / 2 + 6, barY + barH / 2 + 1, W - 732 - 56);
   }
 
   /* ================= TEMPLATE 3 · SIMPLE (clean, rounded photo, footer card) ================= */

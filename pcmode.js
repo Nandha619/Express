@@ -1,5 +1,5 @@
 /* Express Media — right-side panel (PC only).
-   It is never an empty box: Mobile TV shows the video's script, links and the channel's latest Shorts;
+   It is never an empty box: Mobile TV shows the video's script, links and more Shorts of the channel;
    every section shows what it is, the newest approved content (articles / ads) and shortcuts to all other sections. */
 (function(){
   var side,tm,LC={};
@@ -71,8 +71,9 @@
     if(now&&now.id)ln.appendChild(link('▶ Watch on YouTube','https://www.youtube.com/shorts/'+now.id,'red'));
     if(c.channelId)ln.appendChild(link('🔔 Subscribe to the channel','https://www.youtube.com/channel/'+c.channelId+'?sub_confirmation=1'));
     if(ln.firstChild)hm.appendChild(ln);
-    if(items.length>1){
-      var vs=sec('Latest Shorts'),row=e('div','hm-vs');
+    items=items.filter(function(x){return !now||x.id!==now.id});   /* the one playing now is already on the left */
+    if(items.length){
+      var vs=sec('More Shorts from our channel'),row=e('div','hm-vs');
       items.slice(0,8).forEach(function(it){
         var a=e('a','hm-v');a.href='https://www.youtube.com/shorts/'+it.id;a.target='_blank';a.rel='noopener';
         var im=e('img');im.alt='';im.loading='lazy';im.src='https://i.ytimg.com/vi/'+it.id+'/mqdefault.jpg';a.appendChild(im);a.appendChild(e('span','',it.title||''));row.appendChild(a);

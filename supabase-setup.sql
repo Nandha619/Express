@@ -32,7 +32,13 @@ drop policy if exists sub_read_public on public.submissions;
 drop policy if exists sub_insert_public on public.submissions;
 drop policy if exists sub_owner on public.submissions;
 create policy sub_read_public   on public.submissions for select using (status = 'approved' or public.is_owner());
-create policy sub_insert_public on public.submissions for insert with check (status = 'pending' and pg_column_size(data) < 1500000);
+/* flood guard: at most 60 pending submissions per section at a time (clear the Inbox to let people send again) */
+create or replace function public.pending_ok(k text) returns boolean
+language sql security definer stable set search_path = public as
+$$ select count(*) < 60 from public.submissions where kind = k and status = 'pending' $$;
+revoke all on function public.pending_ok(text) from public;
+grant execute on function public.pending_ok(text) to anon, authenticated;
+create policy sub_insert_public on public.submissions for insert with check (status = 'pending' and pg_column_size(data) < 1500000 and public.pending_ok(kind));
 create policy sub_owner         on public.submissions for all using (public.is_owner()) with check (public.is_owner());
 
 -- 3) Storage: பொது கோப்புகள் (PDF, படங்கள், புத்தக media)

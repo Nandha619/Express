@@ -90,6 +90,10 @@
       if (r.kind !== 'article' && !r.role) r.role = '-';
       if (r.kind !== 'article') { if (!r.name) r.name = '-'; if (!r.summary) r.summary = r.title; if (!r.body) r.body = r.summary; }
       if (!r.name || !r.role || !r.title || !r.summary || !r.body) return Promise.reject(new Error('Please fill in all fields'));
+      /* spam guard: at most 5 submissions per device per hour (all sections together) */
+      try { var SL = 'np_sub_log', now = Date.now(), lg = (JSON.parse(localStorage.getItem(SL) || '[]') || []).filter(function (t) { return now - t < 3600000; });
+        if (lg.length >= 5) return Promise.reject(new Error('Too many submissions from this device — please try again in an hour'));
+        lg.push(now); localStorage.setItem(SL, JSON.stringify(lg)); } catch (e) {}
       if (!cloud) {
         var l = jget(LKEY) || []; r.id = uid(); l.push(r);
         return jset(LKEY, l) ? Promise.resolve(r.id) : Promise.reject(new Error('Not enough storage — use a smaller image'));

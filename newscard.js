@@ -196,7 +196,7 @@
 
   /* script text in 1 / 2 / 3 newspaper columns (reads down each column, then the next); returns font size used */
   /* optimal line breaking (minimises ragged/stretched lines); widthFn(k) = width of the k-th line (lets a photo take space in column 1) */
-  function wrapLines(g, text, widthFn) {
+  function wrapLines(g, text, widthFn, skipFn) {
     var out = [];
     String(text || '').split('\n').forEach(function (para) {
       var words = para.split(/\s+/).filter(Boolean); if (!words.length) { out.push({ t: '', last: true }); return; }
@@ -204,6 +204,7 @@
       function best(i, k) {
         if (i >= n) return [0, n]; var key = i * 600 + (k - k0); if (memo[key]) return memo[key];
         var W = widthFn(k), w = 0, res = [Infinity, i + 1];
+        if (skipFn && skipFn(k)) { var r0 = best(i, k + 1); res = [W * W * .6 + r0[0], -1]; }   /* beside a photo: a blank row is allowed when the next word is too long for the narrow space */
         for (var j = i; j < n; j++) {
           w += (j > i ? sp : 0) + ww[j]; if (w > W && j > i) break;
           var last = j === n - 1, c = w > W ? 1e9 : (last ? 0 : (W - w) * (W - w)), t = c + best(j + 1, k + 1)[0];
@@ -211,7 +212,7 @@
         }
         return (memo[key] = res);
       }
-      var i = 0, k = k0; while (i < n) { var j2 = best(i, k)[1]; out.push({ t: words.slice(i, j2).join(' '), last: j2 >= n }); i = j2; k++; }
+      var i = 0, k = k0; while (i < n) { var j2 = best(i, k)[1]; if (j2 < 0) { out.push({ t: '', last: true }); k++; continue; } out.push({ t: words.slice(i, j2).join(' '), last: j2 >= n }); i = j2; k++; }
     });
     return out;
   }
@@ -222,7 +223,10 @@
     for (; s >= min; s -= 2) {
       g.font = wt + ' ' + s + 'px ' + FONT; per = Math.max(1, Math.floor(hh / (s * lh))); orows = ob ? Math.ceil((ob.h + 6) / (s * lh)) : 0;
       wf = function (k) { var c = Math.floor(k / per), r = k % per; return cw - (c === 0 && r < orows ? ow : 0); };
-      lines = wrapLines(g, text, wf); if (lines.length <= per * cols) break;
+      lines = wrapLines(g, text, wf, ob ? function (k) { return Math.floor(k / per) === 0 && k % per < orows; } : null);
+      /* a word wider than its column would be squeezed by the canvas (looks smaller than its neighbours) — pick a smaller size instead */
+      var squeeze = lines.some(function (L, i) { return L.t.indexOf(' ') < 0 && g.measureText(L.t).width > wf(i) + .5; });
+      if (lines.length <= per * cols && !squeeze) break;
     }
     if (dry) return s;
     if (!ob && cols > 1) { per = Math.max(1, Math.ceil(lines.length / cols)); wf = function () { return cw; }; }

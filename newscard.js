@@ -244,7 +244,7 @@
      ob = {w,h}: space kept free in the top-left of column 1 (e.g. a passport photo). Returns the font size used. */
   function colsText(g, text, x, y, w, hh, cols, wt, max, min, lh, col, rule, just, ob, dry) {
     cols = Math.max(1, Math.min(3, cols | 0 || 1)); var gap = cols > 1 ? 18 : 0, cw = (w - gap * (cols - 1)) / cols, s = max, lines, per, orows = 0, ow = ob ? ob.w + 14 : 0, wf;
-    for (; s >= min; s -= 2) {
+    for (; s >= min; s -= 1) {
       g.font = wt + ' ' + s + 'px ' + FONT; per = Math.max(1, Math.floor(hh / (s * lh))); orows = ob ? Math.ceil((ob.h + 6) / (s * lh)) : 0;
       wf = function (k) { var c = Math.floor(k / per), r = k % per; return cw - (c === 0 && r < orows ? ow : 0); };
       lines = wrapLines(g, text, wf, ob ? function (k) { return Math.floor(k / per) === 0 && k % per < orows; } : null);
@@ -255,16 +255,20 @@
     if (dry) return s;
     if (!ob && cols > 1) { per = Math.max(1, Math.ceil(lines.length / cols)); wf = function () { return cw; }; }
     g.font = wt + ' ' + s + 'px ' + FONT; g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle';
-    var used = Math.min(cols, Math.max(1, Math.ceil(lines.length / per)));
+    var used = Math.min(cols, Math.max(1, Math.ceil(lines.length / per))), rows = Math.max(1, Math.min(per, lines.length)), rp = Math.min(hh / rows, s * lh * 1.6);   /* rows are spaced so the script fills the whole height */
     lines.forEach(function (L, i) {
-      var c = Math.floor(i / per), r = i % per, off = (c === 0 && r < orows) ? ow : 0, lx = x + c * (cw + gap) + off, lw = cw - off, ly = y + s * lh / 2 + r * s * lh, wd = L.t.split(' ');
-      if (just && !L.last && wd.length > 1) {
-        var tw = 0; wd.forEach(function (q) { tw += g.measureText(q).width; }); var sp = (lw - tw) / (wd.length - 1), cx = lx;
-        if (sp > 0 && sp < s * 5) { wd.forEach(function (q) { g.fillText(q, cx, ly); cx += g.measureText(q).width + sp; }); return; }
+      var c = Math.floor(i / per), r = i % per, off = (c === 0 && r < orows) ? ow : 0, lx = x + c * (cw + gap) + off, lw = cw - off, ly = y + rp / 2 + r * rp, wd = L.t.split(' ');
+      if (just && !L.last) {
+        /* fill the line edge to edge: the letters are stretched sideways (up to 30%) and word spacing takes the rest */
+        var tw = 0; wd.forEach(function (q) { tw += g.measureText(q).width; }); var n1 = wd.length - 1, sp0 = g.measureText(' ').width, nat = tw + n1 * sp0, sx = Math.min(1.3, Math.max(1, lw / nat));
+        if (nat <= lw + .5 || sx > 1) {
+          var sp = n1 ? (lw / sx - tw) / n1 : 0, cx = 0; g.save(); g.translate(lx, ly); g.scale(sx, 1);
+          wd.forEach(function (q) { g.fillText(q, cx, 0); cx += g.measureText(q).width + sp; }); g.restore(); return;
+        }
       }
       g.fillText(L.t, lx, ly, lw);
     });
-    if (rule && cols > 1) { g.fillStyle = rule; for (var k = 1; k < used; k++) g.fillRect(x + k * (cw + gap) - gap / 2 - 1, y + 2, 2, Math.min(hh, per * s * lh) - 4); }
+    if (rule && cols > 1) { g.fillStyle = rule; for (var k = 1; k < used; k++) g.fillRect(x + k * (cw + gap) - gap / 2 - 1, y + 2, 2, Math.min(hh, rows * rp) - 4); }
     return s;
   }
   function subLine(g, t, y, hh, col, strip) {
@@ -351,7 +355,7 @@ var px = 34, pw2 = W - 68, repH = hasRep ? 50 : 0, phY = y, phH = Math.round(pw2
     /* give the script room to be easy to read: if it would need small type, the photo area gets a little shorter (never taller than 16:9) */
     for (; phH > minPh; phH -= 20) {
       var sh0 = Math.max(100, barY - (phY + phH + 6 + (cap ? 58 : 0) + 8) - repH - 4), pb = (ppImg && S.ppOn !== false) ? { w: Math.round(Math.min(200, sh0 - 6) * 35 / 45), h: Math.min(200, sh0 - 6) } : null;
-      g.save(); var fs = colsText(g, S.script, 0, 0, W - 44, sh0, cols, '700', 46, 20, 1.28, '#000', null, false, pb, true); g.restore(); if (fs >= 34) break;
+      g.save(); var fs = colsText(g, S.script, 0, 0, W - 44, sh0, cols, '700', 54, 20, 1.28, '#000', null, false, pb, true); g.restore(); if (fs >= 26) break;
     }
     photoGrid(g, px, phY, pw2, phH);
     var pl = (S.place || '').trim();
@@ -363,7 +367,7 @@ var px = 34, pw2 = W - 68, repH = hasRep ? 50 : 0, phY = y, phH = Math.round(pw2
     /* script (+ optional passport photo) */
     var scriptH = Math.max(100, barY - y - repH - 4), ob = null;
     if (ppImg && S.ppOn !== false) { var ph = Math.min(200, scriptH - 6), pww = Math.round(ph * 35 / 45); ob = { w: pww, h: ph }; cover(g, ppImg, 22, y + 2, pww, ph); g.strokeStyle = '#222'; g.lineWidth = 2; g.strokeRect(22, y + 2, pww, ph); }
-    colsText(g, S.script, 22, y, W - 44, scriptH, cols, '700', 46, 20, 1.28, '#000', 'rgba(0,0,0,.55)', S.just !== false, ob);
+    colsText(g, S.script, 22, y, W - 44, scriptH, cols, '700', 54, 20, 1.28, '#000', 'rgba(0,0,0,.55)', S.just !== false, ob);
     /* reporter: white name in a red box, bottom right */
     if (hasRep) {
       g.font = '800 27px ' + FONT; g.textAlign = 'left'; g.textBaseline = 'middle'; var rt = '✍ ' + S.reporter, rw = Math.min(g.measureText(rt).width + 36, W * .7);

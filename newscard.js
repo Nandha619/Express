@@ -20,13 +20,13 @@
     logo1: 'கிருஷ்ணகிரி', logo2: 'எக்ஸ்பிரஸ்', logoCol1: '#141414', useAccLogo: true,
     tagline: 'மெய்ப்பொருள் காண்பது அறிவு', contactLbl: 'செய்தி & விளம்பர தொடர்புக்கு', phone: '9489-21-2424',
     acc: '#5b17b5', showQr: true, qrUrl: '',
-    slogan: 'நாம் வாசிப்போம்... மாற்றம் காண்போம்...', sub: '', cap: '', cols: 0,
+    slogan: 'நாம் வாசிப்போம்... மாற்றம் காண்போம்...', sub: '', cap: '', cols: 0, pl: 0,
     headline: 'புதிய வீட்டு வசதி வாரியத்திற்கு\nபுதிய தார் சாலை',
     script: 'கிருஷ்ணகிரி புதிய வீட்டு வசதி வாரியப் பகுதி மக்களின் நீண்ட நாள் கோரிக்கையை நிறைவேற்றும் வகையில், கிருஷ்ணகிரி சட்டமன்ற உறுப்பினர் தார் சாலை அமைக்கும் பணியை பூமி பூஜையுடன் துவக்கி வைத்தார்.',
     reporter: '', date: '', caption: '', z: 1, px: 0, py: 0,
     lg: [{ x: 0, y: 0, s: 1 }, { x: 0, y: 0, s: 1 }, { x: 0, y: 0, s: 1 }]
   };
-  var S, H = 1350, defLogo = null, logoImg = null, qrImg = null, photo = null, ppImg = null, cv, root, timer, fontsOK = false, UI = {};
+  var S, H = 1350, defLogo = null, logoImg = null, qrImg = null, photo = null, photo2 = null, photo3 = null, ppImg = null, cv, root, timer, fontsOK = false, UI = {};
   var HIT = { logo: null, photo: null };   /* rectangles from the last draw, in card pixels */
 
   var DEMO_H = 'நீங்களும் செய்தியாளராகலாம்!',
@@ -132,6 +132,23 @@
     g.save(); if (r) rr(g, x, y, w, hh, r); else { g.beginPath(); g.rect(x, y, w, hh); } g.clip();
     g.drawImage(im, x + (w - dw) / 2 + ox, y + (hh - dh) / 2 + oy, dw, dh); g.restore();
   }
+  function coverPlain(g, im, x, y, w, hh) {
+    var k = Math.max(w / im.width, hh / im.height), dw = im.width * k, dh = im.height * k;
+    g.save(); g.beginPath(); g.rect(x, y, w, hh); g.clip(); g.drawImage(im, x + (w - dw) / 2, y + (hh - dh) / 2, dw, dh); g.restore();
+  }
+  /* photo area: 0 single · 1 big photo + two small beside it · 2 two photos side by side — thin white lines between; the first photo keeps zoom / move */
+  function photoGrid(g, x, y, w, hh) {
+    var L = S.pl | 0, GAP = 6;
+    function one(im, cx, cy, cw, ch, main) { if (im) { if (main) cover(g, im, cx, cy, cw, ch); else coverPlain(g, im, cx, cy, cw, ch); } else emptyPhoto(g, cx, cy, cw, ch, 0, false); }
+    if (!L) { HIT.photo = [x, y, w, hh]; one(photo, x, y, w, hh, true); return; }
+    g.fillStyle = '#fff'; g.fillRect(x, y, w, hh);
+    if (L === 1) {
+      var bw = Math.round((w - GAP) * .64), sw = w - GAP - bw, sh = Math.floor((hh - GAP) / 2);
+      one(photo, x, y, bw, hh, true); one(photo2, x + bw + GAP, y, sw, sh); one(photo3, x + bw + GAP, y + sh + GAP, sw, hh - sh - GAP); HIT.photo = [x, y, bw, hh];
+    } else {
+      var cw = Math.floor((w - GAP) / 2); one(photo, x, y, cw, hh, true); one(photo2, x + cw + GAP, y, w - cw - GAP, hh); HIT.photo = [x, y, cw, hh];
+    }
+  }
   function emptyPhoto(g, x, y, w, hh, r, dark) {
     var bg = g.createLinearGradient(0, y, 0, y + hh);
     if (dark) { bg.addColorStop(0, '#1d2433'); bg.addColorStop(1, '#0a0d14'); } else { bg.addColorStop(0, '#dfe1e8'); bg.addColorStop(1, '#bfc3d0'); }
@@ -200,13 +217,14 @@
   }
   /* script in 1 / 2 / 3 newspaper columns. just = true: every line is stretched edge to edge by word spacing only (only a paragraph's last line stays left).
      ob = {w,h}: space kept free in the top-left of column 1 (e.g. a passport photo). Returns the font size used. */
-  function colsText(g, text, x, y, w, hh, cols, wt, max, min, lh, col, rule, just, ob) {
+  function colsText(g, text, x, y, w, hh, cols, wt, max, min, lh, col, rule, just, ob, dry) {
     cols = Math.max(1, Math.min(3, cols | 0 || 1)); var gap = cols > 1 ? 26 : 0, cw = (w - gap * (cols - 1)) / cols, s = max, lines, per, orows = 0, ow = ob ? ob.w + 14 : 0, wf;
     for (; s >= min; s -= 2) {
       g.font = wt + ' ' + s + 'px ' + FONT; per = Math.max(1, Math.floor(hh / (s * lh))); orows = ob ? Math.ceil((ob.h + 6) / (s * lh)) : 0;
       wf = function (k) { var c = Math.floor(k / per), r = k % per; return cw - (c === 0 && r < orows ? ow : 0); };
       lines = wrapLines(g, text, wf); if (lines.length <= per * cols) break;
     }
+    if (dry) return s;
     if (!ob && cols > 1) { per = Math.max(1, Math.ceil(lines.length / cols)); wf = function () { return cw; }; }
     g.font = wt + ' ' + s + 'px ' + FONT; g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle';
     var used = Math.min(cols, Math.max(1, Math.ceil(lines.length / per)));
@@ -252,8 +270,7 @@
     f.lines.forEach(function (l, i) { g.fillText(l, W / 2, y0 + i * lh2); });
     subLine(g, (S.sub || '').trim(), top + headH - 4, subH, '#333');
     /* photo */
-    HIT.photo = [0, phY, W, phH];
-    if (photo) cover(g, photo, 0, phY, W, phH); else emptyPhoto(g, 0, phY, W, phH, 0, false);
+    photoGrid(g, 0, phY, W, phH);
     var pl = (S.place || '').trim(), dt = (S.date || '').trim();
     if (pl || dt) {   /* place (left) & date (right) over the top of the photo */
             g.textBaseline = 'middle'; g.font = '500 34px ' + FONT; g.fillStyle = '#fff'; shadowOn(g, 6, 1);
@@ -301,8 +318,13 @@
     if (sub) { subLine(g, sub, y, 54, '#fff', A); y += 54; }
     y += 8;
     /* photo 16:9 */
-    var px = 34, pw2 = W - 68, phH = Math.round(pw2 * 9 / 16), phY = y; HIT.photo = [px, phY, pw2, phH];
-    if (photo) cover(g, photo, px, phY, pw2, phH); else emptyPhoto(g, px, phY, pw2, phH, 0, false);
+var px = 34, pw2 = W - 68, repH = hasRep ? 50 : 0, phY = y, phH = Math.round(pw2 * 9 / 16), minPh = Math.round(pw2 * .42);
+    /* give the script room to be easy to read: if it would need small type, the photo area gets a little shorter (never taller than 16:9) */
+    for (; phH > minPh; phH -= 20) {
+      var sh0 = Math.max(100, barY - (phY + phH + 6 + (cap ? 58 : 0) + 8) - repH - 4), pb = (ppImg && S.ppOn !== false) ? { w: Math.round(Math.min(200, sh0 - 6) * 35 / 45), h: Math.min(200, sh0 - 6) } : null;
+      g.save(); var fs = colsText(g, S.script, 0, 0, W - 44, sh0, cols, '700', 46, 20, 1.28, '#000', null, false, pb, true); g.restore(); if (fs >= 34) break;
+    }
+    photoGrid(g, px, phY, pw2, phH);
     var pl = (S.place || '').trim();
     if (pl) { g.textBaseline = 'middle'; g.textAlign = 'left'; g.font = '600 32px ' + FONT; g.fillStyle = '#fff'; shadowOn(g, 6, 1); g.fillText(pl, px + 18, phY + 32, pw2 * .7); shadowOff(g); }
     if (S.showQr && qrImg) qr(g, px + pw2 - 150 - 12, phY + phH - 150 - 12, 150, true);
@@ -310,9 +332,9 @@
     if (cap) { capBar(g, cap, y, 58, A); y += 58; }
     y += 8;
     /* script (+ optional passport photo) */
-    var repH = hasRep ? 50 : 0, scriptH = Math.max(100, barY - y - repH - 4), ob = null;
+    var scriptH = Math.max(100, barY - y - repH - 4), ob = null;
     if (ppImg && S.ppOn !== false) { var ph = Math.min(200, scriptH - 6), pww = Math.round(ph * 35 / 45); ob = { w: pww, h: ph }; cover(g, ppImg, 22, y + 2, pww, ph); g.strokeStyle = '#222'; g.lineWidth = 2; g.strokeRect(22, y + 2, pww, ph); }
-    colsText(g, S.script, 22, y, W - 44, scriptH, cols, '800', 46, 20, 1.2, '#0a0a0a', 'rgba(0,0,0,.55)', S.just !== false, ob);
+    colsText(g, S.script, 22, y, W - 44, scriptH, cols, '700', 46, 20, 1.28, '#000', 'rgba(0,0,0,.55)', S.just !== false, ob);
     /* reporter: white name in a red box, bottom right */
     if (hasRep) {
       g.font = '800 27px ' + FONT; g.textAlign = 'left'; g.textBaseline = 'middle'; var rt = '✍ ' + S.reporter, rw = Math.min(g.measureText(rt).width + 36, W * .7);
@@ -481,6 +503,12 @@
     var zr = slider(function () { return S.z; }, function (v) { S.z = v; }, 1, 4, 0.01), pxr = slider(function () { return S.px; }, function (v) { S.px = v; }, -540, 540, 2), pyr = slider(function () { return S.py; }, function (v) { S.py = v; }, -700, 700, 2);
     UI.pz = zr; UI.px = pxr; UI.py = pyr;
     function resetPhoto() { S.z = 1; S.px = 0; S.py = 0; syncSliders(); save(); draw(); }
+    var rmB = btn('✖ Remove extra photos', 'alt', function () { photo2 = photo3 = null; draw(); }), plRow = h('div', 'ncx'), p2b = file('📷 Photo 2', 'btn st-btn', function (f) { readImg(f, 2000).then(function (c) { photo2 = c; draw(); }, function (e) { toast(e.message); }); }),
+      p3b = file('📷 Photo 3', 'btn st-btn', function (f) { readImg(f, 2000).then(function (c) { photo3 = c; draw(); }, function (e) { toast(e.message); }); });
+    function plSync() { var L = S.pl | 0; p2b.style.display = L ? '' : 'none'; p3b.style.display = L === 1 ? '' : 'none'; rmB.style.display = L ? '' : 'none'; }
+    var plBtns = h('div', 'st-row'); plBtns.append(p2b, p3b, rmB);
+    plRow.append(h('p', 'note', 'Photo layout (Report & Classic)'), seg(['▭ Single', '▭▯ Big + 2 small', '▯▯ Two side by side'], function () { return S.pl | 0; }, function (i) { S.pl = i; save(); plSync(); draw(); }), plBtns); plSync();
+    if (MODE === 'pub') plRow.style.display = 'none';
     var phRow = h('div', 'st-row');
     phRow.append(file('📷 Choose photo', 'btn st-btn primary', function (f) {
       readImg(f, 2000).then(function (c) { photo = c; resetPhoto(); }, function (e) { toast(e.message); });
@@ -500,11 +528,11 @@
     nw.append(
       lab('Headline (up to 2–3 lines — Enter = new line)', area('headline', 2)),
       phRow, h('p', 'note', 'Drag the photo on the card to move it; pinch (or mouse wheel) to zoom.'), det,
-      subRow, lab('Script', area('script', 5)), colRow, ppRow,
+      plRow, subRow, lab('Script', area('script', 5)), colRow, ppRow,
       lab('Reporter name', txt('reporter', 'நரேஷ்')),
       dateRow,
       btn('🆕 New news (clear headline, script, photo, reporter)', 'alt', function () {
-        S.headline = ''; S.script = ''; S.reporter = ''; S.place = ''; S.date = todayTa(); S.caption = ''; S.z = 1; S.px = 0; S.py = 0; photo = null; save(); build(host); draw();
+        S.headline = ''; S.script = ''; S.reporter = ''; S.place = ''; S.date = todayTa(); S.caption = ''; S.z = 1; S.px = 0; S.py = 0; photo = photo2 = photo3 = null; save(); build(host); draw();
       })
     );
 

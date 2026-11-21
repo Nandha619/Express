@@ -13,6 +13,36 @@
   #side .sd-empty{margin:auto;text-align:center;padding:40px;max-width:520px;font:600 18px/1.8 'Noto Sans Tamil',sans-serif;color:#444}
   #side .sd-empty i{display:block;font-style:normal;font-size:60px;margin-bottom:8px}
   #side button{font:800 14px inherit;font-family:inherit;border:0;border-radius:10px;padding:10px 16px;background:#d71920;color:#fff;cursor:pointer;margin-left:auto}
+  /* home dashboard inside the panel */
+  #side .sd-h b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
+  #side .hm{padding:26px 34px 44px;display:grid;gap:30px;align-content:start;max-width:1100px;width:100%}
+  #side .hm-lead{font:600 17px/1.8 'Noto Sans Tamil',sans-serif;color:#3a3a3a;max-width:64ch;margin:0}
+  #side .hm-s h3{font-family:inherit;font-size:12.5px;font-weight:800;line-height:1;letter-spacing:.14em;text-transform:uppercase;color:#8a6d00;margin:0 0 14px}
+  #side .hm-script{padding:0;max-width:none}
+  #side .hm-links{display:flex;flex-wrap:wrap;gap:12px}
+  #side .hm-btn{display:inline-flex;align-items:center;gap:8px;margin:0;padding:12px 20px;border-radius:99px;border:2px solid #d71920;background:#fff;color:#d71920;font-family:inherit;font-size:15px;font-weight:800;text-decoration:none;cursor:pointer}
+  #side .hm-btn.red{background:#d71920;color:#fff}
+  #side .hm-btn:hover{filter:brightness(.95)}
+  #side .hm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  #side .hm-tile{display:flex;align-items:center;gap:14px;text-align:left;margin:0;padding:14px 16px;border-radius:14px;border:2px solid #eadfae;background:#fff;color:#101010;font-family:inherit;cursor:pointer;transition:transform .15s,border-color .15s}
+  #side .hm-tile:hover{transform:translateY(-2px);border-color:#d71920}
+  #side .hm-tile.on{border-color:#d71920;background:#fff3f3}
+  #side .hm-tile i{font-style:normal;font-size:30px;line-height:1}
+  #side .hm-tile b{display:block;font-size:16px;font-weight:800}
+  #side .hm-tile small{display:block;font-size:12.5px;font-weight:600;color:#666;margin-top:2px}
+  #side .hm-vs{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 10px}
+  #side .hm-v{flex:0 0 140px;color:#101010;text-decoration:none}
+  #side .hm-v img{display:block;width:140px;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#ddd;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+  #side .hm-v span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px;font:700 13px/1.5 'Noto Sans Tamil',sans-serif}
+  #side .hm-list{display:grid;gap:10px}
+  #side .hm-row{display:block;width:100%;margin:0;text-align:left;padding:14px 16px;border-radius:12px;border:2px solid #eadfae;background:#fff;color:#101010;font-family:inherit;cursor:pointer}
+  #side .hm-row:hover{border-color:#d71920}
+  #side .hm-row b{display:block;font:800 16px/1.5 'Noto Sans Tamil',sans-serif}
+  #side .hm-row small{display:block;margin-top:2px;font:600 13px/1.5 'Noto Sans Tamil',sans-serif;color:#666}
+  #side .hm-none{padding:18px;border-radius:12px;border:2px dashed #e0d28a;background:#fffbe6}
+  #side .hm-none p{margin:0 0 12px;font:600 15px/1.6 'Noto Sans Tamil',sans-serif;color:#555}
+  #side .hm-skel{height:58px;border-radius:12px;background:linear-gradient(90deg,#f3ecc4,#fbf6dc,#f3ecc4);background-size:200% 100%;animation:hmSk 1.2s linear infinite}
+  @keyframes hmSk{to{background-position:-200% 0}}
   /* detail overlays (articles reader, forms, ad detail, poster maker) open on the right */
   .rd,.fm,.mk-ov{position:fixed!important;inset:auto!important;top:3vh!important;bottom:3vh!important;left:var(--pl)!important;right:3vw!important;border-radius:18px;box-shadow:0 10px 50px rgba(0,0,0,.6);z-index:20}
   .ovl{position:fixed!important;inset:auto!important;top:3vh!important;bottom:3vh!important;left:var(--pl)!important;right:3vw!important;border-radius:18px;overflow:hidden;box-shadow:0 10px 50px rgba(0,0,0,.6);z-index:20}

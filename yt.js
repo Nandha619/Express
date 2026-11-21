@@ -49,13 +49,19 @@
       CLOUD.kvSet('yt', o).then(function () { try { localStorage.setItem(RKEY, JSON.stringify(o)); } catch (e) {} }).catch(function () {});
     }, 800);
   }
+  /* what really decides what a visitor sees (the channel's display text alone does not) */
+  function sig(c) { return JSON.stringify([c.on, c.mode, c.channelId, c.videoId, c.play, c.count, c.mute, c.loop, c.title, c.script]); }
   /* visitors: fetch the public config; if it changed, reload once so Mobile TV uses it */
   function sync() {
     if (!window.CLOUD || !CLOUD.enabled || !/index\.html$|\/$/.test(location.pathname)) return;
     CLOUD.kvGet('yt').then(function (r) {
       if (!r || !r.value) return;
-      var a = JSON.stringify(r.value), b = JSON.stringify(remote());
-      if (a !== b) { try { localStorage.setItem(RKEY, a); } catch (e) {} if (b !== '{}' || !sessionStorage.getItem('yt_sync1')) { try { sessionStorage.setItem('yt_sync1', '1'); } catch (e) {} location.reload(); } }
+      var before = sig(get()), a = JSON.stringify(r.value), b = JSON.stringify(remote());
+      if (a === b) return;
+      try { localStorage.setItem(RKEY, a); } catch (e) {}
+      /* reload only when what the visitor sees would really change — a first visit with the same settings used to reload the whole page for nothing */
+      if (sig(get()) === before) return;
+      if (b !== '{}' || !sessionStorage.getItem('yt_sync1')) { try { sessionStorage.setItem('yt_sync1', '1'); } catch (e) {} location.reload(); }
     }).catch(function () {});
   }
   sync();

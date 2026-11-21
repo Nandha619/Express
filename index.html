@@ -21,7 +21,7 @@
 <meta property="og:url" content="https://expressmedia.vercel.app/"><meta property="og:image" content="https://expressmedia.vercel.app/icon-512.png">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsMediaOrganization","name":"Express Media 24x7","alternateName":["Krishnagiri Express News","Express Media Krishnagiri"],"url":"https://expressmedia.vercel.app/","logo":"https://expressmedia.vercel.app/icon-512.png","sameAs":["https://www.youtube.com/channel/UCMrDnI4ZB7ZYt6h096ViHdg"]}</script>
-<script>(function(){try{var V='shelf-5';if(localStorage.getItem('shelf_build')!==V){localStorage.setItem('shelf_build',V);var j=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)j.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));if(window.caches)j.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));Promise.all(j).then(function(){location.reload()})}}catch(e){}})();</script>
+<script>(function(){try{var V='shelf-5';if(localStorage.getItem('shelf_build')!==V){var fresh=localStorage.length===0;localStorage.setItem('shelf_build',V);if(fresh)return;var j=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)j.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));if(window.caches)j.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));Promise.all(j).then(function(){location.reload()})}}catch(e){}})();</script>
 <style>
 :root{--red:#d71920;--dark:#101010;--gold:#e0a823}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -74,7 +74,35 @@ html,body{background:#000}
 #tv{overflow:hidden}
 /* the YouTube player is taller than the frame so its title/branding strips fall outside and are cropped; taps pass through it */
 #tv iframe.ytf{position:absolute;left:0;top:-80px;width:100%;height:calc(100% + 160px);background:#000;pointer-events:none}
-#ytCover{position:absolute;inset:0;z-index:2;background:#000;display:grid;place-items:center}#ytCover[hidden]{display:none}#ytCover i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:ytsp .8s linear infinite}@keyframes ytsp{to{transform:rotate(360deg)}}
+/* Mobile TV start-up poster: brand + newest thumbnail while the player loads (never a bare black screen) */
+#ytCover{position:absolute;inset:0;z-index:2;overflow:hidden;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 24px calc(env(safe-area-inset-bottom,0px) + 96px);text-align:center;background:radial-gradient(120% 70% at 50% 0%,#5b17b5 0%,#240a52 48%,#0a0612 100%)}
+#ytCover[hidden]{display:none}
+#ytCover .yc-bg{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transform:scale(1.05);transition:opacity .6s}
+#ytCover .yc-bg.on{opacity:.55}
+#ytCover:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,6,18,.6),rgba(10,6,18,.1) 42%,rgba(10,6,18,.8));pointer-events:none}
+#ytCover>*:not(.yc-bg){position:relative}
+.yc-logo{width:min(78%,320px);height:auto;border-radius:10px;box-shadow:0 10px 34px rgba(0,0,0,.55);animation:ycIn .6s ease both}
+.yc-live{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:99px;background:#d71920;font-size:12px;font-weight:800;letter-spacing:.12em;line-height:1}
+.yc-live i{width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1.1s infinite}
+.yc-t{font-size:18px;font-weight:800;line-height:1.5;max-width:28ch;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.yc-s{font-size:13px;opacity:.85}
+.yc-bar{width:min(60%,220px);height:4px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}
+.yc-bar span{display:block;width:40%;height:100%;border-radius:4px;background:#fff;animation:ycBar 1.3s ease-in-out infinite}
+@keyframes ycBar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+@keyframes ycIn{from{opacity:0;transform:translateY(8px) scale(.97)}}
+.yc-slow{display:grid;gap:10px;justify-items:center;margin-top:6px}
+.yc-slow[hidden]{display:none}
+.yc-slow p{font-size:13px;opacity:.9;max-width:28ch;line-height:1.5}
+.yc-slow button,.yc-slow a{border:0;border-radius:99px;padding:11px 22px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;text-decoration:none;color:#fff;background:#d71920}
+.yc-slow a{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45)}
+/* E-Paper: honest loading card (size + progress) instead of "out soon" while the PDF is on its way */
+#empty.chk{display:none}
+#pload{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 35%,#2e2e2e,#141414)}
+#pload[hidden]{display:none}
+#pload b{font-size:19px}#pload p{color:#bbb;font-size:13px;min-height:1.4em}
+.pl-bar{width:min(70%,260px);height:6px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}
+.pl-bar span{display:block;height:100%;width:0;background:var(--red);border-radius:6px;transition:width .25s}
+.pl-bar.ind span{width:40%;animation:ycBar 1.3s ease-in-out infinite}
 #ytShare{position:absolute;z-index:3;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);width:46px;height:46px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.55);color:#fff;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(3px);box-shadow:0 2px 10px rgba(0,0,0,.45)}
 #ytShare[hidden]{display:none}
 #ytShare svg{width:22px;height:22px;display:block}
@@ -617,13 +645,14 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
   <div id="subBar" role="menu" aria-label="Book Shelf sections"></div>
 </nav>
 <div id="main"><div id="stage">
-  <div id="empty"><div class="sheet"></div><img src="logo-wide.png" alt="Express Media 24x7" style="width:min(80%,340px);height:auto;margin:6px auto"><p>Add a PDF in Settings → E-Paper and read it like a real newspaper by swiping the pages.</p><button class="big" id="pick">⚙ Add PDF in Settings</button></div>
+  <div id="pload" hidden><div class="sheet"></div><b>Loading today's E-Paper</b><div class="pl-bar ind"><span></span></div><p>Connecting…</p><button type="button" class="big" id="plRetry" hidden>Try again</button></div>
+  <div id="empty" class="chk"><div class="sheet"></div><img src="logo-wide.png" alt="Express Media 24x7" style="width:min(80%,340px);height:auto;margin:6px auto"><p>Add a PDF in Settings → E-Paper and read it like a real newspaper by swiping the pages.</p><button class="big" id="pick">⚙ Add PDF in Settings</button></div>
   <div id="hint"><span><i>◀</i> Drag or tap the page edge to turn <i style="animation-direction:reverse">▶</i> &nbsp;|&nbsp; Double-tap to zoom</span></div>
   <div id="load">Loading…</div>
 </div>
 <div id="bkYt" class="ovl" hidden><button type="button" class="ovx" id="bkYtX" aria-label="Back">←</button><button type="button" class="ovx ovs" id="bkYtS" aria-label="Share">⤴</button><iframe id="bkYtF" title="Book video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
 <div id="bkMk" class="ovl" hidden><button type="button" class="ovx" id="bkMkX" aria-label="Close">✕</button><iframe id="bkMkF" title="Add your books" allow="clipboard-write"></iframe></div>
-<div id="sec"></div><div id="tv"><div id="ytCover" hidden><i></i></div><button type="button" id="ytShare" hidden aria-label="Share this video" title="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><div id="ytShMenu" hidden><b>Share this video</b><button type="button" data-k="cp">Copy link + caption</button><button type="button" data-k="x">Close</button></div></div><div id="bk"></div><div id="lib"></div><div id="bkBar"><button type="button" id="bkBack" aria-label="Back to shelf" title="Shelf">←</button><button type="button" id="bkAgain" aria-label="Play again" title="Again">↻</button></div></div><div id="toast"></div>
+<div id="sec"></div><div id="tv"><div id="ytCover" hidden><div class="yc-bg"></div><img class="yc-logo" src="logo-wide.png" alt="Express Media 24x7"><span class="yc-live"><i></i>LATEST NEWS</span><b class="yc-t" id="ycT">Express Media</b><span class="yc-s">Starting the video…</span><div class="yc-bar"><span></span></div><div class="yc-slow" id="ycSlow" hidden><p>Taking longer than usual. Check your connection.</p><button type="button" id="ycRetry">↻ Try again</button><a id="ycYt" target="_blank" rel="noopener" href="https://www.youtube.com/">Open on YouTube</a></div></div><button type="button" id="ytShare" hidden aria-label="Share this video" title="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><div id="ytShMenu" hidden><b>Share this video</b><button type="button" data-k="cp">Copy link + caption</button><button type="button" data-k="x">Close</button></div></div><div id="bk"></div><div id="lib"></div><div id="bkBar"><button type="button" id="bkBack" aria-label="Back to shelf" title="Shelf">←</button><button type="button" id="bkAgain" aria-label="Play again" title="Again">↻</button></div></div><div id="toast"></div>
 </div>
 <script>
 /* pdf.js இனி பக்கத்தைத் தடுக்காது: பின்னணியில் ஏற்றப்படும்; PDF திறக்கும் முன் loadPdfJs() காத்திருக்கும் */
@@ -684,10 +713,40 @@ const SEC_ONLY=['article','shopping','events','newscard'];
 const VIEWS=['paper','tv','books',...SEC_ONLY.filter(x=>x!=='newscard'||SITE.newscard!==false)],SET_TAB={paper:'epaper',tv:'tv',books:'shelf',article:'articles',shopping:'shopping',events:'events',newscard:'sections'};
 let names={};try{names=JSON.parse(ls.get('np_tabs')||'{}')||{}}catch(e){}
 const secName=id=>names[id]||(SECS.find(x=>x[0]===id)||[0,id])[1];
-let view='paper',bkMode='shelf',lastBook=0,ifr=null,bifr=null,lifr=null,yfr=null,tvSrc='',ytQuiet=false,ytAll=false,ytVid=null;
+let view='paper',bkMode='shelf',lastBook=0,ifr=null,bifr=null,lifr=null,yfr=null,tvSrc='',ytQuiet=false,ytAll=false,ytVid=null,ytLatest=null,ytLP=null,ytWait=false,ytSlowT=0,ytPlayed=false;
 const FRAME_ALLOW='camera;microphone;fullscreen;autoplay;clipboard-write;display-capture';
 /* ---------- Mobile TV: YouTube (Settings → ▶ YouTube) or the studio template video ---------- */
 const ytOn=()=>{try{const c=window.YT&&YT.get();return !!(c&&c.on&&YT.ready(c))}catch(e){return false}};
+/* newest Short of the channel from our own small endpoint (/api/latest) — lets the player open it directly: ONE player load instead of two */
+function ytLast(){try{return JSON.parse(localStorage.getItem('tk_yt_last')||'null')}catch(e){return null}}
+function ytLatestP(ch){
+  if(ytLP&&ytLP.ch===ch)return ytLP.p;
+  const ac=window.AbortController?new AbortController():null,t=setTimeout(()=>{if(ac)ac.abort()},2000);
+  const p=fetch('/api/latest?c='+encodeURIComponent(ch),ac?{signal:ac.signal}:{}).then(r=>r.ok?r.json():null).then(j=>{
+    clearTimeout(t);
+    const it=j&&j.items&&j.items[0];
+    window.__ytItems=(j&&j.items)||[];
+    if(it&&/^[\w-]{11}$/.test(it.id||'')){ytLatest={id:it.id,title:it.title||''};try{localStorage.setItem('tk_yt_last',JSON.stringify(ytLatest))}catch(e){}return ytLatest}
+    return null;
+  }).catch(()=>{clearTimeout(t);return null});
+  ytLP={ch:ch,p:p};return p;
+}
+window.__ytNow=()=>ytVid||ytLatest||ytLast();
+function ytMake(vid){
+  const c=YT.get(),o={all:ytAll},tv=$('#tv');if(vid)o.vid=vid;
+  const url=YT.embedUrl(c,o);
+  if(yfr&&yfr.dataset.u===url)return;
+  /* plays at once: with sound when the browser allows it (the viewer has already tapped the page), otherwise silently and the sound comes on at the first tap */
+  ytQuiet=!(navigator.userActivation&&navigator.userActivation.hasBeenActive);ytTried=false;ytState=-2;ytPlayed=false;
+  if(yfr)yfr.remove();
+  ytVid=vid?(ytLatest&&ytLatest.id===vid?ytLatest:{id:vid,title:''}):null;
+  ytCover(true);
+  yfr=document.createElement('iframe');yfr.className='ytf';yfr.title='Video';yfr.dataset.u=url;if(vid)yfr.dataset.single='1';
+  yfr.allow='autoplay; encrypted-media; picture-in-picture';
+  o.mute=ytQuiet;yfr.src=YT.embedUrl(c,o);
+  yfr.onload=()=>{try{yfr.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'https://www.youtube.com')}catch(e){}};
+  tv.insertBefore(yfr,tv.firstChild);
+}
 function tvRender(v){
   const tv=$('#tv'),sh=$('#ytShare');
   if(v!=='tv'){if(ifr){ifr.remove();ifr=null}if(yfr){yfr.remove();yfr=null}sh.hidden=true;$('#ytShMenu').hidden=true;ytCover(false);return}
@@ -695,16 +754,10 @@ function tvRender(v){
   tvSrc=has?'yt':'studio';
   if(tvSrc==='yt'){
     if(ifr){ifr.remove();ifr=null}
-    const url=YT.embedUrl(YT.get(),{all:ytAll});
-    if(!yfr||yfr.dataset.u!==url){
-      /* plays at once: with sound when the browser allows it (the viewer has already tapped the page), otherwise silently and the sound comes on at the first tap */
-      ytQuiet=!(navigator.userActivation&&navigator.userActivation.hasBeenActive);ytTried=false;ytState=-2;ytCover(true);
-      if(yfr)yfr.remove();
-      yfr=document.createElement('iframe');yfr.className='ytf';yfr.title='Video';yfr.dataset.u=url;
-      yfr.allow='autoplay; encrypted-media; picture-in-picture';yfr.src=YT.embedUrl(YT.get(),{all:ytAll,mute:ytQuiet});
-      yfr.onload=()=>{try{yfr.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'https://www.youtube.com')}catch(e){}};
-      tv.insertBefore(yfr,tv.firstChild);ytVid=null;
-    }
+    const c=YT.get(),quick=c.mode==='latest'&&c.play!=='many'&&c.channelId&&!ytAll;
+    if(quick){
+      if(!yfr&&!ytWait){ytWait=true;ytCover(true);ytLatestP(c.channelId).then(L=>{ytWait=false;if(view==='tv'&&tvSrc==='yt'&&!yfr)ytMake(L?L.id:'')})}
+    }else ytMake('');
   }else{
     if(yfr){yfr.remove();yfr=null}
     if(!ifr){ifr=document.createElement('iframe');ifr.allow=FRAME_ALLOW;ifr.src='news.html?mode=view';tv.insertBefore(ifr,tv.firstChild)}
@@ -715,7 +768,17 @@ function ytCmd(f,a){try{yfr.contentWindow.postMessage(JSON.stringify({event:'com
 /* Latest Short only: repeat it when it ends (the playlist would move on to older ones); remember which video is playing for Share */
 let ytEnd=0,ytState=-2,ytTried=false,ytIdx=0;
 ['pointerdown','keydown','touchstart','wheel','scroll'].forEach(ev=>addEventListener(ev,()=>{if(ytQuiet&&yfr){ytQuiet=false;ytCmd('unMute');ytCmd('setVolume',[100]);ytCmd('playVideo')}},{passive:true,capture:true}));
-function ytCover(on){const c=$('#ytCover');if(c)c.hidden=!on}
+function ytCover(on){
+  const c=$('#ytCover');if(!c)return;
+  clearTimeout(ytSlowT);const sl=$('#ycSlow');if(sl)sl.hidden=true;
+  c.hidden=!on;if(!on)return;
+  const v=ytVid||ytLatest||ytLast(),cfg=YT.get(),bg=c.querySelector('.yc-bg');
+  $('#ycT').textContent=(v&&v.title)||cfg.title||(/^UC[\w-]{22}$/.test(cfg.channel)?'':cfg.channel)||'Express Media';
+  if(v&&v.id){bg.style.backgroundImage='url(https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg)';bg.classList.add('on')}else bg.classList.remove('on');
+  /* still not playing after 9 s (slow network, blocked player…): say so and offer a way out instead of spinning for ever */
+  ytSlowT=setTimeout(()=>{if(c.hidden)return;$('#ycYt').href=ytLink();if(sl)sl.hidden=false},9000);
+}
+$('#ycRetry').onclick=()=>{if(yfr){yfr.remove();yfr=null}ytWait=false;ytLP=null;ytCover(true);tvRender('tv')};
 addEventListener('message',e=>{
   if(e.origin!=='https://www.youtube.com'||!yfr||e.source!==yfr.contentWindow)return;
   let d=e.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch(x){return}}
@@ -731,7 +794,7 @@ addEventListener('message',e=>{
   if(d.event==='onError'&&!ytAll){ytAll=true;yfr.remove();yfr=null;tvRender('tv');return}   /* no Shorts list for this channel → fall back to all uploads */
   const ps=d.event==='onStateChange'?d.info:(d.event==='infoDelivery'&&d.info&&d.info.playerState!=null?d.info.playerState:null);
   if(ps===1){
-    ytCover(false);
+    ytPlayed=true;ytCover(false);
     /* muted autoplay always works; try to switch the sound on once — if the browser refuses it pauses, so mute again and wait for the first tap */
     if(ytQuiet&&!ytTried){ytTried=true;ytCmd('unMute');ytCmd('setVolume',[100]);setTimeout(()=>{if(ytState!==1){ytCmd('mute');ytCmd('playVideo')}else ytQuiet=false},1300)}
   }
@@ -742,7 +805,7 @@ addEventListener('message',e=>{
     else setTimeout(()=>{if(ytState===0)ytCmd('playVideoAt',[0])},1800);
   }
   if(ps!=null)ytState=ps;
-  if(ps===2||ps===5||ps===-1){ytCover(true);if(ps===2)ytCmd('playVideo')}
+  if(ps===2||ps===5||ps===-1){if(!ytPlayed)ytCover(true);if(ps===2)ytCmd('playVideo')}
   const ended=(d.event==='onStateChange'&&d.info===0)||(d.event==='infoDelivery'&&d.info&&d.info.playerState===0);
   if(ended&&YT.get().mode==='latest'&&Date.now()-ytEnd>2000){ytEnd=Date.now();ytCmd('playVideoAt',[0])}
 });
@@ -790,6 +853,7 @@ function show(v){
   $('#actBtn').setAttribute('aria-label',dl?'Download '+dlDateStr():'Settings');
   /* Mobile TV: இந்தக் காட்சிக்கு வரும்போது மட்டும் இயங்கும் (பேட்டரி சேமிப்பு) */
   tvRender(v);
+  if(v==='paper')ensurePaper();
   if(v==='books'){ensureBk();if(bkMode==='shelf'){const a=bkApi();if(a)a.setMode('')}}
   else{const a=bkApi();if(a)a.setMode('')}
   if(v==='books'&&(bkMode==='shelf'||isPC()))openLib();
@@ -904,7 +968,7 @@ function getFb(){
   return fb;
 }
 async function openBuf(buf,name,page,save,stamp){
-  $('#load').classList.add('on');
+  $('#load').classList.add('on');let ok=true;
   try{
     await loadPdfJs();
     pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -913,24 +977,59 @@ async function openBuf(buf,name,page,save,stamp){
     if(save){dbSet('pdf',{name,buf,stamp:stamp||''});dbSet('pg',page||0)}
     await getFb().open(pdf,page||0);
     const h=$('#hint');h.classList.remove('on');void h.offsetWidth;h.classList.add('on');
-  }catch(err){console.error(err);alert('Could not open the PDF. Check your internet connection (pdf.js) or the file.')}
+  }catch(err){console.error(err);ok=false}
   $('#load').classList.remove('on');
+  /* a clear message on the page itself (no pop-up) with a Try again button */
+  if(ok)paperUI(null);else if(!curBuf)paperUI('err','Could not open the PDF. Check your internet connection or the file.');else paperUI(null);
 }
 /* செட்டிங்ஸில் பக்க அமைப்பு மாற்றினால் உடனே பொருந்தும் */
-(async()=>{
-  const d=await dbGet('pdf');if(d&&d.buf){const p=await dbGet('pg');openBuf(d.buf,d.name,p||0,false)}
-  /* பொது வெளியீடு: உரிமையாளர் பதிவேற்றிய E-Paper PDF எல்லா பார்வையாளர்களுக்கும் (புதியது வந்தால் பழையது மாறும்) */
-  if(!window.CLOUD||!CLOUD.enabled)return;
+/* E-Paper is fetched only when someone opens it (a big PDF used to download in the background on every first visit and slowed Mobile TV down); progress is shown while it comes */
+function paperUI(m,got,total){
+  const p=$('#pload');if(!p)return;
+  p.hidden=!m;if(!m)return;
+  const bar=p.querySelector('.pl-bar'),sp=bar.firstElementChild,t=p.querySelector('b'),n=p.querySelector('p'),rb=$('#plRetry');
+  rb.hidden=m!=='err';
+  if(m==='err'){t.textContent='Could not load today\'s E-Paper';n.textContent=typeof got==='string'?got:'Check your internet connection and try again.';bar.classList.remove('ind');sp.style.width='0';return}
+  if(m==='prep'){t.textContent='Preparing the pages…';n.textContent='Almost ready';bar.classList.add('ind');return}
+  t.textContent='Loading today\'s E-Paper';
+  const mb=x=>(x/1048576).toFixed(1);
+  if(total>0){bar.classList.remove('ind');sp.style.width=Math.min(100,Math.round(got*100/total))+'%';n.textContent=mb(got)+' MB of '+mb(total)+' MB'}
+  else{bar.classList.add('ind');n.textContent=got?mb(got)+' MB':'Connecting…'}
+}
+function paperNone(){const p=$('#pload');if(p)p.hidden=true;const e=$('#empty');if(e)e.classList.remove('chk')}
+async function fetchPaper(url,hint){
+  const res=await fetch(url,{cache:'no-store'});if(!res.ok)throw new Error('E-Paper HTTP '+res.status);
+  const total=+res.headers.get('content-length')||hint||0;
+  if(!res.body||!res.body.getReader)return res.arrayBuffer();
+  const rd=res.body.getReader();let buf=new Uint8Array(total||1<<20),got=0;
+  for(;;){
+    const x=await rd.read();if(x.done)break;
+    if(got+x.value.length>buf.length){const nb=new Uint8Array(Math.max(buf.length*2,got+x.value.length));nb.set(buf.subarray(0,got));buf=nb}
+    buf.set(x.value,got);got+=x.value.length;paperUI('load',got,total);
+  }
+  return got===buf.length?buf.buffer:buf.slice(0,got).buffer;
+}
+var paperP=null;
+function ensurePaper(){if(!paperP)paperP=loadPaper().catch(e=>{console.warn('E-Paper',e);paperP=null});return paperP}
+async function loadPaper(){
+  paperUI('load',0,0);
+  const d=await dbGet('pdf'),have=!!(d&&d.buf);
+  if(have){paperUI('prep');const p=await dbGet('pg');openBuf(d.buf,d.name,p||0,false)}
+  /* public release: the PDF the owner uploaded for every visitor (a newer one replaces the old one) */
+  if(!window.CLOUD||!CLOUD.enabled){if(!have)paperNone();return}
+  let r=null;
+  try{r=await CLOUD.kvGet('epaper')}catch(e){if(!have)paperUI('err');throw e}
+  if(!r||!r.value){if(d&&d.stamp){await dbSet('pdf',null);location.reload()}if(!have)paperNone();return}
+  const stamp=r.updated_at||r.value.path;
+  if(d&&d.stamp===stamp)return;
+  if(!have)paperUI('load',0,r.value.size||0);
   try{
-    const r=await CLOUD.kvGet('epaper');
-    if(!r||!r.value){if(d&&d.stamp){await dbSet('pdf',null);location.reload()}return}
-    const stamp=r.updated_at||r.value.path;
-    if(d&&d.stamp===stamp)return;
-    const res=await fetch(r.value.url,{cache:'no-store'});if(!res.ok)return;
-    const buf=await res.arrayBuffer();
+    const buf=await fetchPaper(r.value.url,r.value.size);
+    paperUI('prep');
     await openBuf(buf,r.value.name||'E-Paper.pdf',0,true,stamp);
-  }catch(e){console.warn('cloud epaper',e)}
-})();
+  }catch(e){if(!have)paperUI('err');throw e}
+}
+$('#plRetry').onclick=()=>{paperP=null;ensurePaper()};
 </script><script src="theme.js"></script>
 <script>(function(){var d=0;function go(){if(d)return;d=1;var s=document.getElementById('splash');if(s){s.classList.add('off');setTimeout(function(){s.remove()},400)}}if(document.readyState==='complete')setTimeout(go,300);else addEventListener('load',function(){setTimeout(go,300)});setTimeout(go,1200)})();</script>
 <script>/* owner's logo (Settings → E-Paper → Logo) for every visitor: tab icon, home-screen icon, Book Shelf */

@@ -2,7 +2,7 @@
    - சொந்தக் கோப்புகள்: எப்போதும் புதியது (சர்வரிடம் 304 சரிபார்ப்பு மட்டும் — முழு பதிவிறக்கம் இல்லை);
      இணையம் மெதுவாக இருந்தாலோ இல்லாவிட்டாலோ சேமித்த நகல் உடனே
    - CDN நூலகங்கள் (pdf.js, mp4-muxer, qrcode) & எழுத்துருக்கள்: ஒருமுறை பதிவிறக்கி, பிறகு உடனே / ஆஃப்லைனிலும் */
-const VER='np-V26',LIB=VER; /* one cache only: np-V1 */
+const VER='np-V27',LIB=VER; /* one cache only: np-V1 */
 const CORE=['./','index.html','settings.html','news.html','book.html',
   'settings.css','pcresolve.css','vstudio.css','toolstrip.js','brand.js','rows.css','purple-themes.css','ui.css','articles.css','manifest.json','icon.svg','icon-192.png','icon-512.png',
   'media-store.js','yt.js','youtube-config.js','newscard.js','events.js','newscard-public.js','video-lib.js','pager.js','article-store.js','cutout.js','articles.js','posts.js','market.js','banner.js',
@@ -59,6 +59,7 @@ self.addEventListener('fetch',e=>{
   if(r.headers.has('range'))return; /* வீடியோ/ஆடியோ பகுதி-கோரிக்கைகளை நேரடியாக விடு (206 cache ஆகாது) */
   if(r.cache==='only-if-cached'&&r.mode!=='same-origin')return;
   const u=new URL(r.url);
+  if(u.origin===self.location.origin&&u.pathname.indexOf('/api/')===0)return; /* serverless answers (e.g. the newest video) must never come from the cache */
   if(u.origin===self.location.origin)e.respondWith(own(e,r));
   else if(LIBHOST.test(u.hostname))e.respondWith(lib(r));
   else if(u.hostname==='fonts.googleapis.com')e.respondWith(swr(e,r));

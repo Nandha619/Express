@@ -26,7 +26,7 @@
     reporter: '', date: '', caption: '', z: 1, px: 0, py: 0,
     lg: [{ x: 0, y: 0, s: 1 }, { x: 0, y: 0, s: 1 }, { x: 0, y: 0, s: 1 }]
   };
-  var S, H = 1350, defLogo = null, logoImg = null, qrImg = null, photo = null, cv, root, timer, fontsOK = false, UI = {};
+  var S, H = 1350, defLogo = null, logoImg = null, qrImg = null, photo = null, ppImg = null, cv, root, timer, fontsOK = false, UI = {};
   var HIT = { logo: null, photo: null };   /* rectangles from the last draw, in card pixels */
 
   var DEMO_H = 'நீங்களும் செய்தியாளராகலாம்!',
@@ -178,25 +178,45 @@
   }
 
   /* script text in 1 / 2 / 3 newspaper columns (reads down each column, then the next); returns font size used */
-  function wrapP(g, text, maxW) {   /* wrapped lines, each flagged if it ends a paragraph */
-    var out = []; String(text || '').split('\n').forEach(function (para) { var ls = wrap(g, para, maxW); ls.forEach(function (l, i) { out.push({ t: l, last: i === ls.length - 1 }); }); }); return out;
-  }
-  function colsText(g, text, x, y, w, hh, cols, wt, max, min, lh, col, rule, just) {
-    cols = Math.max(1, Math.min(3, cols | 0 || 1)); var gap = cols > 1 ? 34 : 0, cw = (w - gap * (cols - 1)) / cols, s = max, lines, per;
-    for (; s >= min; s -= 2) {
-      g.font = wt + ' ' + s + 'px ' + FONT; lines = wrapP(g, text, cw); per = Math.max(1, Math.floor(hh / (s * lh)));
-      if (lines.length <= per * cols) break;
-    }
-    g.font = wt + ' ' + s + 'px ' + FONT; g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle';
-    per = cols > 1 ? Math.max(1, Math.ceil(lines.length / cols)) : per; var used = Math.min(cols, Math.max(1, Math.ceil(lines.length / per)));
-    lines.forEach(function (L, i) {
-      var c = Math.floor(i / per), r = i % per, lx = x + c * (cw + gap), ly = y + s * lh / 2 + r * s * lh, l = L.t, wd = l.split(' ');
-      /* newspaper justification: every line is stretched to both edges by word spacing only; just the last line of a paragraph stays left */
-      if (just && !L.last && wd.length > 1) {
-        var tw = 0; wd.forEach(function (q) { tw += g.measureText(q).width; }); var sp = (cw - tw) / (wd.length - 1), cx = lx;
-        if (sp > 0 && sp < s * 2.2) { wd.forEach(function (q) { g.fillText(q, cx, ly); cx += g.measureText(q).width + sp; }); return; }
+  /* optimal line breaking (minimises ragged/stretched lines); widthFn(k) = width of the k-th line (lets a photo take space in column 1) */
+  function wrapLines(g, text, widthFn) {
+    var out = [];
+    String(text || '').split('\n').forEach(function (para) {
+      var words = para.split(/\s+/).filter(Boolean); if (!words.length) { out.push({ t: '', last: true }); return; }
+      var n = words.length, ww = words.map(function (w) { return g.measureText(w).width; }), sp = g.measureText(' ').width, k0 = out.length, memo = {};
+      function best(i, k) {
+        if (i >= n) return [0, n]; var key = i * 600 + (k - k0); if (memo[key]) return memo[key];
+        var W = widthFn(k), w = 0, res = [Infinity, i + 1];
+        for (var j = i; j < n; j++) {
+          w += (j > i ? sp : 0) + ww[j]; if (w > W && j > i) break;
+          var last = j === n - 1, c = w > W ? 1e9 : (last ? 0 : (W - w) * (W - w)), t = c + best(j + 1, k + 1)[0];
+          if (t < res[0]) res = [t, j + 1];
+        }
+        return (memo[key] = res);
       }
-      g.fillText(l, lx, ly, cw);
+      var i = 0, k = k0; while (i < n) { var j2 = best(i, k)[1]; out.push({ t: words.slice(i, j2).join(' '), last: j2 >= n }); i = j2; k++; }
+    });
+    return out;
+  }
+  /* script in 1 / 2 / 3 newspaper columns. just = true: every line is stretched edge to edge by word spacing only (only a paragraph's last line stays left).
+     ob = {w,h}: space kept free in the top-left of column 1 (e.g. a passport photo). Returns the font size used. */
+  function colsText(g, text, x, y, w, hh, cols, wt, max, min, lh, col, rule, just, ob) {
+    cols = Math.max(1, Math.min(3, cols | 0 || 1)); var gap = cols > 1 ? 26 : 0, cw = (w - gap * (cols - 1)) / cols, s = max, lines, per, orows = 0, ow = ob ? ob.w + 14 : 0, wf;
+    for (; s >= min; s -= 2) {
+      g.font = wt + ' ' + s + 'px ' + FONT; per = Math.max(1, Math.floor(hh / (s * lh))); orows = ob ? Math.ceil((ob.h + 6) / (s * lh)) : 0;
+      wf = function (k) { var c = Math.floor(k / per), r = k % per; return cw - (c === 0 && r < orows ? ow : 0); };
+      lines = wrapLines(g, text, wf); if (lines.length <= per * cols) break;
+    }
+    if (!ob && cols > 1) { per = Math.max(1, Math.ceil(lines.length / cols)); wf = function () { return cw; }; }
+    g.font = wt + ' ' + s + 'px ' + FONT; g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle';
+    var used = Math.min(cols, Math.max(1, Math.ceil(lines.length / per)));
+    lines.forEach(function (L, i) {
+      var c = Math.floor(i / per), r = i % per, off = (c === 0 && r < orows) ? ow : 0, lx = x + c * (cw + gap) + off, lw = cw - off, ly = y + s * lh / 2 + r * s * lh, wd = L.t.split(' ');
+      if (just && !L.last && wd.length > 1) {
+        var tw = 0; wd.forEach(function (q) { tw += g.measureText(q).width; }); var sp = (lw - tw) / (wd.length - 1), cx = lx;
+        if (sp > 0 && sp < s * 5) { wd.forEach(function (q) { g.fillText(q, cx, ly); cx += g.measureText(q).width + sp; }); return; }
+      }
+      g.fillText(L.t, lx, ly, lw);
     });
     if (rule && cols > 1) { g.fillStyle = rule; for (var k = 1; k < used; k++) g.fillRect(x + k * (cw + gap) - gap / 2 - 1, y + 2, 2, Math.min(hh, per * s * lh) - 4); }
     return s;
@@ -262,35 +282,42 @@
 
   /* ================= TEMPLATE 2 · REPORT (white newspaper card: two-colour title, sub-titles, script in columns) ================= */
   function drawReport(g) {
-    var A = S.acc, LI = logoImg || defLogo, lh = LI ? Math.max(120, Math.min(320, Math.round(W * LI.height / LI.width))) : 190, barH = 64, barY = H - barH, tagY = lh + 26, top = lh + 56, headH = 170, sub = (S.sub || '').trim(), cap = (S.cap || '').trim(),
-      subH = sub ? 62 : 0, capH = cap ? 62 : 0, rep = (S.reporter || '').trim() ? 40 : 0, phY = top + headH + subH + 8, pw2 = W - 68, phH = Math.round(pw2 * 9 / 16), cols = Math.max(1, Math.min(3, S.cols | 0 || 3));
-    var scriptH = Math.max(110, barY - (phY + phH + 8 + capH + 12) - rep - 8);
+    var A = S.acc, LI = logoImg || defLogo, lh = LI ? Math.max(120, Math.min(320, Math.round(W * LI.height / LI.width))) : 190, barH = 64, barY = H - barH, tagY = lh + 20,
+      sub = (S.sub || '').trim(), cap = (S.cap || '').trim(), cols = Math.max(1, Math.min(3, S.cols | 0 || 3)), hasRep = !!(S.reporter || '').trim();
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
-    /* logo: edge to edge, from the top corner — no side gaps */
+    /* logo edge to edge from the top corner */
     logo(g, 0, 0, W, lh, false, true); HIT.logo = [0, 0, W, lh];
-    /* tagline centred under the logo, between two rules; date pill on the right */
+    /* tagline centred under the logo between two rules + date pill */
     var pw = 268; g.textBaseline = 'middle'; g.textAlign = 'center'; g.font = '800 27px ' + FONT;
     var tg = S.tagline || '', cx = W / 2, tw = Math.min(g.measureText(tg).width, W - 2 * (pw + 60));
     g.fillStyle = '#1b1b1b'; g.fillText(tg, cx, tagY + 1, W - 2 * (pw + 60));
     g.fillRect(24, tagY - 1, Math.max(0, cx - tw / 2 - 20 - 24), 4); g.fillRect(cx + tw / 2 + 20, tagY - 1, Math.max(0, W - pw - 14 - (cx + tw / 2 + 20)), 4);
     g.fillStyle = A; g.fillRect(W - pw, tagY - 25, pw, 50); g.fillStyle = '#fff'; g.font = '800 28px ' + FONT; g.fillText(S.date || '', W - pw / 2, tagY + 1, pw - 20);
-    /* title — first line black, the rest red */
-    var f = fit(g, S.headline, '900', 90, 36, W - 36, headH - 10, 1.08, 3), l2 = f.size * 1.08;
+    /* title: first line black, rest red — the block is exactly as tall as its text, the sub-title strip sits right under it */
+    var y = tagY + 32, f = fit(g, S.headline, '900', 90, 36, W - 30, 200, 1.0, 3), l2 = f.size * 1.02;
     g.font = '900 ' + f.size + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
-    var y0 = top + headH / 2 - (f.lines.length - 1) * l2 / 2;
-    f.lines.forEach(function (l, i) { g.fillStyle = i === 0 ? '#050505' : '#d7141a'; g.fillText(l, W / 2, y0 + i * l2, W - 30); });
-    subLine(g, sub, top + headH - 2, subH, '#fff', A);
-    /* photo (16:9, side margins) */
-    var px = 34; HIT.photo = [px, phY, pw2, phH];
+    f.lines.forEach(function (l, i) { g.fillStyle = i === 0 ? '#050505' : '#d7141a'; g.fillText(l, W / 2, y + l2 * (i + .5), W - 30); });
+    y += l2 * f.lines.length + 2;
+    if (sub) { subLine(g, sub, y, 54, '#fff', A); y += 54; }
+    y += 8;
+    /* photo 16:9 */
+    var px = 34, pw2 = W - 68, phH = Math.round(pw2 * 9 / 16), phY = y; HIT.photo = [px, phY, pw2, phH];
     if (photo) cover(g, photo, px, phY, pw2, phH); else emptyPhoto(g, px, phY, pw2, phH, 0, false);
     var pl = (S.place || '').trim();
     if (pl) { g.textBaseline = 'middle'; g.textAlign = 'left'; g.font = '600 32px ' + FONT; g.fillStyle = '#fff'; shadowOn(g, 6, 1); g.fillText(pl, px + 18, phY + 32, pw2 * .7); shadowOff(g); }
     if (S.showQr && qrImg) qr(g, px + pw2 - 150 - 12, phY + phH - 150 - 12, 150, true);
-    capBar(g, cap, phY + phH + 8, capH, A);
-    /* script in columns */
-    var sy = phY + phH + 8 + capH + 12;
-    colsText(g, S.script, 22, sy, W - 44, scriptH, cols, '800', 46, 20, 1.22, '#0a0a0a', 'rgba(0,0,0,.55)', S.just !== false);
-    if (rep) { g.textAlign = 'right'; g.textBaseline = 'middle'; g.font = '800 28px ' + FONT; g.fillStyle = A; g.fillText('✍ ' + S.reporter, W - 26, barY - rep / 2 - 2, W * .6); }
+    y += phH + 6;
+    if (cap) { capBar(g, cap, y, 58, A); y += 58; }
+    y += 8;
+    /* script (+ optional passport photo) */
+    var repH = hasRep ? 50 : 0, scriptH = Math.max(100, barY - y - repH - 4), ob = null;
+    if (ppImg && S.ppOn !== false) { var ph = Math.min(200, scriptH - 6), pww = Math.round(ph * 35 / 45); ob = { w: pww, h: ph }; cover(g, ppImg, 22, y + 2, pww, ph); g.strokeStyle = '#222'; g.lineWidth = 2; g.strokeRect(22, y + 2, pww, ph); }
+    colsText(g, S.script, 22, y, W - 44, scriptH, cols, '800', 46, 20, 1.2, '#0a0a0a', 'rgba(0,0,0,.55)', S.just !== false, ob);
+    /* reporter: white name in a red box, bottom right */
+    if (hasRep) {
+      g.font = '800 27px ' + FONT; g.textAlign = 'left'; g.textBaseline = 'middle'; var rt = '✍ ' + S.reporter, rw = Math.min(g.measureText(rt).width + 36, W * .7);
+      g.fillStyle = '#d7141a'; g.fillRect(W - 22 - rw, barY - 44, rw, 40); g.fillStyle = '#fff'; g.fillText(rt, W - 22 - rw + 18, barY - 23, rw - 30);
+    }
     /* bottom bar: purple (contact) + red (slogan) */
     g.fillStyle = A; g.beginPath(); g.moveTo(0, barY); g.lineTo(732, barY); g.lineTo(704, H); g.lineTo(0, H); g.closePath(); g.fill();
     g.fillStyle = '#e11d1d'; g.beginPath(); g.moveTo(732, barY); g.lineTo(W, barY); g.lineTo(W, H); g.lineTo(704, H); g.closePath(); g.fill();
@@ -460,6 +487,9 @@
     }), btn('✖ Remove', 'alt', function () { photo = null; draw(); }), btn('↺ Reset', 'alt', resetPhoto));
     var det = h('details', 'st-sec'); det.appendChild(h('summary', '', '🔍 Photo position — precise'));
     var di = h('div', 'st-native'); di.append(lab('Zoom', zr), lab('← →', pxr), lab('↑ ↓', pyr)); det.appendChild(di);
+    var ppRow = h('div', 'st-row'); ppRow.append(file('🪪 Passport photo in script (optional)', 'btn st-btn', function (f) {
+      readImg(f, 600).then(function (c) { ppImg = c; S.ppOn = true; draw(); }, function (e) { toast(e.message); });
+    }), btn('✖ Remove passport photo', 'alt', function () { ppImg = null; draw(); }));
     var subRow = h('div', 'ncx'), colRow = h('div', 'ncx');
     subRow.append(lab('Sub-title — under the title (optional)', txt('sub', 'e.g. a short second line')), lab('Photo sub-title — under the photo (optional)', txt('cap', 'e.g. கீழே உள்ள படம்: …')));
     colRow.append(h('p', 'note', 'Script columns'), seg(['1 column', '2 columns', '3 columns'], function () { return Math.max(1, Math.min(3, S.cols | 0 || (S.tpl === 1 ? 3 : 1))) - 1; }, function (i) { S.cols = i + 1; save(); draw(); }));
@@ -470,7 +500,7 @@
     nw.append(
       lab('Headline (up to 2–3 lines — Enter = new line)', area('headline', 2)),
       phRow, h('p', 'note', 'Drag the photo on the card to move it; pinch (or mouse wheel) to zoom.'), det,
-      subRow, lab('Script', area('script', 5)), colRow,
+      subRow, lab('Script', area('script', 5)), colRow, ppRow,
       lab('Reporter name', txt('reporter', 'நரேஷ்')),
       dateRow,
       btn('🆕 New news (clear headline, script, photo, reporter)', 'alt', function () {

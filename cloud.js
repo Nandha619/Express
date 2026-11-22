@@ -69,7 +69,11 @@
     return token().then(function (t) {
       return http('/storage/v1/object/' + BUCKET + '/' + path.split('/').map(encodeURIComponent).join('/'),
         { method: 'POST', headers: { 'Content-Type': type || blob.type || 'application/octet-stream', 'x-upsert': 'true', 'Cache-Control': '3600' }, body: blob, json: false }, t);
-    }).then(function () { return pubUrl(path); });
+    }).then(function () { return pubUrl(path); }, function (e) {
+      /* the app puts no size limit of its own — only the storage plan does; if the server refuses a file, say that plainly */
+      if (e && (e.status === 413 || /exceeded the maximum allowed size|payload too large/i.test(e.message || ''))) { var m = new Error('Storage refused this file — it is bigger than the current Supabase plan allows (Free plan: 50 MB per file).'); m.status = 413; throw m; }
+      throw e;
+    });
   }
   function removeFiles(paths) {
     paths = (paths || []).filter(Boolean); if (!paths.length) return Promise.resolve();
@@ -79,7 +83,6 @@
 
   /* ஒரு கோப்பு இடம் ("slot"): புதியது ஏற்றினால் பழையது நீங்கும் */
   function putSlot(slot, file, extra) {
-    if (file.size > 50 * 1048576) return Promise.reject(new Error('File is larger than 50 MB (free limit)'));
     var path = slot + '/' + Date.now().toString(36) + '-' + safe(file.name);
     return kvGet(slot).then(function (old) {
       return upload(path, file, file.type).then(function (url) {

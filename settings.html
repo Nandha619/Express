@@ -632,7 +632,7 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
   function loadPdfInfo() {
     setTimeout(function () { pubLocal(false); }, 1500);
     dbGet('pdf').then(function (d) {
-      if (d && d.buf) { $('#pdfName').textContent = d.name || 'PDF'; var mb = d.buf.byteLength / 1048576; $('#pdfSize').textContent = mb.toFixed(1) + ' MB' + (mb > 15 ? ' ⚠ too large — compress below 10 MB so phones open it fast' : ''); }
+      if (d && d.buf) { $('#pdfName').textContent = d.name || 'PDF'; var mb = d.buf.byteLength / 1048576; $('#pdfSize').textContent = mb.toFixed(1) + ' MB'; }
       else { $('#pdfName').textContent = 'None'; $('#pdfSize').textContent = '—'; }
     });
   }
@@ -674,7 +674,7 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
         return CLOUD.putSlot('epaper', f).then(function (row) { return dbSet('pdf', { name: f.name, buf: buf, stamp: row && row.updated_at || '' }); });
       });
     })
-      .then(function () { loadPdfInfo(); cloudInfo(); toast(cloud ? '✔ PDF published — visitors see it now (replaces the previous one)' : '✔ PDF added — shows on the front page'); if (f.size > 15728640) setTimeout(function () { toast('⚠ This PDF is ' + (f.size / 1048576).toFixed(1) + ' MB — compress it below 10 MB so visitors on phones open it fast'); }, 3400); })
+      .then(function () { loadPdfInfo(); cloudInfo(); toast(cloud ? '✔ PDF published — visitors see it now (replaces the previous one)' : '✔ PDF added — shows on the front page'); })
       .catch(function (e) { toast('⚠ ' + (e && e.message ? e.message : 'Could not save the PDF')); });
   };
   $('#pdfDel').onclick = function () {

@@ -1,10 +1,10 @@
 /* Express Media — right-side panel (PC only).
-   It is never an empty box: Mobile TV shows the video's script, links and more Shorts of the channel;
+   It is never an empty box: Mobile TV shows the video's script (when the owner wrote one) and nothing that points to where the video comes from;
    every section shows what it is, the newest approved content (articles / ads) and shortcuts to all other sections. */
 (function(){
   var side,tm,LC={};
   var INFO={
-    tv:['📺','Mobile TV','The newest news Short from our YouTube channel plays on the left, again and again.'],
+    tv:['📺','Mobile TV','The newest news Short plays on the left, again and again.'],
     paper:['📰','E-Paper','Today\'s E-Paper is on the left — swipe or tap the pages. Download the PDF and share it.'],
     books:['📚','Book Shelf','Pick a book on the left — its video plays here on the right.'],
     article:['📝','Articles','Pick an article on the left — it opens large here on the right. Anyone can write one; it goes live after approval.'],
@@ -19,11 +19,9 @@
   function e(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
   function has(v){try{return v!=='newscard'||VIEWS.indexOf('newscard')>=0}catch(x){return true}}
   function go(v){try{window.show(v)}catch(x){}}
-  function link(label,href,cls){var a=e('a','hm-btn'+(cls?' '+cls:''),label);a.href=href;a.target='_blank';a.rel='noopener';return a}
   function sec(title){var s=e('section','hm-s');s.appendChild(e('h3','',title));return s}
-  function head(icon,title,sub,share){
+  function head(icon,title,sub){
     var h=e('div','sd-h'),b=e('b','',icon+' '+title);b.appendChild(e('small','',sub));h.appendChild(b);
-    if(share){var sh=e('button','','⤴ Share');sh.type='button';sh.onclick=function(){var x=document.getElementById('ytShare');if(x)x.click()};h.appendChild(sh)}
     return h;
   }
   function tiles(cur){
@@ -59,27 +57,14 @@
     return s;
   }
   function tv(){
-    var c=(window.YT&&YT.get&&YT.get())||{},now=(window.__ytNow&&window.__ytNow())||null,items=(window.__ytItems||[]).filter(function(x){return /^[\w-]{11}$/.test(x.id||'')});
-    var nm=/^UC[\w-]{22}$/.test(c.channel||'')?'':(c.channel||''),t=(now&&now.title)||c.title||nm||'Express Media',s=(c.script||'').trim();
-    var key=['tv',t,s,now&&now.id,items.map(function(x){return x.id}).join(',')].join('|');
+    var c=(window.YT&&YT.get&&YT.get())||{},now=(window.__ytNow&&window.__ytNow())||null;
+    var t=(now&&now.title)||c.title||'Express Media',sc=(c.script||'').trim();
+    var key=['tv',t,sc].join('|');
     if(side._k===key)return;side._k=key;side.innerHTML='';
-    side.appendChild(head('📺',t,'Now playing on Mobile TV',true));
+    side.appendChild(head('📺',t,'Now playing on Mobile TV'));
     var hm=e('div','hm');
-    if(s){var sc=sec('Script');sc.appendChild(e('div','sd-b hm-script',s));hm.appendChild(sc)}
+    if(sc){var x=sec('Script');x.appendChild(e('div','sd-b hm-script',sc));hm.appendChild(x)}
     else hm.appendChild(e('p','hm-lead',INFO.tv[2]));
-    var ln=e('div','hm-links');
-    if(now&&now.id)ln.appendChild(link('▶ Watch on YouTube','https://www.youtube.com/shorts/'+now.id,'red'));
-    if(c.channelId)ln.appendChild(link('🔔 Subscribe to the channel','https://www.youtube.com/channel/'+c.channelId+'?sub_confirmation=1'));
-    if(ln.firstChild)hm.appendChild(ln);
-    items=items.filter(function(x){return !now||x.id!==now.id});   /* the one playing now is already on the left */
-    if(items.length){
-      var vs=sec('More Shorts from our channel'),row=e('div','hm-vs');
-      items.slice(0,8).forEach(function(it){
-        var a=e('a','hm-v');a.href='https://www.youtube.com/shorts/'+it.id;a.target='_blank';a.rel='noopener';
-        var im=e('img');im.alt='';im.loading='lazy';im.src='https://i.ytimg.com/vi/'+it.id+'/mqdefault.jpg';a.appendChild(im);a.appendChild(e('span','',it.title||''));row.appendChild(a);
-      });
-      vs.appendChild(row);hm.appendChild(vs);
-    }
     hm.appendChild(tiles('tv'));side.appendChild(hm);
   }
   function panel(v){

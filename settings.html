@@ -72,6 +72,7 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
 <link rel="stylesheet" href="pcresolve.css">
 <link rel="stylesheet" href="vstudio.css">
 <link rel="stylesheet" href="rows.css">
+<link rel="stylesheet" href="sk.css">
 </head>
 <body class="st-page">
 
@@ -283,6 +284,7 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
 <script src="youtube-config.js"></script>
 <script src="yt.js"></script>
 <script src="newscard.js"></script>
+<script src="sk.js"></script>
 <script>
 /* ---------- ▶ YouTube tab: channel · what to stream on Mobile TV ---------- */
 (function () {
@@ -452,6 +454,7 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
     TILES.forEach(function (t) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tile ' + t[3]; b.style.setProperty('--tc', t[4]); b.dataset.t = t[0];
       var i = document.createElement('i'); i.textContent = t[1]; b.appendChild(i);
+      if (t[0] === 'share' && pendingN) b.classList.add('attn');
       if (t[0] === 'share' && pendingN) { var n = document.createElement('b'); n.className = 'n'; n.textContent = pendingN; b.appendChild(n); }
       var l = document.createElement('span'); l.textContent = t[2]; b.appendChild(l);
       if (t[0] === 'share') { var sm = document.createElement('small'); sm.textContent = pendingN ? pendingN + ' waiting for approval' : 'Nothing waiting'; b.appendChild(sm); }

@@ -54,6 +54,17 @@
 
   function make(kind) {
   var LKEY = LKEYS[kind] || LKEYS.article, CKEY = 'np_' + kind + '_cache_v1';
+    /* "Successfully submitted" — shown on every public page after a post really reached the owner */
+  function notice() {
+    try {
+      var d = document, o = d.createElement('div');
+      o.setAttribute('role', 'status'); o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:20px';
+      o.innerHTML = '<div style="background:#fff;color:#1b1b1b;border-radius:20px;padding:24px 22px;max-width:320px;width:100%;text-align:center;font-family:system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.4)"><div style="width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:#16a34a;color:#fff;font-size:38px;line-height:64px;box-shadow:0 0 0 8px rgba(22,163,74,.18)">✔</div><div style="font:800 20px system-ui">Successfully submitted</div><div style="font:500 14px/1.45 system-ui;color:#555;margin:6px 0 16px">Sent to the admin. It will appear here once approved.</div><button type="button" style="min-height:44px;padding:0 28px;border:0;border-radius:12px;background:#16a34a;color:#fff;font:800 15px system-ui;cursor:pointer">OK</button></div>';
+      var close = function () { if (o.parentNode) o.remove(); };
+      o.querySelector('button').onclick = close; o.onclick = function (e) { if (e.target === o) close(); };
+      d.body.appendChild(o); setTimeout(close, 6000);
+    } catch (e) {}
+  }
   var Store = {
     kind: kind,
     mode: cloud ? 'cloud' : 'local',
@@ -99,11 +110,11 @@
       Store._busy = true; var free = function () { Store._busy = false; };
       if (!cloud) {
         var l = jget(LKEY) || []; r.id = uid(); l.push(r); free();
-        if (jset(LKEY, l)) { counted(); return Promise.resolve(r.id); }
+        if (jset(LKEY, l)) { counted(); notice(); return Promise.resolve(r.id); }
         return Promise.reject(new Error('Not enough storage — use a smaller image'));
       }
       var row = toRow(Object.assign({ id: uid() }, r));
-      return CL.rest('submissions', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) }).then(function () { free(); counted(); return row.id; }, function (e) { free(); throw e; });
+      return CL.rest('submissions', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) }).then(function () { free(); counted(); notice(); return row.id; }, function (e) { free(); throw e; });
     },
 
     /* அட்மின் */

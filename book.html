@@ -1460,15 +1460,15 @@ function initMaker() {
   fillForm(); renderBooks(); renderStatus(); dirty = true;
   $('#mkSubmit').onclick = function () {
     var b = state.books[0], msg = function (t, bad) { var m = $('#mkMsg'); m.textContent = t; m.style.color = bad ? '#c0262d' : ''; };
-    if (!String(b.title || '').trim()) { msg('Type the book title first.', true); return; }
-    if (!String(state.wa || '').trim()) { msg('Add your WhatsApp number (Contact & QR).', true); return; }
+    /* no mandatory details: the owner can complete anything later in the Inbox. Only a completely empty form is held back. */
     var fc = media.covers[b.id], bc = media.backs[b.id];
-    if (!fc) { msg('Add the front cover first.', true); return; }
+    var any = [b.title, b.author, b.publisher, b.genre, b.oldP, b.newP, state.org, state.wa, state.web, state.ig].some(function (v) { return String(v || '').trim(); });
+    if (!any && !fc && !bc) { msg('Add something first — a title or a cover photo.', true); return; }
     $('#mkSubmit').disabled = true; msg('Sending…');
     var body = ['Company: ' + (state.org || ''), 'Original price: ' + (b.oldP || ''), 'Discount price: ' + (b.newP || ''), 'WhatsApp: ' + (state.wa || ''), 'Website: ' + (state.web || ''), 'Instagram: ' + (state.ig || ''), 'Theme: ' + (state.theme || '')].join('\n');
     window.ArticleStore.forKind('book').submit({
-      kind: 'book', title: b.title, name: b.author || '-', role: b.publisher || '-', extra: b.genre || '', summary: (b.genre ? b.genre + ' · ' : '') + (b.newP ? '₹' + b.newP : ''),
-      body: body, photo: shrink(fc, 640), photos: bc ? shrink(bc, 640) : ''
+      kind: 'book', title: String(b.title || '').trim() || 'Untitled book', name: b.author || '-', role: b.publisher || '-', extra: b.genre || '', summary: (b.genre ? b.genre + ' · ' : '') + (b.newP ? '₹' + b.newP : ''),
+      body: body, photo: fc ? shrink(fc, 640) : '', photos: bc ? shrink(bc, 640) : ''
     }).then(function () { msg('✔ Sent! The owner will review it. Thank you.'); $('#mkSubmit').textContent = '✔ Submitted'; })
       .catch(function (e) { msg('⚠ ' + (e && e.message || 'Could not send'), true); $('#mkSubmit').disabled = false; });
   };

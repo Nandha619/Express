@@ -31,11 +31,14 @@
 
   var DEMO_H = 'நீங்களும் செய்தியாளராகலாம்!',
     DEMO_S = 'News Tab-ஐ கிளிக் செய்து, உங்கள் பகுதி செய்திகள், மக்கள் பிரச்சினைகள் மற்றும் முக்கிய நிகழ்வுகளை எங்களுடன் பகிருங்கள். ஆசிரியர் குழுவின் உண்மைத் தன்மை சரிபார்ப்புக்குப் பிறகு, உங்கள் செய்திகள் சமூக வலைதளங்களில் வெளியாகும். உங்கள் ஊர் செய்திகளுக்கு இனி நீங்களும் செய்தியாளர்!';
+  /* default text of the public demo card — the owner can change it in Settings (kv 'carddemo') */
+  var DM = { headline: DEMO_H, script: DEMO_S, place: '', reporter: '' };
   function load() {
     var o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
     if (MODE) {   /* visitor: only the draft text is remembered — design always comes from the app (never an old saved layout) */
       var dr = {}; ['headline', 'script', 'place', 'date', 'reporter', 'wmc'].forEach(function (k) { if (o[k] != null && o[k] !== '') dr[k] = o[k]; });
-      S = Object.assign({}, DEF, BLANK ? { headline: '', script: '' } : { headline: DEMO_H, script: DEMO_S }, dr); o = {};
+      /* the demo card (not BLANK) always shows the default text; only the write page keeps a draft, and a draft never becomes the default */
+      S = Object.assign({}, DEF, BLANK ? { headline: '', script: '' } : { headline: DM.headline, script: DM.script, place: DM.place, reporter: DM.reporter }, BLANK ? dr : {}); o = {};
     } else S = Object.assign({}, DEF, o);
     if (!S.date) S.date = todayTa();
     if (!Array.isArray(S.lg) || S.lg.length < 3) S.lg = DEF.lg.map(function (x) { return Object.assign({}, x); });
@@ -476,8 +479,8 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     });
   }
   function submitPub(b, msg) {
-    if (!S.headline.trim() || S.headline.trim() === DEMO_H) { msg.textContent = 'Write your own title first.'; return; }
-    if (!S.script.trim() || S.script.trim() === DEMO_S) { msg.textContent = 'Write your own news script first.'; return; }
+    if (!S.headline.trim() || S.headline.trim() === DM.headline) { msg.textContent = 'Write your own title first.'; return; }
+    if (!S.script.trim() || S.script.trim() === DM.script) { msg.textContent = 'Write your own news script first.'; return; }
     b.disabled = true; msg.textContent = 'Sending…'; draw();
     var out = document.createElement('canvas'), k = 720 / W; out.width = 720; out.height = Math.round(cv.height * k); out.getContext('2d').drawImage(cv, 0, 0, out.width, out.height);
     var q = .82, d = out.toDataURL('image/jpeg', q); while (d.length * .75 > 300000 && q > .4) { q -= .08; d = out.toDataURL('image/jpeg', q); }
@@ -628,7 +631,22 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
       var tap = h('button', 'nc-tap', '👆 Tap the card to write your news'); tap.type = 'button'; tap.onclick = function () { wrapEl.classList.add('ed'); try { wrapEl.scrollIntoView(); } catch (e) {} };
       pv.appendChild(tap); pv.onclick = function () { if (!wrapEl.classList.contains('ed')) tap.onclick(); }; wrapEl.classList.add('pubw', 'ed'); if (BLANK) wrapEl.classList.add('blank');
       ed.append(pc);
-    } else ed.append(ds, nw, lp, sh, br);
+    } else {
+      var dmc = card('Public page — default card text'); dmc.classList.add('nc-dmset');
+      dmc.appendChild(h('p', 'note', 'This is the sample card visitors see on the public News Card page. What a visitor types never replaces it — after every submit it shows this text again.'));
+      var dmF = {}; [['headline', 'Title (Enter = new line)', 2], ['script', 'Script', 4], ['place', 'Place', 1], ['reporter', 'Reporter', 1]].forEach(function (f) {
+        var el = f[2] > 1 ? h('textarea') : h('input'); if (f[2] > 1) el.rows = f[2]; dmF[f[0]] = el; dmc.appendChild(lab(f[1], el));
+      });
+      UI.dm = function () { Object.keys(dmF).forEach(function (k) { dmF[k].value = DM[k] || ''; }); }; UI.dm();
+      var dmM = h('p', 'note', '');
+      dmc.append(h('div', 'st-row').appendChild(btn('💾 Save default text', 'btn st-btn primary', function () {
+        var v = {}; Object.keys(dmF).forEach(function (k) { v[k] = dmF[k].value.trim(); });
+        if (!v.headline || !v.script) { dmM.textContent = 'Title and script cannot be empty.'; return; }
+        if (!window.CLOUD || !CLOUD.enabled) { dmM.textContent = 'Cloud is not connected.'; return; }
+        CLOUD.kvSet('carddemo', v).then(function () { Object.keys(v).forEach(function (k) { DM[k] = v[k]; }); dmM.textContent = '✔ Saved — the public page shows it now.'; toast('✔ Default text saved'); }, function () { dmM.textContent = '⚠ Could not save — sign in as owner and try again.'; });
+      })).parentNode, btn('↺ Original text', 'alt', function () { DM.headline = DEMO_H; DM.script = DEMO_S; DM.place = ''; DM.reporter = ''; UI.dm(); dmM.textContent = 'Original restored here — press Save to publish it.'; }), dmM);
+      ed.append(ds, nw, lp, sh, br, dmc);
+    }
     host.appendChild(wrapEl);
     bindGestures(); syncSliders();
   }
@@ -682,7 +700,14 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
   function mount(host, opts) {
     BLANK = !!(opts && opts.blank); MODE = opts && opts.pub ? 'pub' : ''; KEY = MODE ? 'tk_card_pub2' : 'tk_card'; PUBOPT = opts || {};
     css(); load(); root = host; if (MODE) { S.tpl = 0; S.fmt = 0; S.date = ''; }
-    brandDone = !(MODE && window.CLOUD && CLOUD.enabled);
+    brandDone = !(MODE && window.CLOUD && CLOUD.enabled); demoDone = !(window.CLOUD && CLOUD.enabled);
+    if (window.CLOUD && CLOUD.enabled) CLOUD.kvGet('carddemo').then(function (r) {
+      demoDone = true; var v = r && r.value; if (!v) return;
+      ['headline', 'script', 'place', 'reporter'].forEach(function (k) { if (typeof v[k] === 'string') DM[k] = v[k]; });
+      if (!DM.headline.trim()) DM.headline = DEMO_H; if (!DM.script.trim()) DM.script = DEMO_S;
+      if (MODE && !BLANK) { S.headline = DM.headline; S.script = DM.script; S.place = DM.place; S.reporter = DM.reporter; draw(); }
+      if (UI.dm) UI.dm();
+    }).catch(function () { demoDone = true; });
     if (MODE && window.CLOUD && CLOUD.enabled) CLOUD.kvGet('cardbrand').then(function (r) {
       brandDone = true; if (!r || !r.value) return; BRAND.forEach(function (k) { if (r.value[k] != null) S[k] = r.value[k]; });
       fromData(S.logoData, function (im) { logoImg = im; draw(); }); fromData(S.qrData, function (im) { qrImg = im; draw(); }); draw();
@@ -692,12 +717,12 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     loadDef(); build(host); fonts(); draw();
     if (opts && opts.ready) {   /* wait for logo, font and owner's brand, then hand back */
       var t0 = Date.now(), iv = setInterval(function () {
-        if ((defLogo && fontsOK && brandDone) || Date.now() - t0 > 4500) { clearInterval(iv); try { draw(); } catch (e) {} opts.ready(cv); }
+        if ((defLogo && fontsOK && brandDone && demoDone) || Date.now() - t0 > 4500) { clearInterval(iv); try { draw(); } catch (e) {} opts.ready(cv); }
       }, 120);
     }
     if (!MODE) importSub();
   }
-  var PUBOPT = {}, brandDone = false;
+  var PUBOPT = {}, brandDone = false, demoDone = true;
   /* owner: open a visitor's submission in this editor to correct, then Download / Share */
   function importSub() {
     var raw = null; try { raw = localStorage.getItem('nc_import'); } catch (e) {} if (!raw) return;

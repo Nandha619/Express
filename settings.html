@@ -486,8 +486,8 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
     ToolStrip.build($('#p-theme > .st-native'), [['🖼', 'Brand', [$('#brandCard'), sc('#logoImg'), $('#pubCard')]], ['🎨', 'Theme', [sc('#themes')]], ['👁', 'Menu', [sc('#ncShow'), $('#instCard')]]], 'ts_theme');
   }
   function cardStrip() {
-    if (!window.ToolStrip) return; var c = kids('#cardBox .nc-ed > *'); if (c.length < 4) return;
-    var fol = Brand.follow().card, tl = [['✎', 'Content', [c[1]]], ['🎨', 'Style', [c[0], c[2]]], ['📤', 'Output', [c[3]]]];
+    if (!window.ToolStrip) return; var c = kids('#cardBox .nc-ed > *'); var dmEl = c.filter(function (e) { return e.classList.contains('nc-dmset'); })[0]; c = c.filter(function (e) { return e !== dmEl; }); if (c.length < 4) return;
+    var fol = Brand.follow().card, tl = [['✎', 'Content', dmEl ? [c[1], dmEl] : [c[1]]], ['🎨', 'Style', [c[0], c[2]]], ['📤', 'Output', [c[3]]]];
     if (fol) c.slice(4).forEach(function (e) { e.style.setProperty('display', 'none', 'important'); }); else tl.push(['⚙', 'Fine-tune', c.slice(4)]);
     ToolStrip.build($('#cardBox .nc-ed'), tl, 'ts_card');
   }

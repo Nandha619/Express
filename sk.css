@@ -1,0 +1,56 @@
+/* Express Media admin — control kit (switch · fader · knob · chips · colour dots · glowing tabs). Purple Bright. Loaded last. */
+:is(html.m-settings, body.st-page){--sk-a:#6d28d9;--sk-a2:#8b5cf6;--sk-glow:rgba(139,92,246,.55);--sk-hot:#e11d74;--sk-line:#e4d9f7;--sk-soft:#f1eaff;--sk-fg:#1e1033}
+/* ---- switch (every checkbox) ---- */
+:is(html.m-settings, body.st-page) input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;flex:0 0 auto;width:48px!important;height:28px!important;min-height:0!important;margin:0;padding:0!important;border:0!important;border-radius:999px;background:#d8cdf0!important;box-shadow:inset 0 1px 3px rgba(30,16,51,.2);cursor:pointer;transition:background .18s,box-shadow .18s}
+:is(html.m-settings, body.st-page) input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(30,16,51,.35);transition:transform .18s}
+:is(html.m-settings, body.st-page) input[type=checkbox]:checked{background:linear-gradient(135deg,var(--sk-a2),var(--sk-a))!important;box-shadow:0 0 0 1px rgba(109,40,217,.4),0 0 12px var(--sk-glow)}
+:is(html.m-settings, body.st-page) input[type=checkbox]:checked::after{transform:translateX(20px)}
+:is(html.m-settings, body.st-page) input[type=checkbox]:focus-visible{outline:2px solid var(--sk-a);outline-offset:2px}
+:is(html.m-settings, body.st-page) label:is(.chk,.toggle,:has(> input[type=checkbox])):has(input:checked){border-color:#a78bfa}
+/* ---- fader ---- */
+.sk-f{display:flex;align-items:center;gap:8px;width:100%}
+.sk-f input[type=range]{appearance:none;-webkit-appearance:none;flex:1;min-width:0;height:30px;background:transparent;margin:0;padding:0;--p:50%}
+.sk-f input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--sk-a2) 0 var(--p),var(--sk-line) var(--p) 100%)}
+.sk-f input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--sk-line)}
+.sk-f input[type=range]::-moz-range-progress{height:8px;border-radius:99px;background:var(--sk-a2)}
+.sk-f input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#fff;border:3px solid var(--sk-a);box-shadow:0 0 10px var(--sk-glow)}
+.sk-f input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--sk-a);box-shadow:0 0 10px var(--sk-glow)}
+.sk-pm{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--sk-line);background:var(--sk-soft);color:var(--sk-a);font:800 18px/1 system-ui;display:grid;place-items:center;padding:0;cursor:pointer}
+.sk-pm:active{background:var(--sk-a);color:#fff}
+.sk-v{flex:none;min-width:44px;text-align:right;font:800 12px system-ui;color:var(--sk-a)}
+/* ---- knob ---- */
+.sk-k{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.sk-k svg{width:104px;height:104px;touch-action:none;cursor:grab;flex:none}
+.sk-k .sk-kv{font:800 17px system-ui;fill:var(--sk-fg);text-anchor:middle}
+.sk-hide{display:none!important}
+/* ---- stepper (number) ---- */
+.sk-n{display:flex;align-items:center;gap:8px}
+.sk-n input{flex:1;min-width:0;text-align:center}
+/* ---- chips (select) ---- */
+.sk-c{display:flex;gap:4px;padding:3px;background:var(--sk-soft);border-radius:14px;width:100%;overflow-x:auto;scrollbar-width:none}
+.sk-c button{flex:1 0 auto;min-height:36px;padding:0 12px;border:0;border-radius:11px;background:transparent;color:#4c1d95;font:700 13px system-ui;white-space:nowrap;cursor:pointer}
+.sk-c button[aria-pressed=true]{background:linear-gradient(135deg,var(--sk-a2),var(--sk-a));color:#fff;box-shadow:0 0 12px var(--sk-glow)}
+/* ---- colour dots ---- */
+.sk-d{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sk-d button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cfc3ea;padding:0;cursor:pointer}
+.sk-d button[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--sk-a2),0 0 12px var(--sk-glow)}
+.sk-d input[type=color]{width:32px!important;height:32px!important;min-height:0!important;padding:0!important;border-radius:50%!important;border:2px solid #fff!important;box-shadow:0 0 0 1px #cfc3ea;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)!important;overflow:hidden;cursor:pointer}
+/* ---- glowing tabs ---- */
+.vs-tools button[aria-selected=true]{box-shadow:0 0 0 2px rgba(255,255,255,.3),0 0 16px 3px rgba(167,139,250,.9)}
+.vs-tools button.sk-attn::after{content:"";position:absolute;top:6px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--sk-hot,#e11d74);box-shadow:0 0 0 0 rgba(225,29,116,.6);animation:skp 1.6s infinite}
+.vs-tools button{position:relative}
+html:not(.sk-adv) .vs-tools button.sk-fine{display:none!important}
+@keyframes skp{70%{box-shadow:0 0 0 8px rgba(225,29,116,0)}100%{box-shadow:0 0 0 0 rgba(225,29,116,0)}}
+/* important: Inbox tile when something waits */
+.tile.attn{box-shadow:0 0 0 2px #e11d74,0 0 22px rgba(225,29,116,.55);animation:skg 2s ease-in-out infinite}
+@keyframes skg{50%{box-shadow:0 0 0 2px #e11d74,0 0 32px rgba(225,29,116,.8)}}
+/* advanced switch in the header */
+.sk-adv-sw{display:inline-flex;align-items:center;gap:6px;font:700 11px system-ui;color:#4c1d95;cursor:pointer;padding:0 6px}
+.sk-adv-sw input[type=checkbox]{width:38px!important;height:22px!important}
+.sk-adv-sw input[type=checkbox]::after{width:16px;height:16px}
+.sk-adv-sw input[type=checkbox]:checked::after{transform:translateX(16px)}
+@media (prefers-reduced-motion:reduce){.tile.attn,.vs-tools button.sk-attn::after{animation:none}}
+/* beat the older green switch rules (vstudio.css) — one violet switch everywhere */
+:is(html.m-settings, body.st-page) label:is(.chk,.toggle,:has(> input[type=checkbox])) input[type=checkbox]:checked{background:linear-gradient(135deg,var(--sk-a2),var(--sk-a))!important;box-shadow:0 0 0 1px rgba(109,40,217,.4),0 0 12px var(--sk-glow)}
+:is(html.m-settings, body.st-page) label:is(.chk,.toggle,:has(> input[type=checkbox])) input[type=checkbox]:not(:checked){background:#d8cdf0!important}
+.sk-f{min-width:170px}.sk-f input[type=range]{min-width:80px}

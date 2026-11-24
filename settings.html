@@ -107,17 +107,7 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
         <div class="st-kv"><span>Published on</span><b id="pdfWhen">—</b></div>
         <p class="note">Upload once a week. The PDF is saved in the cloud, so it shows on every device as the default and stays until you upload the next one — the new file automatically replaces and deletes the old one.</p>
       </div>
-      <details class="st-sec"><summary>⚙ More options <small>file date · sound</small></summary><div class="st-native">
-      <div class="sc">
-        <h2>⬇ Download</h2>
-        <label>Date in the file name
-          <input type="date" id="dlDate">
-        </label>
-        <div class="st-row">
-          <button type="button" class="alt" id="dlToday">Use today's date</button>
-        </div>
-        <p class="note">If left empty, the current date is used each day. File name: Theekkathir-DD-MM-YYYY.pdf</p>
-      </div>
+      <details class="st-sec"><summary>⚙ More options <small>sound</small></summary><div class="st-native">
       <div class="sc">
         <h2>🔊 Page-flip sound</h2>
         <label class="toggle"><span>Paper sound when turning a page</span><input type="checkbox" id="sndChk"></label>
@@ -243,7 +233,9 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
         <label>Tagline (News Card)<input id="brTag" type="text"></label>
         <label>Watermark text (Video)<input id="brWm" type="text"></label>
         <p class="note">Logo: use the logo card below — it is shared too.</p>
+        <details class="st-sec"><summary>Advanced <small>editors follow Brand</small></summary>
         <div class="st-row" style="display:grid;gap:8px"><label class="chk"><input type="checkbox" id="fwV"> Video follows Brand</label><label class="chk"><input type="checkbox" id="fwB"> Books follow Brand</label><label class="chk"><input type="checkbox" id="fwC"> News Card follows Brand</label></div>
+        </details>
         <button type="button" id="brSave">💾 Save &amp; apply everywhere</button></div>
       <div class="sc" id="instCard"><h2>📲 Install app</h2>
         <button type="button" id="instBtn" hidden style="border:0;border-radius:10px;padding:10px 14px;font:inherit;font-size:12px;font-weight:800;background:#d71920;color:#fff;cursor:pointer">⬇ Install app</button>
@@ -447,7 +439,7 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
   addEventListener('resize', function () { autoEd(); syncPrev(); });
 
   /* ---------- Home: tile grid (one page, no tabs) ---------- */
-  var TILES = [['tv', '🎬', 'Video Studio', 'l', '#6d28d9'], ['shelf', '📚', 'Books', 'w', '#0e7490'], ['card', '🗞', 'News Card', '', '#be185d'], ['epaper', '📰', 'E-Paper', '', '#b45309'],
+  var TILES = [['tv', '🎬', 'Make Video', 'l', '#6d28d9'], ['shelf', '📚', 'Books', 'w', '#0e7490'], ['card', '🗞', 'News Card', '', '#be185d'], ['epaper', '📰', 'E-Paper', '', '#b45309'],
     ['share', '📥', 'Inbox & Publish', 'l', '#1d4ed8'], ['yt', '📺', 'Mobile TV', 'w', '#047857'], ['theme', '🎨', 'Brand & Theme', '', '#7e22ce'], ['install', '📲', 'Install app', '', '#374151']];
   function drawTiles() {
     var box = $('#tiles'); box.innerHTML = '';
@@ -685,9 +677,7 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
   };
 
   /* ---------- E-Paper: தேதி, ஒலி ---------- */
-  $('#dlDate').value = ls.get('np_dldate') || '';
-  $('#dlDate').onchange = function (e) { if (e.target.value) ls.set('np_dldate', e.target.value); else ls.del('np_dldate'); toast('✔ Saved'); };
-  $('#dlToday').onclick = function () { $('#dlDate').value = ''; ls.del('np_dldate'); toast('✔ Today\'s date will be used'); };
+  ls.del('np_dldate');   /* file name always uses today's date */
   $('#sndChk').checked = ls.get('np_sound') !== '0';
   $('#sndChk').onchange = function (e) { ls.set('np_sound', e.target.checked ? '1' : '0'); toast('✔ Saved'); };
 

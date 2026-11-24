@@ -54,3 +54,38 @@ html:not(.sk-adv) .vs-tools button.sk-fine{display:none!important}
 :is(html.m-settings, body.st-page) label:is(.chk,.toggle,:has(> input[type=checkbox])) input[type=checkbox]:checked{background:linear-gradient(135deg,var(--sk-a2),var(--sk-a))!important;box-shadow:0 0 0 1px rgba(109,40,217,.4),0 0 12px var(--sk-glow)}
 :is(html.m-settings, body.st-page) label:is(.chk,.toggle,:has(> input[type=checkbox])) input[type=checkbox]:not(:checked){background:#d8cdf0!important}
 .sk-f{min-width:170px}.sk-f input[type=range]{min-width:80px}
+/* ---- switch tiles (4+ switches in a block) ---- */
+:is(html.m-settings, body.st-page) .sk-tiles{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+:is(html.m-settings, body.st-page) .sk-tiles>label.sk-tile{display:flex!important;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:8px;min-height:68px;padding:9px 10px!important;border:1px solid var(--sk-line)!important;border-radius:14px!important;background:#fff!important;font:700 12px/1.25 system-ui!important;color:var(--sk-fg)!important;cursor:pointer}
+:is(html.m-settings, body.st-page) .sk-tiles>label.sk-tile input[type=checkbox]{order:2;align-self:flex-end;width:38px!important;height:22px!important}
+:is(html.m-settings, body.st-page) .sk-tiles>label.sk-tile input[type=checkbox]::after{width:16px;height:16px}
+:is(html.m-settings, body.st-page) .sk-tiles>label.sk-tile input[type=checkbox]:checked::after{transform:translateX(16px)}
+:is(html.m-settings, body.st-page) .sk-tiles>label.sk-tile:has(input:checked){background:linear-gradient(160deg,#f7f2ff,#ece2ff)!important;border-color:#a78bfa!important;box-shadow:0 0 0 1px rgba(139,92,246,.3),0 4px 12px rgba(109,40,217,.15)}
+/* ---- console: knob + its position faders ---- */
+:is(html.m-settings, body.st-page) .sk-con{display:grid!important;grid-template-columns:116px minmax(0,1fr)!important;gap:6px 10px!important;align-items:center}
+:is(html.m-settings, body.st-page) .sk-con>label.sk-conk{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.sk-con .sk-k svg{width:96px;height:96px}.sk-con .sk-k .sk-pm{display:none}
+.sk-con .sk-f{min-width:0}.sk-con .sk-v{min-width:34px}
+/* ---- bottom dock ---- */
+#skDock{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;height:58px;background:#fff;border-top:1px solid var(--sk-line);box-shadow:0 -6px 18px rgba(76,29,149,.1);padding-bottom:env(safe-area-inset-bottom)}
+#skDock button,#skMore button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;background:transparent;color:#6b5c8a;font:700 10.5px system-ui;cursor:pointer;padding:0}
+#skDock button i,#skMore button i{font-style:normal;font-size:19px;line-height:1;width:44px;height:28px;display:grid;place-items:center;border-radius:14px}
+#skDock button.on{color:#4c1d95}
+#skDock button.on i{background:linear-gradient(135deg,#8b5cf6,#6d28d9);filter:none;box-shadow:0 0 16px rgba(139,92,246,.75)}
+#skDock button.sk-attn::after{content:"";position:absolute;top:5px;right:calc(50% - 24px);width:10px;height:10px;border-radius:50%;background:#e11d74;animation:skp 1.6s infinite}
+#skMore{position:fixed;right:8px;bottom:66px;z-index:41;background:#fff;border:1px solid var(--sk-line);border-radius:16px;box-shadow:0 10px 30px rgba(76,29,149,.25);padding:6px;display:grid;grid-template-columns:repeat(2,96px);gap:4px}
+#skMore[hidden]{display:none}
+#skMore button{flex:none;height:62px;border-radius:12px}
+#skMore button:active{background:var(--sk-soft)}
+html.sk-dock body{padding-bottom:62px}
+@media (min-width:900px){#skDock,#skMore{display:none!important}html.sk-dock body{padding-bottom:0}}
+/* specificity bump: rows.css forces bare labels to grid and resets backgrounds */
+html.m-settings .sk-tiles.sk-tiles>label.sk-tile.sk-tile{display:flex!important;flex-direction:column!important;justify-content:space-between!important;align-items:flex-start!important}
+html.m-settings .sk-tiles.sk-tiles>label.sk-tile.sk-tile input[type=checkbox]{position:relative!important;align-self:flex-end!important;margin-top:auto!important;background-color:#d8cdf0!important}
+html.m-settings .sk-tiles.sk-tiles>label.sk-tile.sk-tile input[type=checkbox]:checked{background:linear-gradient(135deg,#8b5cf6,#6d28d9)!important;box-shadow:0 0 0 1px rgba(109,40,217,.4),0 0 10px rgba(139,92,246,.6)}
+html.m-settings .sk-con.sk-con .sk-pm{display:none!important}
+html.m-settings .sk-con.sk-con>label:not(.sk-conk),html.m-settings .sk-con.sk-con>div{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:2px!important;font-size:12px!important;min-width:0}
+html.m-settings .sk-con.sk-con .sk-f{min-width:0}
+html.m-settings .sk-tiles.sk-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html.m-settings .sk-tiles.sk-tiles>label.sk-tile.sk-tile{position:relative!important;display:block!important;min-height:52px!important;padding:10px 56px 10px 12px!important;font-size:13px!important}
+html.m-settings .sk-tiles.sk-tiles>label.sk-tile.sk-tile input[type=checkbox]{position:absolute!important;top:50%!important;right:10px!important;margin:-11px 0 0 0!important;align-self:auto!important}

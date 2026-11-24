@@ -85,13 +85,42 @@
       if (sel && vis.indexOf(sel) < 0 && vis[0]) vis[0].click();
     });
   }
+  function groups() {
+    /* 4+ switches side by side -> tile grid */
+    var seen = [];
+    [].forEach.call(document.querySelectorAll('label > input[type=checkbox]'), function (c) {
+      var p = c.parentNode.parentNode; if (!p || seen.indexOf(p) >= 0) return; seen.push(p);
+      var ls = [].filter.call(p.children, function (x) { return x.tagName === 'LABEL' && x.querySelector('input[type=checkbox]') && !x.querySelector('input:not([type=checkbox])'); });
+      if (ls.length >= 4 && ls.length === p.children.length && !p.classList.contains('sk-tiles')) { p.classList.add('sk-tiles'); ls.forEach(function (l) { l.classList.add('sk-tile'); }); }
+    });
+    /* knob + its position faders -> one console */
+    [].forEach.call(document.querySelectorAll('.sk-k'), function (k) {
+      var l = k.closest('label'), p = l && l.parentNode; if (!p || p.classList.contains('sk-con') || /sk-con/.test(p.className)) return;
+      var rest = [].filter.call(p.children, function (x) { return x !== l; });
+      if (rest.length >= 1 && rest.length <= 3 && rest.every(function (x) { return x.querySelector && x.querySelector('.sk-f'); })) { p.classList.add('sk-con'); l.classList.add('sk-conk'); l.style.gridRow = 'span ' + rest.length; }
+    });
+  }
+  var DK = [['home', '🏠', 'Home'], ['tv', '🎬', 'Video'], ['card', '🗞', 'Card'], ['share', '📥', 'Inbox'], ['more', '⋯', 'More']], MORE = [['shelf', '📚', 'Books'], ['epaper', '📰', 'E-Paper'], ['yt', '📺', 'Mobile TV'], ['theme', '🎨', 'Brand & Theme']];
+  function dock() {
+    if (window.top !== window || document.getElementById('skDock') || !document.getElementById('tiles')) return;
+    var d = mk('nav'), sheet = mk('div'); d.id = 'skDock'; sheet.id = 'skMore'; sheet.hidden = true;
+    function go(id) { sheet.hidden = true; location.hash = '#' + id; }
+    DK.forEach(function (x) { var b = mk('button'); b.type = 'button'; b.dataset.id = x[0]; b.append(mk('i', '', x[1]), mk('span', '', x[2])); b.onclick = function () { if (x[0] === 'more') sheet.hidden = !sheet.hidden; else go(x[0]); }; d.appendChild(b); });
+    MORE.forEach(function (x) { var b = mk('button'); b.type = 'button'; b.dataset.id = x[0]; b.append(mk('i', '', x[1]), mk('span', '', x[2])); b.onclick = function () { go(x[0]); }; sheet.appendChild(b); });
+    document.body.append(sheet, d); root.classList.add('sk-dock');
+    function mark() { var h = (location.hash || '#home').slice(1), inMore = MORE.some(function (m) { return m[0] === h; });
+      [].forEach.call(d.querySelectorAll('button'), function (b) { var on = b.dataset.id === h || (b.dataset.id === 'more' && inMore) || (b.dataset.id === 'home' && !h); b.classList.toggle('on', on); });
+      var a = document.querySelector('#tiles .tile.attn'); d.querySelector('[data-id=share]').classList.toggle('sk-attn', !!a); }
+    addEventListener('hashchange', mark); setInterval(mark, 1500); mark();
+    document.addEventListener('click', function (e) { if (!sheet.hidden && !e.target.closest('#skMore,#skDock')) sheet.hidden = true; });
+  }
   function scan() {
     if (!isAdmin()) return;
     [].forEach.call(document.querySelectorAll('input[type=range]:not([data-sk])'), function (e) { e.dataset.sk = 1; doRange(e); });
     [].forEach.call(document.querySelectorAll('input[type=number]:not([data-sk])'), function (e) { e.dataset.sk = 1; doNumber(e); });
     [].forEach.call(document.querySelectorAll('select:not([data-sk])'), function (e) { e.dataset.sk = 1; doSelect(e); });
     [].forEach.call(document.querySelectorAll('input[type=color]:not([data-sk])'), function (e) { e.dataset.sk = 1; doColor(e); });
-    tabs();
+    groups(); dock(); tabs();
   }
   function setAdv(on, save) { root.classList.toggle('sk-adv', !!on); if (save) { try { localStorage.setItem('sk_adv', on ? '1' : '0'); } catch (e) {} } tabs(); var c = document.getElementById('skAdv'); if (c) c.checked = !!on; }
   ready(function () {
@@ -99,7 +128,7 @@
     try { setAdv(localStorage.getItem('sk_adv') === '1'); } catch (e) {}
     addEventListener('storage', function (e) { if (e.key === 'sk_adv') setAdv(e.newValue === '1'); });
     var host = document.getElementById('edMode');
-    if (host && !document.getElementById('skAdv')) {
+    if (host && window.top === window && !document.getElementById('skAdv')) {
       var l = mk('label', 'sk-adv-sw'), c = mk('input'); c.type = 'checkbox'; c.id = 'skAdv'; c.checked = root.classList.contains('sk-adv'); l.append(c, document.createTextNode('Advanced'));
       c.onchange = function () { setAdv(c.checked, true); }; host.parentNode.insertBefore(l, host);
     }

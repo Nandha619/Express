@@ -1,6 +1,6 @@
-# NEWS STUDIO (Royal-Red)
+# Express Media 24x7
 
-Theekkathir channel broadcasting tool — E-Paper, Mobile TV news studio, Book studio.
+Express Media 24x7 broadcasting tool — E-Paper, Mobile TV news studio, Book studio.
 
 ## இரண்டு பக்கங்கள்
 

@@ -2,7 +2,7 @@
 <html lang="ta">
 <head>
 <meta charset="utf-8">
-<title>News Studio</title>
+<title>Mobile TV · Express Media 24x7</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="application-name" content="Express Media">
@@ -334,7 +334,7 @@ const $=s=>document.querySelector(s);
 const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+d.getFullYear()};
 const blank=()=>({headline:"சென்னையில் கனமழை தொடரும்\nமக்கள் எச்சரிக்கையுடன் இருக்க வேண்டும்",loc:"சென்னை",date:today(),script:"சென்னை மற்றும் புறநகர் பகுதிகளில் கடந்த 12 மணி நேரமாக தொடரும் *கனமழையால்* சில தாழ்வான பகுதிகளில் நீர் தேங்கியுள்ளது. மக்கள் தேவையில்லாமல் *வெளியே செல்ல வேண்டாம்* என மாவட்ட நிர்வாகம் எச்சரிக்கை விடுத்துள்ளது.",ticker:"சென்னையில் கனமழை தொடரும் | பள்ளிகளுக்கு இன்று விடுமுறை",breaking:true});
 const FL=[["gBrk","brk"],["gTk1","tk1"],["gTk2","tk2"],["gEnd","end"],["gThx","thx"],["gWm","wm"],["gCt","ct"],["gPh","ph"]];
-let G={name:"தீக்கதிர்",sub:"Mobile TV",dur:90,slide:3,brk:"BREAKING NEWS",tk1:"BREAKING",tk2:"NEWS",end:"ஊடக உலகின் உண்மை போராளி",thx:"நன்றி · தொடர்ந்து இணைந்திருங்கள்",wm:"#Theekathir",ct:"செய்தி & விளம்பர தொடர்புக்கு",ph:"98XXX XXXXX"},items=[blank()],cur=0,media={},logoImg=null;
+let G={name:"Express Media 24x7",sub:"Mobile TV",dur:90,slide:3,brk:"BREAKING NEWS",tk1:"BREAKING",tk2:"NEWS",end:"ஊடக உலகின் உண்மை போராளி",thx:"நன்றி · தொடர்ந்து இணைந்திருங்கள்",wm:"#ExpressMedia",ct:"செய்தி & விளம்பர தொடர்புக்கு",ph:"98XXX XXXXX"},items=[blank()],cur=0,media={},logoImg=null;
 try{const s=JSON.parse(localStorage.getItem("tk_studio2")||"null");if(s&&s.items&&s.items.length){G=Object.assign(G,s.G);items=s.items}}catch(e){}
 if(G.ticker==null){G.ticker=(items[0]&&items[0].ticker)||""}if(!G.v3){G.dur=90;G.v3=1}if(!G.v4){G.ct="செய்தி & விளம்பர தொடர்புக்கு";G.v4=1}items.forEach(x=>{if(!x.dm)x.date=today()});
 /* முதல் செய்தியின் அமைப்பு தானாகவே "இயல்பு அமைப்பு"-ஆக சேமிக்கப்படும் (G.tpl); புதிய செய்தி எப்போதும் இதிலிருந்தே தொடங்கும் */
@@ -1014,7 +1014,7 @@ async function shareOut(o,name){
 }
 const shMsg=r=>r==="ok"?"✔ Shared.":r==="cancel"?"Share cancelled.":"This device cannot share files — the video was downloaded"+" (caption copied).";
 function addOut(o,i){
-  const name="theekkathir-"+(i+1)+"-"+(items[i].date||today())+"."+o.ext,row=document.createElement("div"),b=document.createElement("button"),s=document.createElement("button");
+  const name="expressmedia-"+(i+1)+"-"+(items[i].date||today())+"."+o.ext,row=document.createElement("div"),b=document.createElement("button"),s=document.createElement("button");
   row.style.cssText="display:grid;grid-template-columns:1fr auto;gap:8px";
   b.className="alt";b.textContent="⬇ Download: "+name+" ("+(o.blob.size/1048576).toFixed(1)+" MB)";s.className="alt";s.textContent="📤 Share";
   b.onclick=async()=>{try{await saveOut(o,name);$("#st").textContent="✔ Downloaded."}catch(e){$("#st").textContent="Download error — "+errTxt(e)}};
@@ -1118,7 +1118,7 @@ $("#cSync").onclick=()=>{const it=items[cur];delete it.card;getCard(it);fillCard
 $("#cRst").onclick=()=>{Object.assign(getCard(items[cur]),{zoom:1,px:0,py:0});fillCard();save()};
 async function cardOut(type){
   const c=getCard(items[cur]);STILL=true;draw(c,4);
-  const name="theekkathir-card-"+(cur+1)+"-"+(c.date||today())+(type==="image/png"?".png":".jpg");
+  const name="expressmedia-card-"+(cur+1)+"-"+(c.date||today())+(type==="image/png"?".png":".jpg");
   const blob=await new Promise(r=>cv.toBlob(r,type,.95));if(!blob)throw new Error("Image could not be created");
   const o={blob},box=$("#cOut");box.innerHTML="";const b=document.createElement("button");b.className="alt";b.textContent="⬇ Save: "+name+" ("+(blob.size/1048576).toFixed(1)+" MB)";
   b.onclick=async()=>{try{await saveOut(o,name);$("#cSt").textContent="✔ Saved."}catch(e){$("#cSt").textContent="Error — "+errTxt(e)}};box.appendChild(b);
@@ -1267,7 +1267,7 @@ async function exportOne(i,idx,count){
   }finally{MLs(i).forEach(m=>{if(m.type==="v"){try{m.el.pause()}catch(e){}m._pb=false;m.el.playbackRate=1}});try{if(venc&&venc.state!=="closed")venc.close()}catch(e){}try{if(aenc&&aenc.state!=="closed")aenc.close()}catch(e){}}
 }
 async function addResult(o,i,nm,combo){
-  const name=nm||"theekkathir-"+(i+1)+"-"+(items[i].date||today())+".mp4",row=document.createElement("div");
+  const name=nm||"expressmedia-"+(i+1)+"-"+(items[i].date||today())+".mp4",row=document.createElement("div");
   row.style.cssText="display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px";
   const v=document.createElement("video");v.src=URL.createObjectURL(o.blob);v.controls=true;v.playsInline=true;v.style.cssText="width:min(100%,240px);border-radius:10px;background:#000";
   const b=document.createElement("button"),sb=document.createElement("button"),br=document.createElement("div");br.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px";

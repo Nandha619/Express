@@ -481,6 +481,24 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
       else { download('image/jpeg', 'jpg', true); copyText(cap); toast('This browser cannot share pictures directly — saved the image and copied the caption'); }
     });
   }
+  /* owner: write the corrected card back into the same Inbox post (picture + text), so the front page shows the new version */
+  function saveBack() {
+    if (!EDIT) return;
+    if (!S.headline.trim()) { toast('Headline is required'); return; }
+    var St = window.ArticleStore.forKind('card'); draw();
+    var out = document.createElement('canvas'), k = 720 / W; out.width = 720; out.height = Math.round(cv.height * k); out.getContext('2d').drawImage(cv, 0, 0, out.width, out.height);
+    var q = .82, d = out.toDataURL('image/jpeg', q); while (d.length * .75 > 300000 && q > .4) { q -= .08; d = out.toDataURL('image/jpeg', q); }
+    var ph = ''; if (photo && EDIT.ph) { var pc = document.createElement('canvas'), pk = Math.min(1, 900 / Math.max(photo.width, photo.height)); pc.width = Math.round(photo.width * pk); pc.height = Math.round(photo.height * pk); pc.getContext('2d').drawImage(photo, 0, 0, pc.width, pc.height); var pq = .8; ph = pc.toDataURL('image/jpeg', pq); while (ph.length * .75 > 300000 && pq > .4) { pq -= .08; ph = pc.toDataURL('image/jpeg', pq); } }
+    toast('Saving…');
+    St.listAll().then(function (l) {
+      var a = (l || []).filter(function (x) { return x.id === EDIT.id; })[0]; if (!a) throw new Error('That post no longer exists');
+      var f = { title: S.headline.replace(/\s*\n\s*/g, ' ').trim(), name: S.reporter || '-', summary: S.script.slice(0, 380), photo: d,
+        body: JSON.stringify({ headline: S.headline, script: S.script, reporter: S.reporter, place: S.place || '', date: S.date || '', tpl: S.tpl, fmt: S.fmt }) };
+      if (EDIT.ph) f.photos = ph;
+      return St.update(a, f).then(function () { return a.status; });
+    }).then(function (st) { toast('✔ Saved to the post' + (st === 'approved' ? ' — live on the front page' : '')); })
+      .catch(function (e) { toast('⚠ ' + (e && e.message || 'Could not save')); });
+  }
   function submitPub(b, msg) {
     if (!S.headline.trim() || S.headline.trim() === DM.headline) { msg.textContent = 'Write your own title first.'; return; }
     if (!S.script.trim() || S.script.trim() === DM.script) { msg.textContent = 'Write your own news script first.'; return; }
@@ -566,6 +584,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     /* 4 · share */
     var sh = card('Save & share');
     var ar = h('div', 'nc-act');
+    if (EDIT) ar.append(btn('💾 Save to this post', 'st-btn primary', saveBack));
     ar.append(btn('📤 Share', 'st-btn primary', nativeShare), btn('⬇ Download JPG', 'alt', function () { download('image/jpeg', 'jpg'); }), btn('⬇ Download PNG', 'alt', function () { download('image/png', 'png'); }));
     var cp = area('caption', 3); cp.placeholder = 'Caption for posts (empty = headline + contact)';
     sh.append(ar, h('p', 'note', '“Share” opens your phone’s share sheet with the picture and the caption — pick WhatsApp, Facebook, Instagram, X, YouTube… there. “Download” saves the picture to this device.'),
@@ -725,14 +744,15 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     }
     if (!MODE) importSub();
   }
-  var PUBOPT = {}, brandDone = false, demoDone = true;
+  var PUBOPT = {}, brandDone = false, demoDone = true, EDIT = null;
   /* owner: open a visitor's submission in this editor to correct, then Download / Share */
   function importSub() {
     var raw = null; try { raw = localStorage.getItem('nc_import'); } catch (e) {} if (!raw) return;
     try { localStorage.removeItem('nc_import'); } catch (e) {}
     var o; try { o = JSON.parse(raw); } catch (e) { return; }
-    S.headline = o.headline || ''; S.script = o.script || ''; S.reporter = o.reporter || ''; S.place = o.place || ''; S.tpl = o.tpl | 0; S.fmt = o.fmt | 0; S.z = 1; S.px = 0; S.py = 0; S.date = todayTa(); save();
-    fromData(o.photo, function (im) { photo = im; build(root); draw(); toast('✔ Visitor card loaded — correct it, then Download / Share'); });
+    EDIT = o.__id ? { id: o.__id, ph: !!o.__ph } : null;
+    S.headline = o.headline || ''; S.script = o.script || ''; S.reporter = o.reporter || ''; S.place = o.place || ''; S.tpl = o.tpl | 0; S.fmt = o.fmt | 0; S.z = 1; S.px = 0; S.py = 0; S.date = o.date || todayTa(); save();
+    fromData(o.photo, function (im) { photo = im; build(root); draw(); toast(EDIT ? '✔ Card loaded — correct it, then tap “Save to this post”' : '✔ Visitor card loaded — correct it, then Download / Share'); });
   }
   window.NewsCard = { mount: mount, draw: draw };
 })();

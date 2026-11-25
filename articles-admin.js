@@ -210,7 +210,7 @@
     article: [['title', 'Title'], ['name', 'Writer name'], ['role', 'Designation'], ['summary', 'Summary', 'ta'], ['body', 'Article', 'tb']],
     shopping: [['title', 'Title'], ['name', 'Seller name'], ['role', 'Phone / contact'], ['extra', 'Price / category'], ['summary', 'Summary', 'ta'], ['body', 'Details', 'tb'], ['until', 'Show until', 'date']],
     events: [['title', 'Title'], ['name', 'Name'], ['summary', 'Caption', 'ta']],
-    book: [['title', 'Title'], ['name', 'Author'], ['role', 'Publisher'], ['extra', 'Genre'], ['summary', 'Summary', 'ta'], ['body', 'Details', 'tb']],
+    book: [['title', 'Title'], ['name', 'Author'], ['role', 'Publisher'], ['extra', 'Genre'], ['summary', 'Summary', 'ta'], ['body', 'Details (company · prices · WhatsApp · Website · Instagram lines)', 'tb']],
     card: [['title', 'Headline'], ['summary', 'Summary', 'ta']]
   };
   function shrink(file, max) {
@@ -231,7 +231,7 @@
       Sx.full(a).then(function () {
         b.disabled = false;
         var box = h('div', 'ed-box'); box.style.cssText = 'display:grid;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--s-line,#ccc)';
-        var ins = {}; var photo = a.photo || '';
+        var ins = {}; var photo = a.photo || '', photos = a.photos || '';
         (EF[k] || EF.article).forEach(function (f) {
           var l = h('label', '', f[1]), i = f[2] === 'ta' || f[2] === 'tb' ? h('textarea') : h('input');
           if (f[2] === 'ta' || f[2] === 'tb') i.rows = f[2] === 'tb' ? 8 : 3; if (f[2] === 'date') i.type = 'date'; else if (!i.rows) i.type = 'text';
@@ -246,6 +246,15 @@
           fi.onchange = function () { var x = fi.files[0]; if (!x) return; shrink(x, 1100).then(function (u) { photo = u; pv.src = u; pv.style.display = ''; }).catch(function () { toast('⚠ Could not read that image'); }); };
           rm.onclick = function () { photo = ''; pv.style.display = 'none'; };
           pl.append(pv, up, rm, fi); box.appendChild(pl);
+          if (k === 'book') {
+            var bl = h('div', 'st-row'), bv = h('img'); bv.style.cssText = 'width:56px;height:70px;object-fit:contain;border-radius:8px;display:' + (photos && photos.indexOf('lazy:') !== 0 ? '' : 'none'); if (photos && photos.indexOf('lazy:') !== 0) bv.src = photos;
+            var bf = h('input'); bf.type = 'file'; bf.accept = 'image/*'; bf.hidden = true;
+            var bu = h('button', 'alt', '🖼 Replace back cover'), br = h('button', 'alt', 'Remove back cover'); bu.type = br.type = 'button';
+            bu.onclick = function () { bf.click(); };
+            bf.onchange = function () { var x = bf.files[0]; if (!x) return; shrink(x, 1100).then(function (u) { photos = u; bv.src = u; bv.style.display = ''; }).catch(function () { toast('⚠ Could not read that image'); }); };
+            br.onclick = function () { photos = ''; bv.style.display = 'none'; };
+            bl.append(bv, bu, br, bf); box.appendChild(bl);
+          }
         }
         var ar = h('div', 'st-row'), sv = h('button', '', '💾 Save changes'), cn = h('button', 'alt', 'Cancel'); sv.type = cn.type = 'button';
         cn.onclick = function () { box.remove(); };
@@ -253,6 +262,7 @@
           var f = {}; Object.keys(ins).forEach(function (n) { var v = ins[n].value.trim(); if ((n === 'name' || n === 'role') && !v) v = '-'; f[n] = v; });
           if (!f.title) { toast('Title is required'); return; }
           if (k !== 'card') { f.photo = photo; if (photo !== a.photo && k === 'article') f.cutout = false; }
+          if (k === 'book') f.photos = photos;
           sv.disabled = true;
           Sx.update(a, f).then(function () { toast('✔ Saved' + (a.status === 'approved' ? ' — live on the front page' : '')); load(); }).catch(function (e) { toast('⚠ ' + e.message); sv.disabled = false; });
         };
@@ -282,8 +292,8 @@
     }
     row.appendChild(editBtn(a, k, Sx, c));
     if (k === 'card') {
-      var oc = h('button', '', '🗞️ Open in News Card editor (Download / Share)'); oc.type = 'button';
-      oc.onclick = function () { var j = {}; try { j = JSON.parse(a.body || '{}'); } catch (e) {} j.photo = a.photos || a.photo || ''; if (!j.headline) j.headline = a.title; try { localStorage.setItem('nc_import', JSON.stringify(j)); } catch (e) { toast('⚠ Storage full'); return; } location.href = 'settings.html#card'; };
+      var oc = h('button', '', '🗞️ Edit card (re-draw) · Save · Download / Share'); oc.type = 'button';
+      oc.onclick = function () { var j = {}; try { j = JSON.parse(a.body || '{}'); } catch (e) {} j.photo = a.photos || a.photo || ''; j.__id = a.id; j.__ph = a.photos ? 1 : 0; if (!j.headline) j.headline = a.title; try { localStorage.setItem('nc_import', JSON.stringify(j)); } catch (e) { toast('⚠ Storage full'); return; } location.href = 'settings.html#card'; };
       row.appendChild(oc);
     }
     if (a.status !== 'approved') btn('✔ Approve (show on front page)', '', function () { return (dt0 ? Sx.setUntil(a, dt0.value) : Promise.resolve()).then(function () { return Sx.setStatus(a.id, 'approved'); }).then(function () { toast('✔ Approved'); }); });

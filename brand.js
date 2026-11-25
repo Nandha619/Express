@@ -31,13 +31,28 @@
     /* fill an editor's own fields from Brand (fires the editor's own input handlers so it saves normally) */
     apply: function (page) {
       var b = Brand.get(); if (!Brand.follow()[page]) return;
-      function set(id, v) { var e = document.getElementById(id); if (!e || !v || e.value === v) return; e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }
+      function set(id, v) { var e = document.getElementById(id); if (!e) return; v = v || ''; if (!v && !b.v) return; if (e.value === v) return; e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }
       var map = { video: [['gPh', b.phone], ['gWm', b.wm]], books: [['f-wa', b.phone], ['f-web', b.web], ['f-ig', b.ig], ['f-qr', b.qr]] }[page] || [];
       map.forEach(function (m) { set(m[0], m[1]); });
       /* the duplicate boxes are hidden while the editor follows Brand — one place to change */
       function hide(el) { if (el) el.style.setProperty('display', 'none', 'important'); }
       var q = function (id) { return document.getElementById(id); };
-      if (page === 'books' && q('f-wa')) hide(q('f-wa').closest('details'));
+      if (page === 'books' && q('f-wa')) {
+        /* keep the Contact panel visible, but show where each value comes from and a button to change it (the inputs stay in the page, hidden, so the editor keeps working) */
+        var cd = q('f-wa').closest('details'), cb = cd && cd.querySelector('.body');
+        if (cb) {
+          [].forEach.call(cb.children, function (c) { c.style.setProperty('display', 'none', 'important'); });
+          var o0 = cb.querySelector('.br-note'); if (o0) o0.remove();
+          var nt = document.createElement('div'); nt.className = 'br-note'; nt.style.cssText = 'display:grid;gap:6px;font-size:12px;line-height:1.5';
+          var hd = document.createElement('div'); hd.style.fontWeight = '800'; hd.textContent = 'Shown in the contact bar — set once in Brand & Theme'; nt.appendChild(hd);
+          [['WhatsApp', b.phone], ['Website', b.web], ['Instagram', b.ig], ['QR link', b.qr]].forEach(function (r) {
+            var ln = document.createElement('div'); ln.textContent = r[0] + ': ' + (r[1] || '(not set — hidden in the video)'); nt.appendChild(ln);
+          });
+          var go = document.createElement('button'); go.type = 'button'; go.className = 'btn small'; go.textContent = '✎ Change in Brand & Theme';
+          go.onclick = function () { try { if (window.parent && window.parent !== window) window.parent.postMessage({ brandOpen: 1 }, location.origin); else location.href = 'settings.html#theme'; } catch (e) { location.href = 'settings.html#theme'; } };
+          nt.appendChild(go); cb.appendChild(nt);
+        }
+      }
       if (page === 'video') { if (q('gPh')) hide(q('gPh').closest('.row')); if (q('gWm')) hide(q('gWm').closest('label')); }
       var fid = { video: 'fLogo', books: 'logoFile' }[page], fe = fid && document.getElementById(fid), ak = 'np_brand_logo_' + page;
       if (b.logo && fe && localStorage.getItem(ak) !== String(b.lv || b.v)) {

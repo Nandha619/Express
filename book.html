@@ -1503,5 +1503,5 @@ requestAnimationFrame(tick);
 <script src="pager.js"></script>
 <script src="brand.js"></script>
 <script src="sk.js"></script>
-<script>addEventListener("load",function(){setTimeout(function(){try{Brand.sync().then(function(){Brand.apply("books")})}catch(e){}},900)});</script>
+<script>addEventListener("load",function(){setTimeout(function(){try{Brand.sync().then(function(){if(!/[?&]mode=maker/.test(location.search))Brand.apply("books")})}catch(e){}},900)});</script>
 </body></html>

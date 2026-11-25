@@ -432,6 +432,7 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
   function refreshPrev() { clearTimeout(prevT); prevT = setTimeout(function () { if (pcOn() && prevView()) syncPrev('reload'); }, 900); }
   $('#edMode').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setEd(b.dataset.m); });
   $('#prevRef').onclick = function () { syncPrev('reload'); };
+  addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.brandOpen) openTab('theme'); });
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.edModeSync && e.data.edModeSync !== edm) setEd(e.data.edModeSync, true); });
   document.addEventListener('change', function (e) { if (e.target.closest('.st-native')) refreshPrev(); });
   document.addEventListener('click', function (e) { if (e.target.closest('.st-native button, .st-native label.toggle')) refreshPrev(); });

@@ -183,7 +183,7 @@
       ph = Math.floor(pw / aspect);
       recalcMax();
       var sized = !oldPw || Math.abs(pw - oldPw) > 2 || oldSpread !== spread;
-      if (sized) { gen++; queue = []; }
+      if (sized) { gen++; queue.forEach(function (t) { t.rej(new Error('stale')); }); queue = []; thumbDone = {}; }
       state = stateOfPage(oldPi);
       var bw = spread ? pw * 2 : pw;
       zoomEl.style.width = bw + 'px'; zoomEl.style.height = ph + 'px';

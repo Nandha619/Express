@@ -701,7 +701,7 @@ const SEC_ONLY=['article','shopping','events','newscard'];
 const VIEWS=['paper','tv','books',...SEC_ONLY.filter(x=>x!=='newscard'||SITE.newscard!==false)],SET_TAB={paper:'epaper',tv:'tv',books:'shelf',article:'articles',shopping:'shopping',events:'events',newscard:'sections'};
 let names={};try{names=JSON.parse(ls.get('np_tabs')||'{}')||{}}catch(e){}
 const secName=id=>names[id]||(SECS.find(x=>x[0]===id)||[0,id])[1];
-let view='paper',bkMode='shelf',lastBook=0,ifr=null,bifr=null,lifr=null,yfr=null,tvSrc='',ytQuiet=false,ytAll=false,ytVid=null,ytLatest=null,ytLP=null,ytWait=false,ytSlowT=0,ytPlayed=false;
+let view='paper',bkMode='shelf',lastBook=0,ifr=null,bifr=null,lifr=null,yfr=null,tvSrc='',ytQuiet=false,ytAll='',ytVid=null,ytLatest=null,ytLP=null,ytWait=false,ytSlowT=0,ytPlayed=false;
 const FRAME_ALLOW='camera;microphone;fullscreen;autoplay;clipboard-write;display-capture';
 /* ---------- Mobile TV: YouTube (Settings → ▶ YouTube) or the studio template video ---------- */
 const ytOn=()=>{try{const c=window.YT&&YT.get();return !!(c&&c.on&&YT.ready(c))}catch(e){return false}};
@@ -721,7 +721,7 @@ function ytLatestP(ch){
 }
 window.__ytNow=()=>ytVid||ytLatest||ytLast();
 function ytMake(vid){
-  const c=YT.get(),o={all:ytAll},tv=$('#tv');if(vid)o.vid=vid;
+  const c=YT.get(),o={all:!!ytAll},tv=$('#tv');if(vid)o.vid=vid;
   const url=YT.embedUrl(c,o);
   if(yfr&&yfr.dataset.u===url)return;
   /* plays at once: with sound when the browser allows it (the viewer has already tapped the page), otherwise silently and the sound comes on at the first tap */
@@ -742,7 +742,7 @@ function tvRender(v){
   tvSrc=has?'yt':'studio';
   if(tvSrc==='yt'){
     if(ifr){ifr.remove();ifr=null}
-    const c=YT.get(),quick=c.mode==='latest'&&c.play!=='many'&&c.channelId&&!ytAll;
+    const c=YT.get(),quick=c.mode==='latest'&&c.play!=='many'&&c.channelId&&ytAll!==c.channelId;
     if(quick){
       if(!yfr&&!ytWait){ytWait=true;ytCover(true);ytLatestP(c.channelId).then(L=>{ytWait=false;if(view==='tv'&&tvSrc==='yt'&&!yfr)ytMake(L?L.id:'')})}
     }else ytMake('');
@@ -788,7 +788,7 @@ addEventListener('message',e=>{
     yfr.src=YT.embedUrl(YT.get(),{vid:ytVid.id,mute:ytQuiet});
     return;
   }
-  if(d.event==='onError'&&!ytAll){ytAll=true;yfr.remove();yfr=null;tvRender('tv');return}   /* no Shorts list for this channel → fall back to all uploads */
+  if(d.event==='onError'&&YT.get().channelId&&ytAll!==YT.get().channelId){ytAll=YT.get().channelId;yfr.remove();yfr=null;tvRender('tv');return}   /* no Shorts list for this channel → fall back to all uploads */
   const ps=d.event==='onStateChange'?d.info:(d.event==='infoDelivery'&&d.info&&d.info.playerState!=null?d.info.playerState:null);
   if(ps===1)yfr.classList.add('on');
   else if(ps===0||ps===2||ps===5||ps===-1)yfr.classList.remove('on');
@@ -1002,7 +1002,7 @@ function ensurePaper(){if(!paperP)paperP=loadPaper().catch(e=>{console.warn('E-P
 async function loadPaper(){
   paperUI('load',0,0);
   const d=await dbGet('pdf'),have=!!(d&&d.buf);
-  if(have){paperUI('prep');const p=await dbGet('pg');openBuf(d.buf,d.name,p||0,false)}
+  if(have){paperUI('prep');const p=await dbGet('pg');await openBuf(d.buf,d.name,p||0,false)}
   /* public release: the PDF the owner uploaded for every visitor (a newer one replaces the old one) */
   if(!window.CLOUD||!CLOUD.enabled){if(!have)paperNone();return}
   let r=null;

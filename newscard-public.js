@@ -21,7 +21,7 @@
       '@media print{.ncp-img,.ncp-big,.ncp-g{display:none!important}.ncp-w::before{content:"Printing is disabled for News Cards.";display:block;padding:30px}}';
     document.head.appendChild(s);
   }
-  function wm(n) { var d = h('div', 'ncp-wm'); for (var i = 0; i < (n || 12); i++) d.appendChild(h('i', '', 'EXPRESS MEDIA 24x7')); return d; }
+  function watermark(n) { var d = h('div', 'ncp-wm'); for (var i = 0; i < (n || 12); i++) d.appendChild(h('i', '', 'EXPRESS MEDIA 24x7')); return d; }
   function pic(src, cls, a) { var d = h('div', 'ncp-img'); if (a && /^lazy:/.test(src)) { var im = new Image(); im.onload = function () { d.style.backgroundImage = 'url("' + im.src + '")'; }; S.img(im, a); } else d.style.backgroundImage = 'url("' + src + '")'; return d; }
   function onGuard(e) { if (root && root.contains(e.target)) e.preventDefault(); }
   function onVis() { var hid = document.hidden; if (root) root.classList.toggle('ncp-hide', hid); }
@@ -65,7 +65,7 @@
   function ov() { closeOv(); var o = h('div', 'ncp-ov mk-ov'); host.appendChild(o); return o; }
   function view(a) {
     var o = ov(), bar = h('div', 'ncp-bar'), bk = h('button', '', '←'); bk.type = 'button'; bk.onclick = closeOv; bar.append(bk, h('b', 'sp', a.title)); o.appendChild(bar);
-    var b = h('div', 'ncp-big ncp-guard'); b.appendChild(pic(a.photo, '', a)); b.appendChild(wm(14)); o.appendChild(b); o.appendChild(h('div', 'ncp-t', a.title));
+    var b = h('div', 'ncp-big ncp-guard'); b.appendChild(pic(a.photo, '', a)); b.appendChild(watermark(14)); o.appendChild(b); o.appendChild(h('div', 'ncp-t', a.title));
   }
   function write() {
     var o = ov(), bar = h('div', 'ncp-bar'), x = h('button', '', '✕'); x.type = 'button'; x.textContent = '←'; x.setAttribute('aria-label', 'Back'); x.onclick = closeOv; bar.append(x, h('b', 'sp', '✍ Add News')); o.appendChild(bar);
@@ -92,7 +92,7 @@
     if (all.length) {
       b.appendChild(h('h2', 'ncp-h2', 'Latest News Cards'));
       var g = h('div', 'ncp-g ncp-guard'); b.appendChild(g);
-      all.forEach(function (a) { var c = h('button', 'ncp-c'); c.type = 'button'; c.style.position = 'relative'; c.appendChild(pic(a.photo, '', a)); c.appendChild(wm(4)); c.appendChild(h('b', '', a.title)); c.onclick = function () { view(a); }; g.appendChild(c); });
+      all.forEach(function (a) { var c = h('button', 'ncp-c'); c.type = 'button'; c.style.position = 'relative'; c.appendChild(pic(a.photo, '', a)); c.appendChild(watermark(4)); c.appendChild(h('b', '', a.title)); c.onclick = function () { view(a); }; g.appendChild(c); });
     }
   }
   function load() { S.listApproved('card').then(function (l) { all = l.filter(function (a) { return a.photo; }); draw(); }).catch(function () { all = []; draw(); }); }

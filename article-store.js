@@ -16,7 +16,7 @@
   var CL = window.CLOUD;
   var cloud = !!(CL && CL.enabled);
   var FIELDS = ['name', 'role', 'title', 'summary', 'extra', 'body', 'photo', 'photos', 'cutout', 'until', 'rev'];
-  function toRow(a) { var d = {}; FIELDS.forEach(function (k) { d[k] = a[k]; }); return { id: a.id || uid(), kind: a.kind || 'article', status: a.status, data: d, created_at: a.createdAt ? new Date(+a.createdAt).toISOString() : undefined }; }
+  function toRow(a) { var d = {}; FIELDS.forEach(function (k) { d[k] = a[k]; }); return { id: a.id || uid(), kind: a.kind || 'article', status: a.status, data: d, created_at: a.createdAt ? +a.createdAt : Date.now() }; }
   function fromRow(r) {
     var d = r.data || {}, o = { id: r.id, kind: r.kind, status: r.status || 'pending', createdAt: (typeof r.created_at === 'number' ? r.created_at : Date.parse(r.created_at)) || 0 };
     FIELDS.forEach(function (k) { o[k] = d[k] != null ? d[k] : (k === 'cutout' ? false : ''); }); o.cutout = !!o.cutout; return o;

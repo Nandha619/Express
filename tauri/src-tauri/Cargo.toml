@@ -1,7 +1,7 @@
 [package]
 name = "news-studio"
 version = "1.0.0"
-description = "NEWS STUDIO — E-Paper, Mobile TV, Book Shelf"
+description = "Express Media 24x7 — E-Paper, Mobile TV, Book Shelf"
 edition = "2021"
 
 [build-dependencies]

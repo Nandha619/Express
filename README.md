@@ -30,7 +30,7 @@ Host the folder as a static site / PWA and open `index.html`.
 - `owner-gate.js` — உரிமையாளர் உள்நுழைவு (app + settings)
 - `theme.js` — shared themes
 - `articles.js` / `articles.css` — Articles: எழுத்தாளர் அலமாரி, பழங்காலத் தாள் வாசிப்பு, எழுதும் படிவம்
-- `article-store.js` — Articles சேமிப்பு (Firebase Firestore REST / சோதனை முறை)
+- `article-store.js` — Articles / Shopping / Events சேமிப்பு (Supabase REST via `cloud.js` / சோதனை முறை localStorage)
 - `articles-admin.js` — செட்டிங்ஸ் → Articles (அட்மின் ஒப்புதல்)
 - `cutout.js` — புகைப்படப் பின்னணி நீக்கம் (உருவம் மட்டும் PNG)
 - `yt.js` / `youtube-config.js` — YouTube: Settings → ▶ YouTube (connect channel, choose the video) and the player on the Mobile TV page. `youtube-config.js` holds the public default for all visitors (never put an API key in it)
@@ -43,12 +43,13 @@ Book Shelf → **Articles**: எழுத்தாளர் உருவம் �
 JPG புகைப்படம் பதிவேற்றினால் உருவம் மட்டும் வெட்டிய PNG ஆக மாறும் (சாதனத்திலேயே; முதல் முறை ~40 MB மாதிரி இறக்கம், இணையம் தேவை).
 
 ### சேமிப்பு: Supabase (இலவசம்)
-தரவு: `supabase-setup.sql` (tables `kv`, `submissions`, view `submissions_list`, Storage bucket `public-files`). அமைப்பு: `cloud-config.js`. Admin உள்நுழைவு ஒரே இடத்தில் (owner-gate). `.github/workflows/keepalive.yml` வாரம் இருமுறை Supabase ஐ விழிப்புடன் வைக்கும்.
+தரவு: `supabase-setup.sql` (tables `kv`, `submissions`, view `submissions_list`, Storage bucket `public-files`). அமைப்பு: `cloud-config.js`. Admin உள்நுழைவு ஒரே இடத்தில் (owner-gate). `.github/workflows/keepalive.yml` நாள் இருமுறையும், Vercel cron நாள் ஒருமுறையும் Supabase-ஐ விழிப்புடன் வைக்கும்.
 
-### தற்போதைய நிலை: முழுவதும் localStorage / IndexedDB (HTML மட்டும்)
-### அடுத்த upgrade (இணையதளம் / ஒரே தரவு)க்கான தயாரிப்பு
+### தற்போதைய நிலை: Supabase + localStorage / IndexedDB
+- E-Paper PDF, YouTube / Mobile TV, Books, logo / brand, site settings — இவை Settings மூலம் Supabase-ல் (`kv` + `public-files`) publish செய்யப்படுகின்றன; அனைத்து பார்வையாளர்களுக்கும் தெரியும்.
+- Articles / Shopping / Events / Book / News Card சமர்ப்பிப்புகள் `submissions` table-ல் சேமிக்கப்பட்டு, அட்மின் ஒப்புதலுக்குப் பிறகு முதல் பக்கத்தில் காட்டப்படும்.
+- இணையம் இல்லாத / சோதனை சாதனங்களில் localStorage / IndexedDB fallback உள்ளது.
 - எல்லா Articles தரவு அணுகலும் `article-store.js` (`window.ArticleStore`) ஒரே இடத்தில் உள்ளது: `listApproved / submit / listAll / setStatus / remove / login`. UI (`articles.js`, `articles-admin.js`) இந்த API-ஐ மட்டுமே அழைக்கும்.
-- Shopping / Events படங்கள் (`MediaStore` + `np_si_*`) அதே முறையில் பின்னர் சேவையகத்திற்கு நகர்த்தலாம்.
 
 ### செட்டிங்ஸ் அமைப்பு
 செட்டிங்ஸ் → **Book Shelf** தாவலுக்குள் துணைத் தாவல்கள்: **Books · Articles · Shopping · Events**. Articles / Shopping / Events மூன்றிலும்: பகுதியின் பெயர் மாற்றம், காத்திருப்பு / ஏற்றவை / நிராகரித்தவை, ஏற்று · நிராகரி · நீக்கு. Shopping / Events-ஐ யார் வேண்டுமானாலும் (JPG படத்துடன்) சேர்க்கலாம்; ஒப்புதலுக்குப் பின்னரே முதல் பக்கத்தில் தெரியும். (`posts.js`)
@@ -57,4 +58,4 @@ JPG புகைப்படம் பதிவேற்றினால் உ�
 - `index.html` (முதன்மைப் பக்கம்) உள்நுழைவு இல்லாமல் எல்லோருக்கும் திறக்கும்; செட்டிங்ஸ் பொத்தான் அட்மின் சாதனத்தில் மட்டுமே தெரியும் (`np_admin_device`).
 - அட்மின்: `settings.html`-ஐ நேரடியாகத் திறந்து உள்நுழையவும் (இணைப்பைப் பிறரிடம் பகிர வேண்டாம்). பிறகு அந்தச் சாதனத்தில் முதல் பக்கத்திலும் செட்டிங்ஸ் பொத்தான் வரும்.
 - செட்டிங்ஸ் → 📣 பகிர்: ஒரே இடத்தில் எழுதி இணையதளம் + Meta Business Suite (Facebook/Instagram) + WhatsApp.
-- **இன்னும் சாதனத்தில் மட்டும்:** E-Paper PDF, Mobile TV செய்திகள், Book Shelf தரவு — இவற்றைப் பொதுமக்கள் காண cloud-ல் சேமிக்கும் அடுத்த கட்டம் தேவை.
+- **Cloud-ல் publish ஆகிறது:** E-Paper PDF, Mobile TV செய்திகள், Book Shelf தரவு — Settings மூலம் Supabase-ல் சேமித்து அனைவருக்கும் காட்டலாம்.

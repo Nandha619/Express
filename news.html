@@ -116,7 +116,7 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
     <button type="button" role="tab" data-t="content" aria-selected="true"><i aria-hidden="true">✎</i><span>Content</span></button>
     <button type="button" role="tab" data-t="style" aria-selected="false"><i aria-hidden="true">🎨</i><span>Style</span></button>
     <button type="button" role="tab" data-t="out" aria-selected="false"><i aria-hidden="true">🎞</i><span>Output</span></button>
-    <button type="button" role="tab" data-t="adv" aria-selected="false"><i aria-hidden="true">⚙</i><span>Fine-tune</span></button>
+    <button type="button" role="tab" data-t="adv" aria-selected="false"><i aria-hidden="true">⚙</i><span>Advanced</span></button>
   </nav>
   <div class="vs-pane" data-p="text">
   <section class="ess" id="essBox">
@@ -129,6 +129,26 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
       <label>Place<input data-k="loc"></label>
     </div>
   </section>
+  </div>
+  <div class="vs-pane" data-p="news">
+    <details class="sub" id="moreNews">
+      <summary>News list &amp; timing <small>add · delete · start time · key word</small></summary>
+      <div class="subb">
+        <div class="tabs" id="tabs"></div>
+        <div class="row">
+          <button class="alt" id="bAdd" type="button">＋ Add news</button>
+          <button class="alt" id="bDel" type="button">🗑 Delete</button>
+          <button class="alt" id="bEven" type="button">Even split</button>
+          <button class="alt" id="bDate" type="button">📅 Today</button>
+        </div>
+        <small id="nTime"></small>
+        <label>Starts at<input id="nStart" inputmode="decimal" placeholder="0:00" autocomplete="off"></label>
+        <label class="chk"><input type="checkbox" data-k="pro"> Play a 2.5 s promo (key word) when this news starts</label>
+        <label class="chk"><input type="checkbox" data-k="breaking"> Show the key-word bar on this news</label>
+        <label>Key word <small>BREAKING NEWS / JUST IN / ... — one place; changes the bar, promo and ticker badge everywhere</small><input id="gLabel" placeholder="BREAKING NEWS"></label>
+        <small id="pgInfo"></small>
+      </div>
+    </details>
   </div>
   <div class="vs-pane" data-p="video">
   <section class="ess" id="vidBox">
@@ -209,24 +229,6 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
   <small id="renderNote">Keep this tab open while rendering. When it finishes, check the video and tap “Download” or “Share”.</small>
   </div>
   <div class="vs-pane" data-p="adv" hidden>
-    <details class="sub" id="moreNews">
-      <summary>Timing &amp; promo <small>news list · key word</small></summary>
-      <div class="subb">
-        <div class="tabs" id="tabs"></div>
-        <div class="row">
-          <button class="alt" id="bAdd" type="button">＋ Add news</button>
-          <button class="alt" id="bDel" type="button">🗑 Delete</button>
-          <button class="alt" id="bEven" type="button">Even split</button>
-          <button class="alt" id="bDate" type="button">📅 Today</button>
-        </div>
-        <small id="nTime"></small>
-        <label>Starts at<input id="nStart" inputmode="decimal" placeholder="0:00" autocomplete="off"></label>
-        <label class="chk"><input type="checkbox" data-k="pro"> Play a 2.5 s promo (key word) when this news starts</label>
-        <label class="chk"><input type="checkbox" data-k="breaking"> Show the key-word bar on this news</label>
-        <label>Key word <small>BREAKING NEWS / JUST IN / ... — one place; changes the bar, promo and ticker badge everywhere</small><input id="gLabel" placeholder="BREAKING NEWS"></label>
-        <small id="pgInfo"></small>
-      </div>
-    </details>
   <details class="sub" id="subBulk">
     <summary>Bulk paste news <small>occasionally</small></summary>
     <div class="subb">
@@ -1674,7 +1676,7 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
 (function(){
   var tabs=[].slice.call(document.querySelectorAll('#vsTools button')),panes=[].slice.call(document.querySelectorAll('#mainPanel .vs-pane'));
   if(!tabs.length)return;
-  var G={text:'content',video:'content',ticker:'content',wm:'style',theme:'style',out:'out',adv:'adv'};
+  var G={text:'content',video:'content',ticker:'content',news:'content',wm:'style',theme:'style',out:'out',adv:'adv'};
   function show(n){
     n=G[n]||n;if(['content','style','out','adv'].indexOf(n)<0)n='content';
     tabs.forEach(function(b){var on=b.getAttribute('data-t')===n;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1});

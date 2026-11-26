@@ -124,7 +124,7 @@
       im.onerror = function () { URL.revokeObjectURL(u); rej(new Error('Could not read the image')); }; im.src = u;
     });
   }
-  function form() {
+  function form(pre) {
     var o = ov(), bar = h('div', 'mk-bar'), bk = h('button', 'mk-back', '✕'); bk.type = 'button'; bk.onclick = closeOv; bar.appendChild(bk); bar.appendChild(h('b', '', '＋ Post an ad')); o.appendChild(bar);
     var fm = h('div', 'mk-fm'), imgs = [], busy = false, t0 = Date.now(), L = S.limits, seen = {}, opts = '';
     all.forEach(function (m) { if (!seen[m.key]) { seen[m.key] = 1; opts += '<option value="' + m.cat.replace(/"/g, '&quot;') + '">'; } });
@@ -149,11 +149,19 @@
           Promise.all(fs.map(function (x, k) { var first = imgs.length + k === 0; return shrink(x, first ? 1100 : 900, .8, first ? 380000 : 130000); })).then(function (r) { imgs = imgs.concat(r).slice(0, 4); er(''); }).catch(function (e) { er(e.message); }).then(function () { busy = false; Q('#mS').disabled = false; ph(); }); };
         w.appendChild(f); }
     }
+    if (pre) {   /* அட்மின் திருத்தம்: விளம்பரம் நிரப்பப்பட்டு, சேமிக்கும்போது அதே பதிவு மாறும் */
+      var pp = String(pre.summary || '').split(' · ');
+      Q('#mC').value = pp[0] || ''; Q('#mL').value = pp[1] || ''; Q('#mD').value = pp.slice(2).join(' · ').replace(/ ; /g, ' · ');
+      Q('#mT').value = pre.title || ''; Q('#mX').value = String(pre.extra || '').replace(/[^\d]/g, ''); Q('#mB').value = pre.body || ''; Q('#mN').value = pre.name && pre.name !== '-' ? pre.name : ''; Q('#mR').value = pre.role || '';
+      var more = []; try { more = JSON.parse(pre.photos || '[]') || []; } catch (e) {}
+      imgs = [pre.photo].concat(more).filter(function (x) { return x && /^data:/.test(x); }).slice(0, 4);
+      Q('#mS').textContent = 'Save changes';
+    }
     ph();
     Q('#mS').onclick = function () {
       er(''); if (busy) { er('Processing photos…'); return; } if (Q('#mH').value) { closeOv(); return; }
-      if (Date.now() - t0 < 3000) { er('Please wait a moment and tap again'); return; }
-      var last = +localStorage.getItem('np_post_last') || 0; if (Date.now() - last < 20000) { er('Please wait a little before posting another'); return; }
+      if (!pre && Date.now() - t0 < 3000) { er('Please wait a moment and tap again'); return; }
+      var last = +localStorage.getItem('np_post_last') || 0; if (!pre && Date.now() - last < 20000) { er('Please wait a little before posting another'); return; }
       var cat = Q('#mC').value.replace(/\s+/g, ' ').trim().replace(/ · /g, ' '), t = Q('#mT').value.trim(), px = Q('#mX').value.replace(/[^\d]/g, ''), lc = Q('#mL').value.trim(), ph0 = Q('#mR').value.replace(/[^\d+]/g, '');
       if (!imgs.length) { er('Add at least one photo'); return; } if (!cat) { er('Type a category title'); return; } if (!t) { er('Enter the ad title'); return; } if (!px) { er('Enter the price'); return; } if (!lc) { er('Enter the place'); return; } if (ph0.replace(/\D/g, '').length < 10) { er('Enter a valid phone number'); return; }
       var ex = all.filter(function (m) { return m.key === cat.toLowerCase(); })[0]; if (ex) cat = ex.cat;
@@ -161,8 +169,8 @@
       var a = { kind: 'shopping', name: Q('#mN').value.trim() || '-', role: ph0, title: t, extra: '₹ ' + Number(px).toLocaleString('en-IN'), summary: cat + ' · ' + lc.replace(/ · /g, ' ') + (det ? ' · ' + det : ''),
         body: Q('#mB').value.trim(), photo: imgs[0], photos: JSON.stringify(imgs.slice(1)), cutout: false };
       Q('#mS').disabled = true; Q('#mS').textContent = 'Sending…';
-      S.submit(a).then(function () { try { localStorage.setItem('np_post_last', String(Date.now())); } catch (e) {}
-        fm.innerHTML = '<div class="mk-empty"><b>✔ Thank you!</b>Sent for admin approval. Your ad will appear here once approved.</div><div id="mkPay"></div>'; payPage(fm.querySelector('#mkPay')); var ok = h('button', 'mk-go', 'OK'); ok.type = 'button'; ok.onclick = function () { closeOv(); load(); }; fm.appendChild(ok);
+      (pre ? S.update(pre, { name: a.name, role: a.role, title: a.title, extra: a.extra, summary: a.summary, body: a.body, photo: a.photo, photos: a.photos, cutout: false }) : S.submit(a)).then(function () { if (!pre) try { localStorage.setItem('np_post_last', String(Date.now())); } catch (e) {}
+        fm.innerHTML = pre ? '<div class="mk-empty"><b>✔ Saved</b>Changes saved. Approve it in the Inbox to show it.</div>' : '<div class="mk-empty"><b>✔ Thank you!</b>Sent for admin approval. Your ad will appear here once approved.</div><div id="mkPay"></div>'; if (!pre) payPage(fm.querySelector('#mkPay')); var ok = h('button', 'mk-go', 'OK'); ok.type = 'button'; ok.onclick = function () { closeOv(); load(); }; fm.appendChild(ok);
       }).catch(function (x) { er('Could not send: ' + (x.message || '')); Q('#mS').disabled = false; Q('#mS').textContent = 'Submit'; });
     };
   }
@@ -181,8 +189,13 @@
   function load() {
     S.listApproved('shopping').then(function (l) { all = l.map(parse); draw(); }).catch(function () { all = []; draw(); root.querySelector('.mk-list').appendChild(h('div', 'mk-empty', 'Could not load. Check your internet connection.')); });
   }
+  /* அட்மின் Inbox-இலிருந்து Edit: விளம்பரப் படிவம் நிரப்பப்பட்டுத் திறக்கும் */
+  function openEdit() {
+    var ed = window.ArticleStore.takeEdit('shopping'); if (!ed || !S.isAdmin()) return;
+    window.ArticleStore.findForEdit('shopping', ed.id).then(function (a) { form(a); }).catch(function () { alert('விளம்பரத்தை ஏற்ற முடியவில்லை'); });
+  }
   window.Market = {
-    mount: function (sc, hostEl) { css(); host = hostEl || sc.parentNode; root = sc; S = window.ArticleStore.forKind('shopping'); openCat = ''; q = ''; closeOv(); sc.classList.remove('art'); root.innerHTML = ''; root.classList.add('mk'); load(); },
+    mount: function (sc, hostEl) { css(); host = hostEl || sc.parentNode; root = sc; S = window.ArticleStore.forKind('shopping'); openCat = ''; q = ''; closeOv(); sc.classList.remove('art'); root.innerHTML = ''; root.classList.add('mk'); load(); openEdit(); },
     unmount: function (sc) { stop(); closeOv(); if (sc) sc.classList.remove('mk'); }
   };
 })();

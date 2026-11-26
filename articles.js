@@ -183,7 +183,7 @@
   function closeOverlays() { if (!host) return; [].forEach.call(host.querySelectorAll('.rd,.fm'), function (e) { e.remove(); }); }
 
   /* ---------- எழுதும் படிவம் ---------- */
-  function openForm() {
+  function openForm(pre) {
     closeOverlays(); var L = S.limits, photo = '', artImg = '', cut = false, busy = false, t0 = Date.now();
     var fm = h('div', 'fm'), box = h('div', 'fm-box'); fm.appendChild(box);
     box.innerHTML =
@@ -293,18 +293,25 @@
     q('#fSub').onclick = function () {
       err(''); if (busy) { err('படம் செயல்படுகிறது, சற்று காத்திருக்கவும்'); return; }
       if (q('#fH').value) { closeOverlays(); return; }                       /* bot trap */
-      if (Date.now() - t0 < 4000) { err('சிறிது நேரம் கழித்து மீண்டும் அழுத்தவும்'); return; }
-      var last = +ls.g('np_art_last') || 0; if (Date.now() - last < 30000) { err('அடுத்த கட்டுரையை சிறிது நேரம் கழித்து அனுப்பவும்'); return; }
+      if (!pre && Date.now() - t0 < 4000) { err('சிறிது நேரம் கழித்து மீண்டும் அழுத்தவும்'); return; }
+      var last = +ls.g('np_art_last') || 0; if (!pre && Date.now() - last < 30000) { err('அடுத்த கட்டுரையை சிறிது நேரம் கழித்து அனுப்பவும்'); return; }
       var a = { name: q('#fN').value, role: q('#fR').value, title: q('#fT').value, summary: q('#fU').value, body: q('#fG').value, photo: photo, photos: artImg, cutout: cut };
       if (!a.name.trim() || !a.role.trim() || !a.title.trim() || !a.summary.trim() || !a.body.trim()) { err('* குறித்த எல்லா புலங்களையும் நிரப்பவும்'); return; }
       q('#fSub').disabled = true; q('#fSub').textContent = 'அனுப்புகிறது…';
-      S.submit(a).then(function () {
-        ls.s('np_art_last', String(Date.now()));
+      (pre ? S.update(pre, { name: a.name, role: a.role, title: a.title, summary: a.summary, body: a.body, photo: a.photo, photos: artImg, cutout: cut }) : S.submit(a)).then(function () {
+        if (!pre) ls.s('np_art_last', String(Date.now()));
         var f = q('#fF'); f.innerHTML = ''; var ok = h('div', 'fm-ok'); ok.appendChild(h('b', '', '✔ நன்றி!'));
-        ok.append('உங்கள் கட்டுரை நிர்வாகியின் ஒப்புதலுக்கு அனுப்பப்பட்டது. ஒப்புதல் கிடைத்ததும் அலமாரியில் தோன்றும்.'); f.appendChild(ok);
+        ok.append(pre ? 'மாற்றங்கள் சேமிக்கப்பட்டன. தேவைப்பட்டால் Inbox-இல் ஒப்புதல் கொடுக்கவும்.' : 'உங்கள் கட்டுரை நிர்வாகியின் ஒப்புதலுக்கு அனுப்பப்பட்டது. ஒப்புதல் கிடைத்ததும் அலமாரியில் தோன்றும்.'); f.appendChild(ok);
         var c = h('button', 'fm-btn pri', 'சரி'); c.onclick = function () { closeOverlays(); if (S.mode === 'local') refresh(); }; f.appendChild(c);
       }).catch(function (x) { err('அனுப்ப முடியவில்லை: ' + (x.message || '')); q('#fSub').disabled = false; q('#fSub').textContent = 'சமர்ப்பிக்கவும்'; });
     };
+    if (pre) {   /* அட்மின் திருத்தம்: ஏற்கனவே உள்ள கட்டுரை நிரப்பப்பட்டு, சேமிக்கும்போது அதே பதிவு மாறும் */
+      q('#fN').value = pre.name && pre.name !== '-' ? pre.name : ''; q('#fR').value = pre.role && pre.role !== '-' ? pre.role : '';
+      q('#fT').value = pre.title || ''; q('#fU').value = pre.summary || ''; q('#fG').value = pre.body || '';
+      if (pre.photo && /^data:/.test(pre.photo)) { photo = pre.photo; cut = !!pre.cutout; var pm = h('img'); pm.src = photo; pm.alt = ''; pm.style.cssText = 'width:100%;height:100%;object-fit:cover'; q('#fPv').innerHTML = ''; q('#fPv').appendChild(pm); }
+      if (pre.photos && /^data:/.test(pre.photos)) { artImg = pre.photos; var am = h('img'); am.src = artImg; am.alt = ''; am.style.cssText = 'width:100%;height:100%;object-fit:cover'; q('#fAv').innerHTML = ''; q('#fAv').appendChild(am); }
+      q('#fSub').textContent = '💾 சேமி';
+    }
     fm.scrollTop = 0; q('#fN').focus({ preventScroll: true });
   }
 
@@ -313,6 +320,8 @@
       host = hostEl || sc.parentNode; sc.classList.add('art');
       root = sc; if (!root.querySelector('#aS')) build();
       closeOverlays(); refresh();
+      var ed = S.takeEdit('article');   /* அட்மின் Inbox-இலிருந்து Edit */
+      if (ed && S.isAdmin()) S.findForEdit('article', ed.id).then(function (a) { openForm(a); }).catch(function () { alert('கட்டுரையை ஏற்ற முடியவில்லை'); });
     },
     unmount: function (sc) { if (sc) sc.classList.remove('art'); closeOverlays(); }
   };

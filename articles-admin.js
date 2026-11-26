@@ -290,6 +290,11 @@
       var ob = h('button', '', '✏ Edit in Books'); ob.type = 'button';
       ob.onclick = function () { try { localStorage.setItem('bk_import', JSON.stringify({ id: a.id, title: a.title, author: a.name, publisher: a.role, genre: a.extra, body: a.body, photo: a.photo, photos: a.photos })); } catch (e) { toast('⚠ Storage full'); return; } location.href = 'settings.html#shelf'; };
       row.appendChild(ob);
+    } else if (k === 'article' || k === 'shopping') {
+      /* கட்டுரை / விளம்பரம்: அவற்றின் சொந்த எழுதும் திரை நிரப்பப்பட்டுத் திறக்கும் */
+      var eb = h('button', '', '✏ Edit'); eb.type = 'button';
+      eb.onclick = function () { try { localStorage.setItem('np_edit', JSON.stringify({ kind: k, id: a.id })); } catch (e) { toast('⚠ Storage full'); return; } location.href = 'index.html#' + k; };
+      row.appendChild(eb);
     } else row.appendChild(editBtn(a, k, Sx, c));
     if (k === 'card') {
       var oc = h('button', '', '🗞️ Edit card (re-draw) · Save · Download / Share'); oc.type = 'button';

@@ -153,5 +153,14 @@
   var cache = {};
   var Main = make('article');
   Main.forKind = function (k) { return cache[k] || (cache[k] = k === 'article' ? Main : make(k)); };
+  /* அட்மின் ✏ Edit → பொது எழுதும் திரை: இணைப்பு ஒருமுறை மட்டும் படிக்கப்படும் (np_edit) */
+  Main.takeEdit = function (kind) {
+    try { var raw = localStorage.getItem('np_edit'); if (!raw) return null; var o = JSON.parse(raw); if (o && o.kind === kind && o.id) { localStorage.removeItem('np_edit'); return o; } } catch (e) {}
+    return null;
+  };
+  Main.findForEdit = function (kind, id) {
+    var St = Main.forKind(kind);
+    return St.listAll().then(function (l) { var a = l.filter(function (x) { return x.id === id; })[0]; if (!a) throw new Error('not found'); return St.full(a); });
+  };
   window.ArticleStore = Main;
 })();

@@ -27,7 +27,8 @@
     lg: [{ x: 0, y: 0, s: 1 }, { x: 0, y: 0, s: 1 }, { x: 0, y: 0, s: 1 }]
   };
   var S, H = 1350, defLogo = null, logoImg = null, qrImg = null, photo = null, photo2 = null, photo3 = null, ppImg = null, cv, root, timer, fontsOK = false, UI = {};
-  var HIT = { logo: null, photo: null };   /* rectangles from the last draw, in card pixels */
+  var HIT = { logo: null, photo: null, head: null, script: null, rep: null };   /* rectangles from the last draw, in card pixels */
+  var TAPF = null;   /* the editor controls a tap on the card jumps to (set in build) */
 
   var DEMO_H = 'நீங்களும் செய்தியாளராகலாம்!',
     DEMO_S = 'News Tab-ஐ கிளிக் செய்து, உங்கள் பகுதி செய்திகள், மக்கள் பிரச்சினைகள் மற்றும் முக்கிய நிகழ்வுகளை எங்களுடன் பகிருங்கள். ஆசிரியர் குழுவின் உண்மைத் தன்மை சரிபார்ப்புக்குப் பிறகு, உங்கள் செய்திகள் சமூக வலைதளங்களில் வெளியாகும். உங்கள் ஊர் செய்திகளுக்கு இனி நீங்களும் செய்தியாளர்!';
@@ -282,6 +283,7 @@
     f.lines.forEach(function (l, i) { g.fillText(l, W / 2, y0 + i * lh2); });
     /* photo */
     HIT.photo = [0, phY, W, phH];
+    HIT.head = [0, top, W, headH]; HIT.script = [0, scriptY, W, scriptH]; HIT.rep = [716, barY, W - 716, barH];
     if (photo) cover(g, photo, 0, phY, W, phH); else emptyPhoto(g, 0, phY, W, phH, 0, false);
     var pl = (S.place || '').trim(), dt = (S.date || '').trim();
     if (pl || dt) {   /* place (left) & date (right) over the top of the photo */
@@ -344,6 +346,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     /* script (+ optional passport photo) */
     var scriptH = Math.max(100, barY - y - repH - 4), ob = null;
     if (ppImg && S.ppOn !== false) { var ph = Math.min(200, scriptH - 6), pww = Math.round(ph * 35 / 45); ob = { w: pww, h: ph }; cover(g, ppImg, 22, y + 2, pww, ph); g.strokeStyle = '#222'; g.lineWidth = 2; g.strokeRect(22, y + 2, pww, ph); }
+    HIT.head = [0, tagY, W, 240]; HIT.script = [22, y, W - 44, scriptH]; HIT.rep = [732, barY, W - 732, barH];
     colsText(g, S.script, 22, y, W - 44, scriptH, cols, '700', 54, 20, 1.28, '#000', 'rgba(0,0,0,.55)', S.just !== false, ob);
     /* bottom bar: purple (contact) + red (reporter name; the slogan only when no reporter is given) */
     g.fillStyle = A; g.beginPath(); g.moveTo(0, barY); g.lineTo(732, barY); g.lineTo(704, H); g.lineTo(0, H); g.closePath(); g.fill();
@@ -360,6 +363,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
       headY = phY + phH + 30, headH = Math.round(H * .14), footY = H - P - 100 - 10, ruleY = headY + headH + 6, scriptY = ruleY + 26, scriptH = footY - 16 - scriptY;
     var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fbfaf6'); bg.addColorStop(1, '#efece4'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
     HIT.photo = [phX, phY, phW, phH];
+    HIT.head = [M, headY, W - 2 * M, headH]; HIT.script = [M, scriptY, W - 2 * M, scriptH]; HIT.rep = [M, footY, W - 2 * M, 100];
     shadowOn(g, 26, 10); g.fillStyle = '#ccc'; rr(g, phX, phY, phW, phH, 30); g.fill(); shadowOff(g);
     if (photo) cover(g, photo, phX, phY, phW, phH, 30); else emptyPhoto(g, phX, phY, phW, phH, 30, false);
     var sh = g.createLinearGradient(0, phY + phH - 220, 0, phY + phH); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.55)');
@@ -394,7 +398,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     H = SIZES[S.fmt][2]; if (cv.width !== W) cv.width = W; if (cv.height !== H) cv.height = H;
     cv.style.aspectRatio = W + ' / ' + H;
     var g = cv.getContext('2d'); g.clearRect(0, 0, W, H); shadowOff(g); g.textBaseline = 'middle';
-    HIT.logo = null; HIT.photo = null;
+    HIT.logo = null; HIT.photo = null; HIT.head = null; HIT.script = null; HIT.rep = null;
     /* write page: the default template is the live preview — empty fields show the default text, typed text replaces it at once */
     var hs = S.headline, ss = S.script, ps = S.place, rs = S.reporter, pv = BLANK && MODE;
     if (pv) { if (!String(S.headline).trim()) S.headline = DM.headline; if (!String(S.script).trim()) S.script = DM.script; if (!String(S.place || '').trim()) S.place = DM.place; if (!String(S.reporter || '').trim()) S.reporter = DM.reporter; }
@@ -542,6 +546,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     }), btn('✖ Remove', 'alt', function () { photo = null; draw(); }), btn('↺ Reset', 'alt', resetPhoto));
     var det = h('details', 'st-sec'); det.appendChild(h('summary', '', '🔍 Photo position — precise'));
     var di = h('div', 'st-native'); di.append(lab('Zoom', zr), lab('← →', pxr), lab('↑ ↓', pyr)); det.appendChild(di);
+    TAPF.photo = det;
     var ppRow = h('div', 'st-row'); ppRow.append(file('🪪 Passport photo in script (optional)', 'btn st-btn', function (f) {
       readImg(f, 600).then(function (c) { ppImg = c; S.ppOn = true; draw(); }, function (e) { toast(e.message); });
     }), btn('✖ Remove passport photo', 'alt', function () { ppImg = null; draw(); }));
@@ -559,11 +564,13 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     } };
     var dIn = txt('date', '14/ ஜூலை/ 2026'), dateRow = h('div', 'st-row');
     dateRow.append(lab('Date', dIn), btn('↻ Today', 'alt', function () { S.date = todayTa(); dIn.value = S.date; save(); redraw(); }));
+    var hA = area('headline', 2), sA = area('script', 5), repI = txt('reporter', 'நரேஷ்');
+    TAPF = { head: hA, script: sA, rep: repI, photo: null };
     nw.append(
-      lab('Headline (up to 2–3 lines — Enter = new line)', area('headline', 2)),
-      phRow, h('p', 'note', 'Drag the photo on the card to move it; pinch (or mouse wheel) to zoom.'), det,
-      plRow, subRow, lab('Script', area('script', 5)), colRow, ppRow, tagRow,
-      lab('Reporter name', txt('reporter', 'நரேஷ்')),
+      lab('Headline (up to 2–3 lines — Enter = new line)', hA),
+      phRow, h('p', 'note', 'Tap the headline, script, reporter or photo on the card to edit it. Drag the photo to move it; pinch (or mouse wheel) to zoom.'), det,
+      plRow, subRow, lab('Script', sA), colRow, ppRow, tagRow,
+      lab('Reporter name', repI),
       dateRow,
       btn('🆕 New news (clear headline, script, photo, reporter)', 'alt', function () {
         S.headline = ''; S.script = ''; S.reporter = ''; S.place = ''; S.date = todayTa(); S.caption = ''; S.z = 1; S.px = 0; S.py = 0; photo = photo2 = photo3 = null; save(); build(host); draw();
@@ -675,10 +682,23 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
 
   /* ---------- finger gestures: logo (drag + pinch) · photo (drag + pinch) ---------- */
   function bindGestures() {
-    var pts = {}, mode = null, last = null, d0 = 0, base = 1;
+    var pts = {}, mode = null, last = null, d0 = 0, base = 1, tap = null;
     function toCard(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
     function inR(p, r) { return r && p[0] >= r[0] && p[0] <= r[0] + r[2] && p[1] >= r[1] && p[1] <= r[1] + r[3]; }
     function pick(e) { var p = toCard(e); return (MODE !== 'pub' && inR(p, HIT.logo)) ? 'logo' : (photo && inR(p, HIT.photo) ? 'photo' : null); }
+    function textPick(e) { var p = toCard(e); return inR(p, HIT.head) ? 'head' : inR(p, HIT.script) ? 'script' : inR(p, HIT.rep) ? 'rep' : null; }
+    /* a tap (no drag) on the card jumps to the matching control below and focuses it */
+    function tapEdit(r) {
+      var f = TAPF; if (!f || r === 'logo') return;
+      var el = r === 'head' ? f.head : r === 'script' ? f.script : r === 'rep' ? f.rep : f.photo;
+      if (!el) return;
+      if (r === 'photo') el.open = true;
+      try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (x) {}
+      if (r !== 'photo' && el.focus) { try { el.focus({ preventScroll: true }); } catch (x) {} }
+      el.style.outline = '3px solid ' + (S.acc || '#d71920'); el.style.outlineOffset = '3px';
+      setTimeout(function () { el.style.outline = ''; el.style.outlineOffset = ''; }, 1400);
+      toast(r === 'photo' ? '🔍 Zoom & move the photo below' : r === 'rep' ? '✍ Type the reporter name below' : r === 'head' ? '✏ Edit the headline below' : '✏ Edit the script below');
+    }
     var CL = function () { return mode === 'logo' && S.tpl === 0; };   /* classic: logo height, not position */
     function zRange() { return CL() ? [1.1, lhMax() / 100] : mode === 'logo' ? [0.3, 3] : [1, 4]; }
     function getZ() { return CL() ? lhVal() / 100 : mode === 'logo' ? LG().s : S.z; }
@@ -686,7 +706,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     function dist() { var k = Object.keys(pts); return Math.hypot(pts[k[0]][0] - pts[k[1]][0], pts[k[0]][1] - pts[k[1]][1]); }
     cv.addEventListener('pointerdown', function (e) {
       var n = Object.keys(pts).length;
-      if (n === 0) { mode = pick(e); if (!mode) return; }
+      if (n === 0) { mode = pick(e); tap = { x: e.clientX, y: e.clientY, moved: false, r: mode || textPick(e) }; if (!mode) return; }
       else if (!mode) return;
       pts[e.pointerId] = [e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch (x) {}
       last = [e.clientX, e.clientY];
@@ -694,6 +714,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
       cv.style.cursor = 'grabbing'; e.preventDefault();
     });
     cv.addEventListener('pointermove', function (e) {
+      if (tap && (Object.keys(pts).length > 1 || Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 8)) tap.moved = true;
       if (!pts[e.pointerId]) {
         if (!Object.keys(pts).length) { var m = pick(e); cv.style.cursor = m ? 'grab' : 'default'; }
         return;
@@ -708,6 +729,8 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     });
     function up(e) {
       delete pts[e.pointerId]; var k = Object.keys(pts);
+      var tp = tap; if (!k.length) tap = null;
+      if (tp && e.type === 'pointerup' && !tp.moved && !k.length && tp.r) tapEdit(tp.r);
       last = k.length === 1 ? pts[k[0]].slice() : null; if (k.length === 1) { d0 = 0; }
       if (!k.length) { mode = null; cv.style.cursor = ''; syncSliders(); save(); }
     }

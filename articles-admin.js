@@ -285,12 +285,12 @@
     bd.textContent = a.body; det.append(sm, bd); c.appendChild(det);
     var row = h('div', 'st-row');
     function btn(txt, cls, fn) { var b = h('button', cls, txt); b.type = 'button'; b.onclick = function () { b.disabled = true; fn().then(load).catch(function (e) { toast('⚠ ' + e.message); b.disabled = false; if (/sign-in|Session/i.test(e.message)) render(); }); }; row.appendChild(b); }
+    /* Books: Edit opens the Books settings directly and loads this book there for changes (no inline form) */
     if (k === 'book') {
-      var ob = h('button', '', '🎬 Open in video editor (render & download MP4)'); ob.type = 'button';
-      ob.onclick = function () { try { localStorage.setItem('bk_import', JSON.stringify({ title: a.title, author: a.name, publisher: a.role, genre: a.extra, body: a.body, photo: a.photo, photos: a.photos })); } catch (e) { toast('⚠ Storage full'); return; } location.href = 'settings.html#shelf'; };
+      var ob = h('button', '', '✏ Edit in Books'); ob.type = 'button';
+      ob.onclick = function () { try { localStorage.setItem('bk_import', JSON.stringify({ id: a.id, title: a.title, author: a.name, publisher: a.role, genre: a.extra, body: a.body, photo: a.photo, photos: a.photos })); } catch (e) { toast('⚠ Storage full'); return; } location.href = 'settings.html#shelf'; };
       row.appendChild(ob);
-    }
-    row.appendChild(editBtn(a, k, Sx, c));
+    } else row.appendChild(editBtn(a, k, Sx, c));
     if (k === 'card') {
       var oc = h('button', '', '🗞️ Edit card (re-draw) · Save · Download / Share'); oc.type = 'button';
       oc.onclick = function () { var j = {}; try { j = JSON.parse(a.body || '{}'); } catch (e) {} j.photo = a.photos || a.photo || ''; j.__id = a.id; j.__ph = a.photos ? 1 : 0; if (!j.headline) j.headline = a.title; try { localStorage.setItem('nc_import', JSON.stringify(j)); } catch (e) { toast('⚠ Storage full'); return; } location.href = 'settings.html#card'; };

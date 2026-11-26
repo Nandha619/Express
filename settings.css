@@ -303,3 +303,14 @@ html.m-settings .pg-act-r .bar{flex:1;margin:0!important}
 html.m-settings .pg-act .msg{margin:0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.m-settings .pg-act #exportBtn{min-height:42px;padding:0 18px}
 html.m-settings body.has-pgact{padding-bottom:96px}
+
+/* ---------- screen fit: no sideways overflow (stops the browser zooming the page out) ---------- */
+html.st-page, body.st-page { max-width: 100%; overflow-x: hidden; }
+.st-top, .st-body, .st-pane, .st-sub, .st-pane > iframe, .st-sub > iframe, #home { max-width: 100%; min-width: 0; box-sizing: border-box; }
+.st-pane > iframe, .st-sub > iframe { width: 100%; }
+.st-head { flex-wrap: wrap; row-gap: 6px; }
+.st-head h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.st-mode button { font-size: 11px; padding: 0 7px; }
+.st-bright { min-width: 34px; }
+#tabs.st-tabs { max-width: 100vw; box-sizing: border-box; }
+#tabs .st-tab { flex: 1 1 0; min-width: 0; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 4px; padding-right: 4px; }

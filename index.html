@@ -997,7 +997,7 @@ async function fetchPaper(url,hint){
   }
   return got===buf.length?buf.buffer:buf.slice(0,got).buffer;
 }
-var paperP=null;
+var paperP;
 function ensurePaper(){if(!paperP)paperP=loadPaper().catch(e=>{console.warn('E-Paper',e);paperP=null});return paperP}
 async function loadPaper(){
   paperUI('load',0,0);

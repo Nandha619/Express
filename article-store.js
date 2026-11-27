@@ -86,7 +86,7 @@
     /* முழு தரவு (body, photo, photos) */
     full: function (a) {
       if (![a.photo, a.photos, a.body].some(isLz)) return Promise.resolve(a);
-      return getData(a.id, a.rev).then(function (d) { ['photo', 'photos', 'body'].forEach(function (k) { if (isLz(a[k])) a[k] = d[k] != null ? d[k] : ''; }); return a; }).catch(function () { return a; });
+      return getData(a.id, a.rev).then(function (d) { ['photo', 'photos', 'body'].forEach(function (k) { if (isLz(a[k])) a[k] = d[k] != null ? d[k] : ''; }); return a; }).catch(function () { ['photo', 'photos', 'body'].forEach(function (k) { if (isLz(a[k])) a[k] = ''; }); return a; });
     },
     /* பொது: புதிய கட்டுரை → எப்போதும் pending */
     submit: function (a) {

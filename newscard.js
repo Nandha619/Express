@@ -546,7 +546,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     }), btn('✖ Remove', 'alt', function () { photo = null; draw(); }), btn('↺ Reset', 'alt', resetPhoto));
     var det = h('details', 'st-sec'); det.appendChild(h('summary', '', '🔍 Photo position — precise'));
     var di = h('div', 'st-native'); di.append(lab('Zoom', zr), lab('← →', pxr), lab('↑ ↓', pyr)); det.appendChild(di);
-    TAPF.photo = det;
+    TAPF = { head: null, script: null, rep: null, photo: det };
     var ppRow = h('div', 'st-row'); ppRow.append(file('🪪 Passport photo in script (optional)', 'btn st-btn', function (f) {
       readImg(f, 600).then(function (c) { ppImg = c; S.ppOn = true; draw(); }, function (e) { toast(e.message); });
     }), btn('✖ Remove passport photo', 'alt', function () { ppImg = null; draw(); }));
@@ -565,7 +565,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     var dIn = txt('date', '14/ ஜூலை/ 2026'), dateRow = h('div', 'st-row');
     dateRow.append(lab('Date', dIn), btn('↻ Today', 'alt', function () { S.date = todayTa(); dIn.value = S.date; save(); redraw(); }));
     var hA = area('headline', 2), sA = area('script', 5), repI = txt('reporter', 'நரேஷ்');
-    TAPF = { head: hA, script: sA, rep: repI, photo: null };
+    TAPF.head = hA; TAPF.script = sA; TAPF.rep = repI;
     nw.append(
       lab('Headline (up to 2–3 lines — Enter = new line)', hA),
       phRow, h('p', 'note', 'Tap the headline, script, reporter or photo on the card to edit it. Drag the photo to move it; pinch (or mouse wheel) to zoom.'), det,
@@ -573,7 +573,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
       lab('Reporter name', repI),
       dateRow,
       btn('🆕 New news (clear headline, script, photo, reporter)', 'alt', function () {
-        S.headline = ''; S.script = ''; S.reporter = ''; S.place = ''; S.date = todayTa(); S.caption = ''; S.z = 1; S.px = 0; S.py = 0; photo = photo2 = photo3 = null; save(); build(host); draw();
+        S.headline = ''; S.script = ''; S.reporter = ''; S.place = ''; S.date = todayTa(); S.caption = ''; S.z = 1; S.px = 0; S.py = 0; photo = photo2 = photo3 = null; EDIT = null; save(); build(host); draw();
       })
     );
 
@@ -744,7 +744,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
   /* opts.pub: visitor editor (own storage, brand from the owner, only Submit). Without opts: owner editor. */
   function mount(host, opts) {
     BLANK = !!(opts && opts.blank); MODE = opts && opts.pub ? 'pub' : ''; KEY = MODE ? 'tk_card_pub2' : 'tk_card'; PUBOPT = opts || {};
-    css(); load(); root = host; if (MODE) { S.tpl = 0; S.fmt = 0; S.date = ''; }
+    css(); photo = photo2 = photo3 = ppImg = null; load(); root = host; if (MODE) { S.tpl = 0; S.fmt = 0; S.date = ''; }
     brandDone = !(MODE && window.CLOUD && CLOUD.enabled); demoDone = !(window.CLOUD && CLOUD.enabled);
     if (window.CLOUD && CLOUD.enabled) CLOUD.kvGet('carddemo').then(function (r) {
       demoDone = true; var v = r && r.value; if (!v) return;
@@ -774,7 +774,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     try { localStorage.removeItem('nc_import'); } catch (e) {}
     var o; try { o = JSON.parse(raw); } catch (e) { return; }
     EDIT = o.__id ? { id: o.__id, ph: !!o.__ph } : null;
-    S.headline = o.headline || ''; S.script = o.script || ''; S.reporter = o.reporter || ''; S.place = o.place || ''; S.tpl = o.tpl | 0; S.fmt = o.fmt | 0; S.z = 1; S.px = 0; S.py = 0; S.date = o.date || todayTa(); save();
+    S.headline = String(o.headline || ''); S.script = String(o.script || ''); S.reporter = String(o.reporter || ''); S.place = String(o.place || ''); S.tpl = Math.max(0, Math.min(2, o.tpl | 0)); S.fmt = Math.max(0, Math.min(2, o.fmt | 0)); S.z = 1; S.px = 0; S.py = 0; S.date = o.date || todayTa(); save();
     fromData(o.photo, function (im) { photo = im; build(root); draw(); toast(EDIT ? '✔ Card loaded — correct it, then tap “Save to this post”' : '✔ Visitor card loaded — correct it, then Download / Share'); });
   }
   window.NewsCard = { mount: mount, draw: draw };

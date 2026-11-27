@@ -130,6 +130,7 @@
     function renderPage(n, qlt, hi) {
       var key = gen + ':' + n + '@' + qlt;
       if (cache[key]) return cache[key];
+      var myGen = gen;
       var p = enqueue(function () {
         return pdf.getPage(n + 1).then(function (page) {
           var vp0 = page.getViewport({ scale: 1 }), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -143,7 +144,7 @@
           });
         }).then(function (blob) { return URL.createObjectURL(blob); });
       }, hi).then(function (u) {
-        var b = best[n]; if (!b || b.q < qlt) best[n] = { url: u, q: qlt, g: gen };
+        var b = best[n]; if (myGen === gen && (!b || b.g !== gen || b.q < qlt)) best[n] = { url: u, q: qlt, g: gen };
         trim();
         return u;
       });

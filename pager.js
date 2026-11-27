@@ -22,7 +22,7 @@
         tabs.push(['🎞', 'Output', [exp]]);
         var eb = $('#exportBtn'), bar = document.createElement('div'); bar.className = 'pg-act'; bar.id = 'pgAct';
         var row = document.createElement('div'); row.className = 'pg-act-r';
-        row.appendChild(eb); if ($('#cancelBtn')) row.appendChild($('#cancelBtn'));
+        if (eb) row.appendChild(eb); if ($('#cancelBtn')) row.appendChild($('#cancelBtn'));
         var pr = $('#prog'); if (pr && pr.parentNode) { row.appendChild(pr.parentNode); }
         var mg = $('#expMsg'); bar.appendChild(row); if (mg) bar.appendChild(mg);
         document.body.appendChild(bar); document.body.classList.add('has-pgact');

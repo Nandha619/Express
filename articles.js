@@ -45,7 +45,7 @@
       '<div class="cards" id="aCards"></div>' +
       '<div class="msg" id="aM" hidden></div>';
     root.appendChild(as);
-    $('#aW').onclick = openForm;
+    $('#aW').onclick = function () { openForm(); };
     $('#aP').onclick = function () { go(Math.round(pos) - 1); };
     $('#aX').onclick = function () { go(Math.round(pos) + 1); };
     var stg = $('#aS'), sx = 0, sp0 = 0, moved = 0;

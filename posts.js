@@ -90,7 +90,7 @@
       err(''); if (busy) { err('படம் செயல்படுகிறது, சற்று காத்திருக்கவும்'); return; }
       if (q('#pH').value) { closeOv(); return; }
       if (Date.now() - t0 < 3000) { err('சிறிது நேரம் கழித்து மீண்டும் அழுத்தவும்'); return; }
-      var last = +localStorage.getItem('np_post_last') || 0; if (Date.now() - last < 20000) { err('அடுத்ததை சிறிது நேரம் கழித்து அனுப்பவும்'); return; }
+      var last = 0; try { last = +localStorage.getItem('np_post_last') || 0; } catch (e) {} if (Date.now() - last < 20000) { err('அடுத்ததை சிறிது நேரம் கழித்து அனுப்பவும்'); return; }
       var a = { kind: kind, name: q('#pN').value, role: q('#pR').value, title: q('#pT').value, extra: q('#pX').value, summary: q('#pU').value, body: q('#pG').value, photo: photo, cutout: false };
       if (!a.photo) { err('போஸ்டர் (JPG) படத்தைச் சேர்க்கவும்'); return; }
       if (!a.title.trim()) { err('தலைப்பை எழுதவும்'); return; }

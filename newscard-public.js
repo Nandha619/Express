@@ -83,7 +83,7 @@
     try { NewsCard.mount(d, { pub: true, fresh: true, ready: fin }); } catch (e) { fin(null); }
   }
   function draw() {
-    var b = root.querySelector('.ncp-b'); if (!b) return; b.innerHTML = '';
+    var b = root && root.querySelector('.ncp-b'); if (!b) return; b.innerHTML = '';
     var hero = h('div', 'ncp-hero'), card = h('button', 'ncp-demo'); card.type = 'button'; card.setAttribute('aria-label', 'Add news');
     var dv = h('div', 'ncp-img'); dv.style.background = 'rgba(128,128,128,.18)'; card.appendChild(dv); card.onclick = write;
     var add = h('button', 'ncp-add', '✍ Add News'); add.type = 'button'; add.onclick = write;

@@ -20,8 +20,8 @@
     var o = ov(), bar = h('div', 'ev-bar'), bk = h('button', '', '←'); bk.type = 'button'; bk.onclick = closeOv; bar.appendChild(bk); bar.appendChild(h('b', 'sp', a.title));
     var dl = h('button', '', '⬇'), sh = h('button', '', '⤴'); dl.type = sh.type = 'button';
     var info = function () { return { title: a.title, text: (a.name && a.name !== '-' ? a.name : '') , view: 'events' }; };
-    dl.onclick = function () { S.full(a).then(function () { return ShareKit.dataBlob(a.photo); }).then(function (b) { ShareKit.saved(b, 'event-' + Date.now() + '.jpg', info()); }); };
-    sh.onclick = function () { S.full(a).then(function () { return ShareKit.dataBlob(a.photo); }).then(function (b) { var i = info(); i.blob = b; i.filename = 'event.jpg'; ShareKit.share(i); }); };
+    dl.onclick = function () { S.full(a).then(function () { return ShareKit.dataBlob(a.photo); }).then(function (b) { ShareKit.saved(b, 'event-' + Date.now() + '.jpg', info()); }).catch(function () {}); };
+    sh.onclick = function () { S.full(a).then(function () { return ShareKit.dataBlob(a.photo); }).then(function (b) { var i = info(); i.blob = b; i.filename = 'event.jpg'; ShareKit.share(i); }).catch(function () {}); };
     bar.append(dl, sh); o.appendChild(bar);
     var im = h('img', 'big'); S.img(im, a); im.alt = a.title; o.appendChild(im); o.appendChild(h('div', 'ev-t', a.title));
   }

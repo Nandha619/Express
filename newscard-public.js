@@ -16,7 +16,7 @@
       '.ncp-ov button{font:700 14px inherit;font-family:inherit;min-height:40px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--field,#fff);color:var(--fg,#101010);padding:0 12px;cursor:pointer}.ncp-ov button.primary{background:var(--accent,#d71920);color:var(--on,#fff);border-color:transparent}.ncp-ov input,.ncp-ov textarea,.ncp-ov select{width:100%;box-sizing:border-box;font:inherit;padding:9px;border-radius:8px;border:1px solid var(--line,#ccc);background:var(--field,#fff);color:var(--fg,#101010)}.ncp-ov canvas{max-width:100%;height:auto;border-radius:10px}.ncp-ov .nc-pv{display:grid;place-items:center}' +
       /* guard */
       '.ncp-guard,.ncp-guard *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ncp-img{position:relative;width:100%;background-size:cover;background-position:center;background-repeat:no-repeat;pointer-events:none}.ncp-c .ncp-img{aspect-ratio:4/5}.ncp-big{width:min(100%,540px);margin:12px auto;border-radius:12px;overflow:hidden;position:relative}.ncp-big .ncp-img{aspect-ratio:4/5;background-size:contain;background-color:#000}' +
-      '.ncp-wm{position:absolute;inset:0;pointer-events:none;opacity:.22;background:repeating-linear-gradient(-30deg,transparent 0 70px,transparent 70px 72px);display:flex;flex-wrap:wrap;overflow:hidden;align-content:space-around;justify-content:space-around}.ncp-wm i{font:800 12px/1 sans-serif;font-style:normal;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;padding:18px 10px;transform:rotate(-30deg);white-space:nowrap}' +
+      '.ncp-wm{position:absolute;inset:0;pointer-events:none;opacity:.5;background:repeating-linear-gradient(-30deg,transparent 0 70px,transparent 70px 72px);display:flex;flex-wrap:wrap;overflow:hidden;align-content:space-around;justify-content:space-around}.ncp-wm i{font:800 12px/1 sans-serif;font-style:normal;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;padding:18px 10px;transform:rotate(-30deg);white-space:nowrap}' +
       '.ncp-hide .ncp-img,.ncp-hide .ncp-wm{visibility:hidden}.ncp-hide .ncp-w::before{content:"Content hidden while the app is not in view";display:block;text-align:center;padding:30px;font-weight:800}' +
       '@media print{.ncp-img,.ncp-big,.ncp-g{display:none!important}.ncp-w::before{content:"Printing is disabled for News Cards.";display:block;padding:30px}}';
     document.head.appendChild(s);
@@ -54,7 +54,7 @@
       wm.style.backgroundSize = W + 'px ' + H + 'px';
     } catch (e) {}
   }
-  function wmOn() { try { if (localStorage.getItem('np_admin_device') === '1') return; } catch (e) {} if (!wm.isConnected) document.body.appendChild(wm); tile(); clearInterval(wmT); wmT = setInterval(tile, 30000); }
+  function wmOn() { if (!wm.isConnected) document.body.appendChild(wm); tile(); clearInterval(wmT); wmT = setInterval(tile, 30000); }
   function wmOff() { clearInterval(wmT); wm.remove(); }
   function guard(on) {
     if (on === guardOn) return; guardOn = on; var f = on ? 'addEventListener' : 'removeEventListener';

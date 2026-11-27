@@ -56,7 +56,21 @@
       var o = {}; BRAND.forEach(function (k) { o[k] = S[k]; }); try { CLOUD.kvSet('cardbrand', o).catch(function () {}); } catch (e) {}
     }, 2500);
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save — storage is full'); } publishBrand(); }
+  /* Undo: each burst of changes (typing, dragging) is one step. A new step starts after 1.5 s of no changes. */
+  var HIST = [], lastSnap = '', lastPush = 0;
+  function save() {
+    try { var j = JSON.stringify(S); if (j !== lastSnap) { if (lastSnap && Date.now() - lastPush > 1500) { HIST.push(lastSnap); if (HIST.length > 60) HIST.shift(); } lastPush = Date.now(); lastSnap = j; } } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save — storage is full'); } publishBrand();
+  }
+  function undo() {
+    if (!HIST.length) { toast('இனி திரும்பப் பெற எதுவும் இல்லை · Nothing to undo'); return; }
+    var prev = HIST.pop(); try { S = JSON.parse(prev); } catch (e) { return; }
+    lastSnap = prev; lastPush = Date.now();
+    try { localStorage.setItem(KEY, prev); } catch (e) {} publishBrand();
+    build(root); draw(); toast('↶ Undo — photo மாற்றங்கள் திரும்பாது');
+  }
+  /* card header that opens / closes its section (the title stays visible) */
+  function fold(c, closed) { c.classList.add('nc-fold'); if (closed) c.classList.add('closed'); var t = c.querySelector('h2'); if (t) t.onclick = function () { c.classList.toggle('closed'); }; return c; }
   function toast(m) { var t = document.getElementById('toast'); if (!t) return; t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2600); }
   function h(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   var LG = function () { return S.lg[S.tpl]; };
@@ -93,6 +107,9 @@
       '.nc-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:sticky;top:54px;z-index:5;padding:6px 0;background:var(--s-bg,#15100e)}' +
       '.nc-tab{min-height:46px;border-radius:12px;border:1.5px solid rgba(128,128,150,.45);background:transparent;color:inherit;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}' +
       '.nc-tab[aria-pressed=true]{background:var(--accent,#d71920);border-color:transparent;color:var(--on,#fff)}' +
+      '.nc-fold>h2{cursor:pointer;user-select:none}.nc-fold>h2:after{content:" ▾";font-size:.8em;opacity:.7}.nc-fold.closed>h2:after{content:" ▸"}.nc-fold.closed>:not(h2){display:none}' +
+      '.nc-bar{display:none}' +
+      '@media (max-width:899px){.nc-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;position:sticky;bottom:0;z-index:6;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));background:var(--s-bg,#15100e)}}' +
       '.nc.tab-pv .nc-ed{display:none}' +
       '.nc.tab-pv .nc-pv{position:static;top:auto;padding:0}' +
       '.nc.tab-pv .nc-pv canvas{height:auto;width:100%;max-width:520px;max-height:none}' +
@@ -543,7 +560,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     }
 
     /* 1 · design */
-    var ds = card('Design');
+    var ds = fold(card('Design'), true);
     ds.appendChild(h('p', 'note', 'Template'));
     ds.appendChild(seg(TPLS, function () { return S.tpl; }, function (i) { S.tpl = i; save(); syncSliders(); draw(); }));
     ds.appendChild(h('p', 'note', 'Size — one card for every app'));
@@ -565,7 +582,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     phRow.append(file('📷 Choose photo', 'btn st-btn primary', function (f) {
       readImg(f, 2000).then(function (c) { photo = c; resetPhoto(); }, function (e) { toast(e.message); });
     }), btn('✖ Remove', 'alt', function () { photo = null; draw(); }), btn('↺ Reset', 'alt', resetPhoto));
-    var det = h('details', 'st-sec'); det.appendChild(h('summary', '', '🔍 Photo position — precise'));
+    var det = h('details', 'st-sec'); det.appendChild(h('summary', '', '🔍 Zoom & move photo (only if needed)'));
     var di = h('div', 'st-native'); di.append(lab('Zoom', zr), lab('← →', pxr), lab('↑ ↓', pyr)); det.appendChild(di);
     TAPF = { head: null, script: null, rep: null, photo: det };
     var ppRow = h('div', 'st-row'); ppRow.append(file('🪪 Passport photo in script (optional)', 'btn st-btn', function (f) {
@@ -593,13 +610,14 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
       plRow, subRow, lab('Script', sA), colRow, ppRow, tagRow,
       lab('Reporter name', repI),
       dateRow,
+      btn('↶ Undo last change', 'alt', undo),
       btn('🆕 New news (clear headline, script, photo, reporter)', 'alt', function () {
         S.headline = ''; S.script = ''; S.reporter = ''; S.place = ''; S.date = todayTa(); S.caption = ''; S.z = 1; S.px = 0; S.py = 0; photo = photo2 = photo3 = null; EDIT = null; save(); build(host); draw();
       })
     );
 
     /* 3 · logo position */
-    var lp = card('Logo (admin only — changes the public card)');
+    var lp = fold(card('Logo (admin only — changes the public card)'), true);
     var ls = slider(function () { return S.tpl === 0 ? lhVal() / 100 : LG().s; }, function (v) { if (S.tpl === 0) S.lh = Math.round(v * 100); else LG().s = v; }, 0.3, 3.8, 0.01),
       lx = slider(function () { return LG().x; }, function (v) { LG().x = v; }, -560, 560, 2),
       ly = slider(function () { return LG().y; }, function (v) { LG().y = v; }, -700, 700, 2);
@@ -695,7 +713,11 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
         if (!window.CLOUD || !CLOUD.enabled) { dmM.textContent = 'Cloud is not connected.'; return; }
         CLOUD.kvSet('carddemo', v).then(function () { Object.keys(v).forEach(function (k) { DM[k] = v[k]; }); dmM.textContent = '✔ Saved — the public page shows it now.'; toast('✔ Default text saved'); }, function () { dmM.textContent = '⚠ Could not save — sign in as owner and try again.'; });
       })).parentNode, btn('↺ Original text', 'alt', function () { DM.headline = DEMO_H; DM.script = DEMO_S; DM.place = ''; DM.reporter = ''; UI.dm(); dmM.textContent = 'Original restored here — press Save to publish it.'; }), dmM);
-      ed.append(ds, nw, lp, sh, br, dmc);
+      /* phone: this bar stays at the bottom of the screen while editing — Undo, Share, Download are always one tap away */
+      var bar = h('div', 'nc-bar');
+      if (EDIT) bar.append(btn('💾 Save to this post', 'st-btn primary', saveBack));
+      bar.append(btn('↶ Undo', 'alt', undo), btn('📤 Share', 'st-btn primary', nativeShare), btn('⬇ JPG', 'alt', function () { download('image/jpeg', 'jpg'); }));
+      ed.append(ds, nw, lp, sh, br, dmc, bar);
     }
     host.appendChild(wrapEl);
     bindGestures(); syncSliders();
@@ -766,6 +788,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
   function mount(host, opts) {
     BLANK = !!(opts && opts.blank); MODE = opts && opts.pub ? 'pub' : ''; KEY = MODE ? 'tk_card_pub2' : 'tk_card'; PUBOPT = opts || {};
     css(); photo = photo2 = photo3 = ppImg = null; load(); root = host; if (MODE) { S.tpl = 0; S.fmt = 0; S.date = ''; }
+    HIST = []; lastSnap = JSON.stringify(S); lastPush = 0;   /* undo starts from the state the editor opened with */
     brandDone = !(MODE && window.CLOUD && CLOUD.enabled); demoDone = !(window.CLOUD && CLOUD.enabled);
     if (window.CLOUD && CLOUD.enabled) CLOUD.kvGet('carddemo').then(function (r) {
       demoDone = true; var v = r && r.value; if (!v) return;

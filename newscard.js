@@ -48,7 +48,7 @@
     if (!MODE && window.Brand && Brand.follow().card) { var bb = Brand.get(); if (bb.phone) S.phone = bb.phone; if (bb.tagline) S.tagline = bb.tagline; if (bb.qr) S.qrUrl = bb.qr; if (bb.logo) { S.logoData = bb.logo; S.logoV = 2; } }
     if (!MODE && (o.logoV | 0) < 2) { S.logoData = ''; S.lh = DEF.lh; S.logoV = 2; }   /* one-time: the new default logo replaces any old uploaded one */
   }
-  var MODE = '', brandT = 0, BLANK = false;
+  var MODE = '', brandT = 0, BLANK = false, TAB = 'ed';   /* owner editor tab: 'ed' (default) or 'pv' */
   var BRAND = ['logo1', 'logo2', 'logoCol1', 'useAccLogo', 'tagline', 'contactLbl', 'phone', 'slogan', 'acc', 'showQr', 'qrUrl', 'logoData', 'qrData', 'lg', 'lh'];
   function publishBrand() {
     clearTimeout(brandT); brandT = setTimeout(function () {
@@ -90,7 +90,14 @@
       '.nc-th button.on{border-color:#fff;transform:scale(1.12)}' +
       '.nc-th input[type=color]{width:44px;height:36px;padding:0;border:0;background:none}' +
       '.nc-tag{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nc-tag img{height:44px;max-width:120px;object-fit:contain;background:#fff;border-radius:6px;padding:2px}' +
-      '@media (min-width:900px){.nc{grid-template-columns:minmax(300px,420px) minmax(0,1fr);align-items:start;column-gap:18px}.nc-pv{grid-column:1;grid-row:1;top:64px;padding:0}.nc-pv canvas{height:auto;width:100%;max-height:calc(100vh - 150px);width:auto;max-width:100%}.nc-ed{grid-column:2;grid-row:1}}';
+      '.nc-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:sticky;top:54px;z-index:5;padding:6px 0;background:var(--s-bg,#15100e)}' +
+      '.nc-tab{min-height:46px;border-radius:12px;border:1.5px solid rgba(128,128,150,.45);background:transparent;color:inherit;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}' +
+      '.nc-tab[aria-pressed=true]{background:var(--accent,#d71920);border-color:transparent;color:var(--on,#fff)}' +
+      '.nc.tab-pv .nc-ed{display:none}' +
+      '.nc.tab-pv .nc-pv{position:static;top:auto;padding:0}' +
+      '.nc.tab-pv .nc-pv canvas{height:auto;width:100%;max-width:520px;max-height:none}' +
+      '@media (max-width:899px){.nc.tab-ed .nc-pv{display:none}}' +
+      '@media (min-width:900px){.nc{grid-template-columns:minmax(300px,420px) minmax(0,1fr);align-items:start;column-gap:18px}.nc-tabs{grid-column:1/-1;grid-row:1}.nc-pv{grid-column:1;grid-row:2;top:64px;padding:0}.nc-pv canvas{height:auto;width:100%;max-height:calc(100vh - 150px);width:auto;max-width:100%}.nc-ed{grid-column:2;grid-row:2}.nc.tab-pv .nc-pv{grid-column:1/-1}.nc.tab-pv .nc-pv canvas{width:auto;max-width:100%;max-height:calc(100vh - 150px)}}';
     document.head.appendChild(s);
     if (!document.getElementById('ncFont')) {
       var l = document.createElement('link'); l.id = 'ncFont'; l.rel = 'stylesheet';
@@ -520,6 +527,20 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     host.innerHTML = ''; UI = {};
     var wrapEl = h('div', 'nc'), pv = h('div', 'nc-pv'), ed = h('div', 'nc-ed');
     cv = h('canvas'); cv.width = W; cv.height = SIZES[S.fmt][2]; pv.appendChild(cv); wrapEl.append(pv, ed);
+    /* Edit / Preview tabs — owner editor only. Switching only toggles classes: nothing is rebuilt, so no edit is lost.
+       Edit opens by default. Preview = the card alone, large. On a phone, Edit hides the preview completely. */
+    if (!MODE) {
+      var tabs = h('div', 'nc-tabs'), tEd = h('button', 'nc-tab', '✏️ திருத்து · Edit'), tPv = h('button', 'nc-tab', '👁 முன்னோட்டம் · Preview');
+      tEd.type = 'button'; tPv.type = 'button';
+      var setTab = function (t) {
+        TAB = t === 'pv' ? 'pv' : 'ed';
+        wrapEl.classList.toggle('tab-pv', TAB === 'pv'); wrapEl.classList.toggle('tab-ed', TAB === 'ed');
+        tEd.setAttribute('aria-pressed', String(TAB === 'ed')); tPv.setAttribute('aria-pressed', String(TAB === 'pv'));
+        if (TAB === 'pv') draw();
+      };
+      tEd.onclick = function () { setTab('ed'); }; tPv.onclick = function () { setTab('pv'); };
+      tabs.append(tEd, tPv); wrapEl.insertBefore(tabs, pv); setTab(TAB);
+    }
 
     /* 1 · design */
     var ds = card('Design');

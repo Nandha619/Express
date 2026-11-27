@@ -225,6 +225,7 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
         <div class="st-row"><button type="button" id="logoPick">⬆ Upload / replace logo</button><button type="button" class="warn" id="logoDel">🗑 Remove</button></div>
         <p class="note">Square PNG (512×512) works best. It becomes the tab icon, home-screen icon and Book Shelf logo for everyone.</p>
       </div>
+      <div class="sc" id="ncBrandCard"><h2>🗞 News Card — logo · QR · contact · colour</h2><div id="ncBrandHost"></div></div>
       <div class="sc" id="brandCard"><h2>🏷 Brand — set once, used everywhere</h2>
         <label>Phone / WhatsApp<input id="brPh" type="text" inputmode="tel"></label>
         <label>Website<input id="brWeb" type="text"></label>
@@ -477,13 +478,13 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
     if (!window.ToolStrip) return;
     var ep = kids('#p-epaper > .st-native > *'); ToolStrip.build($('#p-epaper > .st-native'), [['📰', 'Issue', [ep[0]]], ['⚙', 'Fine-tune', [ep[1]]]], 'ts_epaper');
     var yt = kids('#p-yt > .st-native > .sc'); ToolStrip.build($('#p-yt > .st-native'), [['▶', 'Stream', [yt[0], yt[1]]], ['🔗', 'Source', [yt[2], yt[3]]], ['📝', 'Script', [yt[4]]]], 'ts_yt');
-    var tn = $('#p-theme > .st-native'); tn.insertBefore($('#pubCard'), tn.firstChild); tn.insertBefore($('#brandCard'), tn.firstChild);
-    ToolStrip.build($('#p-theme > .st-native'), [['🖼', 'Brand', [$('#brandCard'), sc('#logoImg'), $('#pubCard')]], ['🎨', 'Theme', [sc('#themes')]], ['👁', 'Menu', [sc('#ncShow'), $('#instCard')]]], 'ts_theme');
+    var tn = $('#p-theme > .st-native'); tn.insertBefore($('#pubCard'), tn.firstChild); tn.insertBefore($('#brandCard'), tn.firstChild); tn.insertBefore($('#ncBrandCard'), $('#brandCard').nextSibling);
+    ToolStrip.build($('#p-theme > .st-native'), [['🖼', 'Brand', [$('#brandCard'), $('#ncBrandCard'), sc('#logoImg'), $('#pubCard')]], ['🎨', 'Theme', [sc('#themes')]], ['👁', 'Menu', [sc('#ncShow'), $('#instCard')]]], 'ts_theme');
   }
   function cardStrip() {
-    if (!window.ToolStrip) return; var c = kids('#cardBox .nc-ed > *'); var dmEl = c.filter(function (e) { return e.classList.contains('nc-dmset'); })[0]; c = c.filter(function (e) { return e !== dmEl; }); if (c.length < 4) return;
+    if (!window.ToolStrip) return; var c = kids('#cardBox .nc-ed > *'); var dmEl = c.filter(function (e) { return e.classList.contains('nc-dmset'); })[0]; c = c.filter(function (e) { return e !== dmEl && !e.classList.contains('nc-bar'); }); if (c.length < 4) return;
     var fol = Brand.follow().card, tl = [['✎', 'Content', dmEl ? [c[1], dmEl] : [c[1]]], ['🎨', 'Style', [c[0], c[2]]], ['📤', 'Output', [c[3]]]];
-    if (fol) c.slice(4).forEach(function (e) { e.style.setProperty('display', 'none', 'important'); }); else tl.push(['⚙', 'Fine-tune', c.slice(4)]);
+    if (fol) c.slice(4).forEach(function (e) { e.style.setProperty('display', 'none', 'important'); }); else if (c.length > 4) tl.push(['⚙', 'Fine-tune', c.slice(4)]);
     ToolStrip.build($('#cardBox .nc-ed'), tl, 'ts_card');
   }
   initStrips();
@@ -584,7 +585,7 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
     try { if (push !== false) history.replaceState(null, '', '#' + (id === 'shelf' ? sub : id)); } catch (e) {}
     fitFrames(); syncPrev(); window.scrollTo(0, 0);
     if (id === 'epaper') loadPdfInfo();
-    if (id === 'card' && window.NewsCard && !$('#cardBox').firstChild) { NewsCard.mount($('#cardBox')); setTimeout(cardStrip, 0); }
+    if ((id === 'card' || id === 'theme') && window.NewsCard && !$('#cardBox').firstChild) { NewsCard.mount($('#cardBox'), { brandHost: $('#ncBrandHost') }); setTimeout(cardStrip, 0); }
     if (window.__yt) { if (id === 'yt') window.__yt.mount(); else window.__yt.leave(); }
     if (id === 'share') {
       if (window.ArticleAdmin) ArticleAdmin.mountAll($('#aprBox'), wantKind);

@@ -49,6 +49,7 @@
     if (!MODE && (o.logoV | 0) < 2) { S.logoData = ''; S.lh = DEF.lh; S.logoV = 2; }   /* one-time: the new default logo replaces any old uploaded one */
   }
   var MODE = '', brandT = 0, BLANK = false, TAB = 'ed';   /* owner editor tab: 'ed' (default) or 'pv' */
+  var BRANDHOST = null;   /* optional: the logo / QR / contact / colour panel is shown here (settings → Brand) instead of under the editor */
   var BRAND = ['logo1', 'logo2', 'logoCol1', 'useAccLogo', 'tagline', 'contactLbl', 'phone', 'slogan', 'acc', 'showQr', 'qrUrl', 'logoData', 'qrData', 'lg', 'lh'];
   function publishBrand() {
     clearTimeout(brandT); brandT = setTimeout(function () {
@@ -542,6 +543,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
   /* ---------- build ---------- */
   function build(host) {
     host.innerHTML = ''; UI = {};
+    if (BRANDHOST) BRANDHOST.innerHTML = '';
     var wrapEl = h('div', 'nc'), pv = h('div', 'nc-pv'), ed = h('div', 'nc-ed');
     cv = h('canvas'); cv.width = W; cv.height = SIZES[S.fmt][2]; pv.appendChild(cv); wrapEl.append(pv, ed);
     /* Edit / Preview tabs — owner editor only. Switching only toggles classes: nothing is rebuilt, so no edit is lost.
@@ -717,7 +719,8 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
       var bar = h('div', 'nc-bar');
       if (EDIT) bar.append(btn('💾 Save to this post', 'st-btn primary', saveBack));
       bar.append(btn('↶ Undo', 'alt', undo), btn('📤 Share', 'st-btn primary', nativeShare), btn('⬇ JPG', 'alt', function () { download('image/jpeg', 'jpg'); }));
-      ed.append(ds, nw, lp, sh, br, dmc, bar);
+      if (BRANDHOST) BRANDHOST.appendChild(br); else ed.appendChild(br);
+      ed.append(ds, nw, lp, sh, dmc, bar);
     }
     host.appendChild(wrapEl);
     bindGestures(); syncSliders();
@@ -787,6 +790,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
   /* opts.pub: visitor editor (own storage, brand from the owner, only Submit). Without opts: owner editor. */
   function mount(host, opts) {
     BLANK = !!(opts && opts.blank); MODE = opts && opts.pub ? 'pub' : ''; KEY = MODE ? 'tk_card_pub2' : 'tk_card'; PUBOPT = opts || {};
+    BRANDHOST = (opts && opts.brandHost) || null;
     css(); photo = photo2 = photo3 = ppImg = null; load(); root = host; if (MODE) { S.tpl = 0; S.fmt = 0; S.date = ''; }
     HIST = []; lastSnap = JSON.stringify(S); lastPush = 0;   /* undo starts from the state the editor opened with */
     brandDone = !(MODE && window.CLOUD && CLOUD.enabled); demoDone = !(window.CLOUD && CLOUD.enabled);

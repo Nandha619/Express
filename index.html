@@ -93,6 +93,8 @@ html,body{background:#000}
 @keyframes ycBar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
 @keyframes ycIn{from{opacity:0;transform:translateY(8px) scale(.97)}}
 .yc-s:empty{display:none}
+#ytCover .yc-msg{position:relative;font-size:18px;font-weight:800;letter-spacing:.02em;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+#ytCover .yc-bg{display:none}
 /* E-Paper: honest loading card (size + progress) instead of "out soon" while the PDF is on its way */
 #empty.chk{display:none}
 #pload{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 35%,#2e2e2e,#141414)}
@@ -640,7 +642,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
 </div>
 <div id="bkYt" class="ovl" hidden><button type="button" class="ovx" id="bkYtX" aria-label="Back">←</button><button type="button" class="ovx ovs" id="bkYtS" aria-label="Share">⤴</button><iframe id="bkYtF" title="Book video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
 <div id="bkMk" class="ovl" hidden><button type="button" class="ovx" id="bkMkX" aria-label="Close">✕</button><iframe id="bkMkF" title="Add your books" allow="clipboard-write"></iframe></div>
-<div id="sec"></div><div id="tv"><div id="ytCover" hidden><div class="yc-bg"></div><img class="yc-logo" src="logo-wide.png" alt=""><span class="yc-live"><i></i>LATEST NEWS</span><b class="yc-t" id="ycT">Express Media</b><span class="yc-s" id="ycS"></span><div class="yc-bar"><span></span></div></div></div><div id="bk"></div><div id="lib"></div><div id="bkBar"><button type="button" id="bkBack" aria-label="Back to shelf" title="Shelf">←</button><button type="button" id="bkAgain" aria-label="Play again" title="Again">↻</button></div></div><div id="toast"></div>
+<div id="sec"></div><div id="tv"><div id="ytCover" hidden><div class="yc-bg"></div><b class="yc-msg">Loading today news…</b><b class="yc-t" id="ycT" hidden></b><span class="yc-s" id="ycS" hidden></span></div></div><div id="bk"></div><div id="lib"></div><div id="bkBar"><button type="button" id="bkBack" aria-label="Back to shelf" title="Shelf">←</button><button type="button" id="bkAgain" aria-label="Play again" title="Again">↻</button></div></div><div id="toast"></div>
 </div>
 <script>
 /* pdf.js இனி பக்கத்தைத் தடுக்காது: பின்னணியில் ஏற்றப்படும்; PDF திறக்கும் முன் loadPdfJs() காத்திருக்கும் */
@@ -763,7 +765,7 @@ function ytCover(on){
   if(!on){ytTries=0;ytSay('');return}
   const v=ytVid||ytLatest||ytLast(),cfg=YT.get(),bg=c.querySelector('.yc-bg');
   $('#ycT').textContent=(v&&v.title)||cfg.title||'Express Media';
-  if(v&&v.id){bg.style.backgroundImage='url(https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg)';bg.classList.add('on')}else bg.classList.remove('on');
+  
   ytSay(ytTries?'Reconnecting…':'');
   /* still not playing after 9 s (slow network, blocked player…): no buttons, no links — it simply starts over by itself, again and again */
   ytSlowT=setTimeout(ytRetry,ytTries?(ytTries>4?20000:12000):9000);

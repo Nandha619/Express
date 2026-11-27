@@ -72,8 +72,8 @@
         lf.classList.add('mo'); lf.appendChild(h('div', 'mi', '📜')); lf.appendChild(h('div', 'mt', 'மேலும் கட்டுரைகள்')); lf.appendChild(h('div', 'mn', more.length + ' தலைப்புகள்'));
       } else {
         var w = it.w, pt = h('div', 'pt'), im = portrait(w);
-        if (im) pt.appendChild(im); else pt.appendChild(h('div', 'ph', initial(w.name)));
-        lf.appendChild(pt); var rb = h('div', 'rb'); rb.appendChild(h('b', '', w.name)); if (w.role && w.role !== '-') rb.appendChild(h('span', '', w.role)); lf.appendChild(rb);
+        if (im) { im.classList.add('full'); pt.appendChild(im); } else pt.appendChild(h('div', 'ph', initial(w.name)));
+        lf.appendChild(pt);
       }
       d.appendChild(lf); row.appendChild(d); els.push(d);
     });
@@ -119,6 +119,7 @@
     } else {
       var w = it.w, n = w.arts.length;
       box.appendChild(h('div', 'cnt2', '✍ ' + w.name + ' · ' + n + ' கட்டுரை' + (n > 1 ? 'கள்' : '')));
+      if (w.role && w.role !== '-') box.appendChild(h('div', 'wrole', w.role));
       box.appendChild(artCard(w.arts[0], false, true));            /* புதிய கட்டுரை முதலில் */
       if (n > 1) {
         var sg = h('div', 'sug'); sg.appendChild(h('div', 'sgh', 'இவரின் பிற கட்டுரைகள்'));

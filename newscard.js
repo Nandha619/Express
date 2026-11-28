@@ -144,7 +144,11 @@
       '.nc.tab-pv .nc-pv{position:static;top:auto;padding:0}' +
       '.nc.tab-pv .nc-pv canvas{height:auto;width:100%;max-width:520px;max-height:none}' +
       '@media (max-width:899px){.nc.tab-ed .nc-pv{display:none}}' +
-      '@media (min-width:900px){.nc{grid-template-columns:minmax(300px,420px) minmax(0,1fr);align-items:start;column-gap:18px}.nc-tabs{grid-column:1/-1;grid-row:1}.nc-pv{grid-column:1;grid-row:2;top:64px;padding:0}.nc-pv canvas{height:auto;width:100%;max-height:calc(100vh - 150px);width:auto;max-width:100%}.nc-ed{grid-column:2;grid-row:2}.nc.tab-pv .nc-pv{grid-column:1/-1}.nc.tab-pv .nc-pv canvas{width:auto;max-width:100%;max-height:calc(100vh - 150px)}}';
+      '@media (min-width:900px){.nc{grid-template-columns:minmax(300px,420px) minmax(0,1fr);align-items:start;column-gap:18px}.nc-tabs{grid-column:1/-1;grid-row:1}.nc-pv{grid-column:1;grid-row:2;top:64px;padding:0}.nc-pv canvas{height:auto;width:100%;max-height:calc(100vh - 150px);width:auto;max-width:100%}.nc-ed{grid-column:2;grid-row:2}.nc.tab-pv .nc-pv{grid-column:1/-1}.nc.tab-pv .nc-pv canvas{width:auto;max-width:100%;max-height:calc(100vh - 150px)}}' +
+      /* settings editor preview = the public News Card editor preview: centred strip, smaller card, PREVIEW caption (drag still works) */
+      '.nc.owner .nc-pv{display:block;text-align:center}' +
+      '.nc.owner .nc-pv canvas{height:min(30vh,380px)!important;width:auto!important;max-width:100%;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.25)}' +
+      '.nc.owner .nc-pv:after{content:"PREVIEW";display:block;font:800 10px system-ui;letter-spacing:.14em;opacity:.55;margin-top:4px}';
     document.head.appendChild(s);
     if (!document.getElementById('ncFont')) {
       var l = document.createElement('link'); l.id = 'ncFont'; l.rel = 'stylesheet';

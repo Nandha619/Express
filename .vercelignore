@@ -1,7 +1,5 @@
+tauri
+.github
 README.md
 README_PUBLIC.md
-README_DESIGN.md
-NEXT_STEPS.md
-AGENTS.md
 supabase-setup.sql
-.github

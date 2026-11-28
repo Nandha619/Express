@@ -59,3 +59,9 @@ JPG புகைப்படம் பதிவேற்றினால் உ�
 - அட்மின்: `settings.html`-ஐ நேரடியாகத் திறந்து உள்நுழையவும் (இணைப்பைப் பிறரிடம் பகிர வேண்டாம்). பிறகு அந்தச் சாதனத்தில் முதல் பக்கத்திலும் செட்டிங்ஸ் பொத்தான் வரும்.
 - செட்டிங்ஸ் → 📣 பகிர்: ஒரே இடத்தில் எழுதி இணையதளம் + Meta Business Suite (Facebook/Instagram) + WhatsApp.
 - **Cloud-ல் publish ஆகிறது:** E-Paper PDF, Mobile TV செய்திகள், Book Shelf தரவு — Settings மூலம் Supabase-ல் சேமித்து அனைவருக்கும் காட்டலாம்.
+
+## Windows PC செயலி (Tauri)
+- `tauri/` — தளத்தையே Windows `.exe` ஆக (NSIS installer) மாற்றும் wrapper. `tauri/prep.js` தளக் கோப்புகளை `tauri/app/`-க்கு நகலெடுத்து இணையம் இல்லாமலும் இயங்கும்படி செய்கிறது.
+- `.github/workflows/build-windows.yml` — `main`-க்கு push செய்தால் அல்லது `v*` tag போட்டால் GitHub Actions தானாக `.exe` உருவாக்கி Artifact-ஆகத் தரும்.
+- மொபைல் மற்றும் PC இரண்டும் ஒரே குறியீடு: திரை அகலம் ≥ 900px ஆக இருந்தால் PC தளவமைப்பு (`ed-desktop`), இல்லையென்றால் மொபைல் தளவமைப்பு.
+- `.vercelignore` `tauri/` மற்றும் `.github/`-ஐ Vercel deploy-இல் சேர்க்காது.

@@ -58,18 +58,27 @@
     }, 2500);
   }
   /* Undo: each burst of changes (typing, dragging) is one step. A new step starts after 1.5 s of no changes. */
-  var HIST = [], lastSnap = '', lastPush = 0;
+  var HIST = [], REDO = [], lastSnap = '', lastPush = 0;
+  var TOOL = '', TOOLS = [['image', '🖼', 'படம்'], ['text', '✏', 'உரை'], ['color', '🎨', 'நிறம்'], ['layout', '▦', 'அமைப்பு']], DOCKB = [], SECS = [], TB = null, PVOV = null;
   function save() {
-    try { var j = JSON.stringify(S); if (j !== lastSnap) { if (lastSnap && Date.now() - lastPush > 1500) { HIST.push(lastSnap); if (HIST.length > 60) HIST.shift(); } lastPush = Date.now(); lastSnap = j; } } catch (e) {}
-    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save — storage is full'); } publishBrand();
+    try { var j = JSON.stringify(S); if (j !== lastSnap) { REDO.length = 0; if (lastSnap && Date.now() - lastPush > 1500) { HIST.push(lastSnap); if (HIST.length > 60) HIST.shift(); } lastPush = Date.now(); lastSnap = j; } } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save — storage is full'); } publishBrand(); syncHist();
   }
   function undo() {
     if (!HIST.length) { toast('இனி திரும்பப் பெற எதுவும் இல்லை · Nothing to undo'); return; }
     var prev = HIST.pop(); try { S = JSON.parse(prev); } catch (e) { return; }
-    lastSnap = prev; lastPush = Date.now();
+    REDO.push(lastSnap); lastSnap = prev; lastPush = Date.now();
     try { localStorage.setItem(KEY, prev); } catch (e) {} publishBrand();
-    build(root); draw(); toast('↶ Undo — photo மாற்றங்கள் திரும்பாது');
+    build(root); draw(); syncHist(); toast('↶ Undo — photo மாற்றங்கள் திரும்பாது');
   }
+  function redo() {
+    if (!REDO.length) { toast('மீண்டும் செய்ய எதுவும் இல்லை · Nothing to redo'); return; }
+    var nx = REDO.pop(); try { S = JSON.parse(nx); } catch (e) { return; }
+    HIST.push(lastSnap); lastSnap = nx; lastPush = 0;
+    try { localStorage.setItem(KEY, nx); } catch (e) {} publishBrand();
+    build(root); draw(); syncHist(); toast('↷ Redo');
+  }
+  function syncHist() { if (TB) { TB.undo.disabled = !HIST.length; TB.redo.disabled = !REDO.length; } }
   /* card header that opens / closes its section (the title stays visible) */
   function fold(c, closed) { c.classList.add('nc-fold'); if (closed) c.classList.add('closed'); var t = c.querySelector('h2'); if (t) t.onclick = function () { c.classList.toggle('closed'); }; return c; }
   function toast(m) { var t = document.getElementById('toast'); if (!t) return; t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2600); }
@@ -82,10 +91,29 @@
   function lhMax() { return H - 46 - 500 - 4 - 192 - 200; }
   function lhVal() { return Math.max(110, Math.min(lhMax(), +S.lh || 226)); }
 
+  var OWNER_CSS =
+    '.nc-top{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#1f2024;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.35);position:sticky;top:54px;z-index:7}' +
+    '.nc-top .nc-brand{font:900 14px system-ui,sans-serif;color:#fff;letter-spacing:.02em;margin-right:auto;white-space:nowrap}' +
+    '.nc-top button,.nc-pvtop button{min-height:38px;padding:6px 11px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#fff;font:800 13px "Noto Sans Tamil",system-ui,sans-serif;cursor:pointer;white-space:nowrap}' +
+    '.nc-top button:disabled{opacity:.35;cursor:default}' +
+    '.nc-top .nc-dl,.nc-pvtop .nc-dl{background:#d71920}' +
+    '.nc-dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:sticky;bottom:0;z-index:6;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));background:var(--s-bg,#15100e)}' +
+    '.nc-dock button{min-height:56px;padding:4px;border-radius:14px;border:1.5px solid rgba(128,128,150,.45);background:transparent;color:inherit;font:800 13px "Noto Sans Tamil",system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;gap:2px}' +
+    '.nc-dock button .ic{font-size:18px;line-height:1}' +
+    '.nc-dock button[aria-pressed=true]{background:#d71920;border-color:transparent;color:#fff}' +
+    '.nc.owner .nc-ed > *{scroll-margin-top:340px}' +
+    '.nc-pvov{position:fixed;inset:0;z-index:9999;background:#111;display:flex;flex-direction:column}' +
+    '.nc-pvtop{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px))}' +
+    '.nc-pvtop button{min-height:44px;font-size:15px;padding:0 16px}' +
+    '.nc-pvbody{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 12px 16px}' +
+    '.nc-pvbody img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.6)}' +
+    '@media (max-width:899px){.nc.owner .nc-pv{position:sticky;top:106px;z-index:4}.nc.owner .nc-pv canvas{height:min(30vh,380px);width:auto}}' +
+    '@media (min-width:900px){.nc.owner .nc-top{grid-column:1/-1;grid-row:1}.nc.owner .nc-pv{grid-column:1;grid-row:2;top:118px}.nc.owner .nc-dock{grid-column:2;grid-row:2;position:static;padding:0 0 8px}.nc.owner .nc-ed{grid-column:2;grid-row:3}}';
+
   function css() {
     if (document.getElementById('ncCss')) return;
     var s = document.createElement('style'); s.id = 'ncCss';
-    s.textContent =
+    s.textContent = OWNER_CSS +
       '.nc{display:grid;gap:10px;max-width:1100px;margin:0 auto;padding:10px 10px 56px}' +
       '.nc-pv{position:sticky;top:54px;z-index:4;display:grid;place-items:center;padding:6px 0;background:linear-gradient(180deg,var(--s-bg,#15100e) 88%,transparent)}' +
       '.nc-pv canvas{height:min(38vh,540px);width:auto;max-width:100%;border-radius:8px;background:#fff;box-shadow:0 6px 22px rgba(0,0,0,.55);touch-action:none;cursor:grab}' +
@@ -541,28 +569,51 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
       .catch(function (e) { msg.textContent = '⚠ ' + (e && e.message || 'Could not send'); b.disabled = false; });
   }
   /* ---------- build ---------- */
+  /* ---------- owner editor: top bar · 4-tool dock · full-screen preview ---------- */
+  function tag(el, t) { el.dataset.t = t; return el; }
+  function applyTool() {
+    DOCKB.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === TOOL)); });
+    SECS.forEach(function (x) { x.style.display = x.dataset.t === TOOL ? '' : 'none'; });
+  }
+  function topBar() {
+    var t = h('div', 'nc-top'), bU = btn('↶ திரும்பு', 'alt', undo), bR = btn('↷ மீண்டும்', 'alt', redo),
+      bP = btn('👁 முன்னோட்டம்', 'alt', openPreview), bD = btn('⬇ பதிவிறக்கு', 'nc-dl', function () { download('image/jpeg', 'jpg'); });
+    t.append(h('span', 'nc-brand', 'Express Media'), bU, bR, bP, bD); TB = { undo: bU, redo: bR }; return t;
+  }
+  function dockBar() {
+    var d = h('div', 'nc-dock'); DOCKB = [];
+    TOOLS.forEach(function (t) {
+      var b = h('button'); b.type = 'button'; b.dataset.k = t[0]; b.innerHTML = '<span class="ic">' + t[1] + '</span><span>' + t[2] + '</span>';
+      b.onclick = function () {
+        TOOL = TOOL === t[0] ? '' : t[0]; applyTool();
+        var sec = TOOL ? SECS.filter(function (x) { return x.dataset.t === TOOL; })[0] : null;
+        if (sec) { try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
+      };
+      DOCKB.push(b); d.appendChild(b);
+    });
+    return d;
+  }
+  /* full-screen preview: a picture of the card as it is right now; closing it leaves the editor untouched */
+  function openPreview() {
+    if (PVOV || !cv) return; draw();
+    var ov = h('div', 'nc-pvov'), top = h('div', 'nc-pvtop'), body = h('div', 'nc-pvbody'), im = h('img');
+    im.alt = 'News card';
+    top.append(btn('← Back to Edit', 'alt', closePreview), btn('⬇ பதிவிறக்கு', 'nc-dl', function () { download('image/jpeg', 'jpg'); }));
+    body.appendChild(im); ov.append(top, body); document.body.appendChild(ov); PVOV = ov;
+    cv.toBlob(function (b) { if (!b || PVOV !== ov) return; ov._u = URL.createObjectURL(b); im.src = ov._u; }, 'image/png');
+  }
+  function closePreview() { if (!PVOV) return; if (PVOV._u) URL.revokeObjectURL(PVOV._u); PVOV.remove(); PVOV = null; }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePreview(); });
+
   function build(host) {
     host.innerHTML = ''; UI = {};
     if (BRANDHOST) BRANDHOST.innerHTML = '';
-    var wrapEl = h('div', 'nc'), pv = h('div', 'nc-pv'), ed = h('div', 'nc-ed');
-    cv = h('canvas'); cv.width = W; cv.height = SIZES[S.fmt][2]; pv.appendChild(cv); wrapEl.append(pv, ed);
-    /* Edit / Preview tabs — owner editor only. Switching only toggles classes: nothing is rebuilt, so no edit is lost.
-       Edit opens by default. Preview = the card alone, large. On a phone, Edit hides the preview completely. */
-    if (!MODE) {
-      var tabs = h('div', 'nc-tabs'), tEd = h('button', 'nc-tab', '✏️ திருத்து · Edit'), tPv = h('button', 'nc-tab', '👁 முன்னோட்டம் · Preview');
-      tEd.type = 'button'; tPv.type = 'button';
-      var setTab = function (t) {
-        TAB = t === 'pv' ? 'pv' : 'ed';
-        wrapEl.classList.toggle('tab-pv', TAB === 'pv'); wrapEl.classList.toggle('tab-ed', TAB === 'ed');
-        tEd.setAttribute('aria-pressed', String(TAB === 'ed')); tPv.setAttribute('aria-pressed', String(TAB === 'pv'));
-        if (TAB === 'pv') draw();
-      };
-      tEd.onclick = function () { setTab('ed'); }; tPv.onclick = function () { setTab('pv'); };
-      tabs.append(tEd, tPv); wrapEl.insertBefore(tabs, pv); setTab(TAB);
-    }
-
+    var wrapEl = h('div', 'nc'), pv = h('div', 'nc-pv'), ed = h('div', 'nc-ed'), top = null, dock = null;
+    cv = h('canvas'); cv.width = W; cv.height = SIZES[S.fmt][2]; pv.appendChild(cv);
+    if (!MODE) { wrapEl.classList.add('owner'); top = topBar(); dock = dockBar(); }
+    wrapEl.append.apply(wrapEl, [top, pv, dock, ed].filter(Boolean));
     /* 1 · design */
-    var ds = fold(card('Design'), true);
+    var ds = tag(card('Design'), 'layout');
     ds.appendChild(h('p', 'note', 'Template'));
     ds.appendChild(seg(TPLS, function () { return S.tpl; }, function (i) { S.tpl = i; save(); syncSliders(); draw(); }));
     ds.appendChild(h('p', 'note', 'Size — one card for every app'));
@@ -570,7 +621,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     ds.appendChild(h('p', 'note', '4:5 works on Instagram, Facebook, WhatsApp, X and YouTube posts. 1:1 is the safest square. 9:16 is for Stories, Reels covers and Status.'));
 
     /* 2 · news */
-    var nw = card('This news');
+    var imgC = tag(card('படம் · Image'), 'image'), txtC = tag(card('உரை · Text'), 'text');
     var zr = slider(function () { return S.z; }, function (v) { S.z = v; }, 1, 4, 0.01), pxr = slider(function () { return S.px; }, function (v) { S.px = v; }, -540, 540, 2), pyr = slider(function () { return S.py; }, function (v) { S.py = v; }, -700, 700, 2);
     UI.pz = zr; UI.px = pxr; UI.py = pyr;
     function resetPhoto() { S.z = 1; S.px = 0; S.py = 0; syncSliders(); save(); draw(); }
@@ -606,20 +657,17 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     dateRow.append(lab('Date', dIn), btn('↻ Today', 'alt', function () { S.date = todayTa(); dIn.value = S.date; save(); redraw(); }));
     var hA = area('headline', 2), sA = area('script', 5), repI = txt('reporter', 'நரேஷ்');
     TAPF.head = hA; TAPF.script = sA; TAPF.rep = repI;
-    nw.append(
-      lab('Headline (up to 2–3 lines — Enter = new line)', hA),
-      phRow, h('p', 'note', 'Tap the headline, script, reporter or photo on the card to edit it. Drag the photo to move it; pinch (or mouse wheel) to zoom.'), det,
-      plRow, subRow, lab('Script', sA), colRow, ppRow, tagRow,
-      lab('Reporter name', repI),
-      dateRow,
-      btn('↶ Undo last change', 'alt', undo),
+    imgC.append(phRow, h('p', 'note', 'Drag the photo on the card to move it. Pinch (or mouse wheel) to zoom.'), det, plRow, ppRow);
+    txtC.append(h('p', 'note', 'Tap the headline, script, reporter or photo on the card to edit it.'),
+      lab('Headline (up to 2–3 lines — Enter = new line)', hA), lab('Script', sA), subRow, colRow, tagRow,
+      lab('Reporter name', repI), dateRow,
       btn('🆕 New news (clear headline, script, photo, reporter)', 'alt', function () {
         S.headline = ''; S.script = ''; S.reporter = ''; S.place = ''; S.date = todayTa(); S.caption = ''; S.z = 1; S.px = 0; S.py = 0; photo = photo2 = photo3 = null; EDIT = null; save(); build(host); draw();
       })
     );
 
     /* 3 · logo position */
-    var lp = fold(card('Logo (admin only — changes the public card)'), true);
+    var lp = tag(card('Logo (admin only — changes the public card)'), 'layout');
     var ls = slider(function () { return S.tpl === 0 ? lhVal() / 100 : LG().s; }, function (v) { if (S.tpl === 0) S.lh = Math.round(v * 100); else LG().s = v; }, 0.3, 3.8, 0.01),
       lx = slider(function () { return LG().x; }, function (v) { LG().x = v; }, -560, 560, 2),
       ly = slider(function () { return LG().y; }, function (v) { LG().y = v; }, -700, 700, 2);
@@ -670,7 +718,8 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
       var ci = h('input'); ci.type = 'color'; ci.value = S.acc; ci.title = 'My colour'; ci.oninput = function () { S.acc = ci.value; save(); draw(); }; ci.onchange = themeBtns; th.appendChild(ci);
     }
     themeBtns();
-    ct.append(lab('Tagline (Classic)', txt('tagline')), lab('Contact line', txt('contactLbl')), lab('Phone / WhatsApp number', txt('phone')), lab('Card colour', th));
+    ct.append(lab('Tagline (Classic)', txt('tagline')), lab('Contact line', txt('contactLbl')), lab('Phone / WhatsApp number', txt('phone')));
+    var colC = tag(card('நிறம் · Colour'), 'color'); colC.append(h('p', 'note', 'Card colour — tap one, or pick your own'), th);
     bi.append(lg, qc, ct); br.appendChild(bi);
 
     if (MODE) {
@@ -715,13 +764,13 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
         if (!window.CLOUD || !CLOUD.enabled) { dmM.textContent = 'Cloud is not connected.'; return; }
         CLOUD.kvSet('carddemo', v).then(function () { Object.keys(v).forEach(function (k) { DM[k] = v[k]; }); dmM.textContent = '✔ Saved — the public page shows it now.'; toast('✔ Default text saved'); }, function () { dmM.textContent = '⚠ Could not save — sign in as owner and try again.'; });
       })).parentNode, btn('↺ Original text', 'alt', function () { DM.headline = DEMO_H; DM.script = DEMO_S; DM.place = ''; DM.reporter = ''; UI.dm(); dmM.textContent = 'Original restored here — press Save to publish it.'; }), dmM);
-      /* phone: this bar stays at the bottom of the screen while editing — Undo, Share, Download are always one tap away */
-      var bar = h('div', 'nc-bar');
-      if (EDIT) bar.append(btn('💾 Save to this post', 'st-btn primary', saveBack));
-      bar.append(btn('↶ Undo', 'alt', undo), btn('📤 Share', 'st-btn primary', nativeShare), btn('⬇ JPG', 'alt', function () { download('image/jpeg', 'jpg'); }));
-      if (BRANDHOST) BRANDHOST.appendChild(br); else ed.appendChild(br);
-      ed.append(ds, nw, lp, sh, dmc, bar);
+      tag(dmc, 'layout');
+      var kids = [ds, imgC, txtC, colC, lp];
+      if (BRANDHOST) BRANDHOST.appendChild(br); else { tag(br, 'layout'); kids.push(br); }
+      kids.push(dmc, sh); ed.append.apply(ed, kids);
     }
+    SECS = [].slice.call(ed.children).filter(function (x) { return x.dataset && x.dataset.t; });
+    applyTool(); syncHist();
     host.appendChild(wrapEl);
     bindGestures(); syncSliders();
   }
@@ -738,6 +787,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
       var f = TAPF; if (!f || r === 'logo') return;
       var el = r === 'head' ? f.head : r === 'script' ? f.script : r === 'rep' ? f.rep : f.photo;
       if (!el) return;
+      if (!MODE) { TOOL = r === 'photo' ? 'image' : 'text'; applyTool(); }
       if (r === 'photo') el.open = true;
       try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (x) {}
       if (r !== 'photo' && el.focus) { try { el.focus({ preventScroll: true }); } catch (x) {} }
@@ -792,7 +842,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     BLANK = !!(opts && opts.blank); MODE = opts && opts.pub ? 'pub' : ''; KEY = MODE ? 'tk_card_pub2' : 'tk_card'; PUBOPT = opts || {};
     BRANDHOST = (opts && opts.brandHost) || null;
     css(); photo = photo2 = photo3 = ppImg = null; load(); root = host; if (MODE) { S.tpl = 0; S.fmt = 0; S.date = ''; }
-    HIST = []; lastSnap = JSON.stringify(S); lastPush = 0;   /* undo starts from the state the editor opened with */
+    HIST = []; REDO = []; lastSnap = JSON.stringify(S); lastPush = 0;   /* undo starts from the state the editor opened with */
     brandDone = !(MODE && window.CLOUD && CLOUD.enabled); demoDone = !(window.CLOUD && CLOUD.enabled);
     if (window.CLOUD && CLOUD.enabled) CLOUD.kvGet('carddemo').then(function (r) {
       demoDone = true; var v = r && r.value; if (!v) return;

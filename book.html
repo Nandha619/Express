@@ -1466,6 +1466,8 @@ function initMaker() {
   state.books = [state.books[0] && state.books[0].id ? state.books[0] : { id: uid() }];
   var b0 = state.books[0]; ['title', 'author', 'publisher', 'genre', 'oldP', 'newP'].forEach(function (k) { if (b0[k] == null) b0[k] = ''; });
   if (!b0.__mk) { b0.__mk = 1; b0.title = ''; b0.author = ''; b0.publisher = ''; b0.genre = ''; b0.oldP = ''; b0.newP = ''; state.org = ''; state.wa = ''; state.web = ''; state.ig = ''; state.show.festival = false; }
+  /* visitor form: only book details and covers (General info + Books) */
+  $$('details.pn').forEach(function (d) { var t = (d.querySelector('summary') || {}).textContent || ''; if (!/General info|Books/.test(t)) d.style.display = 'none'; });
   /* simple: only what a book owner needs */
   $$('details.pn').forEach(function (d) { var t = (d.querySelector('summary') || {}).textContent || ''; if (/Speaker|What shows|Change words/i.test(t)) d.style.display = 'none'; });
   var mu = $('#musicFile'); if (mu && mu.parentNode) { mu.parentNode.style.display = 'none'; var mv = $('#musicVol'); if (mv && mv.closest('label')) mv.closest('label').style.display = 'none'; }

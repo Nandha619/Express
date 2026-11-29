@@ -99,13 +99,13 @@
   function detail0(m) {
     var o = ov(), bar = h('div', 'mk-bar'), bk = h('button', 'mk-back', '←'); bk.type = 'button'; bk.onclick = closeOv; bar.appendChild(bk); bar.appendChild(h('b', '', m.cat));
     var bdl = h('button', 'mk-back', '⬇'), bsh = h('button', 'mk-back', '⤴'); bdl.type = bsh.type = 'button'; bdl.style.marginLeft = 'auto'; bdl.setAttribute('aria-label', 'Download'); bsh.setAttribute('aria-label', 'Share'); bdl.onclick = function () { adDownload(m); }; bsh.onclick = function () { adShare(m); }; bar.append(bdl, bsh); o.appendChild(bar);
-    if (m.imgs.length) { var g = h('div', 'mk-gal'); m.imgs.forEach(function (u) { var i = h('img'); i.src = u; i.alt = m.a.title; g.appendChild(i); }); o.appendChild(g); }
+    if (m.imgs.length && Vis.shown(m.a, 'photo')) { var g = h('div', 'mk-gal'); m.imgs.forEach(function (u) { var i = h('img'); i.src = u; i.alt = m.a.title; g.appendChild(i); }); o.appendChild(g); }
     var n = h('div', 'mk-in'); n.appendChild(h('div', 'mk-pr', m.price || 'Price on request')); n.appendChild(h('div', 'mk-ti', m.a.title));
     var ch = h('div', 'mk-chips'); if (m.loc) ch.appendChild(h('span', '', '📍 ' + m.loc)); if (m.det) m.det.split(' ; ').forEach(function (d) { ch.appendChild(h('span', '', d)); }); if (m.a.createdAt) ch.appendChild(h('span', '', '🕒 ' + new Date(m.a.createdAt).toLocaleDateString('en-IN'))); n.appendChild(ch);
-    if (m.a.body && m.a.body !== m.a.summary) n.appendChild(h('div', 'mk-ds', m.a.body));
-    var sl = h('div', 'mk-sll'); sl.appendChild(h('i', '', '👤')); var st = h('div'); st.appendChild(h('b', '', m.a.name && m.a.name !== '-' ? m.a.name : 'Seller')); st.appendChild(document.createElement('br')); st.appendChild(h('small', '', m.phone)); sl.appendChild(st); n.appendChild(sl);
+    if (m.a.body && m.a.body !== m.a.summary && Vis.shown(m.a, 'body')) n.appendChild(h('div', 'mk-ds', m.a.body));
+    var sl = h('div', 'mk-sll'); sl.appendChild(h('i', '', '👤')); var st = h('div'); st.appendChild(h('b', '', Vis.shown(m.a, 'name') && m.a.name && m.a.name !== '-' ? m.a.name : 'Seller')); st.appendChild(document.createElement('br')); if (m.phone && Vis.shown(m.a, 'phone')) st.appendChild(h('small', '', m.phone)); sl.appendChild(st); n.appendChild(sl);
     o.appendChild(n);
-    if (m.phone) {
+    if (m.phone && Vis.shown(m.a, 'phone')) {
       var ac = h('div', 'mk-act'), call = h('a', 'mk-call', '📞 Call'); call.href = 'tel:' + m.phone;
       var num = m.phone.replace(/^\+/, ''); if (num.length === 10) num = '91' + num;
       var wa = h('a', 'mk-wa', '🟢 WhatsApp'); wa.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent('Hello, I am interested in your ad "' + m.a.title + '" ' + (m.price ? '(' + m.price + ') ' : '') + '— is it still available?'); wa.target = '_blank'; wa.rel = 'noopener';

@@ -59,6 +59,19 @@
       c.appendChild(h('p', 'note', a.summary));
       var det = document.createElement('details'), sm = h('summary', '', 'Read full details'), bd = h('div', 'body'); bd.style.cssText = 'white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere';
       bd.textContent = a.body; det.append(sm, bd); c.appendChild(det);
+      var ks = Vis.keysFor(kind);
+      if (ks.length) {
+        var vd = document.createElement('details'), vs = h('summary', '', '👁 பொது பக்கத்தில் காட்டுவது / மறைப்பது'), vw = h('div', ''); vw.style.cssText = 'display:grid;gap:6px;padding:6px 0';
+        vd.append(vs, vw); c.appendChild(vd);
+        ks.forEach(function (kk) {
+          var lb = h('label', ''); lb.style.cssText = 'display:flex;gap:8px;align-items:center'; var cb = h('input'); cb.type = 'checkbox'; cb.checked = Vis.shown(a, kk[0]);
+          cb.onchange = function () {
+            var hid = ks.map(function (x) { return x[0]; }).filter(function (x) { return x === kk[0] ? !cb.checked : Vis.hidden(a, x); });
+            cb.disabled = true; S.setHide(a, hid).then(function () { toast(cb.checked ? '✔ காட்டப்படும்' : '✔ மறைக்கப்பட்டது'); load(); }).catch(function (e) { toast('⚠ ' + e.message); cb.disabled = false; cb.checked = !cb.checked; });
+          };
+          lb.append(cb, ' ' + kk[1]); vw.appendChild(lb);
+        });
+      }
       var row = h('div', 'st-row');
       function btn(txt, cls, fn) { var b = h('button', cls, txt); b.type = 'button'; b.onclick = function () { b.disabled = true; fn().then(load).catch(function (e) { toast('⚠ ' + e.message); b.disabled = false; if (/sign-in|Session/i.test(e.message)) render(); }); }; row.appendChild(b); }
       if (k === 'book') {

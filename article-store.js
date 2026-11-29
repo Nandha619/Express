@@ -15,11 +15,11 @@
   /* ---------- Supabase (CLOUD) — table 'submissions' ---------- */
   var CL = window.CLOUD;
   var cloud = !!(CL && CL.enabled);
-  var FIELDS = ['name', 'role', 'title', 'summary', 'extra', 'body', 'photo', 'photos', 'cutout', 'until', 'rev'];
+  var FIELDS = ['name', 'role', 'title', 'summary', 'extra', 'body', 'photo', 'photos', 'cutout', 'until', 'rev', 'hide'];
   function toRow(a) { var d = {}; FIELDS.forEach(function (k) { d[k] = a[k]; }); return { id: a.id || uid(), kind: a.kind || 'article', status: a.status, data: d, created_at: a.createdAt ? +a.createdAt : Date.now() }; }
   function fromRow(r) {
     var d = r.data || {}, o = { id: r.id, kind: r.kind, status: r.status || 'pending', createdAt: (typeof r.created_at === 'number' ? r.created_at : Date.parse(r.created_at)) || 0 };
-    FIELDS.forEach(function (k) { o[k] = d[k] != null ? d[k] : (k === 'cutout' ? false : ''); }); o.cutout = !!o.cutout; return o;
+    FIELDS.forEach(function (k) { o[k] = d[k] != null ? d[k] : (k === 'cutout' ? false : k === 'hide' ? [] : ''); }); o.cutout = !!o.cutout; return o;
   }
   /* பொது பட்டியல்: படங்கள் இல்லாத இலகு பார்வை (submissions_list) — படங்கள் தேவையானபோது மட்டும் தனியாக */
   var LZ = 'lazy:';
@@ -131,6 +131,8 @@
       var o = Object.assign({}, a, { until: until || '' });
       return CL.rest('submissions?id=eq.' + encodeURIComponent(a.id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ data: toRow(o).data }) }, true);
     },
+    /* public-ல் மறைக்க வேண்டிய பகுதிகள் (எ.கா. ['phone','photo']) — அட்மின் மட்டும் மாற்றலாம் */
+    setHide: function (a, keys) { return Store.update(a, { hide: (keys || []).slice() }); },
     /* edit any field of a post (also after it is published); rev changes so other devices drop their cached copy */
     update: function (a, f) {
       var o = Object.assign({}, a, f, { rev: String(Date.now()) });

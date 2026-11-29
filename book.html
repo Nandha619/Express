@@ -756,7 +756,7 @@ function titleFit(ctx, s) { var size = 62, lines = []; for (; size >= 38; size -
 function titleH(ctx) { var m = 0; state.books.forEach(function (b) { if (b.title) { var r = titleFit(ctx, b.title); m = Math.max(m, Math.ceil(r[1].length * r[0] * 1.18 + 34)); } }); return m; }
 /* புத்தகத் தலைப்பு: வீடியோ சட்டத்துக்கும் புத்தகப் பகுதிக்கும் நடுவில் பெரிய, ஒளிரும் பட்டையாக */
 function drawTitle(ctx, t, th, p, exit, book, R) {
-  var a = Math.min(p, exit); if (a <= 0 || !book.title) return;
+  var a = Math.min(p, exit); if (a <= 0 || !book.title || !bkSh(book).title) return;
   var fit = titleFit(ctx, book.title), size = fit[0], lines = fit[1], lh = size * 1.18, ink = onColor(th.accent), fx = th.fx, cl = calm(th);
   var x = 30, w = 1020, y = R[0], h = R[1], rad = 26;
   ctx.save(); ctx.globalAlpha = a; ctx.translate(0, (1 - a) * 26);
@@ -798,13 +798,21 @@ function drawBookBox(ctx, t, th, cl, x, y, w, h, ca, cp, im, ph, dir, spin, im2,
   var sx = dir > 0 ? x : x + w, g = ctx.createLinearGradient(sx, 0, sx + 22 * dir, 0); g.addColorStop(0, 'rgba(0,0,0,.38)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(dir > 0 ? x : x + w - 22, y, 22, h);
   ctx.restore(); ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 2; rr(ctx, x, y, w, h, 12); ctx.stroke(); ctx.restore();
 }
+/* Show / Hide per book: this book's own list turns those parts off for that book only.
+   Editor preview and the public video use the same drawing code, so they always match. */
+var BK_HIDE_KEYS = [['cover', '📕 முன் அட்டை'], ['back', '📘 பின் அட்டை'], ['title', '🔤 தலைப்பு'], ['author', '✍ எழுத்தாளர்'], ['publisher', '🏢 பதிப்பகம்'], ['genre', '🏷 வகை'], ['price', '💰 விலை']];
+function bkSh(book) {
+  var sh = Object.assign({}, state.show), hd = book && Array.isArray(book.hide) ? book.hide : [];
+  BK_HIDE_KEYS.forEach(function (k) { if (hd.indexOf(k[0]) >= 0) sh[k[0]] = false; });
+  return sh;
+}
 function metaParts(book) {
-  var S = state, sh = S.show, oldS = money(book.oldP), newS = money(book.newP);
+  var S = state, sh = bkSh(book), oldS = money(book.oldP), newS = money(book.newP);
   return { genre: sh.genre && book.genre, au: sh.author && book.author, pub: sh.publisher && book.publisher, oldS: sh.price ? oldS : '', newS: sh.price ? newS : '', pct: sh.discount ? pctOf(book) : 0 };
 }
 function drawInfo(ctx, t, lt, th, ink, exit, book, R) {
   /* ஓவியத் தளவமைப்பு: இடது முன் அட்டை · நடுவில் வகை/எழுத்தாளர்/பதிப்பகம்/விலை · வலது பின் அட்டை */
-  var S = state, sh = S.show, cl = calm(th), y0 = R[0], H = R[1], CH = H, cy0 = y0, x0 = 30, x1 = 1050;
+  var S = state, sh = bkSh(book), cl = calm(th), y0 = R[0], H = R[1], CH = H, cy0 = y0, x0 = 30, x1 = 1050;
   var arOf = function (m) { return m && m.img && m.img.naturalHeight ? m.img.naturalWidth / m.img.naturalHeight : 0; };
   var CW = Math.round(clamp(arOf(media.covers[book.id]) || arOf(media.backs[book.id]) || 2 / 3, 0.58, 0.76) * CH);
   var sp0 = (t % 20) - 12, spin = 0;
@@ -847,7 +855,7 @@ function drawMid(ctx, t, lt, th, ink, exit, book, y0, H, x0, W) {
   });
 }
 function drawInfoOld2(ctx, t, lt, th, ink, exit, book, R) {
-  var S = state, sh = S.show, fx = th.fx, y0 = R[0], H = R[1], cl = calm(th), CW = 150, CH = 225, cy0 = y0 + (H - CH) / 2, x0 = 40, x1 = 1040;
+  var S = state, sh = bkSh(book), fx = th.fx, y0 = R[0], H = R[1], cl = calm(th), CW = 150, CH = 225, cy0 = y0 + (H - CH) / 2, x0 = 40, x1 = 1040;
   var li = function (s, d) { return Math.min(eo3((lt - s) / d), exit); };
   var pct = sh.discount ? pctOf(book) : 0;
   if (sh.cover) { drawBookBox(ctx, t, th, cl, 40, cy0, CW, CH, Math.min(eo3((lt - 0.1) / 0.6), exit), clamp((lt - 0.1) / 1), media.covers[book.id], function () { drawCoverPlaceholder(ctx, 40, cy0, CW, CH, book, th); }, 1); x0 = 40 + CW + 24; }
@@ -885,7 +893,7 @@ function drawInfoOld2(ctx, t, lt, th, ink, exit, book, R) {
   }
 }
 function drawInfoOld(ctx, t, lt, th, ink, exit, book, R) {
-  var S = state, sh = S.show, fx = th.fx, y0 = R[0], H = R[1], cl = calm(th), x0 = 40;
+  var S = state, sh = bkSh(book), fx = th.fx, y0 = R[0], H = R[1], cl = calm(th), x0 = 40;
   var li = function (s, d) { return Math.min(eo3((lt - s) / d), exit); };
   var pct = sh.discount ? pctOf(book) : 0;
   if (sh.cover) {
@@ -965,7 +973,7 @@ function qrMatrix(s) {
 
 function contactRows() { var S = state; return [['wa', S.labels.wa, S.wa], ['web', S.labels.web, S.web], ['ig', S.labels.ig, S.ig]].filter(function (r) { return r[2]; }); }
 function drawContact(ctx, t, lt, th, ink, exit, a, R, rows, qrText, book, pr) {
-  var S = state, sh = S.show, fx = th.fx, cl = calm(th), x = 40, w = 1000, y = R[0], h = R[1], cy = y + h / 2;
+  var S = state, sh = bkSh(book), fx = th.fx, cl = calm(th), x = 40, w = 1000, y = R[0], h = R[1], cy = y + h / 2;
   var oldS = money(book.oldP), newS = money(book.newP), pct = sh.discount ? pctOf(book) : 0, showP = sh.price && (oldS || newS), rowsOn = rows.length || qrText;
   ctx.save(); ctx.globalAlpha = a; ctx.translate(0, (1 - a) * 70); panel(ctx, x, y, w, h, 30, th, t);
   if (pr) {
@@ -1182,6 +1190,7 @@ function renderBooks() {
       f('title', 'Book title') +
       '<div class="g3">' + f('author', 'Author') + f('publisher', 'Publisher') + f('genre', 'Genre') + '</div>' +
       '<div class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + f('oldP', 'Original price (₹)') + f('newP', 'Discount price (₹)') + '</div>' +
+      '<div class="bhide"><span class="cap">👁 Video-ல் காட்டுவது / மறைப்பது</span>' + BK_HIDE_KEYS.map(function (k) { return '<label class="chk"><input type="checkbox" data-bhide="' + k[0] + '" data-bid="' + b.id + '"' + ((b.hide || []).indexOf(k[0]) < 0 ? ' checked' : '') + '> ' + k[1] + '</label>'; }).join('') + '</div>' +
       (MAKER ? '' : '<div class="__adm">' + f('yt', '▶ YouTube link of this book’s video (visitors watch it when they tap the book)') + '</div>') + '</details>';
   }).join('');
   [].forEach.call(document.querySelectorAll('#books > details.book'), function (d) { d.addEventListener('toggle', function () { bkOpen[d.dataset.bid] = d.open; }); });
@@ -1207,6 +1216,9 @@ function onField(e) {
     if (el.dataset.p.indexOf('custom.') === 0) { state.theme = 'custom'; renderThemes(); }
     if (el.dataset.p === 'font') loadFonts();
     afterEdit();
+  } else if (el.dataset && el.dataset.bhide) {
+    var bb = state.books.filter(function (x) { return x.id === el.dataset.bid; })[0], hk = el.dataset.bhide;
+    if (bb) { bb.hide = (bb.hide || []).filter(function (x) { return x !== hk; }); if (!el.checked) bb.hide.push(hk); afterEdit(); }
   } else if (el.dataset && el.dataset.bk) {
     var b = state.books.filter(function (x) { return x.id === el.dataset.bid; })[0];
     if (b) { b[el.dataset.bk] = el.value; afterEdit(); }

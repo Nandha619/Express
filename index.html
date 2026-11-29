@@ -1039,4 +1039,5 @@ function fit(){try{var h=innerHeight-(b?b.offsetHeight:0),w=Math.min(innerWidth,
 fit();addEventListener('resize',fit);addEventListener('orientationchange',fit);
 if(window.ResizeObserver&&b)new ResizeObserver(fit).observe(b);})();
 </script>
+<script>(function(){if(!ADMIN||!window.ArticleStore)return;ArticleStore.forKind('book').listAll().then(function(l){var n=l.filter(function(a){return a.status==='pending'}).length;if(!n)return;var b=document.createElement('a');b.href='settings.html#share';b.textContent='📥 புதிய புத்தக விண்ணப்பம்: '+n;b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9999;background:#d71920;color:#fff;padding:10px 16px;border-radius:99px;font:700 14px system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.35)';document.body.appendChild(b)}).catch(function(){})})();</script>
 </body></html>

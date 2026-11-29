@@ -23,7 +23,7 @@
     dl.onclick = function () { S.full(a).then(function () { return ShareKit.dataBlob(a.photo); }).then(function (b) { ShareKit.saved(b, 'event-' + Date.now() + '.jpg', info()); }).catch(function () {}); };
     sh.onclick = function () { S.full(a).then(function () { return ShareKit.dataBlob(a.photo); }).then(function (b) { var i = info(); i.blob = b; i.filename = 'event.jpg'; ShareKit.share(i); }).catch(function () {}); };
     bar.append(dl, sh); o.appendChild(bar);
-    var im = h('img', 'big'); S.img(im, a); im.alt = a.title; o.appendChild(im); o.appendChild(h('div', 'ev-t', a.title));
+    if (Vis.shown(a, 'photo')) { var im = h('img', 'big'); S.img(im, a); im.alt = a.title; o.appendChild(im); } o.appendChild(h('div', 'ev-t', a.title));
   }
   function add() {
     var o = ov(), bar = h('div', 'ev-bar'), x = h('button', '', '←'); x.type = 'button'; x.setAttribute('aria-label', 'Back'); x.onclick = closeOv; bar.appendChild(x); bar.appendChild(h('b', 'sp', '🎪 Add your event')); o.appendChild(bar);

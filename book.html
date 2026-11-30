@@ -237,6 +237,30 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
             <div class="up"><button class="btn primary" type="button" data-act="addbook" id="addBook">➕ Add book</button></div>
           </div>
         </details>
+        <details class="pn" style="order:9"><summary>👁 What shows in the video</summary><div class="body"><p class="hint">Only ticked items appear; the speaker takes the remaining space.</p><div class="checks"><label><input type="checkbox" data-p="show.speakerTag"> Speaker name bar</label><label><input type="checkbox" data-p="show.logo"> Logo</label><label><input type="checkbox" data-p="show.orgName"> Company name</label><label><input type="checkbox" data-p="show.title"> Book title</label><label><input type="checkbox" data-p="show.cover"> Front cover</label><label><input type="checkbox" data-p="show.back"> Back cover</label><label><input type="checkbox" data-p="show.author"> Author</label><label><input type="checkbox" data-p="show.publisher"> Publisher</label><label><input type="checkbox" data-p="show.genre"> Genre</label><label><input type="checkbox" data-p="show.price"> Price</label><label><input type="checkbox" data-p="show.discount"> Discount % (large)</label><label><input type="checkbox" data-p="show.contact"> Contact bar</label><label><input type="checkbox" data-p="show.qr"> QR (only if needed)</label><label><input type="checkbox" data-p="show.cta"> Call-to-action line</label><label><input type="checkbox" data-p="show.dots"> Progress dots</label></div><span class="lab">Only if needed</span><div class="checks"><label><input type="checkbox" data-p="show.festival"> Festival name</label><label><input type="checkbox" data-p="show.date"> Date</label><label><input type="checkbox" data-p="show.place"> Place</label><label><input type="checkbox" data-p="show.stall"> Stall no.</label></div></div></details>
+        <details class="pn" style="order:6">
+          <summary>🎨 Theme / design</summary>
+          <div class="body">
+            <span class="lab">Video theme</span><div class="themes" id="themes"></div>
+            <div class="colors">
+              <label>Background 1 <input type="color" id="c-bg1" data-p="custom.bg1"></label>
+              <label>Background 2 <input type="color" id="c-bg2" data-p="custom.bg2"></label>
+              <label>Accent <input type="color" id="c-accent" data-p="custom.accent"></label>
+              <label>Text <input type="color" id="c-text" data-p="custom.text"></label>
+            </div>
+            <label class="f"><span>Title font</span>
+              <select id="fontSel" data-p="font"></select>
+            </label>
+            <div class="up">
+              <label class="btn small" for="musicFile">Background music</label>
+              <input type="file" id="musicFile" data-file="music" accept="audio/*" hidden>
+              <button class="btn small warn" type="button" data-act="rmmusic">🗑 Remove</button>
+              <span class="st" id="musicSt">No music</span>
+            </div>
+            <label class="f"><span>Music volume</span><input type="range" id="musicVol" data-p="musicVol" min="0" max="1" step="0.05"></label>
+          </div>
+        </details>
+
       </div>
     </div>
   </div>
@@ -1116,7 +1140,10 @@ function renderBooks() {
       '<button class="btn small warn" type="button" data-act="rmbook" data-id="' + b.id + '"' + (n <= 1 ? ' disabled' : '') + '>🗑 Remove</button></div></div>' +
       '<div class="covers"><div class="cvbox"><span class="cap">Front cover</span><label class="thumb cv" id="th-' + b.id + '" for="cvf-' + b.id + '" style="' + coverThumb(b.id) + '" title="Tap to add front cover"></label>' +
       '<div class="acts"><label class="btn small" for="cvf-' + b.id + '">⬆ Upload / replace</label><input type="file" id="cvf-' + b.id + '" data-file="cover" data-bid="' + b.id + '" accept="image/*" hidden>' +
-      '<button class="btn small warn" type="button" data-act="rmcover" data-id="' + b.id + '">🗑 Remove</button></div></div></div>' +
+      '<button class="btn small warn" type="button" data-act="rmcover" data-id="' + b.id + '">🗑 Remove</button></div></div>' +
+      '<div class="cvbox"><span class="cap">Back cover</span><label class="thumb cv" id="thb-' + b.id + '" for="bkf-' + b.id + '" style="' + backThumb(b.id) + '" title="Tap to add back cover"></label>' +
+      '<div class="acts"><label class="btn small" for="bkf-' + b.id + '">⬆ Upload / replace</label><input type="file" id="bkf-' + b.id + '" data-file="back" data-bid="' + b.id + '" accept="image/*" hidden>' +
+      '<button class="btn small warn" type="button" data-act="rmback" data-id="' + b.id + '">🗑 Remove</button></div></div></div>' +
       f('title', 'Book title') +
       '<div class="g3">' + f('author', 'Author') + f('publisher', 'Publisher') + f('genre', 'Genre') + '</div>' +
       '<div class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + f('oldP', 'Original price (₹)') + f('newP', 'Discount price (₹)') + '</div>' +

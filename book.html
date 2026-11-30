@@ -133,6 +133,7 @@ input[type=color] { width: 38px; height: 30px; border: 1px solid var(--line); bo
 /* ---- முதல் பக்கம் (காட்சி மட்டும்): ?mode=view ---- */
 html.m-view header.top,html.m-view .side,html.m-view .row2,html.m-view .hint,html.m-view .player{display:none!important}
 .edm{display:none!important}
+.pvbks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 auto 8px;max-width:min(100%,400px)}
 /* எல்லா புத்தகங்களையும் சேர்க்கும் பழைய Make MP4 பொத்தான் இல்லை — ஒவ்வொரு புத்தகத்தின் 🎬 MP4 மட்டும் */
 #exportBtn{display:none!important}
 html.m-view,html.m-view body{height:100%;overflow:hidden;padding:0!important;margin:0;background:#3a050d;overscroll-behavior:none}
@@ -156,6 +157,7 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
 
   <div class="shell">
     <section class="stage" aria-label="Preview">
+      <div class="pvbks" id="pvBooks" aria-label="Preview book"></div>
       <div class="phone" id="phone">
         <canvas id="cv" width="720" height="1280"></canvas>
         <div class="safe t" id="safeT" hidden>WhatsApp top bar</div>
@@ -1061,7 +1063,7 @@ function drawFrame(ctx, t, o) {
   var th = curTheme(), ink = onColor(th.accent), S = state, sh = S.show;
   ctx.save(); ctx.setTransform(o.w / VW, 0, 0, o.w / VW, 0, 0); ctx.clearRect(0, 0, VW, VH);
   drawBg(ctx, t, th);
-  var BKS = soloBook ? [soloBook] : S.books;
+  var BKS = soloBook ? [soloBook] : (o.preview && S.books[previewIdx] ? [S.books[previewIdx]] : S.books);
   var n = BKS.length, slot = TOTAL / n, bi = Math.min(n - 1, Math.floor(t / slot)), lt = t - bi * slot, book = BKS[bi];
   var exit = clamp((slot - lt) / 0.5), gi = function (s, d) { return eo3((t - s) / d); };
   var G = 10, y = 150, b = 1792, Lh, Lf, Ld, Lc, Lcta, Lr, Lt, hh = (sh.logo && media.logo) ? 100 : 80;
@@ -1171,6 +1173,7 @@ function backThumb(id) { var c = media.backs[id]; return c ? 'background-image:u
 function coverThumb(id) { var c = media.covers[id]; return c ? 'background-image:url(' + c.url + ')' : ''; }
 var bkOpen = {};
 function renderBooks() {
+  renderPvBooks();
   var n = state.books.length, d = (TOTAL / n).toFixed(n === 4 || n === 6 || n === 3 || n === 2 || n === 1 || n === 5 ? 0 : 1);
   $('#slotHint').textContent = 'Each book shows for ' + (+(TOTAL / n).toFixed(1)) + ' s (total ' + TOTAL + ' s). Maximum 6 books.';
   $('#addBook').disabled = n >= 6;
@@ -1280,7 +1283,14 @@ $('#resetBtn').addEventListener('click', function (e) {
 /* ---------- export ---------- */
 var exporting = false, cancelFlag = false, outBlob = null, dl = null;
 /* ஒரு புத்தகத்துக்கு மட்டும் MP4: soloBook இருந்தால் அந்தப் புத்தகம் மட்டும் முழு வீடியோவாகும் */
-var soloBook = null, exportOnly = null;
+var soloBook = null, exportOnly = null, previewIdx = 0;
+/* preview-ல் எந்தப் புத்தகம்: Book 1 / Book 2 … தொட்டு மாற்றலாம்; details + link அந்தப் புத்தகத்துடன் மாறும் */
+function renderPvBooks() {
+  var box = document.getElementById('pvBooks'); if (!box) return;
+  if (previewIdx >= state.books.length) previewIdx = 0;
+  box.innerHTML = state.books.map(function (b, i) { return '<button type="button" class="btn small' + (i === previewIdx ? ' primary' : '') + '" data-pv="' + i + '">Book ' + (i + 1) + (b.title ? ' · ' + esc(b.title).slice(0, 14) : '') + '</button>'; }).join('');
+  [].forEach.call(box.querySelectorAll('[data-pv]'), function (btn) { btn.onclick = function () { previewIdx = +btn.dataset.pv; renderPvBooks(); dirty = true; }; });
+}
 function exportBook(id) { var b = state.books.filter(function (x) { return x.id === id; })[0]; if (!b) return; exportOnly = b; doExport(); }
 function setMsg(s, err) { var m = $('#expMsg'); m.textContent = s; m.className = 'msg' + (err ? ' err' : ''); }
 var mc = new MessageChannel();

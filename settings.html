@@ -111,12 +111,11 @@ body.at-home #home{display:grid}
         <div class="st-kv"><span>Size</span><b id="pdfSize">—</b></div>
         <input type="file" id="pdfFile" accept="application/pdf,.pdf" hidden>
         <div class="st-row">
-          <button type="button" id="pdfPick">⬆ Upload / replace PDF</button>
-          <button type="button" id="pdfPub">☁ Publish to everyone</button>
+          <button type="button" id="pdfPick">⬆ Upload &amp; publish PDF</button>
           <button type="button" class="warn" id="pdfDel">🗑 Remove PDF</button>
         </div>
         <div class="st-kv"><span>Published on</span><b id="pdfWhen">—</b></div>
-        <p class="note">Upload once a week. The PDF is saved in the cloud, so it shows on every device as the default and stays until you upload the next one — the new file automatically replaces and deletes the old one.</p>
+        <p class="note">One step: choose the PDF and it is published to everyone. Upload once a week. The PDF is saved in the cloud, so it shows on every device as the default and stays until you upload the next one — the new file automatically replaces and deletes the old one.</p>
       </div>
       <details class="st-sec"><summary>⚙ More options <small>sound</small></summary><div class="st-native">
       <div class="sc">
@@ -702,7 +701,6 @@ body.at-home #home{display:grid}
     CLOUD.putSlot('logo', f).then(function () { cloudInfo(); toast('✔ Logo published for everyone'); }).catch(function (x) { toast('⚠ ' + x.message); });
   };
   $('#logoDel').onclick = function () { if (window.CLOUD && CLOUD.isAdmin()) CLOUD.clearSlot('logo').then(function () { cloudInfo(); toast('Logo removed'); }); };
-  $('#pdfPub').onclick = function () { pubLocal(true); };
   $('#pdfPick').onclick = function () { $('#pdfFile').click(); };
   $('#pdfFile').onchange = function (e) {
     var f = e.target.files[0]; e.target.value = '';

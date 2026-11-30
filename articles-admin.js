@@ -76,7 +76,7 @@
       function btn(txt, cls, fn) { var b = h('button', cls, txt); b.type = 'button'; b.onclick = function () { b.disabled = true; fn().then(load).catch(function (e) { toast('⚠ ' + e.message); b.disabled = false; if (/sign-in|Session/i.test(e.message)) render(); }); }; row.appendChild(b); }
       if (k === 'book') {
       var ob = h('button', '', '🎬 Open in video editor (render & download MP4)'); ob.type = 'button';
-      ob.onclick = function () { try { localStorage.setItem('bk_import', JSON.stringify({ title: a.title, author: a.name, publisher: a.role, genre: a.extra, body: a.body, photo: a.photo, photos: a.photos })); } catch (e) { toast('⚠ Storage full'); return; } location.href = 'settings.html#shelf'; };
+      ob.onclick = function () { try { localStorage.setItem('bk_import', JSON.stringify({ title: a.title, author: a.name, publisher: a.role, genre: a.extra, body: a.body, photo: a.photo, photos: a.photos })); } catch (e) { toast('⚠ Storage full'); return; } openBookImport(); };
       row.appendChild(ob);
     }
     var dt0 = null;
@@ -301,7 +301,7 @@
     /* Books: Edit opens the Books settings directly and loads this book there for changes (no inline form) */
     if (k === 'book') {
       var ob = h('button', '', '✏ Edit in Books'); ob.type = 'button';
-      ob.onclick = function () { try { localStorage.setItem('bk_import', JSON.stringify({ id: a.id, title: a.title, author: a.name, publisher: a.role, genre: a.extra, body: a.body, photo: a.photo, photos: a.photos })); } catch (e) { toast('⚠ Storage full'); return; } location.href = 'settings.html#shelf'; };
+      ob.onclick = function () { try { localStorage.setItem('bk_import', JSON.stringify({ id: a.id, title: a.title, author: a.name, publisher: a.role, genre: a.extra, body: a.body, photo: a.photo, photos: a.photos })); } catch (e) { toast('⚠ Storage full'); return; } openBookImport(); };
       row.appendChild(ob);
     } else if (k === 'article' || k === 'shopping') {
       /* கட்டுரை / விளம்பரம்: அவற்றின் சொந்த எழுதும் திரை நிரப்பப்பட்டுத் திறக்கும் */
@@ -321,6 +321,12 @@
     c.appendChild(row); return c;
   }
 
+  /* Books: Settings பக்கத்திலேயே இருந்தால் புத்தக iframe-க்கு நேரடியாகச் சொல்லு (பக்கம் மீண்டும் ஏற்றப்படாது); இல்லையெனில் Settings-க்குப் போ */
+  function openBookImport() {
+    var f = document.querySelector('#s-books iframe');
+    if (/settings\.html$/.test(location.pathname) && f && f.contentWindow) { location.hash = 'shelf'; try { f.contentWindow.postMessage({ bkImport: 1 }, '*'); } catch (e) {} return; }
+    location.href = 'settings.html#shelf';
+  }
   var A = window.ArticleAdmin = window.ArticleAdmin || {};
   /* el-க்குள் ஒருங்கிணைந்த பெட்டியைக் காட்டும்; preset: 'article' | 'shopping' | 'events' (பழைய இணைப்புகளுக்கு) */
   A.mountAll = function (el, preset) { st.box = el; if (preset && KINDS.indexOf(preset) >= 0) st.typ = preset; if (isAdmin()) load(); else render(); };

@@ -1113,6 +1113,11 @@ $('#pvMore').addEventListener('change', function (e) {
   if (v === 'restart') $('#restart').click();
   else if (v === 'safe') { var c = $('#safeChk'); c.checked = !c.checked; c.dispatchEvent(new Event('change', { bubbles: true })); }
 });
+document.addEventListener('change', function (e) {
+  var m = e.target.closest && e.target.closest('.bmenu'); if (!m) return;
+  var v = m.value; m.value = ''; if (!v) return;
+  var t = m.parentNode.querySelector('[data-act="' + v + '"]'); if (t) t.click();
+});
 $('#spMenu').addEventListener('change', function (e) {
   var v = e.target.value; e.target.value = '';
   if (v === 'up') $('#spFile').click();
@@ -1147,9 +1152,10 @@ function renderBooks() {
     var isOpen = bkOpen[b.id] === undefined ? i === 0 : bkOpen[b.id];
     return '<details class="book" data-bid="' + b.id + '"' + (isOpen ? ' open' : '') + '><summary class="bsum"><strong>Book ' + (i + 1) + '</strong> <span class="btl">' + esc(b.title) + '</span></summary>' +
       '<div class="bh"><label class="chk"><input type="checkbox" data-bpub="' + b.id + '"' + (b.pub === false ? '' : ' checked') + '> Show on public</label>' +
-      '<div class="bt"><button class="btn small" type="button" data-act="mp4" data-id="' + b.id + '">🎬 MP4</button><button class="btn small" type="button" data-act="up" data-id="' + b.id + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move up">↑</button>' +
-      '<button class="btn small" type="button" data-act="down" data-id="' + b.id + '"' + (i === n - 1 ? ' disabled' : '') + ' aria-label="Move down">↓</button>' +
-      '<button class="btn small warn" type="button" data-act="rmbook" data-id="' + b.id + '"' + (n <= 1 ? ' disabled' : '') + '>🗑 Remove</button></div></div>' +
+      '<div class="bt"><select class="btn small bmenu" data-sk="1" aria-label="Book options"><option value="">⋯ Book options</option><option value="mp4">🎬 Make MP4</option><option value="up"' + (i === 0 ? ' disabled' : '') + '>↑ Move up</option><option value="down"' + (i === n - 1 ? ' disabled' : '') + '>↓ Move down</option><option value="rmbook"' + (n <= 1 ? ' disabled' : '') + '>🗑 Remove book</option></select>' +
+      '<span hidden><button type="button" data-act="mp4" data-id="' + b.id + '"></button><button type="button" data-act="up" data-id="' + b.id + '"' + (i === 0 ? ' disabled' : '') + '></button>' +
+      '<button type="button" data-act="down" data-id="' + b.id + '"' + (i === n - 1 ? ' disabled' : '') + '></button>' +
+      '<button type="button" data-act="rmbook" data-id="' + b.id + '"' + (n <= 1 ? ' disabled' : '') + '></button></span></div></div>' +
       '<div class="covers"><div class="cvbox"><span class="cap">Front cover</span><label class="thumb cv" id="th-' + b.id + '" for="cvf-' + b.id + '" style="' + coverThumb(b.id) + '" title="Tap to add front cover"></label>' +
       '<div class="acts"><label class="btn small" for="cvf-' + b.id + '">⬆ Upload / replace</label><input type="file" id="cvf-' + b.id + '" data-file="cover" data-bid="' + b.id + '" accept="image/*" hidden>' +
       '<button class="btn small warn" type="button" data-act="rmcover" data-id="' + b.id + '">🗑 Remove</button></div></div>' +

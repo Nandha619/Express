@@ -24,7 +24,7 @@
   var html = '' +
     '<div id="ownerGate" role="dialog" aria-modal="true" aria-labelledby="ownerTitle">' +
     '<section id="ownerCard">' +
-    '<img id="ownerLogo" src="icon-192.png" alt="Express Media 24x7">' +
+    '<img id="ownerLogo" src="icon-192.png" alt="Express Media">' +
     '<h1 id="ownerTitle">Express Media</h1>' +
     '<p class="sub" id="ownerSubtitle">Owner sign-in</p>' +
     '<form id="ownerForm" autocomplete="on">' +

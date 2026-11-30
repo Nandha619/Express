@@ -1,6 +1,6 @@
-# Express Media 24x7
+# Express Media
 
-Express Media 24x7 broadcasting tool — E-Paper, Mobile TV news studio, Book studio.
+Express Media broadcasting tool — E-Paper, Mobile TV news studio, Book studio.
 
 ## இரண்டு பக்கங்கள்
 

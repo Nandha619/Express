@@ -70,7 +70,7 @@
   function panel(v){
     if(side._k===v)return;side._k=v;side.innerHTML='';
     var d=INFO[v]||INFO.paper;
-    side.appendChild(head(d[0],d[1],'Express Media 24x7'));
+    side.appendChild(head(d[0],d[1],'Express Media'));
     var hm=e('div','hm');hm.appendChild(e('p','hm-lead',d[2]));
     if(v==='paper'){
       var ln=e('div','hm-links'),b=e('button','hm-btn red','⬇ Download today\'s PDF');b.type='button';

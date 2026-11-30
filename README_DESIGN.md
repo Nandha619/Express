@@ -1,4 +1,4 @@
-# Express Media 24x7 — design map (where to change what)
+# Express Media — design map (where to change what)
 
 | What | File | Notes |
 |---|---|---|

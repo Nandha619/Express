@@ -1,6 +1,6 @@
 {
-  "name": "Express Media 24x7",
-  "short_name": "Express Media 24x7",
+  "name": "Express Media",
+  "short_name": "Express Media",
   "lang": "ta",
   "start_url": "index.html",
   "scope": "./",
@@ -35,7 +35,7 @@
     }
   ],
   "id": "./",
-  "description": "Express Media 24x7 — E-Paper, Mobile TV, Book Shelf",
+  "description": "Express Media — E-Paper, Mobile TV, Book Shelf",
   "categories": [
     "news",
     "productivity"

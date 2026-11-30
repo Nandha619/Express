@@ -1190,7 +1190,7 @@ function renderBooks() {
       f('title', 'Book title') +
       '<div class="g3">' + f('author', 'Author') + f('publisher', 'Publisher') + f('genre', 'Genre') + '</div>' +
       '<div class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + f('oldP', 'Original price (₹)') + f('newP', 'Discount price (₹)') + '</div>' +
-      '<div class="bhide"><span class="cap">👁 Video-ல் காட்டுவது / மறைப்பது</span>' + BK_HIDE_KEYS.map(function (k) { return '<label class="chk"><input type="checkbox" data-bhide="' + k[0] + '" data-bid="' + b.id + '"' + ((b.hide || []).indexOf(k[0]) < 0 ? ' checked' : '') + '> ' + k[1] + '</label>'; }).join('') + '</div>' +
+      '<details class="bhide-d"><summary class="cap">⚙ Video-ல் காட்டுவது / மறைப்பது (விருப்பம்)</summary><div class="bhide">' + BK_HIDE_KEYS.map(function (k) { return '<label class="chk"><input type="checkbox" data-bhide="' + k[0] + '" data-bid="' + b.id + '"' + ((b.hide || []).indexOf(k[0]) < 0 ? ' checked' : '') + '> ' + k[1] + '</label>'; }).join('') + '</div></details>' +
       (MAKER ? '' : '<div class="__adm">' + f('yt', '▶ YouTube link of this book’s video (visitors watch it when they tap the book)') + '</div>') + '</details>';
   }).join('');
   /* ஒரு நேரத்தில் ஒரு புத்தகம் மட்டும் திறந்திருக்கும்: புதிய புத்தகத்தைத் திறந்தால் மற்றவை மூடும் */

@@ -1059,7 +1059,8 @@ function drawFrame(ctx, t, o) {
   var th = curTheme(), ink = onColor(th.accent), S = state, sh = S.show;
   ctx.save(); ctx.setTransform(o.w / VW, 0, 0, o.w / VW, 0, 0); ctx.clearRect(0, 0, VW, VH);
   drawBg(ctx, t, th);
-  var n = S.books.length, slot = TOTAL / n, bi = Math.min(n - 1, Math.floor(t / slot)), lt = t - bi * slot, book = S.books[bi];
+  var BKS = soloBook ? [soloBook] : S.books;
+  var n = BKS.length, slot = TOTAL / n, bi = Math.min(n - 1, Math.floor(t / slot)), lt = t - bi * slot, book = BKS[bi];
   var exit = clamp((slot - lt) / 0.5), gi = function (s, d) { return eo3((t - s) / d); };
   var G = 10, y = 150, b = 1792, Lh, Lf, Ld, Lc, Lcta, Lr, Lt, hh = (sh.logo && media.logo) ? 100 : 80;
   var fp = festParts(), rows = sh.contact ? contactRows() : [], qt = S.qr || (digits(S.wa) ? 'https://wa.me/' + digits(S.wa) : ''), qrT = sh.contact && sh.qr && qt ? qt : '', pr = S.books.some(function (b) { return (sh.price && (money(b.oldP) || money(b.newP))) || (sh.discount && pctOf(b)); }), hasC = rows.length || qrT;
@@ -1176,7 +1177,7 @@ function renderBooks() {
     var isOpen = bkOpen[b.id] === undefined ? i === 0 : bkOpen[b.id];
     return '<details class="book" data-bid="' + b.id + '"' + (isOpen ? ' open' : '') + '><summary class="bsum"><strong>Book ' + (i + 1) + '</strong> <span class="dur">' + fmt(i * TOTAL / n) + ' – ' + fmt((i + 1) * TOTAL / n) + '</span> <span class="btl">' + esc(b.title) + '</span></summary>' +
       '<div class="bh"><div></div>' +
-      '<div class="bt">' + (i === 0 ? '<button class="btn small" type="button" data-act="publish" data-id="' + b.id + '">📤 Publish</button>' : '') + '<button class="btn small" type="button" data-act="up" data-id="' + b.id + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move up">↑</button>' +
+      '<div class="bt">' + (i === 0 ? '<button class="btn small" type="button" data-act="publish" data-id="' + b.id + '">📤 Publish</button>' : '') + '<button class="btn small" type="button" data-act="mp4" data-id="' + b.id + '">🎬 MP4</button><button class="btn small" type="button" data-act="up" data-id="' + b.id + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move up">↑</button>' +
       '<button class="btn small" type="button" data-act="down" data-id="' + b.id + '"' + (i === n - 1 ? ' disabled' : '') + ' aria-label="Move down">↓</button>' +
       '<button class="btn small warn" type="button" data-act="rmbook" data-id="' + b.id + '"' + (n <= 1 ? ' disabled' : '') + '>🗑 Remove</button></div></div>' +
       '<div class="covers">' +
@@ -1251,6 +1252,7 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-act]'); if (!b) return;
   var act = b.dataset.act, id = b.dataset.id, i;
   if (act === 'theme') { state.theme = b.dataset.v; var tt = THEMES.filter(function (x) { return x.id === b.dataset.v; })[0]; if (tt && tt.font) { state.font = tt.font; $('#fontSel').value = tt.font; loadFonts(); } renderThemes(); afterEdit(); }
+  else if (act === 'mp4') { exportBook(id); }
   else if (act === 'publish') { setMsg('📤 Publishing…'); syncLocalToCloud(); pubState(); setTimeout(function () { setMsg('✔ Book 1 public பக்கத்துக்கு அனுப்பப்பட்டது'); }, 2500); }
   else if (act === 'rmlogo') { media.logo = null; renderStatus(); dirty = true; drop('logo', ''); }
   else if (act === 'spreset') { state.spZoom = 1; state.spX = 50; state.spY = 20; ['spZoom', 'spX', 'spY'].forEach(function (k) { $('#' + k).value = state[k]; }); renderStatus(); afterEdit(); }
@@ -1275,6 +1277,9 @@ $('#resetBtn').addEventListener('click', function (e) {
 
 /* ---------- export ---------- */
 var exporting = false, cancelFlag = false, outBlob = null, dl = null;
+/* ஒரு புத்தகத்துக்கு மட்டும் MP4: soloBook இருந்தால் அந்தப் புத்தகம் மட்டும் முழு வீடியோவாகும் */
+var soloBook = null, exportOnly = null;
+function exportBook(id) { var b = state.books.filter(function (x) { return x.id === id; })[0]; if (!b) return; exportOnly = b; doExport(); }
 function setMsg(s, err) { var m = $('#expMsg'); m.textContent = s; m.className = 'msg' + (err ? ' err' : ''); }
 var mc = new MessageChannel();
 function yieldNow() { return new Promise(function (r) { mc.port1.onmessage = function () { r(); }; mc.port2.postMessage(0); }); }
@@ -1327,8 +1332,9 @@ function showResult(blob) {
 }
 async function doExport() {
   if (exporting) return;
+  var solo = exportOnly; exportOnly = null;
   if (!('VideoEncoder' in window) || !window.Mp4Muxer) { setMsg('MP4 export is not possible in this browser. Use Chrome or Edge on a computer.', true); return; }
-  exporting = true; cancelFlag = false; setPlaying(false);
+  exporting = true; cancelFlag = false; soloBook = solo; setPlaying(false);
   $('#exportBtn').disabled = true; $('#cancelBtn').hidden = false; $('#result').hidden = true; $('#prog').style.width = '0%';
   var venc = null, aenc = null, note = '';
   try {
@@ -1398,7 +1404,7 @@ async function doExport() {
   } finally {
     try { if (venc && venc.state !== 'closed') venc.close(); } catch (e) {}
     try { if (aenc && aenc.state !== 'closed') aenc.close(); } catch (e) {}
-    exporting = false; $('#exportBtn').disabled = false; $('#cancelBtn').hidden = true; dirty = true;
+    exporting = false; soloBook = null; $('#exportBtn').disabled = false; $('#cancelBtn').hidden = true; dirty = true;
     var sv2 = speakerVideo(); if (sv2) { try { sv2.currentTime = tNow % (sv2.duration || 1); } catch (e) {} }
   }
 }

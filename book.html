@@ -807,12 +807,8 @@ function drawBookBox(ctx, t, th, cl, x, y, w, h, ca, cp, im, ph, dir, spin, im2,
 }
 /* Show / Hide per book: this book's own list turns those parts off for that book only.
    Editor preview and the public video use the same drawing code, so they always match. */
-var BK_HIDE_KEYS = [['cover', '📕 முன் அட்டை'], ['back', '📘 பின் அட்டை'], ['title', '🔤 தலைப்பு'], ['author', '✍ எழுத்தாளர்'], ['publisher', '🏢 பதிப்பகம்'], ['genre', '🏷 வகை'], ['price', '💰 விலை']];
-function bkSh(book) {
-  var sh = Object.assign({}, state.show), hd = book && Array.isArray(book.hide) ? book.hide : [];
-  BK_HIDE_KEYS.forEach(function (k) { if (hd.indexOf(k[0]) >= 0) sh[k[0]] = false; });
-  return sh;
-}
+/* Show/hide is one common list (state.show) for all books */
+function bkSh(book) { return Object.assign({}, state.show); }
 function metaParts(book) {
   var S = state, sh = bkSh(book), oldS = money(book.oldP), newS = money(book.newP);
   return { genre: sh.genre && book.genre, au: sh.author && book.author, pub: sh.publisher && book.publisher, oldS: sh.price ? oldS : '', newS: sh.price ? newS : '', pct: sh.discount ? pctOf(book) : 0 };
@@ -1199,8 +1195,7 @@ function renderBooks() {
       f('title', 'Book title') +
       '<div class="g3">' + f('author', 'Author') + f('publisher', 'Publisher') + f('genre', 'Genre') + '</div>' +
       '<div class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + f('oldP', 'Original price (₹)') + f('newP', 'Discount price (₹)') + '</div>' +
-      '<details class="bhide-d"><summary class="cap">⚙ Video-ல் காட்டுவது / மறைப்பது (விருப்பம்)</summary><div class="bhide">' + BK_HIDE_KEYS.map(function (k) { return '<label class="chk"><input type="checkbox" data-bhide="' + k[0] + '" data-bid="' + b.id + '"' + ((b.hide || []).indexOf(k[0]) < 0 ? ' checked' : '') + '> ' + k[1] + '</label>'; }).join('') + '</div></details>' +
-      '<div class="bvid"><span class="cap">🎥 இந்தப் புத்தகத்தின் வீடியோ (MP4 உருவாக்க மட்டும்; சேமிக்கப்படாது)</span><label class="btn small" for="bvf-' + b.id + '">⬆ Upload video</label><input type="file" id="bvf-' + b.id + '" data-file="bkvideo" data-bid="' + b.id + '" accept="video/*" hidden> <span class="note">' + (media.bkVideo[b.id] ? '✔ ஏற்றப்பட்டது' : 'இல்லை — பொதுவான வீடியோ பயன்படும்') + '</span></div>' +
+      '<div class="bvid"><span class="cap">🎥 This book’s video (used for MP4 only; not saved)</span><label class="btn small" for="bvf-' + b.id + '">⬆ Upload video</label><input type="file" id="bvf-' + b.id + '" data-file="bkvideo" data-bid="' + b.id + '" accept="video/*" hidden> <span class="note">' + (media.bkVideo[b.id] ? '✔ Uploaded' : 'None — the common video is used') + '</span></div>' +
       (MAKER ? '' : '<div class="__adm">' + f('yt', '▶ YouTube link of this book’s video (visitors watch it when they tap the book)') + '</div>') + '</details>';
   }).join('');
   /* ஒரு நேரத்தில் ஒரு புத்தகம் மட்டும் திறந்திருக்கும்: புதிய புத்தகத்தைத் திறந்தால் மற்றவை மூடும் */
@@ -1227,9 +1222,6 @@ function onField(e) {
     if (el.dataset.p.indexOf('custom.') === 0) { state.theme = 'custom'; renderThemes(); }
     if (el.dataset.p === 'font') loadFonts();
     afterEdit();
-  } else if (el.dataset && el.dataset.bhide) {
-    var bb = state.books.filter(function (x) { return x.id === el.dataset.bid; })[0], hk = el.dataset.bhide;
-    if (bb) { bb.hide = (bb.hide || []).filter(function (x) { return x !== hk; }); if (!el.checked) bb.hide.push(hk); afterEdit(); }
   } else if (el.dataset && el.dataset.bk) {
     var b = state.books.filter(function (x) { return x.id === el.dataset.bid; })[0];
     if (b) { b[el.dataset.bk] = el.value; afterEdit(); }
@@ -1244,7 +1236,7 @@ document.addEventListener('change', function (e) {
 
 function handleFile(el, file) {
   var kind = el.dataset.file;
-  if (kind === 'bkvideo') { var vid = el.dataset.bid; setMsg('🎥 வீடியோ ஏற்றப்படுகிறது…'); videoFromFile(file).then(function (m) { m.kind = 'video'; m.file = file; media.bkVideo[vid] = m; var cur = state.books[previewIdx]; if (cur && cur.id === vid) pickSpeaker(cur); renderBooks(); dirty = true; setMsg('✔ வீடியோ சேர்க்கப்பட்டது'); }).catch(function () { setMsg('⚠ இந்த வீடியோவைப் படிக்க முடியவில்லை', true); }); return; }
+  if (kind === 'bkvideo') { var vid = el.dataset.bid; setMsg('🎥 Uploading video…'); videoFromFile(file).then(function (m) { m.kind = 'video'; m.file = file; media.bkVideo[vid] = m; var cur = state.books[previewIdx]; if (cur && cur.id === vid) pickSpeaker(cur); renderBooks(); dirty = true; setMsg('✔ Video added'); }).catch(function () { setMsg('⚠ Could not read this video', true); }); return; }
   if (kind === 'logo') imgFromFile(file).then(function (m) { media.logo = m; renderStatus(); dirty = true; keep('logo', '', file); }).catch(function () { setMsg('Could not read the image.', true); });
   else if (kind === 'back') { var bid = el.dataset.bid; imgFromFile(file).then(function (m) { media.backs[bid] = m; var th2 = $('#thb-' + bid); if (th2) th2.style.backgroundImage = 'url(' + m.url + ')'; dirty = true; keep('back', bid, file); }).catch(function () { setMsg('Could not read the image.', true); }); }
   else if (kind === 'cover') { var id = el.dataset.bid; imgFromFile(file).then(function (m) { media.covers[id] = m; var th = $('#th-' + id); if (th) th.style.backgroundImage = 'url(' + m.url + ')'; dirty = true; keep('cover', id, file); }).catch(function () { setMsg('Could not read the image.', true); }); }
@@ -1263,7 +1255,7 @@ document.addEventListener('click', function (e) {
   var act = b.dataset.act, id = b.dataset.id, i;
   if (act === 'theme') { state.theme = b.dataset.v; var tt = THEMES.filter(function (x) { return x.id === b.dataset.v; })[0]; if (tt && tt.font) { state.font = tt.font; $('#fontSel').value = tt.font; loadFonts(); } renderThemes(); afterEdit(); }
   else if (act === 'mp4') { exportBook(id); }
-  else if (act === 'publish') { setMsg('📤 Publishing…'); syncLocalToCloud(); pubState(); setTimeout(function () { setMsg('✔ Book 1 public பக்கத்துக்கு அனுப்பப்பட்டது'); }, 2500); }
+  else if (act === 'publish') { setMsg('📤 Publishing…'); syncLocalToCloud(); pubState(); setTimeout(function () { setMsg('✔ Book 1 sent to the public page'); }, 2500); }
   else if (act === 'rmlogo') { media.logo = null; renderStatus(); dirty = true; drop('logo', ''); }
   else if (act === 'spreset') { state.spZoom = 1; state.spX = 50; state.spY = 20; ['spZoom', 'spX', 'spY'].forEach(function (k) { $('#' + k).value = state[k]; }); renderStatus(); afterEdit(); }
   else if (act === 'rmspeaker') { setPlaying(false); media.speaker = gSpeaker = null; renderStatus(); dirty = true; drop('speaker', ''); }
@@ -1523,7 +1515,7 @@ function importSubmission() {
   if (ex) {
     state.books.forEach(function (x) { bkOpen[x.id] = x.id === ex.id; }); renderBooks();
     var exEl = document.querySelector('details.book[data-bid="' + ex.id + '"]'); if (exEl && exEl.scrollIntoView) exEl.scrollIntoView({ block: 'center' });
-    setMsg('✏ “' + ex.title + '” — இங்கே மாற்றலாம். முடிந்ததும் Inbox-இல் ஒப்புதல் கொடுக்கவும்.'); return;
+    setMsg('✏ “' + ex.title + '” — you can edit it here. When done, approve it in Inbox.'); return;
   }
   /* புத்தகம் 1 காலியாக இருந்தால் அதிலேயே நிரப்பு; இல்லையெனில் காலியான முதல் இடம்; இல்லையெனில் புதிதாகச் சேர் */
   var isEmpty = function (x) { return !String(x.title || '').trim() && !String(x.author || '').trim() && !media.covers[x.id] && !x.subId; };

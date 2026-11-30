@@ -100,7 +100,7 @@
       if (rest.length >= 1 && rest.length <= 3 && rest.every(function (x) { return x.querySelector && x.querySelector('.sk-f'); })) { p.classList.add('sk-con'); l.classList.add('sk-conk'); l.style.gridRow = 'span ' + rest.length; }
     });
   }
-  var DK = [['home', '🏠', 'Home'], ['tv', '🎬', 'Video'], ['card', '🗞', 'Card'], ['share', '📥', 'Inbox'], ['more', '⋯', 'More']], MORE = [['shelf', '📚', 'Books'], ['epaper', '📰', 'E-Paper'], ['yt', '📺', 'Mobile TV'], ['theme', '🎨', 'Brand & Theme']];
+  var DK = [['home', '🏠', 'Home'], ['tv', '🎬', 'Video'], ['share', '📥', 'Inbox'], ['more', '⋯', 'More']], MORE = [['shelf', '📚', 'Content'], ['card', '🗞', 'News Card'], ['epaper', '📰', 'E-Paper'], ['yt', '📺', 'Mobile TV'], ['theme', '🎨', 'Brand & Design']];
   function dock() {
     if (window.top !== window || document.getElementById('skDock') || !document.getElementById('tiles')) return;
     var d = mk('nav'), sheet = mk('div'); d.id = 'skDock'; sheet.id = 'skMore'; sheet.hidden = true;

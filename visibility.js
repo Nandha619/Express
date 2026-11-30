@@ -1,4 +1,4 @@
-/* Express Media 24x7 — Show / Hide per element (shared by Articles, Shopping, Events).
+/* Express Media — Show / Hide per element (shared by Articles, Shopping, Events).
    Admin ticks what the public may see; the choice is stored inside the same record as `hide: [...]`
    (no new table, no new data copy). Public renderers call Vis.shown(a, key) before drawing a part. */
 (function () {

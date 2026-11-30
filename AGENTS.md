@@ -1,8 +1,8 @@
-# AGENTS.md — Express Media 24x7
+# AGENTS.md — Express Media
 
 ## Project
 Vanilla HTML/CSS/JS static PWA (no npm install). Live: https://expressmedia.vercel.app
-Source: GitHub `Nandha619/Express` (private). Hosting: Vercel. Data: Supabase free plan (REST, no SDK).
+Source: GitHub `Nandha619/Express` (public). Hosting: Vercel. Data: Supabase free plan (REST, no SDK).
 
 **The owner is not a developer.** Always reply in simple Tamil. Give ready-to-paste files or exact click-by-click steps — never assume they can write code.
 

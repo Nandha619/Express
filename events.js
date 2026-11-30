@@ -1,4 +1,4 @@
-/* Express Media 24x7 — Events: public gallery of approved posters + floating "＋ Add Event" (design → preview → Submit). */
+/* Express Media — Events: public gallery of approved posters + floating "＋ Add Event" (design → preview → Submit). */
 (function () {
   'use strict';
   var root, host, S, all = [];

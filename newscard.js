@@ -352,7 +352,7 @@
     if (MODE === 'pub') {   /* fixed watermark: right side, centre a little lower — white or black only */
       var wc = S.wmc === 1 ? '#000' : '#fff', wy = phY + Math.round(phH * .6);
       g.textAlign = 'right'; g.textBaseline = 'middle'; g.font = 'italic 900 38px ' + FONT; g.globalAlpha = .82; g.fillStyle = wc;
-      g.shadowColor = S.wmc === 1 ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.6)'; g.shadowBlur = 6; g.shadowOffsetY = 1; g.fillText('Express News', W - 28, wy, 360); shadowOff(g); g.globalAlpha = 1;
+      g.shadowColor = S.wmc === 1 ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.6)'; g.shadowBlur = 6; g.shadowOffsetY = 1; g.fillText('Express Media', W - 28, wy, 360); shadowOff(g); g.globalAlpha = 1;
     }
     var ag = g.createLinearGradient(0, 0, W, 0); ag.addColorStop(0, A); ag.addColorStop(1, '#ffc83d'); g.fillStyle = ag; g.fillRect(0, phY + phH, W, 4);
     /* script */

@@ -1,4 +1,4 @@
-/* Express Media 24x7 — News Card (public): gallery of approved cards (view-only, screenshot-discouraging guard)
+/* Express Media — News Card (public): gallery of approved cards (view-only, screenshot-discouraging guard)
    + floating "செய்தி எழுது" button → card editor in visitor mode (only Submit).
    Honest limit: a web page cannot truly block OS screenshots / screen recording; this only makes casual saving harder. */
 (function () {
@@ -21,7 +21,7 @@
       '@media print{.ncp-img,.ncp-big,.ncp-g{display:none!important}.ncp-w::before{content:"Printing is disabled for News Cards.";display:block;padding:30px}}';
     document.head.appendChild(s);
   }
-  function watermark(n) { var d = h('div', 'ncp-wm'); for (var i = 0; i < (n || 12); i++) d.appendChild(h('i', '', 'EXPRESS MEDIA 24x7')); return d; }
+  function watermark(n) { var d = h('div', 'ncp-wm'); for (var i = 0; i < (n || 12); i++) d.appendChild(h('i', '', 'EXPRESS MEDIA')); return d; }
   function pic(src, cls, a) { var d = h('div', 'ncp-img'); if (a && /^lazy:/.test(src)) { var im = new Image(); im.onload = function () { d.style.backgroundImage = 'url("' + im.src + '")'; }; S.img(im, a); } else d.style.backgroundImage = 'url("' + src + '")'; return d; }
   function onGuard(e) { if (root && root.contains(e.target)) e.preventDefault(); }
   function onVis() { var hid = document.hidden; if (root) root.classList.toggle('ncp-hide', hid); }
@@ -44,7 +44,7 @@
       var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
       var tm = p(d.getDate()) + '-' + p(d.getMonth() + 1) + '-' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
       g.translate(W / 2, H / 2); g.rotate(-Math.PI / 7); g.textAlign = 'center'; g.textBaseline = 'middle';
-      var L = [['EXPRESS MEDIA 24x7', '800 22px sans-serif'], ['Screenshot copy · verify at expressmedia.vercel.app', '700 12px sans-serif'], [tm, '700 12px sans-serif']];
+      var L = [['EXPRESS MEDIA', '800 22px sans-serif'], ['Screenshot copy · verify at expressmedia.vercel.app', '700 12px sans-serif'], [tm, '700 12px sans-serif']];
       L.forEach(function (l, i) {
         var y = (i - 1) * 24; g.font = l[1];
         g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.32)'; g.strokeText(l[0], 0, y);

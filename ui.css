@@ -1,4 +1,4 @@
-/* Express Media 24x7 — shared PUBLIC look (ui.css)
+/* Express Media — shared PUBLIC look (ui.css)
    One place that decides how headings, cards, floating buttons, bars and action buttons look on every public page
    (Shopping, Events, News Card, Poster maker, Share sheet). The look changes with the chosen skin: html[data-skin="classic|purple|broadcast"].
    Admin (settings.html) does NOT load this file. Articles and Book Shelf keep their own themes. */

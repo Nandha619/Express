@@ -1,4 +1,4 @@
--- Express Media 24x7 — Supabase அமைப்பு (ஒரே ஒருமுறை). Supabase → SQL Editor → New query → ஒட்டி "Run".
+-- Express Media — Supabase அமைப்பு (ஒரே ஒருமுறை). Supabase → SQL Editor → New query → ஒட்டி "Run".
 -- கீழே உள்ள மின்னஞ்சலை உங்கள் அட்மின் மின்னஞ்சலாக மாற்றவும் (4 இடங்களில் அல்ல — ஒரே function-ல் மட்டும்).
 
 create or replace function public.is_owner() returns boolean

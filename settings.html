@@ -89,7 +89,7 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
 
 <main class="st-body">
   <nav class="st-subtabs" id="grp" role="tablist" aria-label="Section" hidden></nav>
-  <section id="home" aria-label="Home"><div class="tiles" id="tiles"></div></section>
+  <section id="home" aria-label="Home"><div class="home-search"><input id="tileSearch" type="search" placeholder="Search settings / அமைப்புகளைத் தேடுங்கள்" aria-label="Search settings"><small id="tileSearchHint">ஒரே இடத்தில் தேவையான அமைப்பைத் தேடுங்கள்</small></div><div class="tiles" id="tiles"></div></section>
 
   <!-- ===== E-Paper ===== -->
   <section class="st-pane" id="p-epaper" role="tabpanel">
@@ -441,11 +441,22 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
   addEventListener('resize', function () { syncPrev(); });
 
   /* ---------- Home: tile grid (one page, no tabs) ---------- */
-  var TILES = [['tv', '🎬', 'Make Video', 'l', '#6d28d9'], ['shelf', '📚', 'Books', 'w', '#0e7490'], ['card', '🗞', 'News Card', '', '#be185d'], ['epaper', '📰', 'E-Paper', '', '#b45309'],
-    ['share', '📥', 'Inbox & Publish', 'l', '#1d4ed8'], ['yt', '📺', 'Mobile TV', 'w', '#047857'], ['theme', '🎨', 'Brand & Theme', '', '#7e22ce'], ['install', '📲', 'Install app', '', '#374151']];
+  var TILES = [
+    ['tv', '🎬', 'Make Video', 'l', '#6d28d9', 'video;வீடியோ;editor;edit;திருத்து;studio;ஸ்டுடியோ'],
+    ['shelf', '📚', 'Books', 'w', '#0e7490', 'books;புத்தகம்;நூல்கள்;article;கட்டுரை;shopping;விற்பனை;events;நிகழ்வு'],
+    ['card', '🗞', 'News Card', '', '#be185d', 'news card;செய்தி அட்டை;poster;போஸ்டர்;news poster'],
+    ['epaper', '📰', 'E-Paper', '', '#b45309', 'epaper;பத்திரிகை;pdf;நாளிதழ்;செய்தித்தாள்'],
+    ['share', '📥', 'Inbox & Publish', 'l', '#1d4ed8', 'inbox;publish;approve;approval;சமர்ப்பிப்பு;ஒப்புதல்;வெளியிடு'],
+    ['yt', '📺', 'Mobile TV', 'w', '#047857', 'mobile tv;youtube;யூடியூப்;லைவ்;ஒளிபரப்பு;stream'],
+    ['theme', '🎨', 'Brand & Theme', '', '#7e22ce', 'brand;logo;theme;தோற்றம்;லோகோ;நிறம்;qr;தொலைபேசி;website;contact;public status;வெளியீடு;menu;மெனு'],
+    ['install', '📲', 'Install app', '', '#374151', 'install;app;நிறுவு;ஆப்']
+  ];
+  var tileQuery = '';
   function drawTiles() {
     var box = $('#tiles'); box.innerHTML = '';
-    TILES.forEach(function (t) {
+    var q = tileQuery.trim().toLocaleLowerCase();
+    var shown = TILES.filter(function (t) { return !q || (t[2] + ';' + (t[5] || '')).toLocaleLowerCase().indexOf(q) >= 0; });
+    shown.forEach(function (t) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tile ' + t[3]; b.style.setProperty('--tc', t[4]); b.dataset.t = t[0];
       var i = document.createElement('i'); i.textContent = t[1]; b.appendChild(i);
       if (t[0] === 'share' && pendingN) b.classList.add('attn');
@@ -456,7 +467,10 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
       if (t[0] === 'theme' && $('#instBtn') && $('#instBtn').hidden) b.className = 'tile w';
       box.appendChild(b);
     });
+    var hint = $('#tileSearchHint');
+    if (hint) hint.textContent = shown.length ? (q ? shown.length + ' result(s) / முடிவுகள்' : 'ஒரே இடத்தில் தேவையான அமைப்பைத் தேடுங்கள்') : 'No matching settings / பொருத்தமான அமைப்பு இல்லை';
   }
+  $('#tileSearch').addEventListener('input', function (e) { tileQuery = e.target.value || ''; drawTiles(); });
   function homeFit() { document.documentElement.style.setProperty('--homeH', Math.max(320, innerHeight - $('#top').offsetHeight) + 'px'); }
   addEventListener('resize', function () { if (cur === 'home') homeFit(); });
   function goHome(push) {

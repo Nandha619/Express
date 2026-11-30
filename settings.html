@@ -556,30 +556,18 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
     document.querySelector('.st-body').style.setProperty('--vs-top', (stk ? tb.offsetHeight : 0) + (gp.hidden || document.body.classList.contains('pc') ? 0 : gp.offsetHeight) + 'px');
     [].forEach.call(document.querySelectorAll('.st-pane > iframe, .st-sub > iframe'), function (f) { f.style.height = h + 'px'; });
   }
-  var bookMode = 'settings';
-  /* Book Shelf: 📚 புத்தக விவரம் (list + covers) / 🎬 வீடியோ தயாரிப்பு (preview + MP4) — ஒரே சேமிப்பு */
-  function bookFrame(mode) {
-    bookMode = mode;
+  /* Book Shelf: ஒரே பக்கம் — புத்தகங்கள், preview, MP4 export எல்லாம் ஒன்றாக */
+  function bookFrame() {
     var box = $('#s-books');
-    if (!box.querySelector('.bk-tg')) {
-      var t = document.createElement('div'); t.className = 'bk-tg'; t.style.cssText = 'display:flex;gap:8px;padding:8px 10px;flex-wrap:wrap';
-      [['settings', '📚 புத்தக விவரம்'], ['video', '🎬 வீடியோ தயாரிப்பு']].forEach(function (x) {
-        var b = document.createElement('button'); b.type = 'button'; b.textContent = x[1]; b.dataset.m = x[0];
-        b.onclick = function () { bookFrame(x[0]); }; t.appendChild(b);
-      });
-      box.insertBefore(t, box.firstChild);
-    }
-    box.querySelectorAll('.bk-tg button').forEach(function (b) { b.className = b.dataset.m === mode ? '' : 'alt'; });
     var f = box.querySelector('iframe');
     if (!f) { f = document.createElement('iframe'); f.title = 'books'; f.allow = 'camera;microphone;fullscreen;autoplay;clipboard-write;display-capture'; box.appendChild(f); }
-    var want = 'book.html?mode=' + mode;
-    if (f.getAttribute('src') !== want) f.src = want;
+    if (f.getAttribute('src') !== 'book.html?mode=settings') f.src = 'book.html?mode=settings';
   }
   function openSub(k) {
     sub = SUBS.indexOf(k) >= 0 ? k : 'books';
     SUBS.forEach(function (t) { $('#s-' + t).classList.toggle('on', t === sub); });
     buildSubtabs();
-    if (sub === 'books') bookFrame(bookMode || 'settings');
+    if (sub === 'books') bookFrame();
     $('#back').href = 'index.html#' + SUBVIEW[sub];
     fitFrames(); syncPrev();
   }

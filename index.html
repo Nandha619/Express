@@ -872,7 +872,7 @@ window.__shelfAPI={
   playAt(i){
     /* a book that has a YouTube link plays that video (the owner's channel); others use the built-in preview */
     try{const a=bkApi(),st=a&&a.state(),b=st&&st.books&&st.books[i],id=b&&b.yt?YT.videoId(b.yt):'';if(id){openBkYt(id,b);return}}catch(e){}
-    bkMode='play';lastBook=i;show('books');const a=bkApi();if(a)setTimeout(()=>a.playSolo(i),250)},
+    /* no YouTube link: nothing to play on the public page */},
   edit(){location.href='settings.html#shelf'},
   close(){show('paper')}
 };

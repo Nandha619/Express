@@ -67,6 +67,17 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
 .tile b.n{position:absolute;top:8px;right:10px;font-size:26px;font-weight:800}
 #siteBtn[aria-pressed=true]{background:var(--s-acc);color:var(--s-on)}
 @media (prefers-reduced-motion:reduce){.st-pane > .st-native{animation:none}}
+/* Simplified searchable Settings home */
+#home{display:none;grid-template-rows:auto minmax(0,1fr);gap:8px}
+body.at-home #home{display:grid}
+.home-search{display:grid;gap:4px;padding:4px}
+.home-search input{width:100%;min-height:42px;border:1px solid var(--s-line);border-radius:12px;padding:9px 12px;background:var(--s-field);color:var(--s-fg);font:600 14px system-ui,sans-serif}
+.home-search small{color:var(--s-mut);font-size:11px;padding:0 4px}
+.tiles{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(108px,1fr);overflow-y:auto;align-content:start;padding-bottom:8px}
+.tile{border-radius:14px}
+.tile.l{grid-column:span 2;grid-row:span 1}
+.tile.w{grid-column:span 1}
+@media(min-width:900px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(120px,1fr)}.tile.l{grid-column:span 2;grid-row:span 1}}
 </style>
 <link rel="stylesheet" href="purple-themes.css">
 <link rel="stylesheet" href="pcresolve.css">

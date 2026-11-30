@@ -6,6 +6,12 @@
   function w(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   var Brand = {
     get: function () { return j(KEY, {}); },
+    /* public view: fields the admin hid (Brand.hide) read as empty everywhere */
+    pub: function () {
+      var b = Brand.get(), h = b.hide || [], o = Object.assign({}, b);
+      ['phone', 'web', 'ig', 'qr', 'tagline', 'wm'].forEach(function (k) { if (h.indexOf(k) >= 0) o[k] = ''; });
+      return o;
+    },
     set: function (o) {
       var b = Object.assign(Brand.get(), o); b.v = Date.now(); var ok = w(KEY, b);
       try { if (window.CLOUD && CLOUD.enabled && CLOUD.isAdmin()) CLOUD.kvSet('brand', b).catch(function () {}); } catch (e) {}
@@ -30,7 +36,7 @@
     setFollow: function (o) { return w(FK, Object.assign(Brand.follow(), o)); },
     /* fill an editor's own fields from Brand (fires the editor's own input handlers so it saves normally) */
     apply: function (page) {
-      var b = Brand.get(); if (!Brand.follow()[page]) return;
+      var b = Brand.pub(); if (!Brand.follow()[page]) return;
       function set(id, v) { var e = document.getElementById(id); if (!e) return; v = v || ''; if (!v && !b.v) return; if (e.value === v) return; e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }
       var map = { video: [['gPh', b.phone], ['gWm', b.wm]], books: [['f-wa', b.phone], ['f-web', b.web], ['f-ig', b.ig], ['f-qr', b.qr]] }[page] || [];
       map.forEach(function (m) { set(m[0], m[1]); });

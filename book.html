@@ -169,8 +169,9 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
         <span class="tl" id="tl">0:03 / 1:30</span>
       </div>
       <div class="row2">
-        <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="safeChk"> Show safe zones</label>
-        <button class="btn small" id="restart" type="button">Restart</button>
+        <select id="pvMore" data-sk="1" class="btn small" aria-label="Preview options"><option value="">⋯ Preview options</option><option value="restart">↻ Restart</option><option value="safe">▢ Show / hide safe zones</option></select>
+        <label hidden><input type="checkbox" id="safeChk"></label>
+        <button class="btn small" id="restart" type="button" hidden>Restart</button>
       </div>
       <p class="hint" style="width:min(100%,400px);margin:0 auto">No sound in the preview. The speaker video's sound is included in the MP4.</p>
     </section>
@@ -219,14 +220,14 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
           <div class="body">
             <div class="up">
               <div class="thumb" id="spThumb"></div>
-              <label class="btn small" for="spFile">⬆ Upload video / image</label>
+              <select id="spMenu" data-sk="1" class="btn small" aria-label="Speaker video"><option value="">🎤 Speaker video…</option><option value="up">⬆ Upload / change video or image</option><option value="reset">↺ Reset position and zoom</option><option value="rm">🗑 Remove</option></select>
               <input type="file" id="spFile" data-file="speaker" accept="video/*,image/*" hidden>
-              <button class="btn small warn" type="button" data-act="rmspeaker">🗑 Remove</button>
+              <button type="button" data-act="rmspeaker" id="spRm" hidden></button>
               <span class="st" id="spSt">Nothing uploaded yet</span>
             </div>
             <p class="hint">On the preview, drag the video to move it. Drag the white corner box to resize it.</p>
             <label class="f"><span>Zoom <b id="spZoomV"></b></span><input type="range" id="spZoom" data-p="spZoom" min="1" max="3" step="0.05"></label>
-            <button class="btn small" type="button" data-act="spreset">↺ Reset position and zoom</button>
+            <button type="button" data-act="spreset" id="spRs" hidden></button>
           </div>
         </details>
         <details class="pn" open>
@@ -1107,6 +1108,17 @@ $('#seek').addEventListener('input', function (e) {
   if (sv) setTimeout(function () { dirty = true; }, 120);
 });
 $('#safeChk').addEventListener('change', function (e) { $('#safeT').hidden = $('#safeB').hidden = !e.target.checked; });
+$('#pvMore').addEventListener('change', function (e) {
+  var v = e.target.value; e.target.value = '';
+  if (v === 'restart') $('#restart').click();
+  else if (v === 'safe') { var c = $('#safeChk'); c.checked = !c.checked; c.dispatchEvent(new Event('change', { bubbles: true })); }
+});
+$('#spMenu').addEventListener('change', function (e) {
+  var v = e.target.value; e.target.value = '';
+  if (v === 'up') $('#spFile').click();
+  else if (v === 'reset') $('#spRs').click();
+  else if (v === 'rm') { if (confirm('Remove the speaker video?')) $('#spRm').click(); }
+});
 
 /* ---------- forms ---------- */
 function fillForm() {

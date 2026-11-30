@@ -506,7 +506,7 @@ body.at-home #home{display:grid}
   function initStrips() {
     if (!window.ToolStrip) return;
     var ep = kids('#p-epaper > .st-native > *'); ToolStrip.build($('#p-epaper > .st-native'), [['📰', 'Issue', [ep[0]]], ['⚙', 'Fine-tune', [ep[1]]]], 'ts_epaper');
-    var yt = kids('#p-yt > .st-native > .sc'); ToolStrip.build($('#p-yt > .st-native'), [['▶', 'Stream', [yt[0], yt[1]]], ['🔗', 'Source', [yt[2], yt[3]]], ['📝', 'Script', [yt[4]]]], 'ts_yt');
+    var yt = kids('#p-yt > .st-native > .sc'); ToolStrip.build($('#p-yt > .st-native'), [['▶', 'Stream', [yt[0], yt[1]]], ['🔗', 'Source & Script', [yt[2], yt[3], yt[4]]]], 'ts_yt');
     var tn = $('#p-theme > .st-native');
     var brand = $('#brandCard'), logo = sc('#logoImg'), ncBrand = $('#ncBrandCard'), pub = $('#pubCard');
     tn.insertBefore(brand, tn.firstChild);
@@ -520,7 +520,7 @@ body.at-home #home{display:grid}
     foldIntoBrand(logo, 'brandLogoGroup', '🖼 Shared logo — எல்லா பக்கங்களுக்கும்');
     foldIntoBrand(ncBrand, 'brandNewsCardGroup', '🗞 News Card — கூடுதல் வடிவமைப்பு / QR / தொடர்பு');
     foldIntoBrand(pub, 'brandPublishGroup', '🌐 Public status — வெளியீட்டு நிலை');
-    ToolStrip.build(tn, [['🖼', 'Brand & Publish', [brand]], ['🎨', 'Theme', [sc('#themes')]], ['👁', 'Menu', [sc('#ncShow'), $('#instCard')]]], 'ts_theme');
+    ToolStrip.build(tn, [['🖼', 'Brand & Publish', [brand]], ['🎨', 'Theme & Menu', [sc('#themes'), sc('#ncShow'), $('#instCard')]]], 'ts_theme');
   }
   function cardStrip() {
     if (!window.ToolStrip || document.querySelector('#cardBox .nc-dock')) return;   /* the card editor has its own 4-tool dock now */

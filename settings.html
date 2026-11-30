@@ -51,6 +51,7 @@ html,body{margin:0}
 .st-head h1{white-space:nowrap}
 #tabs,html body.st-page #grp{display:none!important}
 #siteBtn{display:none!important}
+#top,.st-top{display:none!important}
 #home{display:none;padding:6px;width:100%;box-sizing:border-box}
 body.at-home #home{display:block;grid-column:1/-1;grid-row:1/-1;overflow:hidden;height:var(--homeH,calc(100dvh - 56px))}
 body.at-home .st-pane,body.at-home .st-prev{display:none!important}
@@ -87,14 +88,12 @@ body.at-home #home{display:grid}
 </head>
 <body class="st-page">
 
-<header class="st-top" id="top">
+<header class="st-top" id="top" hidden>
   <div class="st-head">
     <a class="st-back" id="back" href="index.html">← Back</a>
     <h1>⚙ Settings</h1>
     <button type="button" id="siteBtn" class="st-bright" title="Site settings" aria-label="Site settings">⚙</button>
     <button type="button" id="brBtn" class="st-bright" title="Bright / Dark" aria-label="Bright or dark mode">☀</button>
-    <div class="st-mode" id="edMode" role="group" aria-label="Editor layout"><button type="button" data-m="mobile" aria-pressed="false">📱 Mobile</button><button type="button" data-m="desktop" aria-pressed="false">🖥 Computer</button></div>
-    <span data-owner-slot style="display:flex;align-items:center"></span>
   </div>
 </header>
 
@@ -247,7 +246,12 @@ body.at-home #home{display:grid}
         <div class="st-row" style="display:grid;gap:8px"><label class="chk"><input type="checkbox" id="fwV"> Video follows Brand</label><label class="chk"><input type="checkbox" id="fwB"> Books follow Brand</label><label class="chk"><input type="checkbox" id="fwC"> News Card follows Brand</label></div>
         </details>
         <button type="button" id="brSave">💾 Save &amp; apply everywhere</button></div>
-      <details class="st-sec"><summary>⚙ Advanced <small>Install app · Front page menu</small></summary><div class="st-native">
+      <details class="st-sec"><summary>⚙ Advanced <small>Advanced tools · Sign out · Install app · Front page menu</small></summary><div class="st-native">
+      <div class="sc"><div class="st-row" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <div class="st-mode" id="edMode" role="group" aria-label="Editor layout"><button type="button" data-m="mobile" aria-pressed="false">📱 Mobile</button><button type="button" data-m="desktop" aria-pressed="false">🖥 Computer</button></div>
+        <span data-owner-slot style="display:flex;align-items:center"></span>
+        <a href="index.html" style="margin-left:auto;font-weight:700">🌐 Public site</a>
+      </div></div>
       <div class="sc" id="instCard"><h2>📲 Install app</h2>
         <button type="button" id="instBtn" hidden style="border:0;border-radius:10px;padding:10px 14px;font:inherit;font-size:12px;font-weight:800;background:#d71920;color:#fff;cursor:pointer">⬇ Install app</button>
         <p class="note">Add this admin panel to your home screen so it opens like an app.</p></div>

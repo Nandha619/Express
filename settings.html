@@ -261,7 +261,6 @@ body.at-home #home{display:grid}
   <aside class="st-prev" id="prev" aria-label="Live preview">
     <div class="st-phone"><iframe id="prevFrame" title="Live preview" allow="autoplay"></iframe></div>
     <span class="cap">Live preview · front page</span>
-    <button type="button" id="prevRef">↻ Refresh preview</button>
   </aside>
 
 </main>
@@ -443,7 +442,6 @@ body.at-home #home{display:grid}
   }
   function refreshPrev() { clearTimeout(prevT); prevT = setTimeout(function () { if (pcOn() && prevView()) syncPrev('reload'); }, 900); }
   $('#edMode').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setEd(b.dataset.m); });
-  $('#prevRef').onclick = function () { syncPrev('reload'); };
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.brandOpen) openTab('theme'); });
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.edModeSync && e.data.edModeSync !== edm) setEd(e.data.edModeSync, true); });
   document.addEventListener('change', function (e) { if (e.target.closest('.st-native')) refreshPrev(); });

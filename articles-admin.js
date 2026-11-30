@@ -314,9 +314,12 @@
       oc.onclick = function () { var j = {}; try { j = JSON.parse(a.body || '{}'); } catch (e) {} j.photo = a.photos || a.photo || ''; j.__id = a.id; j.__ph = a.photos ? 1 : 0; if (!j.headline) j.headline = a.title; try { localStorage.setItem('nc_import', JSON.stringify(j)); } catch (e) { toast('⚠ Storage full'); return; } location.href = 'settings.html#card'; };
       row.appendChild(oc);
     }
+    /* Books: Inbox-இல் publish பொத்தான் இல்லை — Book 1-இல் உள்ள Publish மட்டும். Inbox-இல் edit + delete */
+    if (k !== 'book') {
     if (a.status !== 'approved') btn('✔ Approve (show on front page)', '', function () { return Promise.resolve().then(function () { return Sx.setStatus(a.id, 'approved'); }).then(function () { toast('✔ Approved'); }); });
     if (a.status === 'approved') btn('⏸ Take off front page', 'alt', function () { return Sx.setStatus(a.id, 'pending').then(function () { toast('Moved back to pending'); }); });
     if (a.status === 'pending') btn('✖ Reject', 'alt', function () { return Sx.setStatus(a.id, 'rejected').then(function () { toast('Rejected'); }); });
+    }
     btn('🗑 Delete', 'warn', function () { if (!confirm('Delete this post permanently?')) return Promise.reject(new Error('Cancelled')); return Sx.remove(a.id).then(function () { toast('Deleted'); }); });
     c.appendChild(row); return c;
   }

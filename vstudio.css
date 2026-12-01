@@ -52,3 +52,88 @@ html.m-settings.ed-desktop #cv{width:316px}
 :is(html.m-settings,body.st-page) label:is(.chk,:has(> input[type=checkbox])) input[type=checkbox]:checked{background:#84cc16!important}
 :is(html.m-settings,body.st-page) label:is(.chk,:has(> input[type=checkbox])) input[type=checkbox]:checked::after{transform:translateX(20px)}
 :is(html.m-settings,body.st-page) label:is(.chk,:has(> input[type=checkbox])) input[type=checkbox]:focus-visible{outline:2px solid var(--s-acc,#6d28d9);outline-offset:2px}
+
+
+/* ===== Express Media · Light full-screen editing workspace ===== */
+@media (min-width: 1000px) and (min-height: 560px) {
+  html.m-settings, html.m-settings body {
+    --bg:#f7f7fb; --card:#fff; --ink:#211735; --mut:#716b80; --line:#e5e0ee;
+    --red:#6d28d9; --gold:#8b5cf6; --warm:#8b5cf6; --in:#fff;
+    color-scheme:light!important; background:#f7f7fb!important; color:#211735!important;
+    height:100%; min-height:0; overflow:hidden;
+  }
+  html.m-settings body { padding:0!important; margin:0!important; }
+  html.m-settings #ccTop {
+    position:fixed; inset:0 0 auto 0; z-index:30; height:48px; padding:0 16px;
+    display:flex; align-items:center; justify-content:space-between;
+    background:#fff; border-bottom:1px solid #e5e0ee; color:#211735;
+    box-shadow:0 1px 5px rgba(45,25,75,.05);
+  }
+  html.m-settings #ccTop .cc-ttl {font-size:14px;font-weight:800;color:#4c1d95}
+  html.m-settings #ccTop .cc-exp {background:#6d28d9;color:#fff;border:0;border-radius:9px;padding:7px 18px;min-height:34px}
+  html.m-settings main {
+    display:block!important; position:fixed; inset:48px 0 0 0; width:auto; max-width:none;
+    height:auto; margin:0; padding:0; overflow:hidden; background:#f7f7fb;
+  }
+  html.m-settings .stage {
+    position:absolute; left:392px; right:12px; top:12px; bottom:188px;
+    display:block; min-width:0; padding:0; margin:0; overflow:hidden;
+    background:#fff; border:1px solid #e5e0ee; border-radius:14px;
+    box-shadow:0 2px 10px rgba(45,25,75,.05);
+  }
+  html.m-settings .stage > canvas {
+    display:block; width:100%; height:100%; max-height:none; margin:0;
+    aspect-ratio:auto; object-fit:contain; background:#f4f0fb; border-radius:12px;
+  }
+  html.m-settings #tl {
+    position:fixed; z-index:22; left:80px; right:12px; bottom:10px; height:166px;
+    overflow:hidden; padding:10px 12px; display:grid; grid-template-rows:auto minmax(48px,1fr) auto;
+    gap:8px; background:#fff; border:1px solid #e5e0ee; border-radius:14px;
+    box-shadow:0 -2px 12px rgba(45,25,75,.06); color:#211735;
+  }
+  html.m-settings #tlScroll {min-height:48px;background:#f4f0fb;border-color:#e5e0ee}
+  html.m-settings #tlBar {height:68px}
+  html.m-settings #tl small {color:#716b80}
+  html.m-settings #mainPanel {display:contents!important}
+  html.m-settings #mainPanel > h2 {display:none!important}
+  html.m-settings .vs-tools {
+    position:fixed; z-index:25; left:8px; top:60px; bottom:188px; width:64px;
+    display:flex!important; flex-direction:column; justify-content:flex-start; gap:6px;
+    padding:8px 4px; overflow-y:auto; background:#fff; border:1px solid #e5e0ee;
+    border-radius:14px; box-shadow:0 2px 10px rgba(45,25,75,.05);
+  }
+  html.m-settings .vs-tools button {
+    width:100%; min-height:58px!important; flex:none; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:4px; padding:5px 2px!important;
+    border:0!important; border-radius:10px!important; background:transparent!important;
+    color:#716b80!important; font-size:10px!important; white-space:normal;
+  }
+  html.m-settings .vs-tools button i {font-size:19px!important}
+  html.m-settings .vs-tools button span {font-size:10px!important;white-space:normal}
+  html.m-settings .vs-tools button[aria-selected=true] {
+    background:#f1eaff!important; color:#6d28d9!important; border:1px solid #e4d9f7!important;
+  }
+  html.m-settings .vs-pane {
+    position:fixed; z-index:24; left:80px; top:60px; bottom:188px; width:296px;
+    overflow:auto; padding:12px; align-content:start; background:#fff;
+    border:1px solid #e5e0ee; border-radius:14px; box-shadow:0 2px 10px rgba(45,25,75,.06);
+  }
+  html.m-settings .vs-pane .ess, html.m-settings .vs-pane details.sub {
+    background:#fff!important; border:1px solid #e5e0ee!important; border-radius:10px!important;
+    box-shadow:none!important; color:#211735!important;
+  }
+  html.m-settings .vs-pane .ess h3, html.m-settings .vs-pane details.sub summary {color:#4c1d95!important}
+  html.m-settings .vs-pane input, html.m-settings .vs-pane textarea, html.m-settings .vs-pane select {
+    background:#fff!important; color:#211735!important; border:1px solid #d9c9f5!important;
+  }
+  html.m-settings .vs-render {
+    position:fixed; z-index:26; left:80px; bottom:184px; width:296px; max-height:0;
+    overflow:hidden; padding:0; border:0; box-shadow:none;
+  }
+  html.m-settings #vInfo {display:none!important}
+}
+@media (max-width: 999px) {
+  html.m-settings, html.m-settings body {color-scheme:light!important}
+  html.m-settings body {background:#f7f7fb!important;color:#211735!important}
+  html.m-settings #ccTop {background:#fff;color:#211735;border-bottom:1px solid #e5e0ee}
+}

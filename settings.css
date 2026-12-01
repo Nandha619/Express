@@ -330,3 +330,31 @@ body.at-home #home { display:grid; }
   .tiles { grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:minmax(120px,1fr); }
   .tile.l { grid-column:span 2; grid-row:span 1; }
 }
+
+
+/* ===== Mandatory light admin workspace: dark theme is disabled ===== */
+html.m-settings, html.m-settings body, body.st-page {
+  color-scheme:light!important;
+  --s-bg:#f7f7fb!important; --s-card:#fff!important; --s-card2:#f5f1fb!important;
+  --s-line:#e5e0ee!important; --s-field:#fff!important; --s-fg:#211735!important;
+  --s-mut:#716b80!important; --s-acc:#6d28d9!important; --s-on:#fff!important;
+  background:#f7f7fb!important; color:#211735!important;
+}
+html.m-settings .sc, html.m-settings .panel, html.m-settings .card,
+html.m-settings details, html.m-settings details.pn, body.st-page .sc,
+body.st-page .st-sec {
+  background:#fff!important; color:#211735!important; border-color:#e5e0ee!important;
+  box-shadow:0 1px 6px rgba(76,29,149,.06)!important;
+}
+html.m-settings input, html.m-settings select, html.m-settings textarea,
+body.st-page input, body.st-page select, body.st-page textarea {
+  color:#211735!important; background:#fff!important; border-color:#d9c9f5!important;
+}
+html.m-settings button.gold, html.m-settings .btn.primary, html.m-settings .st-btn.primary,
+body.st-page button.gold, body.st-page .btn.primary {
+  background:#6d28d9!important; color:#fff!important; border-color:#6d28d9!important;
+}
+html.m-settings button.alt, html.m-settings .btn:not(.primary),
+body.st-page button.alt, body.st-page .btn:not(.primary) {
+  background:#fff!important; color:#4c1d95!important; border-color:#d9c9f5!important;
+}

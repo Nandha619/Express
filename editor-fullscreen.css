@@ -1,0 +1,15 @@
+/* News Card editor → full screen, like the Mobile TV studio (owner settings only).
+   Preview fills the screen; the 4-tool dock sits at the bottom; the panels open above it. */
+html.m-settings #p-card.on{position:fixed;left:0;right:0;top:0;bottom:90px;z-index:75;display:flex;flex-direction:column;margin:0;padding:0;background:#FFFFFF;overflow:hidden}
+html.m-settings #p-card.on>#cardBox{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+html.m-settings #p-card.on .nc{flex:1 1 auto;min-height:0;display:flex!important;flex-direction:column;overflow:hidden;gap:0;grid-template:none!important}
+html.m-settings #p-card.on .nc-tabs{flex:none}
+html.m-settings #p-card.on .nc-pv{flex:1 1 auto;min-height:0;position:relative!important;top:auto!important;display:flex;align-items:center;justify-content:center;padding:8px}
+html.m-settings #p-card.on .nc-pv canvas{height:100%!important;max-height:none!important;width:auto!important;max-width:100%!important;border-radius:10px}
+html.m-settings #p-card.on .nc-dock{flex:none;position:relative!important;bottom:auto!important;margin:0;background:#FFFFFF;border-top:1px solid #F3D9E6;padding:8px 10px}
+html.m-settings #p-card.on .nc-ed{flex:none;max-height:42dvh;overflow-y:auto;background:#FFFFFF}
+html.m-settings #p-card.on .nc-ed:empty{display:none}
+
+/* Mobile TV: the timeline (with + News / − News) must never be pushed under the bottom bar */
+html.m-settings .stage canvas{flex:1 1 0!important;height:0!important;min-height:0!important}
+html.m-settings #tl{display:grid!important;flex:none!important}

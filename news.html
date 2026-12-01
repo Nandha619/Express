@@ -104,7 +104,7 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
 <link rel="stylesheet" href="sk.css">
 </head>
 <body>
-<div class="ed-top" id="edTop"><span class="ed-ttl">Mobile TV studio</span><button type="button" class="ed-btn" id="edExp" aria-label="Make MP4">⬇</button><button type="button" class="ed-btn" id="edSet" aria-label="Settings">⚙</button></div>
+<div class="ed-top" id="edTop"><span class="ed-ttl">Mobile TV studio</span><button type="button" class="ed-btn" id="edExp" aria-label="Make MP4">⬇</button></div>
 <main>
 <div class="stage"><canvas id="cv" width="1080" height="1920"></canvas>
 <div id="tl">
@@ -1714,13 +1714,17 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
 <script src="brand.js"></script>
 <script src="sk.js"></script>
 <script>addEventListener("load",function(){setTimeout(function(){try{Brand.sync().then(function(){Brand.apply("video")})}catch(e){}},900)});</script>
-<script>/* Editor top corner: ⚙ opens every setting as a sheet; ⬇ renders the MP4 */
+<script>/* Editor: the tool tabs are the bottom bar; tapping a tool opens its settings sheet, tapping the open tool again closes it */
 (function(){
   var de=document.documentElement;
   if(!de.classList.contains('m-settings'))return;
-  var set=document.getElementById('edSet'),exp=document.getElementById('edExp'),bc=document.getElementById('bCombo');
-  if(set)set.addEventListener('click',function(){de.classList.toggle('sheet-open')});
-  if(exp)exp.addEventListener('click',function(){if(bc)bc.click()});
+  var bar=document.getElementById('vsTools'),panel=document.getElementById('mainPanel');
+  if(bar&&panel)panel.parentNode.insertBefore(bar,panel.nextSibling);
+  if(!bar)return;
+  [].forEach.call(bar.querySelectorAll('button'),function(b){
+    b.addEventListener('pointerdown',function(){b._was=b.getAttribute('aria-selected')==='true'&&de.classList.contains('sheet-open')});
+    b.addEventListener('click',function(){if(b._was)de.classList.remove('sheet-open');else de.classList.add('sheet-open');b._was=false});
+  });
 })();</script>
 </body>
 </html>

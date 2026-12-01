@@ -134,3 +134,16 @@ html.m-settings .st-native{max-width:none!important;padding:0 0 24px!important}
   html.m-settings #adminNav button{min-width:58px!important;max-width:84px!important;padding:5px 4px!important;font-size:9px!important}
   html.m-settings #adminNav .nav-icon{font-size:17px!important}
 }
+
+/* Combined settings groups: compact picker opens above the bottom navigation */
+html.m-settings .admin-group-menu{
+  position:fixed!important;z-index:120!important;left:12px!important;right:12px!important;
+  bottom:calc(78px + env(safe-area-inset-bottom))!important;
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
+  padding:10px!important;background:#fff!important;border:1px solid #e5e0ee!important;
+  border-radius:14px!important;box-shadow:0 8px 28px rgba(30,20,50,.16)!important;
+}
+html.m-settings .admin-group-menu[hidden]{display:none!important}
+html.m-settings .admin-group-menu button{min-height:48px!important;background:#f7f4fb!important;color:#352747!important;border:1px solid #e5e0ee!important}
+html.m-settings .admin-group-menu button[hidden]{display:none!important}
+html.m-settings #adminNav button.active{background:#f1eaff!important;border-color:#d8c7f5!important;color:#5b21b6!important}

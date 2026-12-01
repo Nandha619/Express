@@ -7,3 +7,17 @@ html.m-settings .stage > canvas{flex:1 1 0!important;height:0!important;min-heig
 html.m-settings .stage > #tl{flex:1 1 0!important;height:auto!important;min-height:0!important;width:100%!important;margin:0!important;position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;display:flex!important;flex-direction:column!important;gap:6px!important;padding:6px!important;box-sizing:border-box;overflow:hidden!important}
 html.m-settings .stage > #tl > #tlScroll{flex:1 1 0!important;min-height:0!important;overflow:auto!important;-webkit-overflow-scrolling:touch;touch-action:pan-x pinch-zoom}
 html.m-settings .stage > #tl > .tl-row{flex:none!important}
+
+/* Preview pinch / drag: the browser must not take two-finger gestures away from the canvas */
+html.m-settings .stage > canvas{touch-action:none}
+
+/* Tapping the preview (or a tool) opens its settings in the BOTTOM half, under the preview.
+   The timeline is covered while a setting is open; the tool bar stays at the very bottom. */
+html.m-settings #mainPanel{display:flex!important;flex-direction:column!important;position:fixed!important;left:0!important;right:0!important;top:50%!important;bottom:64px!important;width:auto!important;max-width:none!important;max-height:none!important;margin:0!important;padding:8px 10px!important;box-sizing:border-box;gap:0!important;overflow-y:auto!important;background:#fff!important;border:0!important;border-top:2px solid #e5e0ee!important;border-radius:0!important;box-shadow:0 -6px 18px rgba(45,25,75,.10)!important;transform:translateY(110%);transition:transform .2s ease;z-index:96}
+html.m-settings.sheet-open #mainPanel{transform:none!important}
+html.m-settings #mainPanel > h2{display:none!important}
+html.m-settings #mainPanel .vs-pane{position:static!important;left:auto!important;top:auto!important;bottom:auto!important;width:100%!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;border:0!important;padding:4px 2px!important}
+
+/* Tool bar: always the bottom row, full width, above the settings half */
+html.m-settings .vs-tools{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;height:auto!important;max-height:none!important;margin:0!important;display:flex!important;flex-direction:row!important;gap:0!important;padding:0!important;border:0!important;border-top:1px solid #e5e0ee!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;z-index:97;overflow:visible!important}
+html.m-settings .vs-tools button{flex:1 1 0!important;min-width:0!important;min-height:58px!important;width:auto!important}

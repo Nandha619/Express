@@ -79,6 +79,15 @@ body.at-home #home{display:grid}
 .tile.l{grid-column:span 2;grid-row:span 1}
 .tile.w{grid-column:span 1}
 @media(min-width:900px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(120px,1fr)}.tile.l{grid-column:span 2;grid-row:span 1}}
+/* Dashboard: left icon rail replaces the tile home screen and bottom bar */
+#home{display:none!important}
+#tabs{display:none!important}
+main.st-body{margin-left:78px!important}
+.d-rail{position:fixed;left:0;top:0;bottom:0;width:78px;z-index:20;display:flex;flex-direction:column;gap:6px;padding:8px 6px;overflow:auto;background:var(--s-card);border-right:1px solid var(--s-line)}
+.d-rail button{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;padding:6px 2px;border:0;border-radius:12px;background:transparent;color:var(--s-mut);font:700 11px system-ui,sans-serif;cursor:pointer;text-align:center}
+.d-rail button i{font-style:normal;font-size:20px;line-height:1}
+.d-rail button[aria-current=true]{background:var(--s-acc);color:var(--s-on)}
+.d-rail button:focus-visible{outline:2px solid var(--s-acc);outline-offset:-2px}
 </style>
 <link rel="stylesheet" href="purple-themes.css">
 <link rel="stylesheet" href="pcresolve.css">
@@ -98,6 +107,7 @@ body.at-home #home{display:grid}
 </header>
 
 <main class="st-body">
+  <nav id="dRail" class="d-rail" aria-label="Sections"></nav>
   <nav class="st-subtabs" id="grp" role="tablist" aria-label="Section" hidden></nav>
   <section id="home" aria-label="Home"><div class="home-search"><input id="tileSearch" type="search" placeholder="Search settings / அமைப்புகளைத் தேடுங்கள்" aria-label="Search settings"><small id="tileSearchHint">ஒரே இடத்தில் தேவையான அமைப்பைத் தேடுங்கள்</small></div><div class="tiles" id="tiles"></div></section>
 
@@ -502,6 +512,17 @@ body.at-home #home{display:grid}
     openTab(b.dataset.t);
   });
   $('#back').addEventListener('click', function (e) { if (cur !== 'home') { e.preventDefault(); goHome(); } });
+  function buildRail() {
+    var r = $('#dRail'); if (!r) return; r.innerHTML = '';
+    TILES.forEach(function (t) {
+      if (t[0] === 'install') return;
+      var b = document.createElement('button'); b.type = 'button'; b.dataset.t = t[0]; b.title = t[2];
+      var i = document.createElement('i'); i.textContent = t[1]; var l = document.createElement('span'); l.textContent = t[2];
+      b.append(i, l); b.addEventListener('click', function () { openTab(t[0]); }); r.appendChild(b);
+    });
+  }
+  function markRail() { var r = $('#dRail'); if (!r) return; [].forEach.call(r.querySelectorAll('button'), function (b) { b.setAttribute('aria-current', b.dataset.t === cur ? 'true' : 'false'); }); }
+  buildRail();
 
   /* ---------- tool strips: every editor shows one tool at a time ---------- */
   function kids(sel) { return [].slice.call(document.querySelectorAll(sel)); }
@@ -614,14 +635,14 @@ body.at-home #home{display:grid}
     fitFrames(); syncPrev();
   }
   function openTab(id, push) {
-    if (id === 'home' || id === '') return goHome(push);
+    if (id === 'home' || id === '') id = 'tv';
     document.body.classList.remove('at-home');
     if (id === 'create') id = LAST.create || 'tv'; else if (id === 'site') id = LAST.site || 'theme'; else if (id === 'inbox') id = 'share';
     if (OLDSUB[id]) { wantKind = OLDSUB[id]; id = 'share'; }
     if (id === 'posts' || id === 'sections') { if (id === 'sections') wantKind = 'shopping'; id = 'share'; }
     if (SUBS.indexOf(id) >= 0) { var want = id; id = 'shelf'; sub = want; }
     if (TABS.indexOf(id) < 0) id = 'epaper';
-    cur = id;
+    cur = id; markRail();
     [].forEach.call(document.querySelectorAll('.st-tab'), function (b) { b.setAttribute('aria-selected', b.dataset.t === tabOf(id) ? 'true' : 'false'); });
     if (id !== 'share') LAST[tabOf(id) === 'site' ? 'site' : 'create'] = id; renderGrp(id); try { var sb = document.querySelector('.st-tab[aria-selected=true]'), tb = $('#tabs'); if (sb && tb) tb.scrollLeft = sb.offsetLeft - (tb.clientWidth - sb.offsetWidth) / 2; } catch (e) {}
     TABS.forEach(function (t) { $('#p-' + t).classList.toggle('on', t === id); });

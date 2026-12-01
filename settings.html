@@ -412,7 +412,7 @@ body.at-home #home{display:grid}
       mounted = true;
       $('#ytOn').onchange = function (e) {
         var c = save({ on: e.target.checked });
-        msg(c.on ? (YT.ready(c) ? '✔ Mobile TV will stream YouTube' : 'Streaming ON — now choose what to stream', !YT.ready(c)) : 'Mobile TV shows the studio video again');
+        msg(c.on ? (YT.ready(c) ? '✔ Mobile TV will stream YouTube' : 'Streaming ON — now choose what to stream') : 'Mobile TV shows the studio video again', !!c.on && !YT.ready(c));
       };
       $('#ytPlay').onclick = function (e) { var b = e.target.closest('button'); if (b) save({ play: b.dataset.p }); };
       var setN = function (n) { n = Math.max(2, Math.min(10, parseInt(n, 10) || 2)); save({ count: n }); };
@@ -428,7 +428,8 @@ body.at-home #home{display:grid}
       $('#ytLink').onkeydown = function (e) { if (e.key === 'Enter') useLink(); };
       $('#ytChan').onkeydown = function (e) { if (e.key === 'Enter') connect(); };
       $('#ytKey').value = YT.apiKey();
-      $('#ytScript').onchange = function (e) { save({ script: e.target.value }); toast('✔ Script published'); };
+      $('#ytKey').onchange = function (e) { var k = e.target.value.trim(); YT.setApiKey(k); msg(k ? '✔ API key saved on this device' : 'API key removed from this device'); };
+      $('#ytScript').onchange = function (e) { save({ script: e.target.value }); msg('✔ News text published'); };
     }
     render();
     if (YT.get().channelId && YT.apiKey() && !vids.length) loadVideos();
@@ -590,7 +591,7 @@ body.at-home #home{display:grid}
     $('#brPh').value = b.phone || ''; $('#brWeb').value = b.web || ''; $('#brIg').value = b.ig || ''; $('#brShorts').value = b.shorts || ''; $('#brTag').value = b.tagline || ''; $('#brQr').value = b.qr || ''; $('#brWm').value = b.wm || '';
     $('#fwV').checked = f.video; $('#fwB').checked = f.books; $('#fwC').checked = f.card;
     function reloadEditors() {
-      [].forEach.call(document.querySelectorAll('.st-pane > iframe'), function (fr) { try { fr.contentWindow.location.reload(); } catch (e) {} });
+      [].forEach.call(document.querySelectorAll('.st-pane > iframe, .st-sub > iframe'), function (fr) { try { fr.contentWindow.location.reload(); } catch (e) {} });
       var cb = $('#cardBox'); if (cb) cb.innerHTML = '';
     }
     $('#brSave').onclick = function () {
@@ -764,7 +765,14 @@ body.at-home #home{display:grid}
     if (!(window.CLOUD && CLOUD.enabled && CLOUD.isAdmin())) { toast('Sign in as owner first'); return; }
     CLOUD.putSlot('logo', f).then(function () { cloudInfo(); toast('✔ Logo published for everyone'); }).catch(function (x) { toast('⚠ ' + x.message); });
   };
-  $('#logoDel').onclick = function () { if (window.CLOUD && CLOUD.isAdmin()) CLOUD.clearSlot('logo').then(function () { cloudInfo(); toast('Logo removed'); }); };
+  $('#logoDel').onclick = function () {
+    if (!(window.CLOUD && CLOUD.enabled && CLOUD.isAdmin())) { toast('Sign in as owner first'); return; }
+    CLOUD.clearSlot('logo').then(function () {
+      try { Brand.set({ logo: '', lv: Date.now() }); } catch (e) {}
+      try { localStorage.removeItem('tk_logo'); } catch (e) {}
+      cloudInfo(); toast('Logo removed');
+    }).catch(function (x) { toast('⚠ ' + x.message); });
+  };
   $('#pdfPick').onclick = function () { $('#pdfFile').click(); };
   $('#pdfFile').onchange = function (e) {
     var f = e.target.files[0]; e.target.value = '';

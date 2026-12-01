@@ -1712,19 +1712,5 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
 <script src="brand.js"></script>
 <script src="sk.js"></script>
 <script>addEventListener("load",function(){setTimeout(function(){try{Brand.sync().then(function(){Brand.apply("video")})}catch(e){}},900)});</script>
-<script>/* Studio layout (settings mode): tool rail stays put, tapping a tool opens its settings beside it; tap again or ✕ to close */
-(function(){
-  var de=document.documentElement;
-  if(!de.classList.contains('m-settings'))return;
-  var rail=document.getElementById('vsTools'),rb=document.getElementById('vsRender'),mp=document.getElementById('mainPanel');
-  if(rail)document.body.appendChild(rail);
-  if(rb)document.body.appendChild(rb);
-  de.classList.add('rail-closed');
-  if(mp){var x=document.createElement('button');x.type='button';x.className='drawer-x';x.textContent='✕';x.setAttribute('aria-label','Close settings');x.addEventListener('click',function(){de.classList.add('rail-closed')});mp.insertBefore(x,mp.firstChild)}
-  if(rail)[].forEach.call(rail.querySelectorAll('button'),function(b){
-    b.addEventListener('pointerdown',function(){b._was=b.getAttribute('aria-selected')==='true'&&!de.classList.contains('rail-closed')});
-    b.addEventListener('click',function(){if(b._was)de.classList.add('rail-closed');else de.classList.remove('rail-closed');b._was=false});
-  });
-})();</script>
 </body>
 </html>

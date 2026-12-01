@@ -101,21 +101,16 @@ body.at-home #home{display:grid}
   <aside class="admin-sidebar" id="adminSidebar" aria-label="நிர்வாகப் பகுதிகள்">
   <div class="admin-brand"><span class="admin-mark">E</span><span><b>EXPRESS MEDIA</b><small>நிர்வாக மையம்</small></span></div>
   <div class="admin-nav-label">பணிகள்</div>
-  <nav id="adminNav">
-    <button type="button" data-group="studio"><span class="nav-icon">🎬</span><span>Studio</span></button>
+  <nav id="adminNav" aria-label="Settings sections">
+    <button type="button" data-page="tv"><span class="nav-icon">🎬</span><span>Video Studio</span></button>
+    <button type="button" data-page="yt"><span class="nav-icon">📺</span><span>Mobile TV</span></button>
+    <button type="button" data-page="epaper"><span class="nav-icon">📰</span><span>E-Paper</span></button>
+    <button type="button" data-page="card"><span class="nav-icon">🗞</span><span>News Card</span></button>
     <button type="button" data-page="shelf"><span class="nav-icon">📚</span><span>Content</span></button>
-    <button type="button" data-group="publish"><span class="nav-icon">📰</span><span>பதிப்பு</span></button>
     <button type="button" data-page="share"><span class="nav-icon">📥</span><span>Inbox</span><b id="navPending" hidden></b></button>
-    <div class="admin-nav-divider"></div>
     <button type="button" data-page="theme"><span class="nav-icon">🎨</span><span>Brand &amp; Design</span></button>
   </nav>
-  <div class="admin-group-menu" id="adminGroupMenu" hidden aria-label="ஒருங்கிணைந்த அமைப்புகள்">
-    <div class="admin-group-title" id="adminGroupTitle">Studio — ஒருங்கிணைந்த அமைப்புகள்</div>
-    <button type="button" data-open-page="tv">🎬 Video Studio — வீடியோ எடிட்டிங்</button>
-    <button type="button" data-open-page="yt">📺 Mobile TV — ஒளிபரப்பு அமைப்புகள்</button>
-    <button type="button" data-open-page="epaper">📰 E-Paper — PDF வெளியீடு</button>
-    <button type="button" data-open-page="card">🗞 News Card — செய்தி அட்டை வடிவமைப்பு</button>
-  </div>
+  
   <div class="admin-sidebar-foot"><span class="admin-status-dot"></span> நிர்வாக அணுகல்</div>
 </aside>
 
@@ -526,28 +521,8 @@ body.at-home #home{display:grid}
     openTab(b.dataset.t);
   });
   $('#adminNav').addEventListener('click', function (e) {
-    var group = e.target.closest('button[data-group]');
     var page = e.target.closest('button[data-page]');
-    var menu = $('#adminGroupMenu');
-    if (group) {
-      var key = group.dataset.group;
-      menu.hidden = !(menu.hidden || menu.dataset.group !== key);
-      menu.dataset.group = key;
-      var title = $('#adminGroupTitle');
-      if (title) title.textContent = key === 'studio' ? 'Video Studio + Mobile TV — ஒரே பிரிவு' : 'E-Paper + News Card — ஒரே பிரிவு';
-      [].forEach.call(menu.querySelectorAll('[data-open-page]'), function (item) {
-        item.hidden = key === 'studio' ? !['tv','yt'].includes(item.dataset.openPage) : !['epaper','card'].includes(item.dataset.openPage);
-      });
-      return;
-    }
-    if (page) { menu.hidden = true; openTab(page.dataset.page); }
-  });
-  $('#adminGroupMenu').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-open-page]'); if (!b) return;
-    $('#adminGroupMenu').hidden = true; openTab(b.dataset.openPage);
-  });
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('#adminSidebar') && !e.target.closest('#adminGroupMenu')) $('#adminGroupMenu').hidden = true;
+    if (page) openTab(page.dataset.page);
   });
   $('#back').addEventListener('click', function (e) { if (cur !== 'home') { e.preventDefault(); goHome(); } });
 

@@ -642,7 +642,8 @@ body.at-home #home{display:grid}
   }
   function fitFrames() {
     var tb = $('#tabs'), gp = $('#grp'), stk = getComputedStyle(tb).position === 'sticky' && !document.body.classList.contains('pc');
-    var h = Math.max(240, innerHeight - $('#top').offsetHeight - tb.offsetHeight - (gp.hidden ? 0 : gp.offsetHeight));
+    var nb = $('#adminSidebar'), navH = nb && getComputedStyle(nb).position === 'fixed' ? nb.offsetHeight : 0;   /* bottom navigation covers the bottom of the frame */
+    var h = Math.max(240, innerHeight - $('#top').offsetHeight - tb.offsetHeight - (gp.hidden ? 0 : gp.offsetHeight) - navH);
     document.documentElement.style.setProperty('--tabsH', (stk ? tb.offsetHeight : 0) + 'px');
     document.querySelector('.st-body').style.setProperty('--vs-top', (stk ? tb.offsetHeight : 0) + (gp.hidden || document.body.classList.contains('pc') ? 0 : gp.offsetHeight) + 'px');
     [].forEach.call(document.querySelectorAll('.st-pane > iframe, .st-sub > iframe'), function (f) { f.style.height = h + 'px'; });

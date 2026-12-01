@@ -120,6 +120,8 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
    Earlier rules in split-tv.css / studio-rail.css / vstudio.css set the canvas height to 0 and let flex decide,
    which made the preview small or cut off. This rule is the last one, so it wins. */
 html.m-settings .stage > canvas{flex:none!important;height:calc(50dvh - 20px)!important;max-height:calc(50dvh - 20px)!important;min-height:0!important;width:auto!important;max-width:100%!important;aspect-ratio:9/16!important;object-fit:contain!important;align-self:center!important;margin:0 auto!important;touch-action:none}
+/* top half = the canvas only: anything else inside the preview box is hidden */
+html.m-settings .stage > :not(canvas){display:none!important}
 </style>
 </head>
 <body>

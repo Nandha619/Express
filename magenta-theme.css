@@ -1,0 +1,40 @@
+/* Magenta & white theme — owner settings + editors (html.m-settings only). Public pages untouched. */
+html.m-settings{color-scheme:light;
+  --mg:#C2185B;--mg-dk:#880E4F;--mg-lt:#FCE4EC;--mg-mid:#F48FB1;--mg-hi:#F8BBD0;
+  --bg:#FFFFFF;--card:#FFFFFF;--panel:#FFFFFF;--field:#FFF7FA;--ink:#2A0F1F;--fg:#2A0F1F;--mut:#8A5F74;--muted:#8A5F74;--line:#F3D9E6;
+  --red:#C2185B;--gold:#F8BBD0;--yel:#F8BBD0;--warm:#C2185B;--accent:#C2185B;--on-accent:#FFFFFF;
+  --s-acc:#C2185B;--s-on:#FFFFFF;--s-card:#FFFFFF;--s-card2:#FDF4F8;--s-line:#F3D9E6;--s-fg:#2A0F1F;--s-mut:#8A5F74;--s-bg:#FFFFFF;--s-field:#FFF7FA;
+  background:#FFFFFF;color:#2A0F1F}
+html.m-settings body{background:#FFFFFF;color:#2A0F1F}
+
+/* cards and sheets: soft, rounded, white */
+html.m-settings .sc,html.m-settings .st-sec,html.m-settings .panel,html.m-settings .card,html.m-settings details.pn,html.m-settings .book,html.m-settings .side{
+  background:#FFFFFF!important;border:1px solid #F3D9E6!important;border-radius:20px!important;box-shadow:0 4px 16px rgba(194,24,91,.08)!important}
+html.m-settings h2,html.m-settings h3,html.m-settings .ess>h3{color:#880E4F!important;font-weight:800}
+
+/* inputs: magenta focus, slider and toggle colours */
+html.m-settings input[type=range]{accent-color:#C2185B}
+html.m-settings input[type=checkbox]{accent-color:#C2185B}
+html.m-settings input[type=range]::-webkit-slider-thumb{background:#C2185B}
+html.m-settings :focus-visible{outline:2px solid #C2185B;outline-offset:2px}
+html.m-settings input:focus,html.m-settings select:focus,html.m-settings textarea:focus{border-color:#C2185B!important;box-shadow:0 0 0 3px rgba(194,24,91,.15)}
+
+/* chips and primary buttons */
+html.m-settings button.gold,html.m-settings .btn.primary,html.m-settings .gold{background:linear-gradient(90deg,#C2185B,#E91E63)!important;color:#FFFFFF!important;border:0!important;border-radius:999px!important}
+html.m-settings button.alt,html.m-settings .btn:not(.primary),html.m-settings .alt{background:#FFFFFF!important;color:#C2185B!important;border:1px solid #F8BBD0!important;border-radius:999px!important}
+html.m-settings .st-subtabs button[aria-selected=true],html.m-settings .tabs button.on{background:#C2185B!important;color:#fff!important}
+
+/* editor timeline (news + book): white strip, magenta playhead */
+html.m-settings #tl{background:#FFFFFF;border:1px solid #F3D9E6;border-radius:16px;padding:6px 8px;box-shadow:0 2px 10px rgba(194,24,91,.08)}
+html.m-settings #tl .tl-row{color:#880E4F}
+html.m-settings #tlBar{background:#FDF4F8}
+html.m-settings .bar{background:#F8BBD0}
+html.m-settings .bar>div,html.m-settings #xProg{background:linear-gradient(90deg,#C2185B,#E91E63)}
+
+/* bottom tool bar (news studio) */
+html.m-settings .vs-tools{background:#FFFFFF;border-top:1px solid #F3D9E6}
+html.m-settings .vs-tools button{color:#8A5F74}
+html.m-settings .vs-tools button[aria-selected=true]{background:#FCE4EC;color:#C2185B}
+
+/* news card editor = text editor: large white text fields */
+html.m-settings #cardBox textarea,html.m-settings #cardBox input[type=text]{font-size:16px;line-height:1.5;border-radius:14px}

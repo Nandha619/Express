@@ -103,6 +103,12 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
 <link rel="stylesheet" href="magenta-theme.css">
 <link rel="stylesheet" href="rows.css">
 <link rel="stylesheet" href="sk.css">
+<style>/* Mobile TV theme: 10 colour dots, 5 per row; Custom = big button */
+.tvdots{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;justify-items:center;margin:6px 0}
+.tvdot{width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);cursor:pointer;padding:0}
+.tvdot.on{box-shadow:0 0 0 3px var(--gold,#FFC800)}
+.tvcustom{width:100%;min-height:56px;font-size:17px;font-weight:700;margin-top:8px;border-radius:14px}
+</style>
 </head>
 <body>
 <div class="ed-top" id="edTop"><span class="ed-ttl">Mobile TV studio</span><button type="button" class="ed-btn" id="edExp" aria-label="Make MP4">⬇</button></div>
@@ -194,7 +200,7 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
     <summary>Video theme <small>colours of the video</small></summary>
     <div class="subb">
       <div id="appThemes"></div>
-      <div class="row"><button class="alt" id="myColBtn" type="button" aria-pressed="false">🎨 My colours</button></div>
+      <div class="row"><button class="alt tvcustom" id="myColBtn" type="button" aria-pressed="false">🎨 Custom colours</button></div>
       <div id="myCols" hidden style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
         <label>Main colour <input type="color" id="mc-red" style="display:block;width:100%;height:40px;padding:2px;border-radius:8px;cursor:pointer"></label>
         <label>Highlight <input type="color" id="mc-yel" style="display:block;width:100%;height:40px;padding:2px;border-radius:8px;cursor:pointer"></label>
@@ -1668,7 +1674,13 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
   /* preset தேர்வு → My colours அணையும் (capture: theme.js கைப்பிடிக்கு முன்) */
   var box=document.getElementById("appThemes");
   box.addEventListener("click",function(e){if(e.target.closest(".at-sw")&&on()){lss(A,"0");show()}},true);
-  AppTheme.mount("#appThemes",{key:"tk_tv_theme",onPick:function(t){window.onAppTheme(t)}});show();
+  /* Theme dots: 10 colours, 5 per row. Custom = big button below, opens the colour pickers */
+  var TVK="tk_tv_theme";
+  var TVT=AppTheme.themes.filter(function(t){return t.id!=="studio"}).slice(0,10);
+  function tvDraw(){var c=null;try{c=localStorage.getItem(TVK)}catch(e){}if(!c)c=TVT[0].id;
+    box.innerHTML='<div class="tvdots">'+TVT.map(function(t){var on=t.id===c;return '<button type="button" class="at-sw tvdot'+(on?' on':'')+'" data-id="'+t.id+'" aria-pressed="'+on+'" aria-label="'+t.name+'" title="'+t.name+'" style="background:linear-gradient(135deg,'+t.accent+','+t.deep+')"></button>'}).join('')+'</div>'}
+  box.addEventListener("click",function(e){var b=e.target.closest(".tvdot");if(!b)return;try{localStorage.setItem(TVK,b.dataset.id)}catch(x){}var t=TVT.filter(function(x){return x.id===b.dataset.id})[0];if(t)window.onAppTheme(t);tvDraw()},true);
+  tvDraw();show();
 })();
 /* force canvas colors from current theme right after mount */
 (function(){try{var id=AppTheme.get();var T=AppTheme.themes;for(var i=0;i<T.length;i++)if(T[i].id===id){window.onAppTheme(T[i]);break}}catch(e){}})();

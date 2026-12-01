@@ -172,8 +172,7 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
         <input type="range" id="seek" min="0" max="90" step="0.1" value="3.2" aria-label="Time">
         <span class="tl" id="tl">0:03 / 1:30</span>
       </div>
-      <div class="row2">
-        <select id="pvMore" data-sk="1" class="btn small" aria-label="Preview options"><option value="">⋯ Preview options</option><option value="restart">↻ Restart</option><option value="safe">▢ Show / hide safe zones</option></select>
+      <div class="row2" hidden>
         <label hidden><input type="checkbox" id="safeChk"></label>
         <button class="btn small" id="restart" type="button" hidden>Restart</button>
       </div>
@@ -1112,11 +1111,6 @@ $('#seek').addEventListener('input', function (e) {
   if (sv) setTimeout(function () { dirty = true; }, 120);
 });
 $('#safeChk').addEventListener('change', function (e) { $('#safeT').hidden = $('#safeB').hidden = !e.target.checked; });
-$('#pvMore').addEventListener('change', function (e) {
-  var v = e.target.value; e.target.value = '';
-  if (v === 'restart') $('#restart').click();
-  else if (v === 'safe') { var c = $('#safeChk'); c.checked = !c.checked; c.dispatchEvent(new Event('change', { bubbles: true })); }
-});
 document.addEventListener('change', function (e) {
   var m = e.target.closest && e.target.closest('.bmenu'); if (!m) return;
   var v = m.value; m.value = ''; if (!v) return;

@@ -104,19 +104,18 @@ body.at-home #home{display:grid}
   <div class="admin-brand"><span class="admin-mark">E</span><span><b>EXPRESS MEDIA</b><small>Admin console</small></span></div>
   <div class="admin-nav-label">Tasks</div>
   <nav id="adminNav">
-    <button type="button" data-group="studio"><span class="nav-icon">🎬</span><span>Studio</span></button>
+    <button type="button" data-group="tv"><span class="nav-icon">📺</span><span>Mobile TV</span></button>
+    <button type="button" data-group="news"><span class="nav-icon">🗞</span><span>News</span></button>
     <button type="button" data-page="shelf"><span class="nav-icon">📚</span><span>Books</span></button>
-    <button type="button" data-group="publish"><span class="nav-icon">📰</span><span>Publish</span></button>
     <button type="button" data-page="share"><span class="nav-icon">📥</span><span>Inbox</span><b id="navPending" hidden></b></button>
-    <div class="admin-nav-divider"></div>
-    <button type="button" data-page="theme"><span class="nav-icon">🎨</span><span>Brand &amp; Design</span></button>
+    <button type="button" data-page="theme"><span class="nav-icon">⚙</span><span>App</span></button>
   </nav>
   <div class="admin-group-menu" id="adminGroupMenu" hidden aria-label="Combined settings">
     <div class="admin-group-title" id="adminGroupTitle">Studio — Combined settings</div>
-    <button type="button" data-open-page="tv">🎬 Video Studio — video editing</button>
-    <button type="button" data-open-page="yt">📺 Mobile TV — broadcast settings</button>
-    <button type="button" data-open-page="epaper">📰 E-Paper — PDF publishing</button>
-    <button type="button" data-open-page="card">🗞 News Card — design</button>
+    <button type="button" data-open-page="tv">🎬 Video Timeline Editor</button>
+    <button type="button" data-open-page="yt">📡 Broadcast settings</button>
+    <button type="button" data-open-page="card">🗞 News Card</button>
+    <button type="button" data-open-page="epaper">📰 E-Paper settings</button>
   </div>
   <div class="admin-sidebar-foot"><span class="admin-status-dot"></span> Admin access</div>
 </aside>
@@ -537,9 +536,9 @@ body.at-home #home{display:grid}
       menu.hidden = !(menu.hidden || menu.dataset.group !== key);
       menu.dataset.group = key;
       var title = $('#adminGroupTitle');
-      if (title) title.textContent = key === 'studio' ? 'Video Studio + Mobile TV — one section' : 'E-Paper + News Card — one section';
+      if (title) title.textContent = key === 'tv' ? 'Mobile TV' : 'News';
       [].forEach.call(menu.querySelectorAll('[data-open-page]'), function (item) {
-        item.hidden = key === 'studio' ? !['tv','yt'].includes(item.dataset.openPage) : !['epaper','card'].includes(item.dataset.openPage);
+        item.hidden = key === 'tv' ? !['tv','yt'].includes(item.dataset.openPage) : !['card','epaper'].includes(item.dataset.openPage);
       });
       return;
     }
@@ -674,8 +673,9 @@ body.at-home #home{display:grid}
     if (TABS.indexOf(id) < 0) id = 'epaper';
     cur = id;
     document.body.classList.remove('at-home');
-    [].forEach.call(document.querySelectorAll('#adminNav [data-page]'), function (b) {
-      var active = b.dataset.page === id || (id === 'shelf' && b.dataset.page === 'shelf');
+    var GROUP_OF = { tv: 'tv', yt: 'tv', card: 'news', epaper: 'news' };
+    [].forEach.call(document.querySelectorAll('#adminNav button'), function (b) {
+      var active = b.dataset.page === id || (b.dataset.group && GROUP_OF[id] === b.dataset.group);
       b.classList.toggle('active', active);
       if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });

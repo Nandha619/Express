@@ -110,10 +110,11 @@ body.at-home #home{display:grid}
     <button type="button" data-page="theme"><span class="nav-icon">🎨</span><span>Brand &amp; Design</span></button>
   </nav>
   <div class="admin-group-menu" id="adminGroupMenu" hidden aria-label="ஒருங்கிணைந்த அமைப்புகள்">
-    <button type="button" data-open-page="tv">🎬 Video Studio</button>
-    <button type="button" data-open-page="yt">📺 Mobile TV</button>
-    <button type="button" data-open-page="epaper">📰 E-Paper</button>
-    <button type="button" data-open-page="card">🗞 News Card</button>
+    <div class="admin-group-title" id="adminGroupTitle">Studio — ஒருங்கிணைந்த அமைப்புகள்</div>
+    <button type="button" data-open-page="tv">🎬 Video Studio — வீடியோ எடிட்டிங்</button>
+    <button type="button" data-open-page="yt">📺 Mobile TV — ஒளிபரப்பு அமைப்புகள்</button>
+    <button type="button" data-open-page="epaper">📰 E-Paper — PDF வெளியீடு</button>
+    <button type="button" data-open-page="card">🗞 News Card — செய்தி அட்டை வடிவமைப்பு</button>
   </div>
   <div class="admin-sidebar-foot"><span class="admin-status-dot"></span> நிர்வாக அணுகல்</div>
 </aside>
@@ -532,6 +533,8 @@ body.at-home #home{display:grid}
       var key = group.dataset.group;
       menu.hidden = !(menu.hidden || menu.dataset.group !== key);
       menu.dataset.group = key;
+      var title = $('#adminGroupTitle');
+      if (title) title.textContent = key === 'studio' ? 'Video Studio + Mobile TV — ஒரே பிரிவு' : 'E-Paper + News Card — ஒரே பிரிவு';
       [].forEach.call(menu.querySelectorAll('[data-open-page]'), function (item) {
         item.hidden = key === 'studio' ? !['tv','yt'].includes(item.dataset.openPage) : !['epaper','card'].includes(item.dataset.openPage);
       });

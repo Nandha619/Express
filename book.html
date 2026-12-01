@@ -152,6 +152,7 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
 #mkBar .msg{margin:0;text-align:center}
 .bktabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.bktab{flex:none;min-height:36px;padding:0 12px;border-radius:12px;border:2px solid var(--line,#ddd);background:var(--field,#fff);color:var(--fg,#000);font:700 13px system-ui,sans-serif;cursor:pointer}.bktab.on{background:var(--accent,#D71920);color:#fff;border-color:var(--accent,#D71920)}.bktab.add{border-style:dashed}.bktab:disabled{opacity:.45}
 #bkPop{position:fixed;inset:0;z-index:95;background:rgba(10,8,20,.55);display:none;align-items:flex-end;justify-content:center}#bkPop.on{display:flex}#bkPop .bkBox{background:#fff;width:100%;max-height:80dvh;overflow-y:auto;border-radius:16px 16px 0 0;padding:14px}.bkbtns{display:flex;gap:8px;margin-top:6px}
+#books > details.book > summary{display:none}#books > details.book:not([open]){display:none}.spk-common{margin:0 0 12px;padding:0 0 10px;border-bottom:1px dashed var(--line,#ddd)}.spk-common > .lab{display:block;font-weight:700;margin-bottom:6px}
 </style>
 
 <div class="wrap">
@@ -221,23 +222,23 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
 
       <div class="panels">
         <details class="pn" open>
-          <summary>🎤 Speaker video</summary>
-          <div class="body">
-            <div class="up">
-              <div class="thumb" id="spThumb"></div>
-              <select id="spMenu" data-sk="1" class="btn small" aria-label="Speaker video"><option value="">🎤 Speaker video…</option><option value="up">⬆ Upload / change video or image</option><option value="reset">↺ Reset position and zoom</option><option value="rm">🗑 Remove</option></select>
-              <input type="file" id="spFile" data-file="speaker" accept="video/*,image/*" hidden>
-              <button type="button" data-act="rmspeaker" id="spRm" hidden></button>
-              <span class="st" id="spSt">Nothing uploaded yet</span>
-            </div>
-            <p class="hint">On the preview, drag the video to move it. Drag the white corner box to resize it.</p>
-            <label class="f"><span>Zoom <b id="spZoomV"></b></span><input type="range" id="spZoom" data-p="spZoom" min="1" max="3" step="0.05"></label>
-            <button type="button" data-act="spreset" id="spRs" hidden></button>
-          </div>
-        </details>
-        <details class="pn" open>
           <summary>📚 Books</summary>
           <div class="body">
+            <div class="spk-common"><span class="lab">🎤 Speaker video (all books)</span>
+                      <div class="body">
+                        <div class="up">
+                          <div class="thumb" id="spThumb"></div>
+                          <select id="spMenu" data-sk="1" class="btn small" aria-label="Speaker video"><option value="">🎤 Speaker video…</option><option value="up">⬆ Upload / change video or image</option><option value="reset">↺ Reset position and zoom</option><option value="rm">🗑 Remove</option></select>
+                          <input type="file" id="spFile" data-file="speaker" accept="video/*,image/*" hidden>
+                          <button type="button" data-act="rmspeaker" id="spRm" hidden></button>
+                          <span class="st" id="spSt">Nothing uploaded yet</span>
+                        </div>
+                        <p class="hint">On the preview, drag the video to move it. Drag the white corner box to resize it.</p>
+                        <label class="f"><span>Zoom <b id="spZoomV"></b></span><input type="range" id="spZoom" data-p="spZoom" min="1" max="3" step="0.05"></label>
+                        <button type="button" data-act="spreset" id="spRs" hidden></button>
+                      </div>
+                    </div>
+
             <p class="hint" id="slotHint"></p>
             <div id="bkTabs" class="bktabs" role="tablist" aria-label="Books"></div>
             <div id="books" style="display:grid;gap:12px"></div>

@@ -136,7 +136,8 @@ html.m-settings .st-native{max-width:none!important;padding:0 0 24px!important}
 }
 
 /* Combined settings groups: compact picker opens above the bottom navigation */
-html.m-settings .admin-group-menu{
+html.m-settings .admin-group-title{grid-column:1/-1;padding:2px 4px 6px;color:#4c1d95;font-size:12px;font-weight:850;letter-spacing:.01em}
+.admin-group-menu{
   position:fixed!important;z-index:120!important;left:12px!important;right:12px!important;
   bottom:calc(78px + env(safe-area-inset-bottom))!important;
   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;

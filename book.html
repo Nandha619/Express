@@ -151,6 +151,7 @@ html.m-maker header.top p{display:none}html.m-maker header.top h1{font-size:20px
 html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-maker #mkBar{display:grid;gap:6px;position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--panel,#fff);border-top:2px solid var(--line,#ddd);box-shadow:0 -6px 18px rgba(0,0,0,.18)}
 #mkBar .msg{margin:0;text-align:center}
 .bktabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.bktab{flex:none;min-height:36px;padding:0 12px;border-radius:12px;border:2px solid var(--line,#ddd);background:var(--field,#fff);color:var(--fg,#000);font:700 13px system-ui,sans-serif;cursor:pointer}.bktab.on{background:var(--accent,#D71920);color:#fff;border-color:var(--accent,#D71920)}.bktab.add{border-style:dashed}.bktab:disabled{opacity:.45}
+#bkPop{position:fixed;inset:0;z-index:95;background:rgba(10,8,20,.55);display:none;align-items:flex-end;justify-content:center}#bkPop.on{display:flex}#bkPop .bkBox{background:#fff;width:100%;max-height:80dvh;overflow-y:auto;border-radius:16px 16px 0 0;padding:14px}.bkbtns{display:flex;gap:8px;margin-top:6px}
 </style>
 
 <div class="wrap">
@@ -245,7 +246,7 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
         </details>
         <details class="pn" style="order:9"><summary>👁 What shows in the video</summary><div class="body"><p class="hint">Only ticked items appear; the speaker takes the remaining space.</p><div class="checks"><label><input type="checkbox" data-p="show.speakerTag"> Speaker name bar</label><label><input type="checkbox" data-p="show.logo"> Logo</label><label><input type="checkbox" data-p="show.orgName"> Company name</label><label><input type="checkbox" data-p="show.title"> Book title</label><label><input type="checkbox" data-p="show.cover"> Front cover</label><label><input type="checkbox" data-p="show.back"> Back cover</label><label><input type="checkbox" data-p="show.author"> Author</label><label><input type="checkbox" data-p="show.publisher"> Publisher</label><label><input type="checkbox" data-p="show.genre"> Genre</label><label><input type="checkbox" data-p="show.price"> Price</label><label><input type="checkbox" data-p="show.discount"> Discount % (large)</label><label><input type="checkbox" data-p="show.contact"> Contact bar</label><label><input type="checkbox" data-p="show.qr"> QR (only if needed)</label><label><input type="checkbox" data-p="show.cta"> Call-to-action line</label><label><input type="checkbox" data-p="show.dots"> Progress dots</label></div><span class="lab">Only if needed</span><div class="checks"><label><input type="checkbox" data-p="show.festival"> Festival name</label><label><input type="checkbox" data-p="show.date"> Date</label><label><input type="checkbox" data-p="show.place"> Place</label><label><input type="checkbox" data-p="show.stall"> Stall no.</label></div></div></details>
         <details class="pn" style="order:6">
-          <summary>🎨 Theme / design</summary>
+          <summary>🎨 Theme</summary>
           <div class="body">
             <span class="lab">Video theme</span><div class="themes" id="themes"></div>
             <div class="colors">
@@ -273,6 +274,7 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
 </div>
 
 <div id="mkBar"><button class="btn primary" id="mkSubmit" type="button">📨 Submit for approval</button><p class="msg" id="mkMsg">Make your book card and watch the preview. The owner reviews it before it appears on the shelf.</p></div>
+<div id="bkPop" role="dialog" aria-label="Book settings"><div class="bkBox"><div id="bkPopBody"></div><button type="button" class="btn small" id="bkPopDone" style="width:100%;margin-top:10px">✔ Done</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js"></script>
 <script>
@@ -1166,13 +1168,38 @@ function renderBooks() {
       f('title', 'Book title') +
       '<div class="g3">' + f('author', 'Author') + f('publisher', 'Publisher') + f('genre', 'Genre') + '</div>' +
       '<div class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + f('oldP', 'Original price (₹)') + f('newP', 'Discount price (₹)') + '</div>' +
-      (MAKER ? '' : '<div class="__adm ytrow" style="display:flex;gap:8px;align-items:flex-end">' + f('yt', '▶ YouTube link (visitors watch this when they tap the book)').replace('<label class="f">','<label class="f" style="flex:1;min-width:0">') + '<button type="button" class="btn small" data-act="mp4" data-id="' + b.id + '" title="Make this book as MP4">🎬 MP4</button></div>') + '</details>';
+      (MAKER ? '' : '<div class="__adm bkbtns"><button type="button" class="btn small" data-bkpop="link" data-id="' + b.id + '">🔗 Link</button><button type="button" class="btn small" data-bkpop="mp4" data-id="' + b.id + '">🎬 MP4</button></div>') + '</details>';
   }).join('');
   /* ஒரு நேரத்தில் ஒரு புத்தகம் மட்டும் திறந்திருக்கும்: புதிய புத்தகத்தைத் திறந்தால் மற்றவை மூடும் */
   [].forEach.call(document.querySelectorAll('#books > details.book'), function (d) { d.addEventListener('toggle', function () { bkOpen[d.dataset.bid] = d.open; if (d.open) [].forEach.call(document.querySelectorAll('#books > details.book'), function (o) { if (o !== d && o.open) o.open = false; }); }); });
   drawBkTabs();
 }
 /* Book 1 · Book 2 … tabs + ➕ Add book: a tab opens that book's card; Add book adds a new one */
+/* Link / MP4 pop-up: tap Link → the YouTube link box; tap MP4 → quality + Make MP4 */
+function openBkPop(id, kind) {
+  var b = state.books.filter(function (x) { return x.id === id; })[0]; if (!b) return;
+  var body = document.getElementById('bkPopBody');
+  if (kind === 'link') {
+    body.innerHTML = '<label class="f"><span>▶ YouTube link (visitors watch this when they tap the book)</span><input type="text" data-bid="' + b.id + '" data-bk="yt" value="' + esc(b.yt || '') + '"></label><p class="hint">Only the link is saved here.</p>';
+  } else {
+    var cur = state.res || '720';
+    body.innerHTML = '<label class="f"><span>Quality</span><select id="resPop" data-bkres="1">' +
+      '<option value="720"' + (cur === '720' ? ' selected' : '') + '>720 × 1280 (recommended, small file)</option>' +
+      '<option value="1080"' + (cur === '1080' ? ' selected' : '') + '>1080 × 1920 (sharper, slower)</option></select></label>' +
+      '<button type="button" class="btn primary" data-act="mp4" data-id="' + b.id + '" id="bkPopMp4" style="width:100%">🎬 Make MP4 · ' + esc(b.title || 'book') + '</button>';
+  }
+  document.getElementById('bkPop').classList.add('on');
+}
+function closeBkPop() { document.getElementById('bkPop').classList.remove('on'); }
+document.getElementById('bkPopDone').addEventListener('click', closeBkPop);
+document.getElementById('bkPop').addEventListener('click', function (e) { if (e.target.id === 'bkPop') closeBkPop(); });
+document.getElementById('books').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-bkpop]'); if (!b) return;
+  openBkPop(b.dataset.id, b.dataset.bkpop);
+});
+document.getElementById('bkPopBody').addEventListener('change', function (e) {
+  if (e.target.dataset && e.target.dataset.bkres) { var r = document.getElementById('res'); if (r) { r.value = e.target.value; r.dispatchEvent(new Event('change', { bubbles: true })); } }
+});
 function drawBkTabs() {
   var box = document.getElementById('bkTabs'); if (!box) return;
   var cur = null; [].forEach.call(document.querySelectorAll('#books > details.book'), function (d) { if (d.open && !cur) cur = d.dataset.bid; });

@@ -72,3 +72,13 @@ html.m-settings .st-prev{display:none!important}
 @media(prefers-reduced-motion:no-preference){
  #adminNav button{transition:background .15s,border-color .15s,color .15s}
 }
+
+/* Focused controls: advanced settings stay collapsed until requested */
+html.m-settings .tv-advanced,html.m-settings .brand-advanced{margin:8px 0;border:1px solid #e5e0ee!important;border-radius:12px;background:#fff!important}
+html.m-settings .tv-advanced>summary,html.m-settings .brand-advanced>summary{padding:13px 15px;font-weight:800;color:#4c1d95;cursor:pointer;list-style:none}
+html.m-settings .tv-advanced>summary::-webkit-details-marker,html.m-settings .brand-advanced>summary::-webkit-details-marker{display:none}
+html.m-settings .tv-advanced>summary:after,html.m-settings .brand-advanced>summary:after{content:'＋';float:right;color:#6d28d9}
+html.m-settings .tv-advanced[open]>summary:after,html.m-settings .brand-advanced[open]>summary:after{content:'−'}
+html.m-settings .brand-logo-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;margin-bottom:10px;border-bottom:1px solid #eee9f5}
+html.m-settings .brand-logo-row .st-kv{margin-right:auto}
+html.m-settings #p-yt .sc{box-shadow:none!important}

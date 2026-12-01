@@ -460,6 +460,7 @@ body.at-home #home{display:grid}
   }
   /* முன்னோட்டம் தேவைப்படும் பகுதிகள் (Mobile TV / Books தங்களுக்குள் preview வைத்துள்ளன) */
   function prevView() {
+    if (cur === 'epaper') return '';   /* E-Paper page: no live preview */
     if (cur === 'yt') return 'tv';
     if (cur === 'tv' || cur === 'card') return '';
     if (cur === 'shelf') return '';

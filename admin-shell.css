@@ -83,56 +83,54 @@ html.m-settings .brand-logo-row{display:flex;align-items:center;gap:10px;flex-wr
 html.m-settings .brand-logo-row .st-kv{margin-right:auto}
 html.m-settings #p-yt .sc{box-shadow:none!important}
 
-/* ===== Final layout: persistent LEFT navigation on every screen ===== */
+/* ===== Final layout: bottom navigation only ===== */
 html.m-settings #top,
 html.m-settings #tabs,
 html.m-settings .st-body>#home,
 html.m-settings .st-body>#grp {display:none!important}
 html.m-settings .st-body{
-  display:grid!important;
-  grid-template-columns:244px minmax(0,1fr)!important;
-  align-items:start!important;gap:16px!important;
-  width:100%!important;max-width:1600px!important;
-  margin:0 auto!important;padding:16px!important;
+  display:block!important;width:100%!important;max-width:1600px!important;
+  margin:0 auto!important;padding:12px 16px 104px!important;min-height:100vh;
 }
 html.m-settings .admin-sidebar{
-  grid-column:1!important;grid-row:1!important;
-  position:sticky!important;top:12px!important;
-  width:100%!important;min-height:calc(100dvh - 24px)!important;
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+  z-index:100!important;width:100%!important;min-height:0!important;height:auto!important;
+  padding:8px 12px max(8px,env(safe-area-inset-bottom))!important;
+  border:1px solid #e5e0ee!important;border-bottom:0!important;border-radius:16px 16px 0 0!important;
+  background:#fff!important;box-shadow:0 -4px 18px rgba(45,25,75,.10)!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;
 }
+html.m-settings .admin-brand,
+html.m-settings .admin-nav-label,
+html.m-settings .admin-sidebar-foot,
+html.m-settings .admin-nav-divider{display:none!important}
+html.m-settings #adminNav{
+  display:flex!important;flex:1!important;min-width:0!important;gap:6px!important;
+  overflow-x:auto!important;overflow-y:hidden!important;padding:0 0 2px!important;
+  scrollbar-width:none!important;justify-content:flex-start!important;
+}
+html.m-settings #adminNav::-webkit-scrollbar{display:none!important}
+html.m-settings #adminNav button{
+  flex:0 0 auto!important;width:auto!important;min-width:64px!important;min-height:54px!important;
+  padding:5px 8px!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:3px!important;
+  white-space:nowrap!important;text-align:center!important;font-size:10px!important;line-height:1.15!important;
+}
+html.m-settings #adminNav .nav-icon{width:auto!important;font-size:18px!important}
+html.m-settings #adminNav button b{display:none!important}
 html.m-settings .st-body>.st-pane{
-  grid-column:2!important;grid-row:1!important;
-  width:100%!important;min-width:0!important;max-width:none!important;
+  display:none!important;width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;
 }
-html.m-settings .st-native{max-width:none!important}
+html.m-settings .st-body>.st-pane.on{display:block!important}
+html.m-settings .st-native{max-width:none!important;padding:0 0 24px!important}
+@media(min-width:761px){
+  html.m-settings .admin-sidebar{justify-content:center!important}
+  html.m-settings #adminNav{justify-content:center!important;max-width:1200px!important}
+  html.m-settings #adminNav button{min-width:100px!important;font-size:11px!important}
+}
 @media(max-width:760px){
-  html.m-settings .st-body{
-    grid-template-columns:108px minmax(0,1fr)!important;
-    gap:8px!important;padding:8px!important;
-    align-items:start!important;
-  }
-  html.m-settings .admin-sidebar{
-    grid-column:1!important;grid-row:1!important;
-    position:sticky!important;top:8px!important;
-    min-height:calc(100dvh - 16px)!important;
-    height:calc(100dvh - 16px)!important;
-    overflow-y:auto!important;padding:8px 5px!important;
-    border-radius:12px!important;
-  }
-  .admin-brand{justify-content:center!important;padding:2px 0 8px!important}
-  .admin-brand>span:last-child{display:none!important}
-  .admin-mark{width:34px!important;height:34px!important}
-  .admin-nav-label,.admin-sidebar-foot,.admin-nav-divider{display:none!important}
-  #adminNav{display:grid!important;grid-template-columns:1fr!important;gap:5px!important;overflow:visible!important}
-  #adminNav button{
-    width:100%!important;min-width:0!important;min-height:58px!important;
-    padding:6px 3px!important;display:flex!important;flex-direction:column!important;
-    justify-content:center!important;gap:3px!important;white-space:normal!important;
-    text-align:center!important;font-size:10px!important;line-height:1.15!important;
-  }
-  #adminNav button>span:not(.nav-icon){display:block!important;overflow-wrap:anywhere!important}
-  #adminNav .nav-icon{width:auto!important;font-size:18px!important}
-  #adminNav button b{display:none!important}
-  html.m-settings .st-body>.st-pane{grid-column:2!important;grid-row:1!important}
-  html.m-settings .st-native{padding:0 0 24px!important}
+  html.m-settings .st-body{padding:8px 8px 96px!important}
+  html.m-settings .admin-sidebar{padding:6px 6px max(6px,env(safe-area-inset-bottom))!important}
+  html.m-settings #adminNav button{min-width:58px!important;max-width:84px!important;padding:5px 4px!important;font-size:9px!important}
+  html.m-settings #adminNav .nav-icon{font-size:17px!important}
 }

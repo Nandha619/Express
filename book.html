@@ -9,7 +9,7 @@ details.book .bh{display:flex;justify-content:flex-end}
 <link rel="stylesheet" href="studio-rail.css">
 <link rel="stylesheet" href="magenta-theme.css">
 </head><body>
-<div class="ed-top" id="edTop"><span class="ed-ttl">Book video studio</span><button type="button" class="ed-btn" id="edSet" aria-label="Settings">⚙</button></div>
+<div class="ed-top" id="edTop"><span class="ed-ttl">Book video studio</span></div>
 <title>Book Shelf · Express Media</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -1524,12 +1524,15 @@ requestAnimationFrame(tick);
 <script src="brand.js"></script>
 <script src="sk.js"></script>
 <script>addEventListener("load",function(){setTimeout(function(){try{Brand.sync().then(function(){if(!/[?&]mode=maker/.test(location.search))Brand.apply("books")})}catch(e){}},900)});</script>
-<script>/* Editor top corner: ⚙ opens the settings sheet; the Mobile / Computer switch moves into it */
+<script>/* Book editor: Settings button in the bottom bar opens the settings sheet; the Mobile / Computer switch moves into it */
 (function(){
   var de=document.documentElement;
   if(!de.classList.contains('m-settings'))return;
-  var side=document.querySelector('.side'),edm=document.getElementById('edMode'),set=document.getElementById('edSet');
+  var side=document.querySelector('.side'),edm=document.getElementById('edMode');
   if(edm&&side)side.insertBefore(edm,side.firstChild);
-  if(set)set.addEventListener('click',function(){de.classList.toggle('sheet-open')});
+  var bar=document.createElement('nav');bar.className='ed-bottom';
+  var b=document.createElement('button');b.type='button';b.textContent='⚙ Settings';
+  b.addEventListener('click',function(){de.classList.toggle('sheet-open')});
+  bar.appendChild(b);document.body.appendChild(bar);
 })();</script>
 </body></html>

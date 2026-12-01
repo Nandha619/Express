@@ -35,3 +35,12 @@ html.m-settings .player,html.m-settings .row2{width:100%;max-width:none;flex:non
 html.m-settings .hint,html.m-settings .pvbks{display:none}
 html.m-settings .side{position:fixed;top:60px;right:0;bottom:0;left:auto;width:min(420px,100vw);z-index:95;overflow-y:auto;padding:12px;background:var(--panel);border-left:1px solid var(--line);border-radius:0;box-shadow:-8px 0 24px rgba(0,0,0,.12);transform:translateX(105%);transition:transform .25s ease}
 html.m-settings.sheet-open .side{transform:none}
+
+/* settings live in the bottom bar (no settings at the top) */
+html.m-settings .vs-tools{position:fixed;left:0;right:0;bottom:0;top:auto;order:0;z-index:94;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--card);padding:6px}
+html.m-settings .stage{padding-bottom:70px}
+html.m-settings #mainPanel{top:60px;bottom:64px}
+html.m-settings .ed-bottom{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:94;padding:8px 12px;background:var(--card);border-top:1px solid var(--line)}
+html.m-settings .ed-bottom button{flex:1;min-height:44px;border:0;border-radius:999px;background:linear-gradient(90deg,#C2185B,#E91E63);color:#fff;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer}
+html.m-settings .side{bottom:64px}
+html.m-settings .phone{margin-bottom:0}

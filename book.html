@@ -224,7 +224,8 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
         <details class="pn" open>
           <summary>📚 Books</summary>
           <div class="body">
-            <div class="spk-common"><span class="lab">🎤 Speaker video (all books)</span>
+            <div id="spkHold" hidden></div>
+            <div class="spk-common"><span class="lab">🎤 Speaker video</span>
                       <div class="body">
                         <div class="up">
                           <div class="thumb" id="spThumb"></div>
@@ -1151,6 +1152,9 @@ function renderBooks() {
   var n = state.books.length, d = (TOTAL / n).toFixed(n === 4 || n === 6 || n === 3 || n === 2 || n === 1 || n === 5 ? 0 : 1);
   $('#slotHint').textContent = 'Each book shows for ' + (+(TOTAL / n).toFixed(1)) + ' s (total ' + TOTAL + ' s). Maximum 6 books.';
   $('#addBook').disabled = n >= 6;
+  /* speaker video lives inside the Book 1 card (not common above the books): park it safely while #books is rebuilt */
+  var spk = document.querySelector('.spk-common'), hold = document.getElementById('spkHold');
+  if (spk && hold) hold.appendChild(spk);
   $('#books').innerHTML = state.books.map(function (b, i) {
     var f = function (k, label) { return '<label class="f"><span>' + label + '</span><input type="text" data-bid="' + b.id + '" data-bk="' + k + '" value="' + esc(b[k]) + '"></label>'; };
     var isOpen = bkOpen[b.id] === undefined ? i === 0 : bkOpen[b.id];
@@ -1171,6 +1175,8 @@ function renderBooks() {
       '<div class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + f('oldP', 'Original price (₹)') + f('newP', 'Discount price (₹)') + '</div>' +
       (MAKER ? '' : '<div class="__adm bkbtns"><button type="button" class="btn small" data-bkpop="link" data-id="' + b.id + '">🔗 Link</button><button type="button" class="btn small" data-bkpop="mp4" data-id="' + b.id + '">🎬 MP4</button></div>') + '</details>';
   }).join('');
+  var firstBook = document.querySelector('#books > details.book');
+  if (spk && firstBook) { var cv = firstBook.querySelector(':scope > .covers'); firstBook.insertBefore(spk, cv || firstBook.firstChild); }
   /* ஒரு நேரத்தில் ஒரு புத்தகம் மட்டும் திறந்திருக்கும்: புதிய புத்தகத்தைத் திறந்தால் மற்றவை மூடும் */
   [].forEach.call(document.querySelectorAll('#books > details.book'), function (d) { d.addEventListener('toggle', function () { bkOpen[d.dataset.bid] = d.open; if (d.open) [].forEach.call(document.querySelectorAll('#books > details.book'), function (o) { if (o !== d && o.open) o.open = false; }); }); });
   drawBkTabs();

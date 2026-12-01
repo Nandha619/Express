@@ -674,6 +674,8 @@ body.at-home #home{display:grid}
   /* காத்திருப்பு எண்ணிக்கை: "📚 Book Shelf" தாவலிலும் "📥 Posts" துணைத் தாவலிலும் */
   function badge() {
     var ib = document.querySelector('#grp button[data-p="share"]'); if (ib) ib.textContent = '📥 Inbox' + (pendingN ? ' (' + pendingN + ')' : '');
+    var nb = $('#navPending');
+    if (nb) { nb.textContent = pendingN ? pendingN : ''; nb.hidden = !pendingN; }
     if (cur === 'home') drawTiles();
     var an = $('#aprN'); if (an) an.textContent = pendingN ? '(' + pendingN + ' pending)' : '';
   }

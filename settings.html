@@ -84,7 +84,7 @@ body.at-home #home{display:grid}
 <link rel="stylesheet" href="pcresolve.css">
 <link rel="stylesheet" href="vstudio.css">
 <link rel="stylesheet" href="rows.css">
-<link rel="stylesheet" href="sk.css">
+<link rel="stylesheet" href="sk.css">\n<link rel="stylesheet" href="admin-shell.css">
 </head>
 <body class="st-page">
 
@@ -97,7 +97,22 @@ body.at-home #home{display:grid}
   </div>
 </header>
 
-<main class="st-body">
+<main class="st-body">\n  <aside class="admin-sidebar" id="adminSidebar" aria-label="நிர்வாகப் பகுதிகள்">
+  <div class="admin-brand"><span class="admin-mark">E</span><span><b>EXPRESS MEDIA</b><small>நிர்வாக மையம்</small></span></div>
+  <div class="admin-nav-label">பணிகள்</div>
+  <nav id="adminNav">
+    <button type="button" data-page="tv"><span class="nav-icon">🎬</span><span>Video Studio</span></button>
+    <button type="button" data-page="shelf"><span class="nav-icon">📚</span><span>Content Manager</span></button>
+    <button type="button" data-page="card"><span class="nav-icon">🗞</span><span>News Card</span></button>
+    <button type="button" data-page="epaper"><span class="nav-icon">📰</span><span>E-Paper</span></button>
+    <button type="button" data-page="share"><span class="nav-icon">📥</span><span>Inbox &amp; Approval</span><b id="navPending" hidden></b></button>
+    <button type="button" data-page="yt"><span class="nav-icon">📺</span><span>Mobile TV</span></button>
+    <div class="admin-nav-divider"></div>
+    <button type="button" data-page="theme"><span class="nav-icon">🎨</span><span>Brand &amp; Design</span></button>
+  </nav>
+  <div class="admin-sidebar-foot"><span class="admin-status-dot"></span> நிர்வாக அணுகல்</div>
+</aside>
+
   <nav class="st-subtabs" id="grp" role="tablist" aria-label="Section" hidden></nav>
   <section id="home" aria-label="Home"><div class="home-search"><input id="tileSearch" type="search" placeholder="Search settings / அமைப்புகளைத் தேடுங்கள்" aria-label="Search settings"><small id="tileSearchHint">ஒரே இடத்தில் தேவையான அமைப்பைத் தேடுங்கள்</small></div><div class="tiles" id="tiles"></div></section>
 
@@ -491,15 +506,16 @@ body.at-home #home{display:grid}
   function homeFit() { document.documentElement.style.setProperty('--homeH', Math.max(320, innerHeight - $('#top').offsetHeight) + 'px'); }
   addEventListener('resize', function () { if (cur === 'home') homeFit(); });
   function goHome(push) {
-    document.body.classList.add('at-home'); $('.st-body').classList.add('noprev'); homeFit(); $('.st-body').classList.remove('wide'); cur = 'home'; drawTiles();
-    try { if (push !== false) history.replaceState(null, '', '#home'); } catch (e) {}
-    $('#back').href = 'index.html'; window.scrollTo(0, 0);
-    if (window.__yt) window.__yt.leave();
+    /* Legacy home/dashboard routes now open the main Video Studio directly. */
+    openTab('tv', push);
   }
   $('#tiles').addEventListener('click', function (e) {
     var b = e.target.closest('.tile'); if (!b) return;
     if (b.dataset.t === 'install') { var ib = $('#instBtn'); if (ib) ib.click(); return; }
     openTab(b.dataset.t);
+  });\n  $('#adminNav').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-page]'); if (!b) return;
+    openTab(b.dataset.page);
   });
   $('#back').addEventListener('click', function (e) { if (cur !== 'home') { e.preventDefault(); goHome(); } });
 
@@ -622,6 +638,12 @@ body.at-home #home{display:grid}
     if (SUBS.indexOf(id) >= 0) { var want = id; id = 'shelf'; sub = want; }
     if (TABS.indexOf(id) < 0) id = 'epaper';
     cur = id;
+    document.body.classList.remove('at-home');
+    [].forEach.call(document.querySelectorAll('#adminNav [data-page]'), function (b) {
+      var active = b.dataset.page === id || (id === 'shelf' && b.dataset.page === 'shelf');
+      b.classList.toggle('active', active);
+      if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
     [].forEach.call(document.querySelectorAll('.st-tab'), function (b) { b.setAttribute('aria-selected', b.dataset.t === tabOf(id) ? 'true' : 'false'); });
     if (id !== 'share') LAST[tabOf(id) === 'site' ? 'site' : 'create'] = id; renderGrp(id); try { var sb = document.querySelector('.st-tab[aria-selected=true]'), tb = $('#tabs'); if (sb && tb) tb.scrollLeft = sb.offsetLeft - (tb.clientWidth - sb.offsetWidth) / 2; } catch (e) {}
     TABS.forEach(function (t) { $('#p-' + t).classList.toggle('on', t === id); });
@@ -761,7 +783,7 @@ body.at-home #home{display:grid}
   var SECS = [['shopping', 'Shopping'], ['events', 'Events']];
   var names = {}; try { names = JSON.parse(ls.get('np_tabs') || '{}') || {}; } catch (e) { names = {}; }
   setEd(ls.get('tk_ed_mode') || (innerWidth >= 1000 ? 'desktop' : 'mobile'));
-  openTab((location.hash || '').slice(1) || 'home', false);
+  openTab((location.hash || '').slice(1) || 'tv', false);
 })();
 </script>
 <script>(function(){var bb=document.getElementById('brBtn');function ap(){var on=false;try{on=localStorage.getItem('tk_bright')==='1'}catch(e){}document.documentElement.classList.toggle('bright',on);bb.textContent=on?'🌙':'☀';[].forEach.call(document.querySelectorAll('iframe'),function(f){try{f.contentWindow.postMessage({bright:on},'*')}catch(e){}})}

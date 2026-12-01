@@ -153,26 +153,26 @@ body.at-home #home{display:grid}
   <section class="st-pane" id="p-yt" role="tabpanel">
     <div class="st-native">
       <div class="sc">
-        <h2>▶ Stream on Mobile TV</h2>
-        <label class="toggle"><span>Show YouTube on the Mobile TV page</span><input type="checkbox" id="ytOn"></label>
-        <div class="st-kv"><span>Now streaming</span><b id="ytNow">Nothing chosen yet</b></div>
+        <h2>▶ Mobile TV ஒளிபரப்பு</h2>
+        <label class="toggle"><span>Mobile TV பக்கத்தில் YouTube ஒளிபரப்பைக் காட்டவும்</span><input type="checkbox" id="ytOn"></label>
+        <div class="st-kv"><span>தற்போது ஒளிபரப்பாகிறது</span><b id="ytNow">இன்னும் எதுவும் தேர்வு செய்யப்படவில்லை</b></div>
         <div class="yt-prev" id="ytPrevBox"><iframe id="ytPrev" title="YouTube preview" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
         <p class="note" id="ytMsg">Choose what to stream below. The player above is only a preview.</p>
       </div>
 
 <details class="st-sec tv-advanced" ><summary>⚙ ஒளிபரப்பு முறை மற்றும் கூடுதல் தேர்வுகள்</summary><div class="st-native">
       <div class="sc">
-        <h2>2 · What to stream</h2>
+        <h2>ஒளிபரப்பு வகை</h2>
         <div class="yt-seg" id="ytMode" role="group" aria-label="What to stream">
-          <button type="button" data-m="latest" aria-pressed="true">🆕 Latest Short (auto)</button>
-          <button type="button" data-m="video" aria-pressed="false">🎬 Chosen video</button>
-          <button type="button" data-m="live" aria-pressed="false">🔴 Live stream</button>
+          <button type="button" data-m="latest" aria-pressed="true">சமீபத்திய Short (தானாக)</button>
+          <button type="button" data-m="video" aria-pressed="false">தேர்ந்தெடுத்த வீடியோ</button>
+          <button type="button" data-m="live" aria-pressed="false">நேரலை</button>
         </div>
         <p class="note" id="ytModeNote"></p>
         <div id="ytPlayBox">
           <div class="yt-seg" id="ytPlay" role="group" aria-label="Play style">
-            <button type="button" data-p="one" aria-pressed="true">🔁 One Short, repeat</button>
-            <button type="button" data-p="many" aria-pressed="false">📋 Several, one after another</button>
+            <button type="button" data-p="one" aria-pressed="true">ஒரு Short – மீண்டும் ஒளிபரப்பு</button>
+            <button type="button" data-p="many" aria-pressed="false">பல Shorts தொடர்ச்சியாக</button>
           </div>
           <div id="ytCountBox" class="st-row" style="display:none;align-items:center;gap:10px"><span>How many newest Shorts</span>
             <button type="button" class="alt" id="ytMinus" aria-label="Less">−</button>
@@ -185,13 +185,13 @@ body.at-home #home{display:grid}
 
 <details class="st-sec " open><summary>📡 சேனல் அமைப்பு</summary><div class="st-native">
       <div class="sc">
-        <h2>1 · Your channel</h2>
-        <label>Channel link, @handle or channel ID
+        <h2>சேனல் இணைப்பு</h2>
+        <label>சேனல் இணைப்பு / @பெயர் / Channel ID
           <input id="ytChan" placeholder="https://www.youtube.com/@yourchannel" autocomplete="off" autocapitalize="off" spellcheck="false">
         </label>
         <div class="st-row">
-          <button type="button" class="st-btn primary" id="ytConnect">🔗 Connect channel</button>
-          <button type="button" class="alt" id="ytDisc">✖ Disconnect</button>
+          <button type="button" class="st-btn primary" id="ytConnect">சேனலை இணைக்கவும்</button>
+
         </div>
         <div class="st-kv"><span>Connected channel</span><b id="ytChName">—</b></div>
         <details class="st-sec"><summary>🔑 API key <small>needed to list your videos and to use an @handle</small></summary><div class="st-native">
@@ -199,6 +199,7 @@ body.at-home #home{display:grid}
             <input id="ytKey" type="password" placeholder="AIza…" autocomplete="off" spellcheck="false">
           </label>
           <p class="note">Optional. Type it here and press Connect channel to save it. Create one free in Google Cloud Console (YouTube Data API v3) and limit it to your website address. It is saved on this device only and is never part of the public config. Without a key you can still paste a video link, stream the latest uploads or the live stream if you enter the channel ID (starts with UC).</p>
+                  <div class="st-row"><button type="button" class="alt" id="ytDisc">இணைப்பை நீக்கு</button></div>
         </div></details>
       </div>
 
@@ -206,14 +207,14 @@ body.at-home #home{display:grid}
 
 <details class="st-sec tv-advanced" ><summary>🎞 குறிப்பிட்ட வீடியோவைத் தேர்வு செய்ய</summary><div class="st-native">
       <div class="sc" id="ytVidBox">
-        <h2>3 · Pick the video <small id="ytCount"></small></h2>
-        <div class="st-row"><button type="button" class="alt" id="ytLoad">↻ Load my videos</button></div>
+        <h2>வீடியோவைத் தேர்வு செய்ய <small id="ytCount"></small></h2>
+        <div class="st-row"><button type="button" class="alt" id="ytLoad">எனது வீடியோக்களை ஏற்று</button></div>
         <div class="yt-grid" id="ytGrid"></div>
-        <p class="note" id="ytGridNote">Tap a video to stream it on Mobile TV.</p>
-        <label>Or paste any YouTube video link
+        <p class="note" id="ytGridNote">Mobile TV-யில் ஒளிபரப்ப வீடியோவைத் தேர்ந்தெடுக்கவும்.</p>
+        <label>அல்லது YouTube வீடியோ இணைப்பை ஒட்டவும்
           <input id="ytLink" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url">
         </label>
-        <div class="st-row"><button type="button" class="st-btn primary" id="ytUse">✔ Use this video</button></div>
+        <div class="st-row"><button type="button" class="st-btn primary" id="ytUse">இந்த வீடியோவைப் பயன்படுத்து</button></div>
       </div>
 
 </div></details>

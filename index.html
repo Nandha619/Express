@@ -234,6 +234,12 @@ html,body{background:#000}
 #bkBar button:active{opacity:1}
 #app.fs #bar{display:none}
 #bkBar[data-mode=edit] #bkAgain{display:none}
+#bkBar{transition:opacity .45s}
+#bkBar.hide{opacity:0}
+#bkBar.hide button{pointer-events:none}
+#bkBar .bkr{display:flex;gap:8px}
+#bkBar button.pill{width:auto;height:34px;padding:0 14px;border-radius:99px;font:700 13px/1 inherit;font-family:inherit;opacity:.92;white-space:nowrap}
+#bkAgain{display:none!important}
 #vidPop{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:12;height:46px;padding:0 24px;border-radius:99px;border:2px solid #e3b04b;background:linear-gradient(#FFF1B8,#e3b04b 55%,#b98a22);color:#2a1709;font:800 16px inherit;font-family:inherit;box-shadow:0 8px 22px rgba(0,0,0,.55);cursor:pointer;white-space:nowrap}
 #vidPop.on{display:block;animation:vpIn .4s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes vpIn{from{opacity:0;transform:translateX(-50%) translateY(24px)}to{opacity:1;transform:translateX(-50%)}}
@@ -303,6 +309,7 @@ html,body{background:#000}
 'use strict';
 if(window.__shelfAPI)return;
 var solo=null;
+document.addEventListener('pointerdown',function(){try{if(parent.__bkReveal)parent.__bkReveal()}catch(e){}},true);
 function $(s){return document.querySelector(s)}
 function readState(){
   var books=[],map={};
@@ -642,7 +649,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
 </div>
 <div id="bkYt" class="ovl" hidden><button type="button" class="ovx" id="bkYtX" aria-label="Back">←</button><button type="button" class="ovx ovs" id="bkYtS" aria-label="Share">⤴</button><iframe id="bkYtF" title="Book video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
 <div id="bkMk" class="ovl" hidden><button type="button" class="ovx" id="bkMkX" aria-label="Close">✕</button><iframe id="bkMkF" title="Add your books" allow="clipboard-write"></iframe></div>
-<div id="sec"></div><div id="tv"><div id="ytCover" hidden><div class="yc-bg"></div><b class="yc-msg">Loading today news…</b><b class="yc-t" id="ycT" hidden></b><span class="yc-s" id="ycS" hidden></span></div></div><div id="bk"></div><div id="lib"></div><div id="bkBar"><button type="button" id="bkBack" aria-label="Back to shelf" title="Shelf">←</button><button type="button" id="bkAgain" aria-label="Play again" title="Again">↻</button></div></div><div id="toast"></div>
+<div id="sec"></div><div id="tv"><div id="ytCover" hidden><div class="yc-bg"></div><b class="yc-msg">Loading today news…</b><b class="yc-t" id="ycT" hidden></b><span class="yc-s" id="ycS" hidden></span></div></div><div id="bk"></div><div id="lib"></div><div id="bkBar"><button type="button" id="bkBack" aria-label="Back to shelf" title="Shelf">←</button><div class="bkr"><button type="button" class="pill" id="bkSub">🔔 Subscribe</button><button type="button" class="pill" id="bkShare">📤 Share Shorts</button></div><button type="button" id="bkAgain" aria-label="Play again" title="Again">↻</button></div></div><div id="toast"></div>
 </div>
 <script>
 /* pdf.js இனி பக்கத்தைத் தடுக்காது: பின்னணியில் ஏற்றப்படும்; PDF திறக்கும் முன் loadPdfJs() காத்திருக்கும் */
@@ -824,6 +831,7 @@ function show(v){
   $('#bk').classList.toggle('on',v==='books');
   $('#lib').classList.toggle('on',v==='books'&&(bkMode==='shelf'||isPC()));
   $('#bkBar').classList.toggle('on',v==='books'&&bkMode==='play');
+  if(v==='books'&&bkMode==='play')window.__bkReveal();
   $('#app').classList.toggle('fs',v==='books'&&bkMode==='play');
   const isSec=SEC_ONLY.includes(v);
   $('#sec').classList.toggle('on',isSec);
@@ -894,6 +902,15 @@ function openLib(){
 }
 $('#bkBack').onclick=toShelf;
 $('#bkAgain').onclick=()=>{const a=bkApi();if(a)a.playSolo(lastBook)};
+/* Books: Subscribe + Share Shorts show when a book starts, fade after 4 s, and come back on any tap */
+let bkT=0;
+window.__bkReveal=function(){const b=$('#bkBar');b.classList.remove('hide');clearTimeout(bkT);bkT=setTimeout(()=>b.classList.add('hide'),4000)};
+const chUrl=()=>{try{const c=YT.get();if(c.channelId)return'https://www.youtube.com/channel/'+c.channelId;if(/^https?:\/\//.test(c.channel||''))return c.channel}catch(e){}return''};
+$('#bkSub').onclick=()=>{const u=chUrl();if(!u){toast('Channel not set yet');return}window.open(u+(u.indexOf('?')<0?'?sub_confirmation=1':''),'_blank','noopener');window.__bkReveal()};
+$('#bkShare').onclick=async()=>{
+  const u=chUrl(),url=u?(/\/channel\/UC/.test(u)?u+'/shorts':u):location.origin,data={title:document.title||'Express Media',text:'Watch our YouTube Shorts',url};
+  try{if(navigator.share){await navigator.share(data)}else{await navigator.clipboard.writeText(url);toast('Link copied')}}catch(e){}
+  window.__bkReveal()};
 $('#modeBtn').onclick=()=>{bkMode='shelf';show($('#modeBtn').dataset.go||'tv')};
 $('#actBtn').onclick=()=>{if($('#actBtn').dataset.act==='dl')downloadPdf();else location.href='settings.html#'+(view==='tv'&&tvSrc==='yt'?'yt':SET_TAB[view]||'epaper')};
 /* பொத்தான் 2: Book Shelf — கீழே துணைத் தலைப்புகள் */

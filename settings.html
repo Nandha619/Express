@@ -94,7 +94,6 @@ body.at-home #home{display:grid}
     <a class="st-back" id="back" href="index.html">← Back</a>
     <h1>⚙ Settings</h1>
     <button type="button" id="siteBtn" class="st-bright" title="Site settings" aria-label="Site settings">⚙</button>
-    <button type="button" id="brBtn" class="st-bright" title="Bright / Dark" aria-label="Bright or dark mode">☀</button>
   </div>
 </header>
 
@@ -794,10 +793,7 @@ body.at-home #home{display:grid}
   openTab((location.hash || '').slice(1) || 'tv', false);
 })();
 </script>
-<script>(function(){var bb=document.getElementById('brBtn');function ap(){var on=false;try{on=localStorage.getItem('tk_bright')==='1'}catch(e){}document.documentElement.classList.toggle('bright',on);bb.textContent=on?'🌙':'☀';[].forEach.call(document.querySelectorAll('iframe'),function(f){try{f.contentWindow.postMessage({bright:on},'*')}catch(e){}})}
-bb.onclick=function(){var on=false;try{on=localStorage.getItem('tk_bright')==='1';localStorage.setItem('tk_bright',on?'0':'1')}catch(e){}ap()};ap();addEventListener('load',function(){setTimeout(ap,600)});document.addEventListener('load',function(e){if(e.target&&e.target.tagName==='IFRAME')setTimeout(ap,200)},true);
-})();
-(function(){var ev=null,b=document.getElementById('instBtn');if(!b)return;
+<script>(function(){var ev=null,b=document.getElementById('instBtn');if(!b)return;
 var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(standalone)return;
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;b.hidden=false});
 if(/iphone|ipad|ipod/i.test(navigator.userAgent))b.hidden=false;

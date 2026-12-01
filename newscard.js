@@ -97,6 +97,8 @@
     '.nc-top button,.nc-pvtop button{min-height:38px;padding:6px 11px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#fff;font:800 13px "Noto Sans Tamil",system-ui,sans-serif;cursor:pointer;white-space:nowrap}' +
     '.nc-top button:disabled{opacity:.35;cursor:default}' +
     '.nc-top .nc-dl,.nc-pvtop .nc-dl{background:#d71920}' +
+    '.nc-top button{flex:1 1 0;min-width:0;width:auto;max-width:none;min-height:40px!important;margin:0!important;padding:6px 4px!important;border-radius:10px!important;font-size:12px!important;line-height:1.2!important;text-align:center;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}' +
+    '.nc-top .nc-brand{flex:0 0 auto!important;width:auto!important}' +
     '.nc-dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:sticky;bottom:0;z-index:6;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));background:var(--s-bg,#15100e)}' +
     '.nc-dock button{min-height:56px;padding:4px;border-radius:14px;border:1.5px solid rgba(128,128,150,.45);background:transparent;color:inherit;font:800 13px "Noto Sans Tamil",system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;gap:2px}' +
     '.nc-dock button .ic{font-size:18px;line-height:1}' +

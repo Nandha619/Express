@@ -1,0 +1,7 @@
+/* Mobile TV settings editor: the screen is split in two halves.
+   Top half = preview (pinch / drag to zoom); bottom half = timeline editor.
+   Tool bar stays at the bottom; each tool still slides in from the right (studio-rail.css). Owner settings only. */
+html.m-settings .stage{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;padding:8px 8px 70px;box-sizing:border-box}
+html.m-settings .stage canvas{flex:1 1 0!important;height:0!important;min-height:0!important;width:auto!important;max-width:100%!important;aspect-ratio:9/16;margin:0 auto}
+html.m-settings #tl{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;flex:1 1 0!important;height:auto!important;min-height:0!important;width:100%!important;margin:0;overflow:auto;-webkit-overflow-scrolling:touch}
+html.m-settings #tlScroll{touch-action:pan-x pinch-zoom}

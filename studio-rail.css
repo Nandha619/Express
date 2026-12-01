@@ -1,31 +1,37 @@
-/* Video editor layout (owner settings only, html.m-settings):
-   full-screen preview · timeline directly under it · settings sheet · bottom tool bar.
+/* Video editor (owner settings only, html.m-settings):
+   full-screen preview · timeline directly under it · every setting opens from the top-right ⚙ corner button.
    Public viewer and public maker are untouched. */
+html.m-settings,html.m-settings body{height:100%;overflow:hidden}
+
+/* top corner bar: over the preview, only the buttons take taps */
+.ed-top{display:none}
+html.m-settings .ed-top{display:flex;position:fixed;top:8px;left:8px;right:8px;z-index:90;align-items:center;gap:8px;pointer-events:none}
+html.m-settings .ed-top .ed-ttl{pointer-events:none;flex:1;min-width:0;font:800 14px/1 inherit;font-family:var(--font-ui,inherit);color:#880E4F;background:rgba(255,255,255,.85);border-radius:999px;padding:9px 14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+html.m-settings .ed-btn{pointer-events:auto;width:44px;height:44px;border-radius:999px;border:1px solid #F8BBD0;background:#FFFFFF;color:#C2185B;font-size:20px;font-weight:800;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(194,24,91,.18);padding:0}
 
 /* ---- Mobile TV studio (news.html) ---- */
-html.m-settings,html.m-settings body{height:100%;overflow:hidden}
-html.m-settings main{position:fixed;inset:0;display:flex;flex-direction:column;gap:0;padding:0;margin:0;max-width:none;overflow:hidden;background:var(--bg)}
-html.m-settings .stage{flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;border:0;border-radius:0;background:var(--bg)}
-html.m-settings .stage canvas{flex:1 1 auto;min-height:0;height:100%;width:auto;max-width:100%;max-height:none;aspect-ratio:9/16;margin:0 auto;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
-html.m-settings #tl{position:relative;left:auto;right:auto;bottom:auto;flex:none;width:100%;margin:0}
+html.m-settings main{position:fixed;inset:0;display:block;margin:0;padding:0;max-width:none;overflow:hidden;background:var(--bg)}
+html.m-settings .stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:60px 8px 8px;border:0;border-radius:0;background:var(--bg)}
+html.m-settings .stage canvas{flex:1 1 auto;min-height:0;height:auto;width:auto;max-width:100%;max-height:none;aspect-ratio:9/16;margin:0 auto;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+html.m-settings #tl{flex:none;width:100%;position:relative;left:auto;right:auto;bottom:auto;margin:0}
 html.m-settings #vInfo{display:none}
-html.m-settings #mainPanel{flex:none;display:flex;flex-direction:column;max-height:44dvh;overflow-y:auto;margin:0;padding:0;gap:0;border:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;background:var(--card);box-shadow:0 -4px 14px rgba(0,0,0,.08)}
+
+/* settings sheet: slides in from the right when ⚙ is tapped */
+html.m-settings #mainPanel{position:fixed;top:0;right:0;bottom:0;left:auto;width:min(420px,100vw);max-height:none;z-index:95;display:flex;flex-direction:column;gap:0;margin:0;padding:0;overflow-y:auto;border:0;border-left:1px solid var(--line);border-radius:0;background:var(--card);box-shadow:-8px 0 24px rgba(0,0,0,.12);transform:translateX(105%);transition:transform .25s ease}
+html.m-settings.sheet-open #mainPanel{transform:none}
 html.m-settings #mainPanel>h2{display:none}
 html.m-settings #mainPanel .vs-pane{padding:10px 12px 4px}
+html.m-settings .vs-tools{order:0;position:sticky;top:0;z-index:6;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--card);padding:6px}
 html.m-settings .vs-render{order:98;position:sticky;bottom:0;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:8px 12px}
-html.m-settings .vs-tools{order:99;position:sticky;bottom:0;top:auto;z-index:6;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--card);padding:4px}
-/* tapping the open tool again hides its settings: preview gets the full screen */
-html.m-settings.sheet-closed #mainPanel{max-height:none}
-html.m-settings.sheet-closed #mainPanel>.vs-pane,html.m-settings.sheet-closed #mainPanel>.vs-render{display:none!important}
 
 /* ---- Book video studio (book.html) ---- */
 html.m-settings body{padding:0}
 html.m-settings header.top{display:none}
 html.m-settings .wrap{max-width:none;margin:0;padding:0;height:100%}
-html.m-settings .shell{position:fixed;inset:0;display:flex;flex-direction:column;gap:0;margin:0;padding:0;max-width:none;overflow:hidden;background:var(--bg)}
-html.m-settings .stage{flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;background:var(--bg);order:0}
+html.m-settings .shell{position:fixed;inset:0;display:block;margin:0;padding:0;max-width:none;overflow:hidden;background:var(--bg)}
+html.m-settings .stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:60px 8px 8px;background:var(--bg)}
 html.m-settings .phone{flex:1 1 auto;min-height:0;width:auto;height:auto;max-height:none;aspect-ratio:9/16;margin:0 auto;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
 html.m-settings .player,html.m-settings .row2{width:100%;max-width:none;flex:none}
 html.m-settings .hint,html.m-settings .pvbks{display:none}
-html.m-settings .side{flex:none;order:1;max-height:44dvh;overflow-y:auto;min-height:0;padding:10px 12px 14px;gap:10px;background:var(--panel);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.08)}
-html.m-settings .side.closed{display:none}
+html.m-settings .side{position:fixed;top:0;right:0;bottom:0;left:auto;width:min(420px,100vw);z-index:95;overflow-y:auto;padding:12px;background:var(--panel);border-left:1px solid var(--line);border-radius:0;box-shadow:-8px 0 24px rgba(0,0,0,.12);transform:translateX(105%);transition:transform .25s ease}
+html.m-settings.sheet-open .side{transform:none}

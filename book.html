@@ -150,6 +150,7 @@ html.m-maker .exp,html.m-maker .edm,html.m-maker #addBook,html.m-maker #slotHint
 html.m-maker header.top p{display:none}html.m-maker header.top h1{font-size:20px}
 html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-maker #mkBar{display:grid;gap:6px;position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--panel,#fff);border-top:2px solid var(--line,#ddd);box-shadow:0 -6px 18px rgba(0,0,0,.18)}
 #mkBar .msg{margin:0;text-align:center}
+.bktabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.bktab{flex:none;min-height:36px;padding:0 12px;border-radius:12px;border:2px solid var(--line,#ddd);background:var(--field,#fff);color:var(--fg,#000);font:700 13px system-ui,sans-serif;cursor:pointer}.bktab.on{background:var(--accent,#D71920);color:#fff;border-color:var(--accent,#D71920)}.bktab.add{border-style:dashed}.bktab:disabled{opacity:.45}
 </style>
 
 <div class="wrap">
@@ -237,6 +238,7 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
           <summary>📚 Books</summary>
           <div class="body">
             <p class="hint" id="slotHint"></p>
+            <div id="bkTabs" class="bktabs" role="tablist" aria-label="Books"></div>
             <div id="books" style="display:grid;gap:12px"></div>
             <div class="up"><button class="btn primary" type="button" data-act="addbook" id="addBook">➕ Add book</button></div>
           </div>
@@ -1168,7 +1170,23 @@ function renderBooks() {
   }).join('');
   /* ஒரு நேரத்தில் ஒரு புத்தகம் மட்டும் திறந்திருக்கும்: புதிய புத்தகத்தைத் திறந்தால் மற்றவை மூடும் */
   [].forEach.call(document.querySelectorAll('#books > details.book'), function (d) { d.addEventListener('toggle', function () { bkOpen[d.dataset.bid] = d.open; if (d.open) [].forEach.call(document.querySelectorAll('#books > details.book'), function (o) { if (o !== d && o.open) o.open = false; }); }); });
+  drawBkTabs();
 }
+/* Book 1 · Book 2 … tabs + ➕ Add book: a tab opens that book's card; Add book adds a new one */
+function drawBkTabs() {
+  var box = document.getElementById('bkTabs'); if (!box) return;
+  var cur = null; [].forEach.call(document.querySelectorAll('#books > details.book'), function (d) { if (d.open && !cur) cur = d.dataset.bid; });
+  box.innerHTML = state.books.map(function (b, i) {
+    var on = b.id === cur;
+    return '<button type="button" role="tab" class="bktab' + (on ? ' on' : '') + '" data-bktab="' + b.id + '" aria-selected="' + on + '">Book ' + (i + 1) + '</button>';
+  }).join('') + '<button type="button" class="bktab add" data-bktab="__add" ' + (state.books.length >= 6 ? 'disabled' : '') + '>➕ Add book</button>';
+}
+document.getElementById('bkTabs') && document.getElementById('bkTabs').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-bktab]'); if (!b || b.disabled) return;
+  if (b.dataset.bktab === '__add') { document.getElementById('addBook').click(); return; }
+  [].forEach.call(document.querySelectorAll('#books > details.book'), function (d) { d.open = d.dataset.bid === b.dataset.bktab; bkOpen[d.dataset.bid] = d.open; });
+  drawBkTabs();
+});
 function renderStatus() {
   $('#logoSt').textContent = media.logo ? media.logo.name : 'No PNG logo — company name shows as text';
   $('#logoThumb').style.backgroundImage = media.logo ? 'url(' + media.logo.url + ')' : '';

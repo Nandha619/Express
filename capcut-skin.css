@@ -1,0 +1,39 @@
+/* CapCut-style dark editor skin — applies ONLY inside the owner's settings studio
+   (html.m-settings). Public viewer (m-view) and public book maker (m-maker) are untouched.
+   Only colours, the top bar and the bottom tool bar change; no element IDs or behaviour. */
+
+.cc-top{display:none}
+html.m-settings .cc-top{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:40;padding:10px 12px;background:#141414;border-bottom:1px solid #262626}
+html.m-settings .cc-top .cc-ttl{flex:1;min-width:0;font-weight:700;font-size:15px;color:#f2f2f2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.m-settings .cc-top .cc-sub{font-size:12px;color:#8a8a8a;font-weight:600}
+html.m-settings .cc-exp{border:0;border-radius:10px;padding:9px 18px;background:linear-gradient(90deg,#b8f0ff 0%,#c4fff4 100%);color:#0b0b0b;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;flex:none}
+html.m-settings .cc-exp:focus-visible{outline:2px solid #38e1ff;outline-offset:2px}
+html.m-settings .cc-exp[disabled]{opacity:.5;cursor:not-allowed}
+
+/* base colours */
+html.m-settings,html.m-settings body{background:#121212;color:#eaeaea}
+html.m-settings body{padding-bottom:84px}
+html.m-settings .panel,html.m-settings .card,html.m-settings details.pn,html.m-settings .book{background:#1c1c1c;border-color:#2a2a2a;color:#eaeaea}
+html.m-settings .stage{background:#000;border:0;border-radius:0}
+html.m-settings canvas{background:#000;border-radius:6px}
+html.m-settings .phone{background:#000;box-shadow:none}
+html.m-settings h2,html.m-settings h3,html.m-settings strong{color:#f2f2f2}
+html.m-settings label,html.m-settings .lab,html.m-settings label.f>span,html.m-settings .hint,html.m-settings small,html.m-settings .msg{color:#9a9a9a}
+html.m-settings input[type=text],html.m-settings input:not([type]),html.m-settings select,html.m-settings textarea,html.m-settings input[type=date],html.m-settings input[type=number]{background:#262626;color:#f2f2f2;border-color:#333}
+html.m-settings .btn,html.m-settings button.alt,html.m-settings .alt{background:#262626;color:#eaeaea;border-color:#333}
+html.m-settings .btn.primary,html.m-settings button.gold,html.m-settings .gold{background:linear-gradient(90deg,#b8f0ff,#c4fff4);color:#0b0b0b;border-color:transparent}
+html.m-settings details.pn>summary,html.m-settings details.sub>summary{color:#f2f2f2}
+html.m-settings #tl{background:#161616;border-color:#2a2a2a}
+html.m-settings .bar{background:#2a2a2a}
+html.m-settings .bar>div,html.m-settings #xProg{background:linear-gradient(90deg,#38e1ff,#7ff5e1)}
+
+/* bottom tool bar (news studio): icon-over-label, like CapCut's bottom tools */
+html.m-settings .vs-tools{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:30;border:0;border-top:1px solid #262626;border-radius:0;background:#141414;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));margin:0}
+html.m-settings .vs-tools button{background:transparent;color:#8e8e8e;min-height:52px}
+html.m-settings .vs-tools button i{font-size:20px}
+html.m-settings .vs-tools button[aria-selected=true]{background:transparent;color:#38e1ff}
+html.m-settings .vs-tools button[aria-selected=true] span{color:#38e1ff}
+html.m-settings .vs-tools button:focus-visible{outline:2px solid #38e1ff;outline-offset:-2px}
+
+/* render footer sits above the bottom bar */
+html.m-settings .vs-render{bottom:64px;background:#1c1c1c;border-color:#2a2a2a;box-shadow:0 -6px 16px rgba(0,0,0,.5)}

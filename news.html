@@ -98,10 +98,12 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
 <script src="media-store.js"></script>
 <script src="video-lib.js"></script>
 <link rel="stylesheet" href="vstudio.css">
+<link rel="stylesheet" href="capcut-skin.css">
 <link rel="stylesheet" href="rows.css">
 <link rel="stylesheet" href="sk.css">
 </head>
 <body>
+<div class="cc-top" id="ccTop"><span class="cc-ttl">Mobile TV <span class="cc-sub">· Video Studio</span></span><button type="button" class="cc-exp" id="ccExp">Export</button></div>
 <main>
 <div class="stage"><canvas id="cv" width="1080" height="1920"></canvas>
 <div id="tl">
@@ -1711,5 +1713,6 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
 <script src="brand.js"></script>
 <script src="sk.js"></script>
 <script>addEventListener("load",function(){setTimeout(function(){try{Brand.sync().then(function(){Brand.apply("video")})}catch(e){}},900)});</script>
+<script>/* CapCut-style top bar → existing MP4 render (same action as the bottom ⬇ Make MP4) */(function(){var b=document.getElementById("ccExp");if(b)b.addEventListener("click",function(){var r=document.getElementById("bCombo");if(r)r.click()})})();</script>
 </body>
 </html>

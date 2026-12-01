@@ -1714,6 +1714,18 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
   }
 })();
 </script>
+<script>/* Mobile TV settings layout (same as Books): bottom half = one ⚙ Settings button; tapping it (or the preview) opens the settings in the bottom half; the timeline lives inside the settings */
+(function(){
+  var de=document.documentElement;
+  if(!de.classList.contains('m-settings'))return;
+  var panel=document.getElementById('mainPanel'),tl=document.getElementById('tl');
+  if(panel&&tl)panel.insertBefore(tl,panel.firstChild);
+  var bar=document.createElement('nav');bar.className='ed-bottom';
+  var b=document.createElement('button');b.type='button';b.textContent='⚙ Settings';
+  b.addEventListener('click',function(){de.classList.toggle('sheet-open')});
+  bar.appendChild(b);document.body.appendChild(bar);
+})();
+</script>
 <script src="pager.js"></script>
 <script src="brand.js"></script>
 <script src="sk.js"></script>

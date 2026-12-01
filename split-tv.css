@@ -21,3 +21,18 @@ html.m-settings #mainPanel .vs-pane{position:static!important;left:auto!importan
 /* Tool bar: always the bottom row, full width, above the settings half */
 html.m-settings .vs-tools{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;height:auto!important;max-height:none!important;margin:0!important;display:flex!important;flex-direction:row!important;gap:0!important;padding:0!important;border:0!important;border-top:1px solid #e5e0ee!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;z-index:97;overflow:visible!important}
 html.m-settings .vs-tools button{flex:1 1 0!important;min-width:0!important;min-height:58px!important;width:auto!important}
+
+/* ===== One layout for Mobile TV and Books (settings iframes) =====
+   Top half = preview only (pinch / drag zoom). Bottom half = one ⚙ Settings button;
+   tapping it opens the settings inside the bottom half. */
+html.m-settings .stage{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:50%!important;height:auto!important;display:flex!important;flex-direction:column!important;gap:4px!important;padding:6px 8px!important;box-sizing:border-box!important;overflow:hidden!important;background:transparent!important;border:0!important}
+html.m-settings .ed-bottom{display:flex!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;height:64px!important;align-items:center!important;justify-content:center!important;padding:8px 12px!important;box-sizing:border-box!important;background:#fff!important;border-top:2px solid #e5e0ee!important;z-index:98}
+html.m-settings .ed-bottom button{width:100%!important;min-height:46px!important;border:0!important;border-radius:999px!important;background:linear-gradient(90deg,#C2185B,#E91E63)!important;color:#fff!important;font-weight:800!important;font-size:15px!important;cursor:pointer}
+/* the settings half: hidden until ⚙ Settings is tapped */
+html.m-settings #mainPanel,html.m-settings .side{position:fixed!important;left:0!important;right:0!important;top:50%!important;bottom:64px!important;width:auto!important;max-width:none!important;margin:0!important;padding:8px 10px!important;box-sizing:border-box!important;overflow-y:auto!important;background:#fff!important;border:0!important;border-top:2px solid #e5e0ee!important;border-radius:0!important;box-shadow:0 -6px 18px rgba(45,25,75,.10)!important;transform:translateY(110%)!important;transition:transform .2s ease;z-index:96}
+html.m-settings.sheet-open #mainPanel,html.m-settings.sheet-open .side{transform:none!important}
+/* news: the timeline sits in the settings half; the tool tabs are its header */
+html.m-settings .vs-tools{display:none!important}
+html.m-settings.sheet-open .vs-tools{display:flex!important;position:fixed!important;left:0!important;right:0!important;top:50%!important;bottom:auto!important;height:60px!important;margin:0!important;border:0!important;border-top:2px solid #e5e0ee!important;border-radius:0!important;background:#fff!important;z-index:97;overflow:hidden!important}
+html.m-settings.sheet-open #mainPanel{top:calc(50% + 60px)!important}
+html.m-settings #tl{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;width:100%!important;height:auto!important;min-height:0!important;margin:0 0 8px!important;display:grid!important;flex:none!important}

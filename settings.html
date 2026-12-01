@@ -558,7 +558,9 @@ body.at-home #home{display:grid}
   function sc(sel) { var e = document.querySelector(sel); return e && e.closest('.sc'); }
   function initStrips() {
     if (!window.ToolStrip) return;
-    var yt = kids('#p-yt > .st-native > .sc'); ToolStrip.build($('#p-yt > .st-native'), [['▶', 'Stream', [yt[0], yt[1]]], ['🔗', 'Source & Script', [yt[2], yt[3], yt[4]]]], 'ts_yt');
+    /* Mobile TV: the strip works on the pane's direct blocks (broadcast card + the sub-sections), not on the .sc cards nested inside them */
+    var yt = [].slice.call(($('#p-yt > .st-native') || {}).children || []);
+    if (yt.length >= 5) ToolStrip.build($('#p-yt > .st-native'), [['▶', 'Stream', [yt[0], yt[1]]], ['🔗', 'Source & Script', [yt[2], yt[3], yt[4]]]], 'ts_yt');
     var tn = $('#p-theme > .st-native');
     var brand = $('#brandCard'), pub = $('#pubCard');
     tn.insertBefore(brand, tn.firstChild);

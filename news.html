@@ -103,7 +103,15 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
 <link rel="stylesheet" href="magenta-theme.css">
 <link rel="stylesheet" href="rows.css">
 <link rel="stylesheet" href="sk.css">
-<style>/* Mobile TV theme: 10 colour dots, 5 per row; Custom = big button */
+<style>
+/* timeline controls: zoom | preview | news, one row each group */
+.tl-ctl{flex-wrap:wrap;justify-content:space-between;gap:8px}
+.tl-grp{display:flex;gap:6px;align-items:center}
+#tsPop{position:fixed;inset:0;z-index:95;background:rgba(10,8,20,.55);display:none;align-items:flex-end;justify-content:center}
+#tsPop.on{display:flex}
+#tsPop .tsBox{background:#fff;width:100%;max-height:80dvh;overflow-y:auto;border-radius:16px 16px 0 0;padding:12px 14px 18px}
+#tsPop .tsDone{width:100%;margin-top:10px;min-height:44px;font-weight:700}
+/* Mobile TV theme: 10 colour dots, 5 per row; Custom = big button */
 .tvdots{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;justify-items:center;margin:6px 0}
 .tvdot{width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);cursor:pointer;padding:0}
 .tvdot.on{box-shadow:0 0 0 3px var(--gold,#FFC800)}
@@ -115,9 +123,13 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
 <main>
 <div class="stage"><canvas id="cv" width="1080" height="1920"></canvas>
 <div id="tl">
-  <div class="tl-row"><button id="tlPlay" type="button" class="alt" aria-label="Play / pause">▶</button><button id="tlSnd" type="button" class="alt" aria-label="Preview sound" title="Preview sound">🔇</button><span id="tlT">0:00 / 0:00</span><span class="tl-sp"></span><button id="tlZo" type="button" class="alt" aria-label="Zoom out" title="Zoom out">−</button><button id="tlFit" type="button" class="alt" title="Fit whole video">Fit</button><button id="tlZi" type="button" class="alt" aria-label="Zoom in" title="Zoom in">＋</button></div>
   <div id="tlScroll"><div id="tlBar" aria-label="News timeline"><div id="tlHead"></div></div></div>
-  <div class="tl-row"><small class="tl-lg" id="tlLg">Tap a block to edit it · drag a gold handle to move where a news starts · pinch or ＋/− to zoom</small><span class="tl-sp"></span><button id="tlSplit" type="button" class="alt" title="Add a news at the playhead (promo plays first)">＋ News</button><button id="tlMerge" type="button" class="alt" title="Delete this news (its time goes to the previous)">− News</button></div>
+  <div class="tl-row tl-ctl">
+    <span class="tl-grp"><button id="tlZo" type="button" class="alt" aria-label="Zoom out" title="Zoom out">−</button><button id="tlFit" type="button" class="alt" title="Fit whole video">Fit</button><button id="tlZi" type="button" class="alt" aria-label="Zoom in" title="Zoom in">＋</button></span>
+    <span class="tl-grp"><button id="tlPlay" type="button" class="alt" aria-label="Preview" title="Preview">▶ Preview</button><button id="tlSnd" type="button" class="alt" aria-label="Preview sound" title="Preview sound">🔇</button></span>
+    <span class="tl-grp"><button id="tlMerge" type="button" class="alt" title="Delete this news (its time goes to the previous)">− News</button><button id="tlSplit" type="button" class="alt" title="Add a news and write its title &amp; script">＋ News</button></span>
+  </div>
+  <div class="tl-row"><span id="tlT">0:00 / 0:00</span><span class="tl-sp"></span><small class="tl-lg" id="tlLg">Tap a block to edit it · drag a gold handle to move where a news starts · pinch or ＋/− to zoom</small></div>
 </div></div>
 <div id="vInfo"></div>
 <div class="panel" id="mainPanel">
@@ -333,6 +345,7 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
   <div class="row"><button class="alt" id="cRst">↺ Reset zoom</button><button class="alt" id="cSync">↻ Take from video news</button><button class="alt" id="cBack">🎬 Back to video</button></div>
   <small>Add photos under “Card photos” first. On the card, drag to move; tap the date / place to edit.</small>
 </div>
+<div id="tsPop" role="dialog" aria-label="Title and script"><div class="tsBox"><div id="tsSlot"></div><button type="button" class="alt tsDone" id="tsDone">✔ Done</button></div></div>
 </main>
 <script>function __every(f,ms){return setInterval(function(){if(!document.hidden&&innerWidth>0)f()},ms)}</script>
 <script>
@@ -1567,6 +1580,13 @@ $("#bEven").onclick=even;
 /* ---- start-time box ---- */
 $("#nStart").onchange=e=>{if(cur===0){e.target.value="0:00";return}const v=parseT(e.target.value);if(v==null){sig="";return}setBoundary(cur,v);sig="";sel(cur)};
 
+/* News + : the Title & script box opens as a pop-up; closing it puts the box back where it was */
+(function(){var pop=document.getElementById("tsPop"),slot=document.getElementById("tsSlot"),home=null,nxt=null;
+  function back(){if(home&&document.getElementById("essBox")){home.insertBefore(document.getElementById("essBox"),nxt);}home=null;nxt=null;pop.classList.remove("on")}
+  window.tsOpen=function(){var el=document.getElementById("essBox");if(!el)return;if(!home){home=el.parentNode;nxt=el.nextSibling}slot.appendChild(el);pop.classList.add("on")};
+  document.getElementById("tsDone").onclick=back;
+  pop.addEventListener("click",function(e){if(e.target===pop)back()});
+})();
 /* ---- timeline ---- */
 const bar=$("#tlBar"),head=$("#tlHead"),tT=$("#tlT"),scr=$("#tlScroll");let sig="",drag=null,tlZ=1;
 const signature=()=>[cur,tlZ,Math.round(totalDur()*10),items.map(x=>segLen(x)+(x.pro?"p":"")+":"+(x.headline||"").slice(0,24)).join(",")].join("~");
@@ -1611,7 +1631,7 @@ scr.addEventListener("touchstart",e=>{if(e.touches.length===2){pin={d:dist(e.tou
 scr.addEventListener("touchmove",e=>{if(pin&&e.touches.length===2){e.preventDefault();const r=bar.getBoundingClientRect(),cx=(e.touches[0].clientX+e.touches[1].clientX)/2;setZoom(pin.z*dist(e.touches)/pin.d,(cx-r.left)/r.width)}},{passive:false});
 scr.addEventListener("touchend",e=>{if(e.touches.length<2)pin=null});
 $("#tlPlay").onclick=()=>$("#bPlay").click();
-$("#tlSplit").onclick=()=>$("#bAdd").click();
+$("#tlSplit").onclick=()=>{$("#bAdd").click();tsOpen()};
 $("#tlMerge").onclick=()=>$("#bDel").click();
 $("#tlSnd").onclick=()=>{window._snd=!window._snd;$("#tlSnd").textContent=window._snd?"🔊":"🔇"};
 

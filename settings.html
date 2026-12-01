@@ -160,6 +160,7 @@ body.at-home #home{display:grid}
         <p class="note" id="ytMsg">Choose what to stream below. The player above is only a preview.</p>
       </div>
 
+<details class="st-sec tv-advanced" ><summary>⚙ ஒளிபரப்பு முறை மற்றும் கூடுதல் தேர்வுகள்</summary><div class="st-native">
       <div class="sc">
         <h2>2 · What to stream</h2>
         <div class="yt-seg" id="ytMode" role="group" aria-label="What to stream">
@@ -180,6 +181,9 @@ body.at-home #home{display:grid}
         </div>
       </div>
 
+</div></details>
+
+<details class="st-sec " open><summary>📡 சேனல் அமைப்பு</summary><div class="st-native">
       <div class="sc">
         <h2>1 · Your channel</h2>
         <label>Channel link, @handle or channel ID
@@ -198,6 +202,9 @@ body.at-home #home{display:grid}
         </div></details>
       </div>
 
+</div></details>
+
+<details class="st-sec tv-advanced" ><summary>🎞 குறிப்பிட்ட வீடியோவைத் தேர்வு செய்ய</summary><div class="st-native">
       <div class="sc" id="ytVidBox">
         <h2>3 · Pick the video <small id="ytCount"></small></h2>
         <div class="st-row"><button type="button" class="alt" id="ytLoad">↻ Load my videos</button></div>
@@ -209,10 +216,14 @@ body.at-home #home{display:grid}
         <div class="st-row"><button type="button" class="st-btn primary" id="ytUse">✔ Use this video</button></div>
       </div>
 
+</div></details>
+
+      <details class="st-sec tv-advanced"><summary>📝 செய்தி உரை அமைப்பு</summary><div class="st-native">
       <div class="sc">
-        <h2>Video script <small>shown beside the video on PC · added to every Share</small></h2>
+        <h2>📝 செய்தி உரை</h2>
         <textarea id="ytScript" rows="6" maxlength="3000" placeholder="Type the news script of the video that is streaming now. It is published for all visitors."></textarea>
       </div>
+      </div></details>
 
 
     </div>
@@ -244,14 +255,7 @@ body.at-home #home{display:grid}
         <div id="themes"></div>
         <p class="note">One choice changes the look of every public page (colours, shapes, graphics). Book Shelf and Articles keep their own looks. This admin panel always stays the same.</p>
       </div>
-      <div class="sc">
-        <h2>🖼 Logo</h2>
-        <div class="st-kv"><span>Current logo</span><b><img id="logoImg" alt="" style="height:44px;border-radius:8px;vertical-align:middle;display:none"> <span id="logoNone">None</span></b></div>
-        <input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
-        <div class="st-row"><button type="button" id="logoPick">⬆ Upload / replace logo</button><button type="button" class="warn" id="logoDel">🗑 Remove</button></div>
-        <p class="note">Square PNG (512×512) works best. It becomes the tab icon, home-screen icon and Book Shelf logo for everyone.</p>
-      </div>
-      <div class="sc" id="ncBrandCard"><h2>🗞 News Card — logo · QR · contact · colour</h2><div id="ncBrandHost"></div></div>
+      <details class="st-sec brand-advanced"><summary>🗞 News Card தனிப்பயன் வடிவமைப்பு</summary><div class="st-native"><div class="sc" id="ncBrandCard"><h2>News Card அமைப்புகள்</h2><div id="ncBrandHost"></div></div></div></details>
       <div class="sc" id="brandCard"><h2>🏷 Brand &amp; Publishing — ஒரே இடத்தில்</h2><p class="note">பொது Brand விவரங்கள், Logo, News Card தனிப்பயன் அமைப்புகள் மற்றும் வெளியீட்டு நிலை ஆகியவை இங்கே. News Card தனிப்பயன் மாற்றங்கள் தானாகச் சேமிக்கப்படும்.</p>
         <label>Phone / WhatsApp<input id="brPh" type="text" inputmode="tel"></label><label class="chk brv"><input type="checkbox" data-bk="phone" checked> 👁 Show on public</label>
         <label>Website<input id="brWeb" type="text"></label><label class="chk brv"><input type="checkbox" data-bk="web" checked> 👁 Show on public</label>
@@ -260,7 +264,7 @@ body.at-home #home{display:grid}
         <label>QR link (Books &amp; News Card)<input id="brQr" type="text"></label><label class="chk brv"><input type="checkbox" data-bk="qr" checked> 👁 Show on public</label>
         <label>Tagline (News Card)<input id="brTag" type="text"></label><label class="chk brv"><input type="checkbox" data-bk="tagline" checked> 👁 Show on public</label>
         <label>Watermark text (Video)<input id="brWm" type="text"></label><label class="chk brv"><input type="checkbox" data-bk="wm" checked> 👁 Show on public</label>
-        <p class="note">Logo: use the logo card below — it is shared too.</p>
+        <div class="brand-logo-row"><div class="st-kv"><span>Logo</span><b><img id="logoImg" alt="" style="height:40px;border-radius:8px;vertical-align:middle;display:none"> <span id="logoNone">இல்லை</span></b></div><input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden><button type="button" id="logoPick">⬆ Logo பதிவேற்று / மாற்று</button><button type="button" class="warn" id="logoDel">நீக்கு</button></div>
         <details class="st-sec"><summary>Advanced <small>editors follow Brand</small></summary>
         <div class="st-row" style="display:grid;gap:8px"><label class="chk"><input type="checkbox" id="fwV"> Video follows Brand</label><label class="chk"><input type="checkbox" id="fwB"> Books follow Brand</label><label class="chk"><input type="checkbox" id="fwC"> News Card follows Brand</label></div>
         </details>

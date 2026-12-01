@@ -32,7 +32,29 @@ html.m-settings .ed-bottom button{width:100%!important;min-height:46px!important
 html.m-settings #mainPanel,html.m-settings .side{position:fixed!important;left:0!important;right:0!important;top:50%!important;bottom:64px!important;width:auto!important;max-width:none!important;margin:0!important;padding:8px 10px!important;box-sizing:border-box!important;overflow-y:auto!important;background:#fff!important;border:0!important;border-top:2px solid #e5e0ee!important;border-radius:0!important;box-shadow:0 -6px 18px rgba(45,25,75,.10)!important;transform:translateY(110%)!important;transition:transform .2s ease;z-index:96}
 html.m-settings.sheet-open #mainPanel,html.m-settings.sheet-open .side{transform:none!important}
 /* news: the timeline sits in the settings half; the tool tabs are its header */
-html.m-settings .vs-tools{display:none!important}
-html.m-settings.sheet-open .vs-tools{display:flex!important;position:fixed!important;left:0!important;right:0!important;top:50%!important;bottom:auto!important;height:60px!important;margin:0!important;border:0!important;border-top:2px solid #e5e0ee!important;border-radius:0!important;background:#fff!important;z-index:97;overflow:hidden!important}
-html.m-settings.sheet-open #mainPanel{top:calc(50% + 60px)!important}
+html.m-settings #mainPanel .vs-tools,html.m-settings .side .vs-tools{position:static!important;display:flex!important;flex:none!important;width:100%!important;height:auto!important;margin:0 0 6px!important;border:0!important;border-bottom:1px solid #e5e0ee!important;border-radius:0!important;background:#fff!important;z-index:auto;overflow:visible!important;order:0}
 html.m-settings #tl{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;width:100%!important;height:auto!important;min-height:0!important;margin:0 0 8px!important;display:grid!important;flex:none!important}
+
+/* Same sizing for every settings sheet: fonts and controls scaled to fit the bottom half */
+html.m-settings #mainPanel,html.m-settings .side{zoom:.82}
+html.m-settings #mainPanel .vs-tools button,html.m-settings .side .vs-tools button{min-height:44px!important}
+
+/* News Card (settings page): top half = preview only, bottom half = ⚙ Settings button,
+   tapping it shows the tool tabs and the settings inside the bottom half. */
+html.m-settings #p-card.on .nc{position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;gap:0!important;grid-template:none!important;overflow:hidden!important;padding:0!important;background:#fff!important}
+html.m-settings #p-card.on #cardBox{position:absolute!important;inset:0!important;display:block!important;overflow:hidden!important;min-height:0!important}
+html.m-settings #p-card.on .nc-tabs{display:none!important}
+html.m-settings #p-card.on .nc-pv{order:0!important;flex:0 0 50%!important;height:50%!important;min-height:0!important;position:relative!important;top:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:6px!important;box-sizing:border-box!important;background:#fff!important;z-index:auto!important}
+html.m-settings #p-card.on .nc-pv canvas{height:100%!important;width:auto!important;max-width:100%!important;max-height:none!important;touch-action:none}
+html.m-settings #p-card.on .nc-top{display:none!important;order:1}
+html.m-settings #p-card.on .nc-dock{display:none!important;order:2}
+html.m-settings #p-card.on .nc-ed{display:none!important;order:3}
+html.m-settings #p-card.on .nc-setbar{order:4;margin-top:auto!important;flex:none!important;position:static!important;display:flex!important;padding:8px 12px!important;background:#fff!important;border-top:2px solid #e5e0ee!important;box-sizing:border-box!important}
+html.m-settings #p-card.on .nc-setbar button{width:100%!important;min-height:46px!important;border:0!important;border-radius:999px!important;background:linear-gradient(90deg,#C2185B,#E91E63)!important;color:#fff!important;font-weight:800!important;font-size:15px!important;cursor:pointer}
+html.m-settings #p-card.on.sheet-open .nc-top,html.m-settings #p-card.on.sheet-open .nc-dock{display:flex!important;flex:none!important}
+html.m-settings #p-card.on.sheet-open .nc-top{display:flex!important}
+html.m-settings #p-card.on.sheet-open .nc-ed{display:block!important;flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;zoom:.82}
+html.m-settings #p-card.on.sheet-open .nc-setbar{margin-top:0!important}
+html.m-settings #p-card.on .nc-dock{flex-wrap:nowrap}
+html.m-settings #p-card.on .nc-pv::before,html.m-settings #p-card.on .nc-pv::after{content:none!important;display:none!important}
+html.m-settings #p-card.on.sheet-open .nc-top,html.m-settings #p-card.on.sheet-open .nc-dock{zoom:.82}

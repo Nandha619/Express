@@ -30,8 +30,7 @@
       var dot = document.createElementNS(NS, 'circle'); dot.setAttribute('r', 5); dot.setAttribute('fill', '#6d28d9');
       var tx = document.createElementNS(NS, 'text'); tx.setAttribute('class', 'sk-kv'); tx.setAttribute('x', C); tx.setAttribute('y', C + 6);
       [tr, pr, body, dot, tx].forEach(function (n) { svg.appendChild(n); });
-      var minus = stepBtn('−', function () { bump(el, -1); }), plus = stepBtn('+', function () { bump(el, 1); });
-      wrap.append(minus, svg, plus); wrap._upd = function () {
+      wrap.append(svg); wrap._upd = function () {
         var mn = num(el.min, 0), mx = num(el.max, 100), v = num(el.value, mn), f = mx > mn ? (v - mn) / (mx - mn) : 0, a = a0 + f * (a1 - a0);
         pr.setAttribute('d', f > .005 ? arc(a0, a) : ''); var p = pt(a, 27); dot.setAttribute('cx', p[0]); dot.setAttribute('cy', p[1]); tx.textContent = fmt(el, v);
         svg.setAttribute('aria-valuenow', v); svg.setAttribute('aria-label', lab.trim().slice(0, 24));

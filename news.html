@@ -1703,10 +1703,13 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
     cvEl.addEventListener('pointerup',function(e){
       if(!dn)return;var moved=Math.hypot(e.clientX-dn.x,e.clientY-dn.y)>8;dn=null;
       var mp=document.getElementById('mainPanel');
-      if(moved||!mp||!mp.offsetParent||(typeof wmSel!=='undefined'&&wmSel))return;
+      if(moved||!mp||(typeof wmSel!=='undefined'&&wmSel))return;
       var r=cvEl.getBoundingClientRect(),y=(e.clientY-r.top)*H/r.height;
+      /* the setting for what was touched opens in the bottom half of the screen */
       if(y>=TKY)show('ticker');
       else if((y>=HB&&y<HLB)||y>=SBY)show('text');
+      else show('content');
+      document.documentElement.classList.add('sheet-open');
     });
   }
 })();

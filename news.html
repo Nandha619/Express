@@ -119,8 +119,7 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
   <nav class="vs-tools" id="vsTools" role="tablist" aria-label="Video Studio">
     <button type="button" role="tab" data-t="content" aria-selected="true"><i aria-hidden="true">✎</i><span>Content</span></button>
     <button type="button" role="tab" data-t="style" aria-selected="false"><i aria-hidden="true">🎨</i><span>Style</span></button>
-    <button type="button" role="tab" data-t="out" aria-selected="false"><i aria-hidden="true">🎞</i><span>Output</span></button>
-    <button type="button" role="tab" data-t="adv" aria-selected="false"><i aria-hidden="true">⚙</i><span>Advanced</span></button>
+    <button type="button" role="tab" data-t="adv" aria-selected="false"><i aria-hidden="true">⚙</i><span>Others</span></button>
   </nav>
   <div class="vs-pane" data-p="text">
   <section class="ess" id="essBox">
@@ -208,7 +207,7 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
     </div>
   </details>
   </div>
-  <div class="vs-pane" data-p="out">
+  <div class="vs-pane" data-p="adv" hidden>
   <details class="sub" open id="subOut">
     <summary>Quality &amp; sound <small>when needed</small></summary>
     <div class="subb">
@@ -231,8 +230,7 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
     </div>
   </details>
   <small id="renderNote">Keep this tab open while rendering. When it finishes, check the video and tap “Download” or “Share”.</small>
-  </div>
-  <div class="vs-pane" data-p="adv" hidden>
+  
   <details class="sub" id="subBulk">
     <summary>Bulk paste news <small>occasionally</small></summary>
     <div class="subb">
@@ -1680,9 +1678,9 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
 (function(){
   var tabs=[].slice.call(document.querySelectorAll('#vsTools button')),panes=[].slice.call(document.querySelectorAll('#mainPanel .vs-pane'));
   if(!tabs.length)return;
-  var G={text:'content',video:'content',ticker:'content',news:'content',wm:'style',theme:'style',out:'out',adv:'adv'};
+  var G={text:'content',video:'content',ticker:'content',news:'content',wm:'style',theme:'style',out:'adv',adv:'adv'};
   function show(n){
-    n=G[n]||n;if(['content','style','out','adv'].indexOf(n)<0)n='content';
+    n=G[n]||n;if(['content','style','adv'].indexOf(n)<0)n='content';
     tabs.forEach(function(b){var on=b.getAttribute('data-t')===n;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1});
     panes.forEach(function(p){p.hidden=G[p.getAttribute('data-p')]!==n});
     try{sessionStorage.setItem('vs_tool',n)}catch(e){}

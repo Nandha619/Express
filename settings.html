@@ -99,29 +99,29 @@ body.at-home #home{display:grid}
 </header>
 
 <main class="st-body">
-  <aside class="admin-sidebar" id="adminSidebar" aria-label="நிர்வாகப் பகுதிகள்">
-  <div class="admin-brand"><span class="admin-mark">E</span><span><b>EXPRESS MEDIA</b><small>நிர்வாக மையம்</small></span></div>
-  <div class="admin-nav-label">பணிகள்</div>
+  <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin sections">
+  <div class="admin-brand"><span class="admin-mark">E</span><span><b>EXPRESS MEDIA</b><small>Admin console</small></span></div>
+  <div class="admin-nav-label">Tasks</div>
   <nav id="adminNav">
     <button type="button" data-group="studio"><span class="nav-icon">🎬</span><span>Studio</span></button>
     <button type="button" data-page="shelf"><span class="nav-icon">📚</span><span>Content</span></button>
-    <button type="button" data-group="publish"><span class="nav-icon">📰</span><span>பதிப்பு</span></button>
+    <button type="button" data-group="publish"><span class="nav-icon">📰</span><span>Publish</span></button>
     <button type="button" data-page="share"><span class="nav-icon">📥</span><span>Inbox</span><b id="navPending" hidden></b></button>
     <div class="admin-nav-divider"></div>
     <button type="button" data-page="theme"><span class="nav-icon">🎨</span><span>Brand &amp; Design</span></button>
   </nav>
-  <div class="admin-group-menu" id="adminGroupMenu" hidden aria-label="ஒருங்கிணைந்த அமைப்புகள்">
-    <div class="admin-group-title" id="adminGroupTitle">Studio — ஒருங்கிணைந்த அமைப்புகள்</div>
-    <button type="button" data-open-page="tv">🎬 Video Studio — வீடியோ எடிட்டிங்</button>
-    <button type="button" data-open-page="yt">📺 Mobile TV — ஒளிபரப்பு அமைப்புகள்</button>
-    <button type="button" data-open-page="epaper">📰 E-Paper — PDF வெளியீடு</button>
-    <button type="button" data-open-page="card">🗞 News Card — செய்தி அட்டை வடிவமைப்பு</button>
+  <div class="admin-group-menu" id="adminGroupMenu" hidden aria-label="Combined settings">
+    <div class="admin-group-title" id="adminGroupTitle">Studio — Combined settings</div>
+    <button type="button" data-open-page="tv">🎬 Video Studio — video editing</button>
+    <button type="button" data-open-page="yt">📺 Mobile TV — broadcast settings</button>
+    <button type="button" data-open-page="epaper">📰 E-Paper — PDF publishing</button>
+    <button type="button" data-open-page="card">🗞 News Card — design</button>
   </div>
-  <div class="admin-sidebar-foot"><span class="admin-status-dot"></span> நிர்வாக அணுகல்</div>
+  <div class="admin-sidebar-foot"><span class="admin-status-dot"></span> Admin access</div>
 </aside>
 
   <nav class="st-subtabs" id="grp" role="tablist" aria-label="Section" hidden></nav>
-  <section id="home" aria-label="Home"><div class="home-search"><input id="tileSearch" type="search" placeholder="Search settings / அமைப்புகளைத் தேடுங்கள்" aria-label="Search settings"><small id="tileSearchHint">ஒரே இடத்தில் தேவையான அமைப்பைத் தேடுங்கள்</small></div><div class="tiles" id="tiles"></div></section>
+  <section id="home" aria-label="Home"><div class="home-search"><input id="tileSearch" type="search" placeholder="Search settings" aria-label="Search settings"><small id="tileSearchHint">Find any setting in one place</small></div><div class="tiles" id="tiles"></div></section>
 
   <!-- ===== E-Paper ===== -->
   <section class="st-pane" id="p-epaper" role="tabpanel">
@@ -159,26 +159,26 @@ body.at-home #home{display:grid}
   <section class="st-pane" id="p-yt" role="tabpanel">
     <div class="st-native">
       <div class="sc">
-        <h2>▶ Mobile TV ஒளிபரப்பு</h2>
-        <label class="toggle"><span>Mobile TV பக்கத்தில் YouTube ஒளிபரப்பைக் காட்டவும்</span><input type="checkbox" id="ytOn"></label>
-        <div class="st-kv"><span>தற்போது ஒளிபரப்பாகிறது</span><b id="ytNow">இன்னும் எதுவும் தேர்வு செய்யப்படவில்லை</b></div>
+        <h2>▶ Mobile TV broadcast</h2>
+        <label class="toggle"><span>Show YouTube on the Mobile TV page</span><input type="checkbox" id="ytOn"></label>
+        <div class="st-kv"><span>Now streaming</span><b id="ytNow">Nothing chosen yet</b></div>
         <div class="yt-prev" id="ytPrevBox"><iframe id="ytPrev" title="YouTube preview" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
         <p class="note" id="ytMsg">Choose what to stream below. The player above is only a preview.</p>
       </div>
 
-<details class="st-sec tv-advanced" ><summary>⚙ ஒளிபரப்பு முறை மற்றும் கூடுதல் தேர்வுகள்</summary><div class="st-native">
+<details class="st-sec tv-advanced" ><summary>⚙ Broadcast mode & more options</summary><div class="st-native">
       <div class="sc">
-        <h2>ஒளிபரப்பு வகை</h2>
+        <h2>Broadcast type</h2>
         <div class="yt-seg" id="ytMode" role="group" aria-label="What to stream">
-          <button type="button" data-m="latest" aria-pressed="true">சமீபத்திய Short (தானாக)</button>
-          <button type="button" data-m="video" aria-pressed="false">தேர்ந்தெடுத்த வீடியோ</button>
-          <button type="button" data-m="live" aria-pressed="false">நேரலை</button>
+          <button type="button" data-m="latest" aria-pressed="true">Latest Short (automatic)</button>
+          <button type="button" data-m="video" aria-pressed="false">Selected video</button>
+          <button type="button" data-m="live" aria-pressed="false">Live</button>
         </div>
         <p class="note" id="ytModeNote"></p>
         <div id="ytPlayBox">
           <div class="yt-seg" id="ytPlay" role="group" aria-label="Play style">
-            <button type="button" data-p="one" aria-pressed="true">ஒரு Short – மீண்டும் ஒளிபரப்பு</button>
-            <button type="button" data-p="many" aria-pressed="false">பல Shorts தொடர்ச்சியாக</button>
+            <button type="button" data-p="one" aria-pressed="true">One Short – repeat</button>
+            <button type="button" data-p="many" aria-pressed="false">Several Shorts in a row</button>
           </div>
           <div id="ytCountBox" class="st-row" style="display:none;align-items:center;gap:10px"><span>How many newest Shorts</span>
             <button type="button" class="alt" id="ytMinus" aria-label="Less">−</button>
@@ -189,14 +189,14 @@ body.at-home #home{display:grid}
 
 </div></details>
 
-<details class="st-sec " open><summary>📡 சேனல் அமைப்பு</summary><div class="st-native">
+<details class="st-sec " open><summary>📡 Channel settings</summary><div class="st-native">
       <div class="sc">
-        <h2>சேனல் இணைப்பு</h2>
-        <label>சேனல் இணைப்பு / @பெயர் / Channel ID
+        <h2>Channel connection</h2>
+        <label>Channel link / @name / Channel ID
           <input id="ytChan" placeholder="https://www.youtube.com/@yourchannel" autocomplete="off" autocapitalize="off" spellcheck="false">
         </label>
         <div class="st-row">
-          <button type="button" class="st-btn primary" id="ytConnect">சேனலை இணைக்கவும்</button>
+          <button type="button" class="st-btn primary" id="ytConnect">Connect channel</button>
 
         </div>
         <div class="st-kv"><span>Connected channel</span><b id="ytChName">—</b></div>
@@ -205,29 +205,29 @@ body.at-home #home{display:grid}
             <input id="ytKey" type="password" placeholder="AIza…" autocomplete="off" spellcheck="false">
           </label>
           <p class="note">Optional. Type it here and press Connect channel to save it. Create one free in Google Cloud Console (YouTube Data API v3) and limit it to your website address. It is saved on this device only and is never part of the public config. Without a key you can still paste a video link, stream the latest uploads or the live stream if you enter the channel ID (starts with UC).</p>
-                  <div class="st-row"><button type="button" class="alt" id="ytDisc">இணைப்பை நீக்கு</button></div>
+                  <div class="st-row"><button type="button" class="alt" id="ytDisc">Disconnect</button></div>
         </div></details>
       </div>
 
 </div></details>
 
-<details class="st-sec tv-advanced" ><summary>🎞 குறிப்பிட்ட வீடியோவைத் தேர்வு செய்ய</summary><div class="st-native">
+<details class="st-sec tv-advanced" ><summary>🎞 Pick a specific video</summary><div class="st-native">
       <div class="sc" id="ytVidBox">
-        <h2>வீடியோவைத் தேர்வு செய்ய <small id="ytCount"></small></h2>
-        <div class="st-row"><button type="button" class="alt" id="ytLoad">எனது வீடியோக்களை ஏற்று</button></div>
+        <h2>Pick a video <small id="ytCount"></small></h2>
+        <div class="st-row"><button type="button" class="alt" id="ytLoad">Load my videos</button></div>
         <div class="yt-grid" id="ytGrid"></div>
-        <p class="note" id="ytGridNote">Mobile TV-யில் ஒளிபரப்ப வீடியோவைத் தேர்ந்தெடுக்கவும்.</p>
-        <label>அல்லது YouTube வீடியோ இணைப்பை ஒட்டவும்
+        <p class="note" id="ytGridNote">Choose a video to stream on Mobile TV.</p>
+        <label>Or paste a YouTube video link
           <input id="ytLink" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url">
         </label>
-        <div class="st-row"><button type="button" class="st-btn primary" id="ytUse">இந்த வீடியோவைப் பயன்படுத்து</button></div>
+        <div class="st-row"><button type="button" class="st-btn primary" id="ytUse">Use this video</button></div>
       </div>
 
 </div></details>
 
-      <details class="st-sec tv-advanced"><summary>📝 செய்தி உரை அமைப்பு</summary><div class="st-native">
+      <details class="st-sec tv-advanced"><summary>📝 News text settings</summary><div class="st-native">
       <div class="sc">
-        <h2>📝 செய்தி உரை</h2>
+        <h2>📝 News text</h2>
         <textarea id="ytScript" rows="6" maxlength="3000" placeholder="Type the news script of the video that is streaming now. It is published for all visitors."></textarea>
       </div>
       </div></details>
@@ -247,7 +247,7 @@ body.at-home #home{display:grid}
     <details class="st-sec" id="secApr"><summary>📥 Inbox — approve posts <b id="aprN"></b></summary><div class="st-native" id="aprBox"></div></details>
   </section>
 
-  <!-- ===== தோற்றம் ===== -->
+  <!-- ===== Look ===== -->
   <section class="st-pane" id="p-theme" role="tabpanel">
     <div class="st-native">
       <div class="sc" id="pubCard">
@@ -262,8 +262,8 @@ body.at-home #home{display:grid}
         <div id="themes"></div>
         <p class="note">One choice changes the look of every public page (colours, shapes, graphics). Book Shelf and Articles keep their own looks. This admin panel always stays the same.</p>
       </div>
-      <details class="st-sec brand-advanced"><summary>🗞 News Card தனிப்பயன் வடிவமைப்பு</summary><div class="st-native"><div class="sc" id="ncBrandCard"><h2>News Card அமைப்புகள்</h2><div id="ncBrandHost"></div></div></div></details>
-      <div class="sc" id="brandCard"><h2>🏷 Brand &amp; Publishing — ஒரே இடத்தில்</h2><p class="note">பொது Brand விவரங்கள், Logo, News Card தனிப்பயன் அமைப்புகள் மற்றும் வெளியீட்டு நிலை ஆகியவை இங்கே. News Card தனிப்பயன் மாற்றங்கள் தானாகச் சேமிக்கப்படும்.</p>
+      <details class="st-sec brand-advanced"><summary>🗞 News Card custom design</summary><div class="st-native"><div class="sc" id="ncBrandCard"><h2>News Card settings</h2><div id="ncBrandHost"></div></div></div></details>
+      <div class="sc" id="brandCard"><h2>🏷 Brand &amp; Publishing — in one place</h2><p class="note">Brand details, logo, News Card custom settings and publish state are here. News Card changes are saved automatically.</p>
         <label>Phone / WhatsApp<input id="brPh" type="text" inputmode="tel"></label><label class="chk brv"><input type="checkbox" data-bk="phone" checked> 👁 Show on public</label>
         <label>Website<input id="brWeb" type="text"></label><label class="chk brv"><input type="checkbox" data-bk="web" checked> 👁 Show on public</label>
         <label>Instagram ID<input id="brIg" type="text"></label><label class="chk brv"><input type="checkbox" data-bk="ig" checked> 👁 Show on public</label>
@@ -271,7 +271,7 @@ body.at-home #home{display:grid}
         <label>QR link (Books &amp; News Card)<input id="brQr" type="text"></label><label class="chk brv"><input type="checkbox" data-bk="qr" checked> 👁 Show on public</label>
         <label>Tagline (News Card)<input id="brTag" type="text"></label><label class="chk brv"><input type="checkbox" data-bk="tagline" checked> 👁 Show on public</label>
         <label>Watermark text (Video)<input id="brWm" type="text"></label><label class="chk brv"><input type="checkbox" data-bk="wm" checked> 👁 Show on public</label>
-        <div class="brand-logo-row"><div class="st-kv"><span>Logo</span><b><img id="logoImg" alt="" style="height:40px;border-radius:8px;vertical-align:middle;display:none"> <span id="logoNone">இல்லை</span></b></div><input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden><button type="button" id="logoPick">⬆ Logo பதிவேற்று / மாற்று</button><button type="button" class="warn" id="logoDel">நீக்கு</button></div>
+        <div class="brand-logo-row"><div class="st-kv"><span>Logo</span><b><img id="logoImg" alt="" style="height:40px;border-radius:8px;vertical-align:middle;display:none"> <span id="logoNone">None</span></b></div><input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden><button type="button" id="logoPick">⬆ Upload / change logo</button><button type="button" class="warn" id="logoDel">Remove</button></div>
         <details class="st-sec"><summary>Advanced <small>editors follow Brand</small></summary>
         <div class="st-row" style="display:grid;gap:8px"><label class="chk"><input type="checkbox" id="fwV"> Video follows Brand</label><label class="chk"><input type="checkbox" id="fwB"> Books follow Brand</label><label class="chk"><input type="checkbox" id="fwC"> News Card follows Brand</label></div>
         </details>
@@ -492,7 +492,7 @@ body.at-home #home{display:grid}
     ['epaper', '📰', 'E-Paper', '', '#b45309', 'epaper;பத்திரிகை;pdf;நாளிதழ்;செய்தித்தாள்'],
     ['share', '📥', 'Inbox & Approval', 'l', '#1d4ed8', 'inbox;publish;approve;approval;சமர்ப்பிப்பு;ஒப்புதல்;வெளியிடு'],
     ['yt', '📺', 'Mobile TV', 'w', '#047857', 'mobile tv;youtube;யூடியூப்;லைவ்;ஒளிபரப்பு;stream'],
-    ['theme', '🎨', 'Brand & Design', '', '#7e22ce', 'brand;logo;theme;தோற்றம்;லோகோ;நிறம்;qr;தொலைபேசி;website;contact;public status;வெளியீடு;menu;மெனு'],
+    ['theme', '🎨', 'Brand & Design', '', '#7e22ce', 'brand;logo;theme;Look;லோகோ;நிறம்;qr;தொலைபேசி;website;contact;public status;வெளியீடு;menu;மெனு'],
     ['install', '📲', 'Install app', '', '#374151', 'install;app;நிறுவு;ஆப்']
   ];
   var tileQuery = '';
@@ -512,7 +512,7 @@ body.at-home #home{display:grid}
       box.appendChild(b);
     });
     var hint = $('#tileSearchHint');
-    if (hint) hint.textContent = shown.length ? (q ? shown.length + ' result(s) / முடிவுகள்' : 'ஒரே இடத்தில் தேவையான அமைப்பைத் தேடுங்கள்') : 'No matching settings / பொருத்தமான அமைப்பு இல்லை';
+    if (hint) hint.textContent = shown.length ? (q ? shown.length + ' result(s)' : 'Find any setting in one place') : 'No matching settings';
   }
   $('#tileSearch').addEventListener('input', function (e) { tileQuery = e.target.value || ''; drawTiles(); });
   function homeFit() { document.documentElement.style.setProperty('--homeH', Math.max(320, innerHeight - $('#top').offsetHeight) + 'px'); }
@@ -535,7 +535,7 @@ body.at-home #home{display:grid}
       menu.hidden = !(menu.hidden || menu.dataset.group !== key);
       menu.dataset.group = key;
       var title = $('#adminGroupTitle');
-      if (title) title.textContent = key === 'studio' ? 'Video Studio + Mobile TV — ஒரே பிரிவு' : 'E-Paper + News Card — ஒரே பிரிவு';
+      if (title) title.textContent = key === 'studio' ? 'Video Studio + Mobile TV — one section' : 'E-Paper + News Card — one section';
       [].forEach.call(menu.querySelectorAll('[data-open-page]'), function (item) {
         item.hidden = key === 'studio' ? !['tv','yt'].includes(item.dataset.openPage) : !['epaper','card'].includes(item.dataset.openPage);
       });
@@ -569,8 +569,8 @@ body.at-home #home{display:grid}
       body.appendChild(el); d.append(s, body); brand.appendChild(d);
     }
     /* Logo controls already live inside #brandCard. Do not wrap/move #brandCard into itself. */
-    foldIntoBrand(ncBrand, 'brandNewsCardGroup', '🗞 News Card — கூடுதல் வடிவமைப்பு / QR / தொடர்பு');
-    foldIntoBrand(pub, 'brandPublishGroup', '🌐 Public status — வெளியீட்டு நிலை');
+    foldIntoBrand(ncBrand, 'brandNewsCardGroup', '🗞 News Card — more design / QR / contact');
+    foldIntoBrand(pub, 'brandPublishGroup', '🌐 Public status — publish state');
     ToolStrip.build(tn, [['🖼', 'Brand & Publish', [brand]], ['🎨', 'Theme & Menu', [sc('#themes'), sc('#ncShow'), $('#instCard')]]], 'ts_theme');
   }
   function cardStrip() {
@@ -607,7 +607,7 @@ body.at-home #home{display:grid}
 
   /* ---------- தாவல்கள் ---------- */
   var TABS = ['epaper', 'tv', 'yt', 'card', 'shelf', 'share', 'theme'];
-  var SUBS = ['books'];          /* Book Shelf பிரிவுகள் — அனைத்தும் ஒரே பக்கத்தில் */
+  var SUBS = ['books'];          /* Book Shelf sections — all on one page */
   var SUBVIEW = { books: 'books', posts: 'article' };
   var SUBDEF = { books: ['📚', 'Books'], posts: ['📥', 'Posts'] };
   var OLDSUB = { articles: 'article', shopping: 'shopping', events: 'events' };   /* பழைய இணைப்புகள் → ஒருங்கிணைந்த பெட்டி */
@@ -789,7 +789,7 @@ body.at-home #home{display:grid}
   $('#sndChk').checked = ls.get('np_sound') !== '0';
   $('#sndChk').onchange = function (e) { ls.set('np_sound', e.target.checked ? '1' : '0'); toast('✔ Saved'); };
 
-  /* ---------- தோற்றம் ---------- */
+  /* ---------- Look ---------- */
   if (window.AppTheme) AppTheme.mount('#themes');
   /* ---- Public status: what visitors really get ---- */
   var PUBK = [['yt', '📺 Mobile TV (YouTube)'], ['studio', '🎬 Video Studio'], ['books', '📚 Book Shelf + book video links'], ['epaper', '📰 E-Paper PDF'], ['logo', '🖼 Logo'], ['site', '⚙ Front page menu'], ['cardbrand', '🪪 News Card branding']];

@@ -1630,7 +1630,10 @@ const end=e=>{if(drag){const d=drag;drag=null;if(!d.scrub)sel(d.k);else toEditor
   if(tp&&e&&Math.abs(e.clientX-tp.x)<8&&Math.abs(e.clientY-tp.y)<8&&performance.now()-tp.t<600){openAt(timeAt(e));toEditor()}tp=null};
 bar.addEventListener("pointerup",end);bar.addEventListener("pointercancel",()=>{drag=null;tp=null});
 /* zoom: buttons, ctrl/⌘ + wheel, two-finger pinch */
-$("#tlZi").onclick=()=>setZoom(tlZ*1.6);$("#tlZo").onclick=()=>setZoom(tlZ/1.6);$("#tlFit").onclick=()=>{setZoom(1);scr.scrollLeft=0};
+/* Zoom − / Fit / ＋ zoom the whole design on the top-half preview (not the timeline; pinch on the timeline still zooms it) */
+let pvZ=1;
+function setPvZ(z){pvZ=Math.min(3,Math.max(1,z));const c=document.querySelector(".stage > canvas");if(c)c.style.transform=pvZ===1?"":"scale("+pvZ+")";const b=document.getElementById("tlZi");if(b)b.title=Math.round(pvZ*100)+"%"}
+$("#tlZi").onclick=()=>setPvZ(pvZ*1.25);$("#tlZo").onclick=()=>setPvZ(pvZ/1.25);$("#tlFit").onclick=()=>setPvZ(1);
 scr.addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey||e.altKey){e.preventDefault();const r=bar.getBoundingClientRect();setZoom(tlZ*(e.deltaY<0?1.2:1/1.2),(e.clientX-r.left)/r.width)}},{passive:false});
 let pin=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
 scr.addEventListener("touchstart",e=>{if(e.touches.length===2){pin={d:dist(e.touches),z:tlZ};tp=null}},{passive:true});

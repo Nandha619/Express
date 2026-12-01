@@ -97,7 +97,8 @@ body.at-home #home{display:grid}
   </div>
 </header>
 
-<main class="st-body">\n  <aside class="admin-sidebar" id="adminSidebar" aria-label="நிர்வாகப் பகுதிகள்">
+<main class="st-body">
+  <aside class="admin-sidebar" id="adminSidebar" aria-label="நிர்வாகப் பகுதிகள்">
   <div class="admin-brand"><span class="admin-mark">E</span><span><b>EXPRESS MEDIA</b><small>நிர்வாக மையம்</small></span></div>
   <div class="admin-nav-label">பணிகள்</div>
   <nav id="adminNav">
@@ -518,7 +519,8 @@ body.at-home #home{display:grid}
     var b = e.target.closest('.tile'); if (!b) return;
     if (b.dataset.t === 'install') { var ib = $('#instBtn'); if (ib) ib.click(); return; }
     openTab(b.dataset.t);
-  });\n  $('#adminNav').addEventListener('click', function (e) {
+  });
+  $('#adminNav').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-page]'); if (!b) return;
     openTab(b.dataset.page);
   });

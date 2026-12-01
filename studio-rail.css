@@ -1,34 +1,31 @@
 /* Video editor layout (owner settings only, html.m-settings):
-   left = every setting, always visible · right = full-screen preview with the timeline below it.
-   No top bar, no bottom bar, nothing collapsed. Public viewer and public maker are untouched. */
+   full-screen preview · timeline directly under it · settings sheet · bottom tool bar.
+   Public viewer and public maker are untouched. */
 
 /* ---- Mobile TV studio (news.html) ---- */
 html.m-settings,html.m-settings body{height:100%;overflow:hidden}
-html.m-settings main{position:fixed;inset:0;display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0;padding:0;margin:0;max-width:none;overflow:hidden;background:var(--bg)}
-html.m-settings #mainPanel{grid-column:1;grid-row:1;position:relative;overflow:auto;margin:0;border:0;border-right:1px solid var(--line);border-radius:0;padding:12px;display:grid;gap:10px;align-content:start;background:var(--card);min-height:0}
-html.m-settings #vInfo{display:none}
-html.m-settings .stage{grid-column:2;grid-row:1;position:relative;min-height:0;min-width:0;display:flex;flex-direction:column;align-items:center;padding:10px;gap:8px;background:var(--bg);border:0;border-radius:0}
+html.m-settings main{position:fixed;inset:0;display:flex;flex-direction:column;gap:0;padding:0;margin:0;max-width:none;overflow:hidden;background:var(--bg)}
+html.m-settings .stage{flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;border:0;border-radius:0;background:var(--bg)}
 html.m-settings .stage canvas{flex:1 1 auto;min-height:0;height:100%;width:auto;max-width:100%;max-height:none;aspect-ratio:9/16;margin:0 auto;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
-html.m-settings #tl{position:relative;left:auto;right:auto;bottom:auto;width:100%;flex:none}
-html.m-settings .vs-tools{position:sticky;top:0;z-index:6}
+html.m-settings #tl{position:relative;left:auto;right:auto;bottom:auto;flex:none;width:100%;margin:0}
+html.m-settings #vInfo{display:none}
+html.m-settings #mainPanel{flex:none;display:flex;flex-direction:column;max-height:44dvh;overflow-y:auto;margin:0;padding:0;gap:0;border:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;background:var(--card);box-shadow:0 -4px 14px rgba(0,0,0,.08)}
+html.m-settings #mainPanel>h2{display:none}
+html.m-settings #mainPanel .vs-pane{padding:10px 12px 4px}
+html.m-settings .vs-render{order:98;position:sticky;bottom:0;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:8px 12px}
+html.m-settings .vs-tools{order:99;position:sticky;bottom:0;top:auto;z-index:6;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--card);padding:4px}
+/* tapping the open tool again hides its settings: preview gets the full screen */
+html.m-settings.sheet-closed #mainPanel{max-height:none}
+html.m-settings.sheet-closed #mainPanel>.vs-pane,html.m-settings.sheet-closed #mainPanel>.vs-render{display:none!important}
 
 /* ---- Book video studio (book.html) ---- */
 html.m-settings body{padding:0}
 html.m-settings header.top{display:none}
-html.m-settings .wrap{max-width:none;margin:0;padding:0}
-html.m-settings .shell{position:fixed;inset:0;display:grid;grid-template-columns:340px minmax(0,1fr);gap:0;margin:0;padding:0;max-width:none;overflow:hidden}
-html.m-settings .side{grid-column:1;grid-row:1;position:relative;overflow:auto;min-height:0;padding:12px;gap:10px;background:var(--panel);border-right:1px solid var(--line);border-radius:0}
-html.m-settings .stage{grid-column:2;grid-row:1;position:relative;min-height:0;padding:10px;gap:8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;background:var(--bg);order:0}
+html.m-settings .wrap{max-width:none;margin:0;padding:0;height:100%}
+html.m-settings .shell{position:fixed;inset:0;display:flex;flex-direction:column;gap:0;margin:0;padding:0;max-width:none;overflow:hidden;background:var(--bg)}
+html.m-settings .stage{flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;background:var(--bg);order:0}
 html.m-settings .phone{flex:1 1 auto;min-height:0;width:auto;height:auto;max-height:none;aspect-ratio:9/16;margin:0 auto;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
 html.m-settings .player,html.m-settings .row2{width:100%;max-width:none;flex:none}
 html.m-settings .hint,html.m-settings .pvbks{display:none}
-
-/* narrow screens: preview on top, settings below */
-@media(max-width:760px){
-  html.m-settings main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,46dvh)}
-  html.m-settings #mainPanel{grid-column:1;grid-row:2;border-right:0;border-top:1px solid var(--line)}
-  html.m-settings .stage{grid-column:1;grid-row:1}
-  html.m-settings .shell{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,46dvh)}
-  html.m-settings .side{grid-column:1;grid-row:2;border-right:0;border-top:1px solid var(--line)}
-  html.m-settings .stage{grid-column:1;grid-row:1}
-}
+html.m-settings .side{flex:none;order:1;max-height:44dvh;overflow-y:auto;min-height:0;padding:10px 12px 14px;gap:10px;background:var(--panel);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.08)}
+html.m-settings .side.closed{display:none}

@@ -1712,5 +1712,16 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
 <script src="brand.js"></script>
 <script src="sk.js"></script>
 <script>addEventListener("load",function(){setTimeout(function(){try{Brand.sync().then(function(){Brand.apply("video")})}catch(e){}},900)});</script>
+<script>/* Editor bottom bar: tapping the open tool again hides its settings (full-screen preview); tapping a tool opens it */
+(function(){
+  var de=document.documentElement;
+  if(!de.classList.contains('m-settings'))return;
+  var bar=document.getElementById('vsTools');
+  if(!bar)return;
+  [].forEach.call(bar.querySelectorAll('button'),function(b){
+    b.addEventListener('pointerdown',function(){b._was=b.getAttribute('aria-selected')==='true'&&!de.classList.contains('sheet-closed')});
+    b.addEventListener('click',function(){if(b._was)de.classList.add('sheet-closed');else de.classList.remove('sheet-closed');b._was=false});
+  });
+})();</script>
 </body>
 </html>

@@ -100,6 +100,7 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
 <link rel="stylesheet" href="vstudio.css">
 <link rel="stylesheet" href="studio-rail.css">
 <link rel="stylesheet" href="split-tv.css">
+<link rel="stylesheet" href="float-settings.css">
 <link rel="stylesheet" href="magenta-theme.css">
 <link rel="stylesheet" href="rows.css">
 <link rel="stylesheet" href="sk.css">
@@ -383,6 +384,8 @@ const save=()=>{try{localStorage.setItem("tk_studio2",JSON.stringify({G,items}))
 setTimeout(pubStudio,2500);addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.pubNow)pubStudio()});
 function setLogo(u){const im=new Image();im.onload=()=>{logoImg=im};im.src=u}
 try{const l=localStorage.getItem("tk_logo");if(l)setLogo(l)}catch(e){}
+/* the floating ⚙ button shows the saved logo when there is one */
+try{const l=localStorage.getItem("tk_logo");if(l&&/^data:image\//.test(l)){document.documentElement.style.setProperty("--logo","url(\""+l+"\")");document.documentElement.classList.add("has-logo")}}catch(e){}
 
 /* ---------- helpers ---------- */
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));

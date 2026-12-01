@@ -111,12 +111,14 @@ body.at-home #home{display:grid}
         <input type="file" id="pdfFile" accept="application/pdf,.pdf" hidden>
         <div class="st-row">
           <button type="button" id="pdfPick">⬆ Upload &amp; publish PDF</button>
-          <button type="button" class="warn" id="pdfDel">🗑 Remove PDF</button>
         </div>
         <div class="st-kv"><span>Published on</span><b id="pdfWhen">—</b></div>
         <p class="note">One step: choose the PDF and it is published to everyone. Upload once a week. The PDF is saved in the cloud, so it shows on every device as the default and stays until you upload the next one — the new file automatically replaces and deletes the old one.</p>
       </div>
-      <details class="st-sec"><summary>⚙ More options <small>sound</small></summary><div class="st-native">
+      <details class="st-sec"><summary>⚙ More options <small>sound · remove PDF</small></summary><div class="st-native">
+      <div class="sc">
+        <div class="st-row"><button type="button" class="warn" id="pdfDel">🗑 Remove PDF</button></div>
+      </div>
       <div class="sc">
         <h2>🔊 Page-flip sound</h2>
         <label class="toggle"><span>Paper sound when turning a page</span><input type="checkbox" id="sndChk"></label>
@@ -505,7 +507,6 @@ body.at-home #home{display:grid}
   function sc(sel) { var e = document.querySelector(sel); return e && e.closest('.sc'); }
   function initStrips() {
     if (!window.ToolStrip) return;
-    var ep = kids('#p-epaper > .st-native > *'); ToolStrip.build($('#p-epaper > .st-native'), [['📰', 'Issue', [ep[0]]], ['⚙', 'Fine-tune', [ep[1]]]], 'ts_epaper');
     var yt = kids('#p-yt > .st-native > .sc'); ToolStrip.build($('#p-yt > .st-native'), [['▶', 'Stream', [yt[0], yt[1]]], ['🔗', 'Source & Script', [yt[2], yt[3], yt[4]]]], 'ts_yt');
     var tn = $('#p-theme > .st-native');
     var brand = $('#brandCard'), logo = sc('#logoImg'), ncBrand = $('#ncBrandCard'), pub = $('#pubCard');

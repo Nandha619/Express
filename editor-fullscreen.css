@@ -13,3 +13,9 @@ html.m-settings #p-card.on .nc-ed:empty{display:none}
 /* Mobile TV: the timeline (with + News / − News) must never be pushed under the bottom bar */
 html.m-settings .stage canvas{flex:1 1 0!important;height:0!important;min-height:0!important}
 html.m-settings #tl{display:grid!important;flex:none!important}
+
+/* News Card editor (settings only): the preview takes the top half of the screen, the editing panel and tool bar sit in the bottom half.
+   Public News Card pages do not load this file. */
+html.m-settings #p-card.on .nc-pv{flex:none!important;height:50dvh!important;min-height:0!important;padding:6px 8px!important;box-sizing:border-box!important;overflow:hidden!important}
+html.m-settings #p-card.on .nc-pv canvas{height:calc(50dvh - 24px)!important;max-height:calc(50dvh - 24px)!important;width:auto!important;max-width:100%!important;object-fit:contain!important;margin:0 auto!important}
+html.m-settings #p-card.on .nc-ed{max-height:calc(50dvh - 60px)!important}

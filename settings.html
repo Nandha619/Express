@@ -226,12 +226,6 @@ body.at-home #home{display:grid}
 
 </div></details>
 
-      <details class="st-sec tv-advanced"><summary>📝 News text settings</summary><div class="st-native">
-      <div class="sc">
-        <h2>📝 News text</h2>
-        <textarea id="ytScript" rows="6" maxlength="3000" placeholder="Type the news script of the video that is streaming now. It is published for all visitors."></textarea>
-      </div>
-      </div></details>
 
 
     </div>
@@ -343,7 +337,6 @@ body.at-home #home{display:grid}
     $('#ytNow').textContent = lab || 'Nothing chosen yet';
     if (!chanDirty) $('#ytChan').value = c.channel || '';
     $('#ytChName').textContent = c.channelId ? c.channelId : '—';
-    if (document.activeElement !== $('#ytScript')) $('#ytScript').value = c.script || '';
     [].forEach.call(document.querySelectorAll('#ytMode button'), function (b) { b.setAttribute('aria-pressed', b.dataset.m === c.mode ? 'true' : 'false'); });
     $('#ytModeNote').textContent = NOTE[c.mode];
     $('#ytPlayBox').style.display = c.mode === 'latest' ? '' : 'none';
@@ -429,7 +422,6 @@ body.at-home #home{display:grid}
       $('#ytChan').onkeydown = function (e) { if (e.key === 'Enter') connect(); };
       $('#ytKey').value = YT.apiKey();
       $('#ytKey').onchange = function (e) { var k = e.target.value.trim(); YT.setApiKey(k); msg(k ? '✔ API key saved on this device' : 'API key removed from this device'); };
-      $('#ytScript').onchange = function (e) { save({ script: e.target.value }); msg('✔ News text published'); };
     }
     render();
     if (YT.get().channelId && YT.apiKey() && !vids.length) loadVideos();

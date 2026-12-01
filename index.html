@@ -907,8 +907,10 @@ let bkT=0;
 window.__bkReveal=function(){const b=$('#bkBar');b.classList.remove('hide');clearTimeout(bkT);bkT=setTimeout(()=>b.classList.add('hide'),4000)};
 const chUrl=()=>{try{const c=YT.get();if(c.channelId)return'https://www.youtube.com/channel/'+c.channelId;if(/^https?:\/\//.test(c.channel||''))return c.channel}catch(e){}return''};
 $('#bkSub').onclick=()=>{const u=chUrl();if(!u){toast('Channel not set yet');return}window.open(u+(u.indexOf('?')<0?'?sub_confirmation=1':''),'_blank','noopener');window.__bkReveal()};
+let shortsLink='';
+try{CLOUD.kvGet('brand').then(r=>{const l=(r&&r.value&&r.value.shorts||'').trim();if(/^https?:\/\//.test(l))shortsLink=l}).catch(()=>{})}catch(e){}
 $('#bkShare').onclick=async()=>{
-  const u=chUrl(),url=u?(/\/channel\/UC/.test(u)?u+'/shorts':u):location.origin,data={title:document.title||'Express Media',text:'Watch our YouTube Shorts',url};
+  const u=chUrl(),url=shortsLink||(u?(/\/channel\/UC/.test(u)?u+'/shorts':u):location.origin),data={title:document.title||'Express Media',text:'Watch this YouTube Short',url};
   try{if(navigator.share){await navigator.share(data)}else{await navigator.clipboard.writeText(url);toast('Link copied')}}catch(e){}
   window.__bkReveal()};
 $('#modeBtn').onclick=()=>{bkMode='shelf';show($('#modeBtn').dataset.go||'tv')};

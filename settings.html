@@ -240,6 +240,7 @@ body.at-home #home{display:grid}
         <label>Phone / WhatsApp<input id="brPh" type="text" inputmode="tel"></label><label class="chk brv"><input type="checkbox" data-bk="phone" checked> 👁 Show on public</label>
         <label>Website<input id="brWeb" type="text"></label><label class="chk brv"><input type="checkbox" data-bk="web" checked> 👁 Show on public</label>
         <label>Instagram ID<input id="brIg" type="text"></label><label class="chk brv"><input type="checkbox" data-bk="ig" checked> 👁 Show on public</label>
+        <label>Shorts share link (the Share button on Books)<input id="brShorts" type="url" inputmode="url" placeholder="https://youtube.com/shorts/…"></label>
         <label>QR link (Books &amp; News Card)<input id="brQr" type="text"></label><label class="chk brv"><input type="checkbox" data-bk="qr" checked> 👁 Show on public</label>
         <label>Tagline (News Card)<input id="brTag" type="text"></label><label class="chk brv"><input type="checkbox" data-bk="tagline" checked> 👁 Show on public</label>
         <label>Watermark text (Video)<input id="brWm" type="text"></label><label class="chk brv"><input type="checkbox" data-bk="wm" checked> 👁 Show on public</label>
@@ -534,10 +535,10 @@ body.at-home #home{display:grid}
   (function brandInit() {
     Brand.sync().then(function (ch) { if (ch) fill(); });
     function showBoxes() { var h = Brand.get().hide || []; document.querySelectorAll('[data-bk]').forEach(function (c) { c.checked = h.indexOf(c.dataset.bk) < 0; }); }
-    function fill() { showBoxes(); var b = Brand.get(); $('#brPh').value = b.phone || ''; $('#brWeb').value = b.web || ''; $('#brIg').value = b.ig || ''; $('#brQr').value = b.qr || ''; $('#brTag').value = b.tagline || ''; $('#brWm').value = b.wm || ''; }
+    function fill() { showBoxes(); var b = Brand.get(); $('#brPh').value = b.phone || ''; $('#brWeb').value = b.web || ''; $('#brIg').value = b.ig || ''; $('#brShorts').value = b.shorts || ''; $('#brQr').value = b.qr || ''; $('#brTag').value = b.tagline || ''; $('#brWm').value = b.wm || ''; }
     var b = Brand.get(), f = Brand.follow();
     showBoxes();
-    $('#brPh').value = b.phone || ''; $('#brWeb').value = b.web || ''; $('#brIg').value = b.ig || ''; $('#brTag').value = b.tagline || ''; $('#brQr').value = b.qr || ''; $('#brWm').value = b.wm || '';
+    $('#brPh').value = b.phone || ''; $('#brWeb').value = b.web || ''; $('#brIg').value = b.ig || ''; $('#brShorts').value = b.shorts || ''; $('#brTag').value = b.tagline || ''; $('#brQr').value = b.qr || ''; $('#brWm').value = b.wm || '';
     $('#fwV').checked = f.video; $('#fwB').checked = f.books; $('#fwC').checked = f.card;
     function reloadEditors() {
       [].forEach.call(document.querySelectorAll('.st-pane > iframe'), function (fr) { try { fr.contentWindow.location.reload(); } catch (e) {} });
@@ -545,7 +546,7 @@ body.at-home #home{display:grid}
     }
     $('#brSave').onclick = function () {
       var hide = [].filter.call(document.querySelectorAll('[data-bk]'), function (c) { return !c.checked; }).map(function (c) { return c.dataset.bk; });
-      Brand.set({ phone: $('#brPh').value.trim(), web: $('#brWeb').value.trim(), ig: $('#brIg').value.trim(), tagline: $('#brTag').value.trim(), qr: $('#brQr').value.trim(), wm: $('#brWm').value.trim(), hide: hide });
+      Brand.set({ phone: $('#brPh').value.trim(), web: $('#brWeb').value.trim(), ig: $('#brIg').value.trim(), shorts: $('#brShorts').value.trim(), tagline: $('#brTag').value.trim(), qr: $('#brQr').value.trim(), wm: $('#brWm').value.trim(), hide: hide });
       Brand.setFollow({ video: $('#fwV').checked, books: $('#fwB').checked, card: $('#fwC').checked });
       reloadEditors(); toast('✔ Brand saved — Video, Books and News Card updated');
     };

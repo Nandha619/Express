@@ -533,7 +533,7 @@ body.at-home #home{display:grid}
     if (!window.ToolStrip) return;
     var yt = kids('#p-yt > .st-native > .sc'); ToolStrip.build($('#p-yt > .st-native'), [['▶', 'Stream', [yt[0], yt[1]]], ['🔗', 'Source & Script', [yt[2], yt[3], yt[4]]]], 'ts_yt');
     var tn = $('#p-theme > .st-native');
-    var brand = $('#brandCard'), logo = sc('#logoImg'), ncBrand = $('#ncBrandCard'), pub = $('#pubCard');
+    var brand = $('#brandCard'), ncBrand = $('#ncBrandCard'), pub = $('#pubCard');
     tn.insertBefore(brand, tn.firstChild);
     function foldIntoBrand(el, id, title) {
       if (!el || !brand || document.getElementById(id)) return;
@@ -542,7 +542,7 @@ body.at-home #home{display:grid}
       var body = document.createElement('div'); body.className = 'st-native';
       body.appendChild(el); d.append(s, body); brand.appendChild(d);
     }
-    foldIntoBrand(logo, 'brandLogoGroup', '🖼 Shared logo — எல்லா பக்கங்களுக்கும்');
+    /* Logo controls already live inside #brandCard. Do not wrap/move #brandCard into itself. */
     foldIntoBrand(ncBrand, 'brandNewsCardGroup', '🗞 News Card — கூடுதல் வடிவமைப்பு / QR / தொடர்பு');
     foldIntoBrand(pub, 'brandPublishGroup', '🌐 Public status — வெளியீட்டு நிலை');
     ToolStrip.build(tn, [['🖼', 'Brand & Publish', [brand]], ['🎨', 'Theme & Menu', [sc('#themes'), sc('#ncShow'), $('#instCard')]]], 'ts_theme');

@@ -153,7 +153,7 @@ body.at-home #home{display:grid}
   <section class="st-pane" id="p-tv" role="tabpanel"></section>
 
   <!-- ===== News Card: editable news poster ===== -->
-  <section class="st-pane" id="p-card" role="tabpanel"><div id="cardBox"></div></section>
+  <section class="st-pane" id="p-card" role="tabpanel"><div id="cardBox"></div><div class="sc" id="cardBrandCard"><h2>News Card branding</h2><div id="cardBrandHost"></div></div></section>
 
   <!-- ===== YouTube: channel · video to stream on Mobile TV ===== -->
   <section class="st-pane" id="p-yt" role="tabpanel">
@@ -262,7 +262,6 @@ body.at-home #home{display:grid}
         <div id="themes"></div>
         <p class="note">One choice changes the look of every public page (colours, shapes, graphics). Book Shelf and Articles keep their own looks. This admin panel always stays the same.</p>
       </div>
-      <details class="st-sec brand-advanced"><summary>🗞 News Card custom design</summary><div class="st-native"><div class="sc" id="ncBrandCard"><h2>News Card settings</h2><div id="ncBrandHost"></div></div></div></details>
       <div class="sc" id="brandCard"><h2>🏷 Brand &amp; Publishing — in one place</h2><p class="note">Brand details, logo, News Card custom settings and publish state are here. News Card changes are saved automatically.</p>
         <label>Phone / WhatsApp<input id="brPh" type="text" inputmode="tel"></label><label class="chk brv"><input type="checkbox" data-bk="phone" checked> 👁 Show on public</label>
         <label>Website<input id="brWeb" type="text"></label><label class="chk brv"><input type="checkbox" data-bk="web" checked> 👁 Show on public</label>
@@ -559,7 +558,7 @@ body.at-home #home{display:grid}
     if (!window.ToolStrip) return;
     var yt = kids('#p-yt > .st-native > .sc'); ToolStrip.build($('#p-yt > .st-native'), [['▶', 'Stream', [yt[0], yt[1]]], ['🔗', 'Source & Script', [yt[2], yt[3], yt[4]]]], 'ts_yt');
     var tn = $('#p-theme > .st-native');
-    var brand = $('#brandCard'), ncBrand = $('#ncBrandCard'), pub = $('#pubCard');
+    var brand = $('#brandCard'), pub = $('#pubCard');
     tn.insertBefore(brand, tn.firstChild);
     function foldIntoBrand(el, id, title) {
       if (!el || !brand || document.getElementById(id)) return;
@@ -569,7 +568,6 @@ body.at-home #home{display:grid}
       body.appendChild(el); d.append(s, body); brand.appendChild(d);
     }
     /* Logo controls already live inside #brandCard. Do not wrap/move #brandCard into itself. */
-    foldIntoBrand(ncBrand, 'brandNewsCardGroup', '🗞 News Card — more design / QR / contact');
     foldIntoBrand(pub, 'brandPublishGroup', '🌐 Public status — publish state');
     ToolStrip.build(tn, [['🖼', 'Brand & Publish', [brand]], ['🎨', 'Theme & Menu', [sc('#themes'), sc('#ncShow'), $('#instCard')]]], 'ts_theme');
   }
@@ -692,7 +690,7 @@ body.at-home #home{display:grid}
     try { if (push !== false) history.replaceState(null, '', '#' + (id === 'shelf' ? sub : id)); } catch (e) {}
     fitFrames(); syncPrev(); window.scrollTo(0, 0);
     if (id === 'epaper') loadPdfInfo();
-    if ((id === 'card' || id === 'theme') && window.NewsCard && !$('#cardBox').firstChild) { NewsCard.mount($('#cardBox'), { brandHost: $('#ncBrandHost') }); setTimeout(cardStrip, 0); }
+    if ((id === 'card' || id === 'theme') && window.NewsCard && !$('#cardBox').firstChild) { NewsCard.mount($('#cardBox'), { brandHost: $('#cardBrandHost') }); setTimeout(cardStrip, 0); }
     if (window.__yt) { if (id === 'yt') window.__yt.mount(); else window.__yt.leave(); }
     if (id === 'share') {
       if (window.ArticleAdmin) ArticleAdmin.mountAll($('#aprBox'), wantKind);

@@ -1116,6 +1116,7 @@ $('#pvMore').addEventListener('change', function (e) {
 document.addEventListener('change', function (e) {
   var m = e.target.closest && e.target.closest('.bmenu'); if (!m) return;
   var v = m.value; m.value = ''; if (!v) return;
+  if (v === 'fup') { var fi = m.parentNode.querySelector('input[type=file]'); if (fi) fi.click(); return; }
   var t = m.parentNode.querySelector('[data-act="' + v + '"]'); if (t) t.click();
 });
 $('#spMenu').addEventListener('change', function (e) {
@@ -1157,11 +1158,11 @@ function renderBooks() {
       '<button type="button" data-act="down" data-id="' + b.id + '"' + (i === n - 1 ? ' disabled' : '') + '></button>' +
       '<button type="button" data-act="rmbook" data-id="' + b.id + '"' + (n <= 1 ? ' disabled' : '') + '></button></span></div></div>' +
       '<div class="covers"><div class="cvbox"><span class="cap">Front cover</span><label class="thumb cv" id="th-' + b.id + '" for="cvf-' + b.id + '" style="' + coverThumb(b.id) + '" title="Tap to add front cover"></label>' +
-      '<div class="acts"><label class="btn small" for="cvf-' + b.id + '">⬆ Upload / replace</label><input type="file" id="cvf-' + b.id + '" data-file="cover" data-bid="' + b.id + '" accept="image/*" hidden>' +
-      '<button class="btn small warn" type="button" data-act="rmcover" data-id="' + b.id + '">🗑 Remove</button></div></div>' +
+      '<div class="acts"><select class="btn small bmenu" data-sk="1" aria-label="Cover options"><option value="">⋯ Cover options</option><option value="fup">⬆ Upload / replace</option><option value="rmcover">🗑 Remove</option></select><input type="file" id="cvf-' + b.id + '" data-file="cover" data-bid="' + b.id + '" accept="image/*" hidden>' +
+      '<button type="button" data-act="rmcover" data-id="' + b.id + '" hidden></button></div></div>' +
       '<div class="cvbox"><span class="cap">Back cover</span><label class="thumb cv" id="thb-' + b.id + '" for="bkf-' + b.id + '" style="' + backThumb(b.id) + '" title="Tap to add back cover"></label>' +
-      '<div class="acts"><label class="btn small" for="bkf-' + b.id + '">⬆ Upload / replace</label><input type="file" id="bkf-' + b.id + '" data-file="back" data-bid="' + b.id + '" accept="image/*" hidden>' +
-      '<button class="btn small warn" type="button" data-act="rmback" data-id="' + b.id + '">🗑 Remove</button></div></div></div>' +
+      '<div class="acts"><select class="btn small bmenu" data-sk="1" aria-label="Cover options"><option value="">⋯ Cover options</option><option value="fup">⬆ Upload / replace</option><option value="rmback">🗑 Remove</option></select><input type="file" id="bkf-' + b.id + '" data-file="back" data-bid="' + b.id + '" accept="image/*" hidden>' +
+      '<button type="button" data-act="rmback" data-id="' + b.id + '" hidden></button></div></div></div>' +
       f('title', 'Book title') +
       '<div class="g3">' + f('author', 'Author') + f('publisher', 'Publisher') + f('genre', 'Genre') + '</div>' +
       '<div class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + f('oldP', 'Original price (₹)') + f('newP', 'Discount price (₹)') + '</div>' +

@@ -1719,6 +1719,8 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
   var de=document.documentElement;
   if(!de.classList.contains('m-settings'))return;
   var panel=document.getElementById('mainPanel'),tl=document.getElementById('tl');
+  var vt=document.querySelector('.vs-tools');
+  if(panel&&vt)panel.insertBefore(vt,panel.firstChild);
   if(panel&&tl)panel.insertBefore(tl,panel.firstChild);
   var bar=document.createElement('nav');bar.className='ed-bottom';
   var b=document.createElement('button');b.type='button';b.textContent='⚙ Settings';

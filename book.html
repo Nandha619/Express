@@ -152,7 +152,7 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
 #mkBar .msg{margin:0;text-align:center}
 .bktabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.bktab{flex:none;min-height:36px;padding:0 12px;border-radius:12px;border:2px solid var(--line,#ddd);background:var(--field,#fff);color:var(--fg,#000);font:700 13px system-ui,sans-serif;cursor:pointer}.bktab.on{background:var(--accent,#D71920);color:#fff;border-color:var(--accent,#D71920)}.bktab.add{border-style:dashed}.bktab:disabled{opacity:.45}
 #bkPop{position:fixed;inset:0;z-index:95;background:rgba(10,8,20,.55);display:none;align-items:flex-end;justify-content:center}#bkPop.on{display:flex}#bkPop .bkBox{background:#fff;width:100%;max-height:80dvh;overflow-y:auto;border-radius:16px 16px 0 0;padding:14px}.bkbtns{display:flex;gap:8px;margin-top:6px}
-#books > details.book > summary{display:none}#books > details.book:not([open]){display:none}.spk-common{margin:0 0 12px;padding:0 0 10px;border-bottom:1px dashed var(--line,#ddd)}.spk-common > .lab{display:block;font-weight:700;margin-bottom:6px}
+#books > details.book > summary{display:none}#books > details.book:not([open]){display:none}.spk-book{margin:0 0 12px;padding:0 0 10px;border-bottom:1px dashed var(--line,#ddd);display:grid;gap:8px}.spk-book > .lab{display:block;font-weight:700}#pnBooks > summary{display:none}
 </style>
 
 <div class="wrap">
@@ -221,25 +221,9 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
       </section>
 
       <div class="panels">
-        <details class="pn" open>
+        <details class="pn" id="pnBooks" open>
           <summary>📚 Books</summary>
           <div class="body">
-            <div id="spkHold" hidden></div>
-            <div class="spk-common"><span class="lab">🎤 Speaker video</span>
-                      <div class="body">
-                        <div class="up">
-                          <div class="thumb" id="spThumb"></div>
-                          <select id="spMenu" data-sk="1" class="btn small" aria-label="Speaker video"><option value="">🎤 Speaker video…</option><option value="up">⬆ Upload / change video or image</option><option value="reset">↺ Reset position and zoom</option><option value="rm">🗑 Remove</option></select>
-                          <input type="file" id="spFile" data-file="speaker" accept="video/*,image/*" hidden>
-                          <button type="button" data-act="rmspeaker" id="spRm" hidden></button>
-                          <span class="st" id="spSt">Nothing uploaded yet</span>
-                        </div>
-                        <p class="hint">On the preview, drag the video to move it. Drag the white corner box to resize it.</p>
-                        <label class="f"><span>Zoom <b id="spZoomV"></b></span><input type="range" id="spZoom" data-p="spZoom" min="1" max="3" step="0.05"></label>
-                        <button type="button" data-act="spreset" id="spRs" hidden></button>
-                      </div>
-                    </div>
-
             <p class="hint" id="slotHint"></p>
             <div id="bkTabs" class="bktabs" role="tablist" aria-label="Books"></div>
             <div id="books" style="display:grid;gap:12px"></div>
@@ -354,7 +338,17 @@ function curTheme() { if (state.theme === 'custom') return state.custom; return 
 var media = { logo: null, speaker: null, music: null, covers: {}, backs: {}, bkVideo: {} };
 /* பொதுவான வீடியோ (எல்லா புத்தகங்களுக்கும்); புத்தகத்துக்குத் தனி வீடியோ இருந்தால் அது முன்னுரிமை பெறும் */
 var gSpeaker = null;
-function pickSpeaker(book) { var bv = book && media.bkVideo[book.id]; media.speaker = bv || gSpeaker; }
+/* speaker video + its position / zoom belong to each book (Book 1, Book 2, Book 3 …); a book without its own uses the older shared video */
+var spBk = null;
+function spVal(k) { return spBk && spBk[k] != null ? spBk[k] : state[k]; }
+function spSet(k, v) { if (spBk) spBk[k] = v; else state[k] = v; }
+function pickSpeaker(book) { spBk = book || null; var bv = book && media.bkVideo[book.id]; media.speaker = bv || gSpeaker; }
+/* the book opened in the settings is the book shown in the preview */
+function syncPreviewToOpen() {
+  var d = document.querySelector('#books > details.book[open]'); if (!d) return;
+  var i = state.books.map(function (x) { return x.id; }).indexOf(d.dataset.bid); if (i < 0) return;
+  previewIdx = i; pickSpeaker(state.books[i]); dirty = true;
+}
 function imgFromFile(file) {
   return new Promise(function (res, rej) {
     var u = URL.createObjectURL(file), im = new Image();
@@ -411,6 +405,10 @@ function applyMedia(kind, id, f) {
     if (f.type && f.type.indexOf('video') === 0) return videoFromFile(f).then(function (m) { m.kind = 'video'; m.file = f; media.speaker = gSpeaker = m; });
     return imgFromFile(f).then(function (m) { m.kind = 'image'; media.speaker = gSpeaker = m; });
   }
+  if (kind === 'bkvideo') {
+    if (f.type && f.type.indexOf('video') === 0) return videoFromFile(f).then(function (m) { m.kind = 'video'; m.file = f; media.bkVideo[id] = m; });
+    return imgFromFile(f).then(function (m) { m.kind = 'image'; media.bkVideo[id] = m; });
+  }
   if (kind === 'music') media.music = { file: f, name: f.name };
 }
 /* பார்வையாளர் (உரிமையாளர் சாதனம் அல்லாதவர்): cloud-ல் உள்ள புத்தக அலமாரி */
@@ -419,7 +417,7 @@ function loadPublicBooks() {
   return CLOUD.kvGet('books').then(function (r) {
     if (!r || !r.value || !r.value.state) return false;
     state = merge(clone(DEFAULT), r.value.state); TOTAL = clamp(+state.dur || 90, 10, 300); state.dur = TOTAL;
-    media.logo = null; media.speaker = gSpeaker = null; media.music = null; media.covers = {}; media.backs = {};
+    media.logo = null; media.speaker = gSpeaker = null; media.music = null; media.covers = {}; media.backs = {}; media.bkVideo = {};
     var M = r.value.media || {};
     return Promise.all(Object.keys(M).map(function (k) {
       var i = k.indexOf(':'), kind = i < 0 ? k : k.slice(0, i), id = i < 0 ? '' : k.slice(i + 1);
@@ -431,7 +429,7 @@ function loadPublicBooks() {
 function syncLocalToCloud() {
   if (!cloudAdmin() || !window.MediaStore) return;
   MediaStore.keys('bk:').then(function (keys) {
-    var m = pubMap(), todo = keys.filter(function (k) { if (k.indexOf('bk:bkvideo:') === 0) return false; var p = k.split(':'), id = p.slice(2).join(':'), key = p[1] + (id ? ':' + id : ''); return !m[key]; });
+    var m = pubMap(), todo = keys.filter(function (k) { var p = k.split(':'), id = p.slice(2).join(':'), key = p[1] + (id ? ':' + id : ''); return !m[key]; });
     if (!todo.length) { pubState(); return; }
     var n = 0;
     return todo.reduce(function (pr, k) {
@@ -459,6 +457,7 @@ function restoreMedia() {
           if (f.type && f.type.indexOf('video') === 0) return videoFromFile(f).then(function (m) { m.kind = 'video'; m.file = f; media.speaker = gSpeaker = m; });
           return imgFromFile(f).then(function (m) { m.kind = 'image'; media.speaker = gSpeaker = m; });
         }
+        if (kind === 'bkvideo') return applyMedia('bkvideo', id, f);
         if (kind === 'music') media.music = { file: f, name: f.name };
       }).catch(function () {});
     }));
@@ -659,22 +658,21 @@ function drawFest(ctx, t, th, a, y, p) {
 
 var spRect = null, spDrag = null;
 function cvPoint(e) { var r = $('#cv').getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * VW, y: (e.clientY - r.top) / r.height * VH, rw: r.width, rh: r.height }; }
-function syncSpSliders() { ['spZoom', 'spX', 'spY'].forEach(function (k) { var el = document.getElementById(k); if (el) el.value = state[k]; }); }
 document.getElementById('cv').addEventListener('pointerdown', function (e) {
   if (!spRect || !media.speaker) return;
   var p = cvPoint(e), R = spRect, hs = 70, mode = null;
   if (p.x >= R.x + R.w - hs && p.x <= R.x + R.w + 10 && p.y >= R.y + R.h - hs && p.y <= R.y + R.h + 10) mode = 'resize';
   else if (p.x >= R.x && p.x <= R.x + R.w && p.y >= R.y && p.y <= R.y + R.h) mode = 'move';
   if (!mode) return;
-  spDrag = { mode: mode, x: e.clientX, y: e.clientY, sx: state.spX, sy: state.spY, sz: state.spZoom || 1, rw: p.rw, rh: p.rh };
+  spDrag = { mode: mode, x: e.clientX, y: e.clientY, sx: spVal('spX'), sy: spVal('spY'), sz: spVal('spZoom') || 1, rw: p.rw, rh: p.rh };
   e.target.setPointerCapture(e.pointerId); e.preventDefault();
 });
 document.getElementById('cv').addEventListener('pointermove', function (e) {
   if (!spDrag) return;
   var d = spDrag, dx = e.clientX - d.x, dy = e.clientY - d.y;
-  if (d.mode === 'move') { state.spX = clamp(d.sx - dx / d.rw * 100, 0, 100); state.spY = clamp(d.sy - dy / d.rh * 100, 0, 100); }
-  else { state.spZoom = clamp(d.sz + (dx / d.rw + dy / d.rh) * 1.5, 1, 3); }
-  renderStatus(); syncSpSliders(); afterEdit();
+  if (d.mode === 'move') { spSet('spX', clamp(d.sx - dx / d.rw * 100, 0, 100)); spSet('spY', clamp(d.sy - dy / d.rh * 100, 0, 100)); }
+  else { spSet('spZoom', clamp(d.sz + (dx / d.rw + dy / d.rh) * 1.5, 1, 3)); }
+  renderStatus(); afterEdit();
 });
 function endSpDrag() { spDrag = null; }
 addEventListener('pointerup', endSpDrag); addEventListener('pointercancel', endSpDrag);
@@ -688,7 +686,7 @@ function drawSpeaker(ctx, t, th, ink, a, o, R) {
   else if (fx !== 'matte') { ctx.save(); ctx.shadowColor = rgba(th.accent, 0.4); ctx.shadowBlur = 44; ctx.fillStyle = rgba(th.text, 0.1); rr(ctx, x, y, w, h, rad); ctx.fill(); ctx.restore(); }
   ctx.save(); rr(ctx, x, y, w, h, rad); ctx.clip();
   var drawn = false;
-  var zx = (S.spX == null ? 50 : S.spX) / 100, zy = (S.spY == null ? 20 : S.spY) / 100, zz = S.spZoom || 1;
+  var zx = (spVal('spX') == null ? 50 : spVal('spX')) / 100, zy = (spVal('spY') == null ? 20 : spVal('spY')) / 100, zz = spVal('spZoom') || 1;
   if (sp && sp.kind === 'image') { drawCoverZ(ctx, sp.img, sp.img.naturalWidth, sp.img.naturalHeight, x, y, w, h, zx, zy, zz); drawn = true; }
   else if (sp && sp.kind === 'video') { var fr = speakerFrame(sp); if (fr) { drawCoverZ(ctx, fr.src, fr.w, fr.h, x, y, w, h, zx, zy, zz); drawn = true; } }
   if (o.preview) spRect = { x: x, y: y, w: w, h: h };
@@ -1123,13 +1121,6 @@ document.addEventListener('change', function (e) {
   if (v === 'fup') { var fi = m.parentNode.querySelector('input[type=file]'); if (fi) fi.click(); return; }
   var t = m.parentNode.querySelector('[data-act="' + v + '"]'); if (t) t.click();
 });
-$('#spMenu').addEventListener('change', function (e) {
-  var v = e.target.value; e.target.value = '';
-  if (v === 'up') $('#spFile').click();
-  else if (v === 'reset') $('#spRs').click();
-  else if (v === 'rm') { if (confirm('Remove the speaker video?')) $('#spRm').click(); }
-});
-
 /* ---------- forms ---------- */
 function fillForm() {
   $$('[data-p]').forEach(function (el) {
@@ -1152,9 +1143,6 @@ function renderBooks() {
   var n = state.books.length, d = (TOTAL / n).toFixed(n === 4 || n === 6 || n === 3 || n === 2 || n === 1 || n === 5 ? 0 : 1);
   $('#slotHint').textContent = 'Each book shows for ' + (+(TOTAL / n).toFixed(1)) + ' s (total ' + TOTAL + ' s). Maximum 6 books.';
   $('#addBook').disabled = n >= 6;
-  /* speaker video lives inside the Book 1 card (not common above the books): park it safely while #books is rebuilt */
-  var spk = document.querySelector('.spk-common'), hold = document.getElementById('spkHold');
-  if (spk && hold) hold.appendChild(spk);
   $('#books').innerHTML = state.books.map(function (b, i) {
     var f = function (k, label) { return '<label class="f"><span>' + label + '</span><input type="text" data-bid="' + b.id + '" data-bk="' + k + '" value="' + esc(b[k]) + '"></label>'; };
     var isOpen = bkOpen[b.id] === undefined ? i === 0 : bkOpen[b.id];
@@ -1164,6 +1152,13 @@ function renderBooks() {
       '<span hidden><button type="button" data-act="mp4" data-id="' + b.id + '"></button><button type="button" data-act="up" data-id="' + b.id + '"' + (i === 0 ? ' disabled' : '') + '></button>' +
       '<button type="button" data-act="down" data-id="' + b.id + '"' + (i === n - 1 ? ' disabled' : '') + '></button>' +
       '<button type="button" data-act="rmbook" data-id="' + b.id + '"' + (n <= 1 ? ' disabled' : '') + '></button></span></div></div>' +
+      '<div class="spk-book"><span class="lab">🎤 Speaker video</span><div class="up"><div class="thumb" data-spthumb="' + b.id + '"></div>' +
+      '<select class="btn small bmenu" data-sk="1" aria-label="Speaker video options"><option value="">🎤 Speaker video…</option><option value="fup">⬆ Upload / change video or image</option><option value="bkspreset">↺ Reset position and zoom</option><option value="rmbkvideo">🗑 Remove</option></select>' +
+      '<input type="file" data-file="bkvideo" data-bid="' + b.id + '" accept="video/*,image/*" hidden>' +
+      '<button type="button" data-act="bkspreset" data-id="' + b.id + '" hidden></button><button type="button" data-act="rmbkvideo" data-id="' + b.id + '" hidden></button>' +
+      '<span class="st" data-spst="' + b.id + '"></span></div>' +
+      '<label class="f"><span>Zoom <b data-spzv="' + b.id + '"></b></span><input type="range" data-bsp="1" data-bid="' + b.id + '" min="1" max="3" step="0.05"></label>' +
+      '<p class="hint">On the preview, drag the video to move it. Drag the white corner box to resize it.</p></div>' +
       '<div class="covers"><div class="cvbox"><span class="cap">Front cover</span><label class="thumb cv" id="th-' + b.id + '" for="cvf-' + b.id + '" style="' + coverThumb(b.id) + '" title="Tap to add front cover"></label>' +
       '<div class="acts"><select class="btn small bmenu" data-sk="1" aria-label="Cover options"><option value="">⋯ Cover options</option><option value="fup">⬆ Upload / replace</option><option value="rmcover">🗑 Remove</option></select><input type="file" id="cvf-' + b.id + '" data-file="cover" data-bid="' + b.id + '" accept="image/*" hidden>' +
       '<button type="button" data-act="rmcover" data-id="' + b.id + '" hidden></button></div></div>' +
@@ -1175,10 +1170,9 @@ function renderBooks() {
       '<div class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + f('oldP', 'Original price (₹)') + f('newP', 'Discount price (₹)') + '</div>' +
       (MAKER ? '' : '<div class="__adm bkbtns"><button type="button" class="btn small" data-bkpop="link" data-id="' + b.id + '">🔗 Link</button><button type="button" class="btn small" data-bkpop="mp4" data-id="' + b.id + '">🎬 MP4</button></div>') + '</details>';
   }).join('');
-  var firstBook = document.querySelector('#books > details.book');
-  if (spk && firstBook) { var cv = firstBook.querySelector(':scope > .covers'); firstBook.insertBefore(spk, cv || firstBook.firstChild); }
   /* ஒரு நேரத்தில் ஒரு புத்தகம் மட்டும் திறந்திருக்கும்: புதிய புத்தகத்தைத் திறந்தால் மற்றவை மூடும் */
-  [].forEach.call(document.querySelectorAll('#books > details.book'), function (d) { d.addEventListener('toggle', function () { bkOpen[d.dataset.bid] = d.open; if (d.open) [].forEach.call(document.querySelectorAll('#books > details.book'), function (o) { if (o !== d && o.open) o.open = false; }); }); });
+  [].forEach.call(document.querySelectorAll('#books > details.book'), function (d) { d.addEventListener('toggle', function () { bkOpen[d.dataset.bid] = d.open; if (d.open) { [].forEach.call(document.querySelectorAll('#books > details.book'), function (o) { if (o !== d && o.open) o.open = false; }); syncPreviewToOpen(); renderStatus(); } }); });
+  syncPreviewToOpen();
   drawBkTabs();
 }
 /* Book 1 · Book 2 … tabs + ➕ Add book: a tab opens that book's card; Add book adds a new one */
@@ -1219,16 +1213,20 @@ document.getElementById('bkTabs') && document.getElementById('bkTabs').addEventL
   var b = e.target.closest('[data-bktab]'); if (!b || b.disabled) return;
   if (b.dataset.bktab === '__add') { document.getElementById('addBook').click(); return; }
   [].forEach.call(document.querySelectorAll('#books > details.book'), function (d) { d.open = d.dataset.bid === b.dataset.bktab; bkOpen[d.dataset.bid] = d.open; });
-  drawBkTabs();
+  syncPreviewToOpen(); renderStatus(); drawBkTabs();
 });
 function renderStatus() {
   $('#logoSt').textContent = media.logo ? media.logo.name : 'No PNG logo — company name shows as text';
   $('#logoThumb').style.backgroundImage = media.logo ? 'url(' + media.logo.url + ')' : '';
-  var sp = media.speaker;
-  $('#spSt').textContent = sp ? (sp.kind === 'video' ? 'Video: ' : 'Image: ') + sp.name : 'Nothing uploaded yet';
-  $('#spThumb').style.backgroundImage = sp && sp.kind === 'image' ? 'url(' + sp.url + ')' : '';
+  [].forEach.call(document.querySelectorAll('[data-spst]'), function (st) {
+    var id = st.getAttribute('data-spst'), own = media.bkVideo[id], sp = own || gSpeaker, bk = state.books.filter(function (x) { return x.id === id; })[0] || {};
+    st.textContent = own ? (own.kind === 'video' ? 'Video: ' : 'Image: ') + own.name : (gSpeaker ? 'Shared video: ' + gSpeaker.name : 'Nothing uploaded yet');
+    var th = document.querySelector('[data-spthumb="' + id + '"]'); if (th) th.style.backgroundImage = sp && sp.kind === 'image' ? 'url(' + sp.url + ')' : '';
+    var z = bk.spZoom != null ? bk.spZoom : (state.spZoom || 1);
+    var zl = document.querySelector('[data-spzv="' + id + '"]'); if (zl) zl.textContent = '· ' + Math.round(z * 100) + '%';
+    var zs = document.querySelector('input[data-bsp][data-bid="' + id + '"]'); if (zs && document.activeElement !== zs) zs.value = z;
+  });
   $('#musicSt').textContent = media.music ? media.music.name : 'No music';
-  var zl = $('#spZoomV'); if (zl) zl.textContent = '· ' + Math.round((state.spZoom || 1) * 100) + '%';
 }
 function afterEdit() { dirty = true; scheduleSave(); }
 
@@ -1237,11 +1235,13 @@ function onField(e) {
   if (el.dataset && el.dataset.p) {
     var v = el.type === 'checkbox' ? el.checked : (el.type === 'range' ? +el.value : el.value);
     setPath(el.dataset.p, v);
-    if (el.dataset.p === 'spZoom') renderStatus();
     if (el.dataset.p === 'dur' || el.dataset.p === 'fps') { state[el.dataset.p] = +el.value; if (el.dataset.p === 'dur') applyDur(); }
     if (el.dataset.p.indexOf('custom.') === 0) { state.theme = 'custom'; renderThemes(); }
     if (el.dataset.p === 'font') loadFonts();
     afterEdit();
+  } else if (el.dataset && el.dataset.bsp) {
+    var bq = state.books.filter(function (x) { return x.id === el.dataset.bid; })[0];
+    if (bq) { bq.spZoom = +el.value; renderStatus(); afterEdit(); }
   } else if (el.dataset && el.dataset.bpub) {
     var bp = state.books.filter(function (x) { return x.id === el.dataset.bpub; })[0];
     if (bp) { bp.pub = el.checked; afterEdit(); }
@@ -1259,7 +1259,13 @@ document.addEventListener('change', function (e) {
 
 function handleFile(el, file) {
   var kind = el.dataset.file;
-  if (kind === 'bkvideo') { var vid = el.dataset.bid; setMsg('🎥 Uploading video…'); videoFromFile(file).then(function (m) { m.kind = 'video'; m.file = file; media.bkVideo[vid] = m; var cur = state.books[previewIdx]; if (cur && cur.id === vid) pickSpeaker(cur); renderBooks(); dirty = true; setMsg('✔ Video added'); }).catch(function () { setMsg('⚠ Could not read this video', true); }); return; }
+  if (kind === 'bkvideo') {
+    var vid = el.dataset.bid, isVid = file.type && file.type.indexOf('video') === 0; setPlaying(false);
+    (isVid ? videoFromFile(file).then(function (m) { m.kind = 'video'; m.file = file; return m; }) : imgFromFile(file).then(function (m) { m.kind = 'image'; return m; }))
+      .then(function (m) { media.bkVideo[vid] = m; var cur = state.books[previewIdx]; if (cur && cur.id === vid) pickSpeaker(cur); renderStatus(); dirty = true; keep('bkvideo', vid, file); })
+      .catch(function () { setMsg(isVid ? 'This video cannot be played. Try an MP4 (H.264).' : 'Could not read the image.', true); });
+    el.value = ''; return;
+  }
   if (kind === 'logo') imgFromFile(file).then(function (m) { media.logo = m; renderStatus(); dirty = true; keep('logo', '', file); }).catch(function () { setMsg('Could not read the image.', true); });
   else if (kind === 'back') { var bid = el.dataset.bid; imgFromFile(file).then(function (m) { media.backs[bid] = m; var th2 = $('#thb-' + bid); if (th2) th2.style.backgroundImage = 'url(' + m.url + ')'; dirty = true; keep('back', bid, file); }).catch(function () { setMsg('Could not read the image.', true); }); }
   else if (kind === 'cover') { var id = el.dataset.bid; imgFromFile(file).then(function (m) { media.covers[id] = m; var th = $('#th-' + id); if (th) th.style.backgroundImage = 'url(' + m.url + ')'; dirty = true; keep('cover', id, file); }).catch(function () { setMsg('Could not read the image.', true); }); }
@@ -1280,11 +1286,16 @@ document.addEventListener('click', function (e) {
   else if (act === 'mp4') { exportBook(id); }
   else if (act === 'publish') { setMsg('📤 Publishing…'); syncLocalToCloud(); pubState(); setTimeout(function () { setMsg('✔ Book 1 sent to the public page'); }, 2500); }
   else if (act === 'rmlogo') { media.logo = null; renderStatus(); dirty = true; drop('logo', ''); }
-  else if (act === 'spreset') { state.spZoom = 1; state.spX = 50; state.spY = 20; ['spZoom', 'spX', 'spY'].forEach(function (k) { $('#' + k).value = state[k]; }); renderStatus(); afterEdit(); }
-  else if (act === 'rmspeaker') { setPlaying(false); media.speaker = gSpeaker = null; renderStatus(); dirty = true; drop('speaker', ''); }
+  else if (act === 'bkspreset') { var bs = state.books.filter(function (x) { return x.id === id; })[0]; if (bs) { bs.spZoom = 1; bs.spX = 50; bs.spY = 20; renderStatus(); afterEdit(); } }
+  else if (act === 'rmbkvideo') {
+    setPlaying(false);
+    if (media.bkVideo[id]) { delete media.bkVideo[id]; drop('bkvideo', id); }
+    else if (gSpeaker && confirm('Remove the shared speaker video from all books?')) { gSpeaker = null; drop('speaker', ''); }
+    pickSpeaker(state.books[previewIdx]); renderStatus(); dirty = true;
+  }
   else if (act === 'rmmusic') { media.music = null; renderStatus(); drop('music', ''); }
   else if (act === 'addbook') { if (state.books.length < 6) { state.books.push({ id: uid(), title: 'New book title', author: '', publisher: state.org, genre: '', oldP: '', newP: '' }); renderBooks(); afterEdit(); } }
-  else if (act === 'rmbook') { if (state.books.length > 1) { state.books = state.books.filter(function (x) { return x.id !== id; }); delete media.covers[id]; delete media.backs[id]; drop('cover', id); drop('back', id); renderBooks(); afterEdit(); } }
+  else if (act === 'rmbook') { if (state.books.length > 1) { state.books = state.books.filter(function (x) { return x.id !== id; }); delete media.covers[id]; delete media.backs[id]; if (media.bkVideo[id]) { delete media.bkVideo[id]; drop('bkvideo', id); } drop('cover', id); drop('back', id); renderBooks(); afterEdit(); } }
   else if (act === 'rmback') { delete media.backs[id]; var thb = $('#thb-' + id); if (thb) thb.style.backgroundImage = ''; dirty = true; drop('back', id); }
   else if (act === 'rmcover') { delete media.covers[id]; var th = $('#th-' + id); if (th) th.style.backgroundImage = ''; dirty = true; drop('cover', id); }
   else if (act === 'up' || act === 'down') {
@@ -1488,7 +1499,7 @@ if (MAKER) initMaker(); else loadPublicBooks().then(function (ok) { if (!ok) res
   var iv = setInterval(function () {
     if (!cloudAdmin()) return; clearInterval(iv);
     MediaStore.keys('bk:').then(function (keys) {
-      var m = pubMap(), todo = keys.filter(function (k) { if (k.indexOf('bk:bkvideo:') === 0) return false; var p = k.split(':'); return !m[p[1] + (p[2] ? ':' + p.slice(2).join(':') : '')]; });
+      var m = pubMap(), todo = keys.filter(function (k) { var p = k.split(':'); return !m[p[1] + (p[2] ? ':' + p.slice(2).join(':') : '')]; });
       return todo.reduce(function (pr, k) { return pr.then(function () { return MediaStore.get(k).then(function (rec) { var p = k.split(':'); if (rec && rec.file) return pubMedia(p[1], p.slice(2).join(':'), rec.file); }); }); }, Promise.resolve());
     }).then(pubState).catch(function () {});
   }, 3000);

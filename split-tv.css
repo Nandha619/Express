@@ -66,3 +66,12 @@ html.m-settings.sheet-open .pg-act{right:84px!important;z-index:98!important}
 html.m-settings #pnBooks > summary{display:none!important}
 html.m-settings #pnBooks{border:0!important;background:transparent!important;box-shadow:none!important}
 html.m-settings #pnBooks > .body{padding:0!important}
+
+/* ---------- 8 · News Card: same look as the Mobile TV / Books settings (white sheet, pink accent, no dark bar) ---------- */
+html.m-settings #p-card.on .nc-top{background:#fff!important;box-shadow:none!important;border-radius:0!important;border-top:2px solid #e5e0ee!important;border-bottom:1px solid #e5e0ee!important;padding:6px 8px!important;position:static!important;flex-wrap:nowrap!important;gap:6px!important}
+html.m-settings #p-card.on .nc-top .nc-brand{display:none!important}
+html.m-settings #p-card.on .nc-top button{background:#fff!important;color:#6a1b4d!important;border:1px solid #F8BBD0!important;font-size:12px!important}
+html.m-settings #p-card.on .nc-top .nc-dl{background:linear-gradient(90deg,#C2185B,#E91E63)!important;color:#fff!important;border-color:transparent!important}
+html.m-settings #p-card.on .nc-dock{background:#fff!important;padding:6px 8px!important;position:static!important;gap:6px!important}
+html.m-settings #p-card.on .nc-dock button{border:1px solid #F8BBD0!important;background:#fff!important;color:#6a1b4d!important;min-height:48px!important}
+html.m-settings #p-card.on .nc-dock button[aria-pressed=true]{background:linear-gradient(90deg,#C2185B,#E91E63)!important;color:#fff!important;border-color:transparent!important}

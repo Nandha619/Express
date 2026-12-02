@@ -621,14 +621,16 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     cv = h('canvas'); cv.width = W; cv.height = SIZES[S.fmt][2]; pv.appendChild(cv);
     if (!MODE) { wrapEl.classList.add('owner'); top = topBar(); dock = dockBar(); }
     if (!MODE && document.documentElement.classList.contains('m-settings')) {
-      var sb = h('nav', 'nc-setbar'), sbb = h('button', '', '⚙ Settings');
-      sbb.type = 'button'; sbb.onclick = function () { var pc = document.getElementById('p-card'); if (pc) pc.classList.toggle('sheet-open'); };
+      var sb = h('nav', 'nc-setbar'), sbb = h('button', '', 'Settings');
+      sbb.type = 'button'; sbb.setAttribute('aria-label', 'Settings'); sbb.title = 'Settings';
+      sbb.onclick = function () { if (window.StudioFab) StudioFab.refresh(); var pc = document.getElementById('p-card'); if (pc) pc.classList.toggle('sheet-open'); };
       sb.appendChild(sbb);
       /* tapping the preview (without dragging) opens the settings half too */
       var dn = null;
       pv.addEventListener('pointerdown', function (e) { dn = { x: e.clientX, y: e.clientY }; });
       pv.addEventListener('pointerup', function (e) { if (dn && Math.abs(e.clientX - dn.x) + Math.abs(e.clientY - dn.y) < 8) { var pc = document.getElementById('p-card'); if (pc) pc.classList.add('sheet-open'); } dn = null; });
       wrapEl.append.apply(wrapEl, [top, pv, dock, ed, sb].filter(Boolean));
+      if (window.PvZoom) PvZoom.attach(pv, cv);   /* two-finger zoom of the preview */
     } else {
       wrapEl.append.apply(wrapEl, [top, pv, dock, ed].filter(Boolean));
     }

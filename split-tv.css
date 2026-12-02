@@ -1,60 +1,63 @@
-/* Mobile TV settings editor: the screen is cut into two equal halves.
-   Top half = preview (pinch / drag to zoom); bottom half = timeline editor.
-   The tool bar stays at the very bottom; tools still slide in from the right (studio-rail.css).
-   Owner settings only (html.m-settings). Higher-specificity selectors so older rules cannot override the halves. */
-html.m-settings .stage{position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:0!important;display:flex!important;flex-direction:column!important;gap:0!important;padding:6px 8px 70px!important;box-sizing:border-box!important;overflow:hidden!important}
-html.m-settings .stage > canvas{flex:1 1 0!important;height:0!important;min-height:0!important;width:auto!important;max-width:100%!important;max-height:none!important;aspect-ratio:9/16;align-self:center;margin:0 auto 4px!important;object-fit:contain}
-html.m-settings .stage > #tl{flex:1 1 0!important;height:auto!important;min-height:0!important;width:100%!important;margin:0!important;position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;display:flex!important;flex-direction:column!important;gap:6px!important;padding:6px!important;box-sizing:border-box;overflow:hidden!important}
-html.m-settings .stage > #tl > #tlScroll{flex:1 1 0!important;min-height:0!important;overflow:auto!important;-webkit-overflow-scrolling:touch;touch-action:pan-x pinch-zoom}
-html.m-settings .stage > #tl > .tl-row{flex:none!important}
+/* ONE layout for the three owner studios — Mobile TV (news.html), Books (book.html), News Card (newscard.js in settings.html).
+   Owner settings only (html.m-settings). Public pages are not touched.
 
-/* Preview pinch / drag: the browser must not take two-finger gestures away from the canvas */
-html.m-settings .stage > canvas{touch-action:none}
+   Settings CLOSED → the preview fills the whole screen. Only a round floating button (your logo, or ⚙) sits bottom-right.
+   Settings OPEN   → the screen is cut in two: top half = preview, bottom half = settings. The round button stays bottom-right (settings leave room for it).
+   Two fingers on the preview zoom it (pvzoom.js). The class "sheet-open" is on <html> (Mobile TV, Books) or on #p-card (News Card).
+   !important is needed because older rules in studio-rail.css / vstudio.css / the pages themselves also size these boxes. */
 
-/* Tapping the preview (or a tool) opens its settings in the BOTTOM half, under the preview.
-   The timeline is covered while a setting is open; the tool bar stays at the very bottom. */
-html.m-settings #mainPanel{display:flex!important;flex-direction:column!important;position:fixed!important;left:0!important;right:0!important;top:50%!important;bottom:64px!important;width:auto!important;max-width:none!important;max-height:none!important;margin:0!important;padding:8px 10px!important;box-sizing:border-box;gap:0!important;overflow-y:auto!important;background:#fff!important;border:0!important;border-top:2px solid #e5e0ee!important;border-radius:0!important;box-shadow:0 -6px 18px rgba(45,25,75,.10)!important;transform:translateY(110%);transition:transform .2s ease;z-index:96}
-html.m-settings.sheet-open #mainPanel{transform:none!important}
+/* ---------- 1 · preview (Mobile TV + Books) ---------- */
+html.m-settings .stage{position:fixed!important;inset:0!important;height:auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;padding:8px!important;box-sizing:border-box!important;overflow:hidden!important;background:transparent!important;border:0!important;border-radius:0!important;touch-action:none;transition:bottom .2s ease}
+html.m-settings.sheet-open .stage{bottom:50%!important}
+html.m-settings{--ph:100dvh;--pvx:0px}
+html.m-settings.sheet-open{--ph:50dvh}
+html.m-settings .stage > canvas,html.m-settings .stage > .phone{flex:none!important;width:auto!important;max-width:none!important;max-height:none!important;min-height:0!important;height:min(calc(var(--ph) - 16px - var(--pvx)),calc((100vw - 16px)*16/9))!important;aspect-ratio:9/16!important;margin:0 auto!important;object-fit:contain;touch-action:none}
+html.m-settings .stage > .phone{position:relative}
+html.m-settings .stage > .phone > canvas{width:100%!important;height:100%!important;display:block}
+html.m-settings .stage:has(> .player){--pvx:64px}
+html.m-settings .stage .player{position:relative;z-index:3;flex:none!important;width:min(100%,420px)!important;background:var(--bg,#fff)}
+
+/* ---------- 2 · settings half (Mobile TV #mainPanel, Books .side) ---------- */
+html.m-settings #mainPanel,html.m-settings .side{position:fixed!important;left:0!important;right:0!important;top:50%!important;bottom:0!important;width:auto!important;max-width:none!important;max-height:none!important;margin:0!important;padding:8px 10px 90px!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;gap:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;background:#fff!important;border:0!important;border-top:2px solid #e5e0ee!important;border-radius:0!important;box-shadow:0 -6px 18px rgba(45,25,75,.10)!important;transform:translateY(105%)!important;visibility:hidden;transition:transform .2s ease,visibility 0s linear .2s;z-index:96;zoom:.82}
+html.m-settings.sheet-open #mainPanel,html.m-settings.sheet-open .side{transform:none!important;visibility:visible;transition:transform .2s ease,visibility 0s}
 html.m-settings #mainPanel > h2{display:none!important}
 html.m-settings #mainPanel .vs-pane{position:static!important;left:auto!important;top:auto!important;bottom:auto!important;width:100%!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;border:0!important;padding:4px 2px!important}
-
-/* Tool bar: always the bottom row, full width, above the settings half */
-html.m-settings .vs-tools{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;height:auto!important;max-height:none!important;margin:0!important;display:flex!important;flex-direction:row!important;gap:0!important;padding:0!important;border:0!important;border-top:1px solid #e5e0ee!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;z-index:97;overflow:visible!important}
-html.m-settings .vs-tools button{flex:1 1 0!important;min-width:0!important;min-height:58px!important;width:auto!important}
-
-/* ===== One layout for Mobile TV and Books (settings iframes) =====
-   Top half = preview only (pinch / drag zoom). Bottom half = one ⚙ Settings button;
-   tapping it opens the settings inside the bottom half. */
-html.m-settings .stage{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:50%!important;height:auto!important;display:flex!important;flex-direction:column!important;gap:4px!important;padding:6px 8px!important;box-sizing:border-box!important;overflow:hidden!important;background:transparent!important;border:0!important}
-html.m-settings .ed-bottom{display:flex!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;height:64px!important;align-items:center!important;justify-content:center!important;padding:8px 12px!important;box-sizing:border-box!important;background:#fff!important;border-top:2px solid #e5e0ee!important;z-index:98}
-html.m-settings .ed-bottom button{width:100%!important;min-height:46px!important;border:0!important;border-radius:999px!important;background:linear-gradient(90deg,#C2185B,#E91E63)!important;color:#fff!important;font-weight:800!important;font-size:15px!important;cursor:pointer}
-/* the settings half: hidden until ⚙ Settings is tapped */
-html.m-settings #mainPanel,html.m-settings .side{position:fixed!important;left:0!important;right:0!important;top:50%!important;bottom:64px!important;width:auto!important;max-width:none!important;margin:0!important;padding:8px 10px!important;box-sizing:border-box!important;overflow-y:auto!important;background:#fff!important;border:0!important;border-top:2px solid #e5e0ee!important;border-radius:0!important;box-shadow:0 -6px 18px rgba(45,25,75,.10)!important;transform:translateY(110%)!important;transition:transform .2s ease;z-index:96}
-html.m-settings.sheet-open #mainPanel,html.m-settings.sheet-open .side{transform:none!important}
-/* news: the timeline sits in the settings half; the tool tabs are its header */
-html.m-settings #mainPanel .vs-tools,html.m-settings .side .vs-tools{position:static!important;display:flex!important;flex:none!important;width:100%!important;height:auto!important;margin:0 0 6px!important;border:0!important;border-bottom:1px solid #e5e0ee!important;border-radius:0!important;background:#fff!important;z-index:auto;overflow:visible!important;order:0}
+/* the tool tabs (Content / Style / Others · Books tabs) are the header of the settings half — they are NOT shown while it is closed */
+html.m-settings #mainPanel .vs-tools,html.m-settings .side .vs-tools{position:sticky!important;top:0!important;display:flex!important;flex:none!important;width:100%!important;height:auto!important;margin:0 0 6px!important;border:0!important;border-bottom:1px solid #e5e0ee!important;border-radius:0!important;background:#fff!important;z-index:6;overflow:visible!important;order:0}
+html.m-settings #mainPanel .vs-tools button,html.m-settings .side .vs-tools button{min-height:44px!important}
+/* the timeline sits at the top of the Mobile TV settings, under the tool tabs */
 html.m-settings #tl{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;width:100%!important;height:auto!important;min-height:0!important;margin:0 0 8px!important;display:grid!important;flex:none!important}
 
-/* Same sizing for every settings sheet: fonts and controls scaled to fit the bottom half */
-html.m-settings #mainPanel,html.m-settings .side{zoom:.82}
-html.m-settings #mainPanel .vs-tools button,html.m-settings .side .vs-tools button{min-height:44px!important}
-
-/* News Card (settings page): top half = preview only, bottom half = ⚙ Settings button,
-   tapping it shows the tool tabs and the settings inside the bottom half. */
-html.m-settings #p-card.on .nc{position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;gap:0!important;grid-template:none!important;overflow:hidden!important;padding:0!important;background:#fff!important}
+/* ---------- 3 · News Card (inside settings.html) ---------- */
 html.m-settings #p-card.on #cardBox{position:absolute!important;inset:0!important;display:block!important;overflow:hidden!important;min-height:0!important}
+html.m-settings #p-card.on .nc{position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;gap:0!important;grid-template:none!important;overflow:hidden!important;padding:0!important;background:#fff!important}
 html.m-settings #p-card.on .nc-tabs{display:none!important}
-html.m-settings #p-card.on .nc-pv{order:0!important;flex:0 0 50%!important;height:50%!important;min-height:0!important;position:relative!important;top:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:6px!important;box-sizing:border-box!important;background:#fff!important;z-index:auto!important}
-html.m-settings #p-card.on .nc-pv canvas{height:100%!important;width:auto!important;max-width:100%!important;max-height:none!important;touch-action:none}
-html.m-settings #p-card.on .nc-top{display:none!important;order:1}
-html.m-settings #p-card.on .nc-dock{display:none!important;order:2}
-html.m-settings #p-card.on .nc-ed{display:none!important;order:3}
-html.m-settings #p-card.on .nc-setbar{order:4;margin-top:auto!important;flex:none!important;position:static!important;display:flex!important;padding:8px 12px!important;background:#fff!important;border-top:2px solid #e5e0ee!important;box-sizing:border-box!important}
-html.m-settings #p-card.on .nc-setbar button{width:100%!important;min-height:46px!important;border:0!important;border-radius:999px!important;background:linear-gradient(90deg,#C2185B,#E91E63)!important;color:#fff!important;font-weight:800!important;font-size:15px!important;cursor:pointer}
-html.m-settings #p-card.on.sheet-open .nc-top,html.m-settings #p-card.on.sheet-open .nc-dock{display:flex!important;flex:none!important}
-html.m-settings #p-card.on.sheet-open .nc-top{display:flex!important}
-html.m-settings #p-card.on.sheet-open .nc-ed{display:block!important;flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;zoom:.82}
-html.m-settings #p-card.on.sheet-open .nc-setbar{margin-top:0!important}
-html.m-settings #p-card.on .nc-dock{flex-wrap:nowrap}
+html.m-settings #p-card.on .nc-pv{order:0!important;flex:1 1 0!important;height:auto!important;min-height:0!important;position:relative!important;top:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:8px!important;box-sizing:border-box!important;background:#fff!important;overflow:hidden!important;z-index:auto!important;touch-action:none}
+html.m-settings #p-card.on.sheet-open .nc-pv{flex:0 0 50%!important}
+html.m-settings #p-card.on .nc-pv canvas{width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important;object-fit:contain;touch-action:none}
 html.m-settings #p-card.on .nc-pv::before,html.m-settings #p-card.on .nc-pv::after{content:none!important;display:none!important}
-html.m-settings #p-card.on.sheet-open .nc-top,html.m-settings #p-card.on.sheet-open .nc-dock{zoom:.82}
+/* closed: only the preview. open: tool bar + 4-tool dock + settings in the bottom half */
+html.m-settings #p-card.on .nc-top{order:1}
+html.m-settings #p-card.on .nc-dock{order:2}
+html.m-settings #p-card.on .nc-ed{order:3}
+html.m-settings #p-card.on .nc-top,html.m-settings #p-card.on .nc-dock,html.m-settings #p-card.on .nc-ed{display:none!important}
+html.m-settings #p-card.on.sheet-open .nc-top,html.m-settings #p-card.on.sheet-open .nc-dock{display:flex!important;flex:none!important;flex-wrap:nowrap;zoom:.82}
+html.m-settings #p-card.on.sheet-open .nc-ed{display:block!important;flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;padding-bottom:90px!important;zoom:.82}
+
+/* ---------- 4 · the round floating button (same for all three) ---------- */
+html.m-settings .ed-bottom,html.m-settings .nc-setbar{position:fixed!important;left:auto!important;top:auto!important;right:12px!important;bottom:12px!important;width:64px!important;height:64px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;display:flex!important;align-items:center!important;justify-content:center!important;z-index:99!important;flex:none!important;transition:bottom .2s ease}
+html.m-settings #p-card.on .nc-setbar{position:absolute!important;order:9;bottom:12px!important}
+html.m-settings .ed-bottom button,html.m-settings .nc-setbar button{width:64px!important;height:64px!important;min-height:0!important;padding:0!important;margin:0!important;border:2px solid #fff!important;border-radius:50%!important;background:linear-gradient(135deg,#C2185B,#E91E63) center/contain no-repeat!important;color:#fff!important;font-size:0!important;line-height:0!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important;cursor:pointer}
+html.m-settings .ed-bottom button::before,html.m-settings .nc-setbar button::before{content:"⚙";font-size:28px;line-height:1;display:block}
+html.m-settings.has-logo .ed-bottom button,html.m-settings.has-logo .nc-setbar button{background:#fff var(--logo) center/contain no-repeat!important}
+html.m-settings.has-logo .ed-bottom button::before,html.m-settings.has-logo .nc-setbar button::before{content:none}
+
+/* ---------- 5 · preview zoom chip (pvzoom.js) ---------- */
+.pvz-chip{display:none!important;position:absolute;left:10px;top:10px;z-index:5;border:0;border-radius:999px;padding:8px 13px;font:800 13px/1 system-ui,sans-serif;background:rgba(194,24,91,.92);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
+html.m-settings .stage > .pvz-chip.on,html.m-settings .nc-pv > .pvz-chip.on{display:block!important}
+
+/* ---------- 6 · tool tabs inside the settings half + Books "Make MP4" bar ---------- */
+html.m-settings #mainPanel .vs-tools button,html.m-settings .side .vs-tools button{background:transparent!important;color:#6a1b4d!important;opacity:1!important;border-radius:12px!important}
+html.m-settings #mainPanel .vs-tools button[aria-selected="true"],html.m-settings .side .vs-tools button[aria-selected="true"]{background:linear-gradient(90deg,#C2185B,#E91E63)!important;color:#fff!important}
+html.m-settings:not(.sheet-open) .pg-act{display:none!important}
+html.m-settings.sheet-open .pg-act{right:84px!important;z-index:98!important}

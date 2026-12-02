@@ -8,7 +8,6 @@ details.book .bh{display:flex;justify-content:flex-end}
 </style><script>(function(){var m=new URLSearchParams(location.search).get('mode')||'';document.documentElement.classList.add('m-'+(m||'full'));if(m==='settings'){var l=document.createElement('link');l.rel='stylesheet';l.href='settings.css';document.head.appendChild(l);var p=document.createElement('link');p.rel='stylesheet';p.href='pcresolve.css';document.head.appendChild(p)}})();</script><script src="cloud-config.js"></script><script src="cloud.js"></script><script src="media-store.js"></script><script src="video-lib.js"></script><script src="article-store.js"></script><link rel="stylesheet" href="rows.css">
 <link rel="stylesheet" href="studio-rail.css">
 <link rel="stylesheet" href="split-tv.css">
-<link rel="stylesheet" href="float-settings.css">
 <link rel="stylesheet" href="magenta-theme.css">
 </head><body>
 <div class="ed-top" id="edTop"><span class="ed-ttl">Book video studio</span></div>
@@ -1568,19 +1567,20 @@ requestAnimationFrame(tick);
 
 <script src="theme.js"></script>
 
+<script src="studio-fab.js"></script>
+<script src="pvzoom.js"></script>
 <script src="pager.js"></script>
 <script src="brand.js"></script>
 <script src="sk.js"></script>
 <script>addEventListener("load",function(){setTimeout(function(){try{Brand.sync().then(function(){if(!/[?&]mode=maker/.test(location.search))Brand.apply("books")})}catch(e){}},900)});</script>
-<script>/* Book editor: Settings button in the bottom bar opens the settings sheet; the Mobile / Computer switch moves into it */
+<script>/* Book editor (same layout as Mobile TV and News Card): closed = full-screen preview; the round logo button opens the settings in the bottom half; the Mobile / Computer switch moves into them */
 (function(){
   var de=document.documentElement;
   if(!de.classList.contains('m-settings'))return;
   var side=document.querySelector('.side'),edm=document.getElementById('edMode');
   if(edm&&side)side.insertBefore(edm,side.firstChild);
-  var bar=document.createElement('nav');bar.className='ed-bottom';
-  var b=document.createElement('button');b.type='button';b.textContent='⚙ Settings';
-  b.addEventListener('click',function(){de.classList.toggle('sheet-open')});
-  bar.appendChild(b);document.body.appendChild(bar);
+  if(window.StudioFab)StudioFab.make(function(){de.classList.toggle('sheet-open')});
+  var st=document.querySelector('.stage'),ph=document.getElementById('phone');
+  if(window.PvZoom&&st&&ph)PvZoom.attach(st,ph);
 })();</script>
 </body></html>

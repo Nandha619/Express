@@ -61,3 +61,8 @@ html.m-settings #mainPanel .vs-tools button,html.m-settings .side .vs-tools butt
 html.m-settings #mainPanel .vs-tools button[aria-selected="true"],html.m-settings .side .vs-tools button[aria-selected="true"]{background:linear-gradient(90deg,#C2185B,#E91E63)!important;color:#fff!important}
 html.m-settings:not(.sheet-open) .pg-act{display:none!important}
 html.m-settings.sheet-open .pg-act{right:84px!important;z-index:98!important}
+
+/* ---------- 7 · Books tab: the tab is already called Books, so the panel has no accordion header ---------- */
+html.m-settings #pnBooks > summary{display:none!important}
+html.m-settings #pnBooks{border:0!important;background:transparent!important;box-shadow:none!important}
+html.m-settings #pnBooks > .body{padding:0!important}

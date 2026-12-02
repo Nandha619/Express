@@ -16,7 +16,7 @@
       var mh = $('.moreh'); if (mh) mh.style.display = 'none';
     } else if ($('.panels')) {                /* Books */
       key = 'pg_bk'; var exp = $('.exp'); anchor = exp || $('.panels').firstElementChild;
-      tabs = [['✎', 'Content', [byTxt('Speaker'), byTxt('Books'), byTxt('General info'), byTxt('Contact')]],
+      tabs = [['📚', 'Books', [byTxt('Speaker'), byTxt('Books'), byTxt('General info'), byTxt('Contact')]],
         ['🎨', 'Style & Export', [byTxt('Theme'), byTxt('What shows'), byTxt('Aa Change words')].concat(exp ? [exp] : [])]];
       if (exp) {                              /* export settings share the Style tab; Make MP4 sits in a sticky bar */
         var eb = $('#exportBtn'), bar = document.createElement('div'); bar.className = 'pg-act'; bar.id = 'pgAct';

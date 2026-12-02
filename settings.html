@@ -327,7 +327,7 @@ body.at-home #home{display:grid}
   var mounted = false, vids = [], msgT = 0, chanDirty = false;
   var NOTE = {
     latest: 'Default. Mobile TV always plays your channel’s newest Short, repeating, with no YouTube buttons — upload a new Short on YouTube and it appears here by itself. Needs the channel connected.',
-    video: 'Streams the one video you pick in step 3.',
+    video: 'Streams the one video you pick under “Pick a specific video”.',
     live: 'Streams your channel’s current live stream (when you are live). Needs the channel ID or a connected channel.'
   };
   function msg(t, bad) { var m = $('#ytMsg'); m.textContent = t; m.style.color = bad ? '#ff8a8a' : ''; clearTimeout(msgT); }
@@ -414,7 +414,7 @@ body.at-home #home{display:grid}
       $('#ytMinus').onclick = function () { setN(YT.get().count - 1); };
       $('#ytPlus').onclick = function () { setN(YT.get().count + 1); };
       $('#ytNum').onchange = function () { setN($('#ytNum').value); };
-      $('#ytMode').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var c = save({ mode: b.dataset.m }); if (!YT.ready(c)) msg(c.mode === 'video' ? 'Pick a video below' : 'Connect your channel first (step 1)', true); else msg('✔ Saved'); };
+      $('#ytMode').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var c = save({ mode: b.dataset.m }); if (!YT.ready(c)) msg(c.mode === 'video' ? 'Pick a video below (open “Pick a specific video”)' : 'Connect your channel first (open “Channel settings”)', true); else msg('✔ Saved'); };
       $('#ytConnect').onclick = connect;
       $('#ytChan').oninput = function () { chanDirty = true; };
       $('#ytDisc').onclick = function () { vids = []; chanDirty = false; save({ channel: '', channelId: '' }); msg('Channel disconnected'); };
@@ -672,7 +672,7 @@ body.at-home #home{display:grid}
     document.body.classList.remove('at-home');
     var GROUP_OF = { tv: 'tv', yt: 'tv', card: 'news', epaper: 'news' };
     [].forEach.call(document.querySelectorAll('#adminNav button'), function (b) {
-      var active = b.dataset.page === id || (b.dataset.group && GROUP_OF[id] === b.dataset.group);
+      var active = !!(b.dataset.page === id || (b.dataset.group && GROUP_OF[id] === b.dataset.group));   /* must be a real true/false: classList.toggle('x', undefined) FLIPS the class instead of forcing it */
       b.classList.toggle('active', active);
       if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });

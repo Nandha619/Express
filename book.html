@@ -231,21 +231,19 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
                       <div class="body">
                         <div class="up">
                           <div class="thumb" id="spThumb"></div>
-                          <select id="spMenu" data-sk="1" class="btn small" aria-label="Speaker video"><option value="">🎤 Speaker video…</option><option value="up">⬆ Upload</option><option value="reset">↺ Reset position and zoom</option><option value="rm">🗑 Remove</option></select>
+                          <select id="spMenu" data-sk="1" class="btn small" aria-label="Speaker video"><option value="">🎤 Speaker video…</option><option value="up">⬆ Upload</option><option value="rm">🗑 Remove</option></select>
                           <input type="file" id="spFile" data-file="speaker" accept="video/*,image/*,audio/mpeg,audio/mp3,.mp3" hidden>
                           <button type="button" data-act="rmspeaker" id="spRm" hidden></button>
                           <span class="st" id="spSt">Nothing uploaded yet</span>
                         </div>
-                        <p class="hint">On the preview, drag the video to move it. Drag the white corner box to resize it.</p>
-                        <label class="f"><span>Zoom <b id="spZoomV"></b></span><input type="range" id="spZoom" data-p="spZoom" min="1" max="3" step="0.05"></label>
-                        <button type="button" data-act="spreset" id="spRs" hidden></button>
+                        <p class="hint">On the preview, touch and drag to move the video. Pinch with two fingers to zoom.</p>
                       </div>
                     </div>
 
             <p class="hint" id="slotHint"></p>
             <div id="bkTabs" class="bktabs" role="tablist" aria-label="Books"></div>
             <div id="books" style="display:grid;gap:12px"></div>
-            <div class="up"><button class="btn primary" type="button" data-act="addbook" id="addBook">➕ Add book</button></div>
+            <button class="btn primary" type="button" data-act="addbook" id="addBook" hidden>➕ Add book</button>
           </div>
         </details>
         <details class="pn" style="order:9"><summary>👁 What shows in the video</summary><div class="body"><p class="hint">Only ticked items appear; the speaker takes the remaining space.</p><div class="checks"><label><input type="checkbox" data-p="show.speakerTag"> Speaker name bar</label><label><input type="checkbox" data-p="show.title"> Book title</label><label><input type="checkbox" data-p="show.cover"> Front cover</label><label><input type="checkbox" data-p="show.author"> Author</label><label><input type="checkbox" data-p="show.price"> Price</label><label><input type="checkbox" data-p="show.discount"> Discount % (large)</label><label><input type="checkbox" data-p="show.logo"> Logo</label><label><input type="checkbox" data-p="show.orgName"> Company name</label></div><details class="more"><summary>➕ More choices</summary><div class="checks"><label><input type="checkbox" data-p="show.back"> Back cover</label><label><input type="checkbox" data-p="show.publisher"> Publisher</label><label><input type="checkbox" data-p="show.genre"> Genre</label><label><input type="checkbox" data-p="show.contact"> Contact bar</label><label><input type="checkbox" data-p="show.qr"> QR (only if needed)</label><label><input type="checkbox" data-p="show.cta"> Call-to-action line</label><label><input type="checkbox" data-p="show.dots"> Progress dots</label><label><input type="checkbox" data-p="show.festival"> Festival name</label><label><input type="checkbox" data-p="show.date"> Date</label><label><input type="checkbox" data-p="show.place"> Place</label><label><input type="checkbox" data-p="show.stall"> Stall no.</label></div></details></div></details>
@@ -1129,7 +1127,6 @@ document.addEventListener('change', function (e) {
 $('#spMenu').addEventListener('change', function (e) {
   var v = e.target.value; e.target.value = '';
   if (v === 'up') $('#spFile').click();
-  else if (v === 'reset') $('#spRs').click();
   else if (v === 'rm') { if (confirm('Remove the speaker video?')) $('#spRm').click(); }
 });
 
@@ -1180,8 +1177,8 @@ function renderBooks() {
     var isOpen = b.id === openId;
     return '<details class="book" data-bid="' + b.id + '"' + (isOpen ? ' open' : '') + '><summary class="bsum"><strong>Book ' + (i + 1) + '</strong> <span class="btl">' + esc(b.title) + '</span></summary>' +
       '<div class="bh"><label class="chk"><input type="checkbox" data-bpub="' + b.id + '"' + (b.pub === false ? '' : ' checked') + '> Show on public</label>' +
-      '<div class="bt"><select class="btn small bmenu" data-sk="1" aria-label="Book options"><option value="">⋯ Book options</option><option value="mp4">🎬 Make MP4</option><option value="up"' + (i === 0 ? ' disabled' : '') + '>↑ Move up</option><option value="down"' + (i === n - 1 ? ' disabled' : '') + '>↓ Move down</option><option value="rmbook"' + (n <= 1 ? ' disabled' : '') + '>🗑 Remove book</option></select>' +
-      '<span hidden><button type="button" data-act="mp4" data-id="' + b.id + '"></button><button type="button" data-act="up" data-id="' + b.id + '"' + (i === 0 ? ' disabled' : '') + '></button>' +
+      '<div class="bt"><select class="btn small bmenu" data-sk="1" aria-label="Book options"><option value="">⋯ Book options</option><option value="up"' + (i === 0 ? ' disabled' : '') + '>↑ Move up</option><option value="down"' + (i === n - 1 ? ' disabled' : '') + '>↓ Move down</option><option value="rmbook"' + (n <= 1 ? ' disabled' : '') + '>🗑 Remove book</option></select>' +
+      '<span hidden><button type="button" data-act="up" data-id="' + b.id + '"' + (i === 0 ? ' disabled' : '') + '></button>' +
       '<button type="button" data-act="down" data-id="' + b.id + '"' + (i === n - 1 ? ' disabled' : '') + '></button>' +
       '<button type="button" data-act="rmbook" data-id="' + b.id + '"' + (n <= 1 ? ' disabled' : '') + '></button></span></div></div>' +
       '<div class="covers"><div class="cvbox"><span class="cap">Front cover</span><label class="thumb cv" id="th-' + b.id + '" for="cvf-' + b.id + '" style="' + coverThumb(b.id) + '" title="Tap to add front cover"></label>' +
@@ -1253,7 +1250,6 @@ function renderStatus() {
   $('#spSt').textContent = sp ? (sp.kind === 'video' ? 'Video: ' : 'Image: ') + sp.name : 'Nothing uploaded yet';
   $('#spThumb').style.backgroundImage = sp && sp.kind === 'image' ? 'url(' + sp.url + ')' : '';
   $('#musicSt').textContent = media.music ? media.music.name : 'No music';
-  var zl = $('#spZoomV'); if (zl) zl.textContent = '· ' + Math.round((state.spZoom || 1) * 100) + '%';
 }
 function afterEdit() { dirty = true; scheduleSave(); }
 

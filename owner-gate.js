@@ -40,6 +40,14 @@
     '<button id="ownerLockBtn" type="button" hidden title="Lock / sign out" aria-label="Lock / sign out">🔒</button>';
 
   function boot() {
+    /* பொதுமக்கள்: Settings பக்கம் திறக்காது. இந்த சாதனம் owner-ஆல் முன்பு unlock செய்யப்பட்டிருந்தால் அல்லது ?owner என்று திறந்தால் மட்டுமே login திரை காட்டும். */
+    try {
+      var cloudOn = window.CLOUD && window.CLOUD.enabled;
+      var ownerDevice = localStorage.getItem('np_admin_device') === '1';
+      var hasSession = !!(window.CLOUD && window.CLOUD.isAdmin && window.CLOUD.isAdmin());
+      var wantsOwner = /[?&]owner(=|&|$)/.test(location.search);
+      if (cloudOn && !ownerDevice && !hasSession && !wantsOwner) { location.replace('index.html'); return; }
+    } catch (e) {}
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     var box = document.createElement('div'); box.innerHTML = html;
     while (box.firstChild) document.body.appendChild(box.firstChild);

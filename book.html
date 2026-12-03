@@ -354,7 +354,7 @@ function curTheme() { if (state.theme === 'custom') return state.custom; return 
 var media = { logo: null, speaker: null, music: null, covers: {}, backs: {}, bkVideo: {} };
 /* பொதுவான வீடியோ (எல்லா புத்தகங்களுக்கும்); புத்தகத்துக்குத் தனி வீடியோ இருந்தால் அது முன்னுரிமை பெறும் */
 var gSpeaker = null;
-function pickSpeaker(book) { var bv = book && media.bkVideo[book.id]; media.speaker = bv || gSpeaker; }
+function pickSpeaker(book) { var bv = book && media.bkVideo[book.id]; media.speaker = bv || null; }
 function imgFromFile(file) {
   return new Promise(function (res, rej) {
     var u = URL.createObjectURL(file), im = new Image();
@@ -460,6 +460,7 @@ function restoreMedia() {
           if (f.type && f.type.indexOf('video') === 0) return videoFromFile(f).then(function (m) { m.kind = 'video'; m.file = f; media.speaker = gSpeaker = m; });
           return imgFromFile(f).then(function (m) { m.kind = 'image'; media.speaker = gSpeaker = m; });
         }
+        if (kind === 'bkvideo') return videoFromFile(f).then(function (m) { m.kind = 'video'; m.file = f; media.bkVideo[id] = m; });
         if (kind === 'music') media.music = { file: f, name: f.name };
       }).catch(function () {});
     }));
@@ -1190,7 +1191,7 @@ function renderBooks() {
       f('title', 'Book title') +
       '<div class="g3">' + f('author', 'Author') + f('publisher', 'Publisher') + f('genre', 'Genre') + '</div>' +
       '<div class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + f('oldP', 'Original price (₹)') + f('newP', 'Discount price (₹)') + '</div>' +
-      (MAKER ? '' : '<div class="__adm bkbtns"><button type="button" class="btn small" data-bkpop="link" data-id="' + b.id + '">🔗 Link</button><button type="button" class="btn small" data-upmp3="1">⬆ Import</button><button type="button" class="btn small" data-bkpop="mp4" data-id="' + b.id + '">⬇ Export</button></div>') + '</details>';
+      (MAKER ? '' : '<div class="__adm" style="margin:8px 0"><label class="btn small" for="bkv-' + b.id + '">🎤 ' + (media.bkVideo[b.id] ? 'Change speaker video' : 'Upload speaker video') + '</label><input type="file" id="bkv-' + b.id + '" data-file="bkvideo" data-bid="' + b.id + '" accept="video/*" hidden></div>') + (MAKER ? '' : '<div class="__adm bkbtns"><button type="button" class="btn small" data-bkpop="link" data-id="' + b.id + '">🔗 Link</button><button type="button" class="btn small" data-upmp3="1">⬆ Import</button><button type="button" class="btn small" data-bkpop="mp4" data-id="' + b.id + '">⬇ Export</button></div>') + '</details>';
   }).join('');
   placeSpeaker();
   followOpenBook();
@@ -1280,7 +1281,7 @@ document.addEventListener('change', function (e) {
 
 function handleFile(el, file) {
   var kind = el.dataset.file;
-  if (kind === 'bkvideo') { var vid = el.dataset.bid; setMsg('🎥 Uploading video…'); videoFromFile(file).then(function (m) { m.kind = 'video'; m.file = file; media.bkVideo[vid] = m; var cur = state.books[previewIdx]; if (cur && cur.id === vid) pickSpeaker(cur); renderBooks(); dirty = true; setMsg('✔ Video added'); }).catch(function () { setMsg('⚠ Could not read this video', true); }); return; }
+  if (kind === 'bkvideo') { var vid = el.dataset.bid; setMsg('🎥 Uploading video…'); videoFromFile(file).then(function (m) { m.kind = 'video'; m.file = file; media.bkVideo[vid] = m; if (window.MediaStore) MediaStore.put(mkey('bkvideo', vid), { file: file, name: file.name }); var cur = state.books[previewIdx]; if (cur && cur.id === vid) pickSpeaker(cur); renderBooks(); dirty = true; setMsg('✔ Video added'); }).catch(function () { setMsg('⚠ Could not read this video', true); }); return; }
   if (kind === 'logo') imgFromFile(file).then(function (m) { media.logo = m; renderStatus(); dirty = true; keep('logo', '', file); }).catch(function () { setMsg('Could not read the image.', true); });
   else if (kind === 'back') { var bid = el.dataset.bid; imgFromFile(file).then(function (m) { media.backs[bid] = m; var th2 = $('#thb-' + bid); if (th2) th2.style.backgroundImage = 'url(' + m.url + ')'; dirty = true; keep('back', bid, file); }).catch(function () { setMsg('Could not read the image.', true); }); }
   else if (kind === 'cover') { var id = el.dataset.bid; imgFromFile(file).then(function (m) { media.covers[id] = m; var th = $('#th-' + id); if (th) th.style.backgroundImage = 'url(' + m.url + ')'; dirty = true; keep('cover', id, file); }).catch(function () { setMsg('Could not read the image.', true); }); }

@@ -66,8 +66,9 @@
       hint.textContent = setup ? 'Set a username and a strong password of at least 8 characters. They are stored on this device.' : 'Sign-in for private use. Do not share the password with anyone.';
       if (CL) {
         subtitle.textContent = 'Admin sign-in'; submit.textContent = 'Sign in'; user.type = 'email'; user.placeholder = 'Admin email'; user.removeAttribute('maxlength');
-        user.previousSibling.textContent = 'Email'; hint.textContent = 'Only the website owner can sign in here. Visitors do not need this page.';
-        if (!user.value) user.value = CL.adminEmail || '';
+        hint.textContent = 'Only the website owner can sign in here, with their Google account. Visitors do not need this page.';
+        /* Google மட்டும்: email/password புலங்களை மறைக்கிறோம்; Gmail கடவுச்சொல்லை Google தான் சரிபார்க்கும் */
+        user.parentNode.hidden = true; pass.parentNode.hidden = true; submit.hidden = true;
       }
       if (CL) { var gb = $('ownerGoogle'); gb.hidden = false; gb.onclick = function () { CL.loginGoogle(); }; }
       msg.textContent = CL && CL.oauthError() || ''; pass.value = ''; confirm.value = ''; setTimeout(function () { (CL && user.value ? pass : user).focus(); }, 100);

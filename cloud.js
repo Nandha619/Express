@@ -42,6 +42,27 @@
       .then(function (j) { save(j, email); })
       .catch(function (e) { throw new Error(/invalid|credentials|400|grant/i.test(e.message) ? 'Incorrect email or password' : e.message); });
   }
+  /* Google உள்நுழைவு: Supabase வழியாக Google-க்கு அனுப்பும். திரும்பி வரும்போது அதை இங்கே எடுத்துக்கொள்கிறோம். */
+  var oauthError = '', justSignedIn = false;
+  function loginGoogle() {
+    if (!enabled) return;
+    var back = location.origin + location.pathname;
+    location.href = URL_ + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(back);
+  }
+  function takeOAuthReturn() {
+    var h = location.hash || ''; if (h.indexOf('access_token=') < 0) return;
+    var q = new URLSearchParams(h.replace(/^#/, ''));
+    var at = q.get('access_token') || '', rt = q.get('refresh_token') || '', exp = q.get('expires_in') || '3600';
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    var email = '';
+    try { email = JSON.parse(atob(at.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || ''; } catch (e) {}
+    if (!email || email.toLowerCase() !== String(C.adminEmail || '').toLowerCase()) {
+      oauthError = 'This Google account is not the owner account.'; return;
+    }
+    save({ access_token: at, refresh_token: rt, expires_in: exp, user: { email: email } }, email);
+    justSignedIn = true;
+  }
+  takeOAuthReturn();
   function logout() { try { sessionStorage.removeItem(SK); } catch (e) {} }
   function isAdmin() { return !!sess(); }
   function auth() { return isAdmin() ? token() : Promise.resolve(null); }
@@ -101,7 +122,7 @@
   }
 
   window.CLOUD = {
-    enabled: enabled, adminEmail: C.adminEmail || '', login: login, logout: logout, isAdmin: isAdmin, email: function () { var s = sess(); return s ? s.email : ''; },
+    enabled: enabled, adminEmail: C.adminEmail || '', login: login, loginGoogle: loginGoogle, logout: logout, justSignedIn: function () { var v = justSignedIn; justSignedIn = false; return v; }, oauthError: function () { return oauthError; }, isAdmin: isAdmin, email: function () { var s = sess(); return s ? s.email : ''; },
     token: token, rest: rest, kvGet: kvGet, kvSet: kvSet, kvDel: kvDel,
     upload: upload, removeFiles: removeFiles, publicUrl: pubUrl, putSlot: putSlot, clearSlot: clearSlot
   };

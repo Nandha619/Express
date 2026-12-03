@@ -34,6 +34,7 @@
     '<button id="ownerSubmit" type="submit">Sign in</button>' +
     '<div id="ownerMsg" role="status" aria-live="polite"></div>' +
     '</form>' +
+    '<button id="ownerGoogle" type="button" hidden style="margin-top:10px;background:#fff;color:#33415b;border:1px solid #d5deed">Google-ல் தொடரவும்</button>' +
     '<p class="hint" id="ownerHint">Sign-in details are stored on this device only. Keep a backup in advance so you do not lose data if you forget the password.</p>' +
     '</section></div>' +
     '<button id="ownerLockBtn" type="button" hidden title="Lock / sign out" aria-label="Lock / sign out">🔒</button>';
@@ -68,7 +69,8 @@
         user.previousSibling.textContent = 'Email'; hint.textContent = 'Only the website owner can sign in here. Visitors do not need this page.';
         if (!user.value) user.value = CL.adminEmail || '';
       }
-      msg.textContent = ''; pass.value = ''; confirm.value = ''; setTimeout(function () { (CL && user.value ? pass : user).focus(); }, 100);
+      if (CL) { var gb = $('ownerGoogle'); gb.hidden = false; gb.onclick = function () { CL.loginGoogle(); }; }
+      msg.textContent = CL && CL.oauthError() || ''; pass.value = ''; confirm.value = ''; setTimeout(function () { (CL && user.value ? pass : user).focus(); }, 100);
     }
     function unlock() { gate.hidden = true; lock.hidden = false; try { sessionStorage.setItem(SESS, '1'); localStorage.setItem('np_admin_device', '1'); } catch (e) {} }
     form.addEventListener('submit', async function (e) {
@@ -101,6 +103,7 @@
     /* reload செய்தால் / புதிய tab-ல் எப்போதும் கேட்கும்; app ↔ settings மாறும்போது கேட்காது */
     var navType = ''; try { var n = performance.getEntriesByType('navigation')[0]; navType = n ? n.type : ''; } catch (e) {}
     var ok = false; try { ok = sessionStorage.getItem(SESS) === '1'; } catch (e) {}
+    if (CL && CL.justSignedIn()) { unlock(); } else
     if (ok && (CL ? CL.isAdmin() : read()) && navType !== 'reload') { gate.hidden = true; lock.hidden = false; } else show();
 
     /* சிறிது நேரம் பின்னணியில் இருந்து திரும்பினால் மீண்டும் பூட்டும் */

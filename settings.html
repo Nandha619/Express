@@ -137,7 +137,7 @@ body.at-home #home{display:grid}
           <button type="button" id="pdfPick">⬆ Upload &amp; publish PDF</button>
         </div>
         <div class="st-kv"><span>Published on</span><b id="pdfWhen">—</b></div>
-        <p class="note">One step: choose the PDF and it is published to everyone. Upload once a week. The PDF is saved in the cloud, so it shows on every device as the default and stays until you upload the next one — the new file automatically replaces and deletes the old one.</p>
+        <p class="note">Upload once a week. The new PDF replaces the old one.</p>
       </div>
       <details class="st-sec"><summary>⚙ More options <small>sound · remove PDF</small></summary><div class="st-native">
       <div class="sc">
@@ -165,7 +165,7 @@ body.at-home #home{display:grid}
         <label class="toggle"><span>Show YouTube on the Mobile TV page</span><input type="checkbox" id="ytOn"></label>
         <div class="st-kv"><span>Now streaming</span><b id="ytNow">Nothing chosen yet</b></div>
         <div class="yt-prev" id="ytPrevBox"><iframe id="ytPrev" title="YouTube preview" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-        <p class="note" id="ytMsg">Choose what to stream below. The player above is only a preview.</p>
+        <p class="note" id="ytMsg"></p>
       </div>
 
 <details class="st-sec tv-advanced" ><summary>⚙ Broadcast mode & more options</summary><div class="st-native">
@@ -206,7 +206,7 @@ body.at-home #home{display:grid}
           <label>YouTube Data API key
             <input id="ytKey" type="password" placeholder="AIza…" autocomplete="off" spellcheck="false">
           </label>
-          <p class="note">Optional. Type it here and press Connect channel to save it. Create one free in Google Cloud Console (YouTube Data API v3) and limit it to your website address. It is saved on this device only and is never part of the public config. Without a key you can still paste a video link, stream the latest uploads or the live stream if you enter the channel ID (starts with UC).</p>
+          <p class="note">Optional. Press Connect channel after typing.</p>
                   <div class="st-row"><button type="button" class="alt" id="ytDisc">Disconnect</button></div>
         </div></details>
       </div>
@@ -218,7 +218,7 @@ body.at-home #home{display:grid}
         <h2>Pick a video <small id="ytCount"></small></h2>
         <div class="st-row"><button type="button" class="alt" id="ytLoad">Load my videos</button></div>
         <div class="yt-grid" id="ytGrid"></div>
-        <p class="note" id="ytGridNote">Choose a video to stream on Mobile TV.</p>
+        <p class="note" id="ytGridNote"></p>
         <label>Or paste a YouTube video link
           <input id="ytLink" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url">
         </label>
@@ -251,14 +251,12 @@ body.at-home #home{display:grid}
         <p class="note" id="pubWho"></p>
         <div id="pubRows"></div>
         <div class="row"><button class="alt" id="pubNow" type="button">⟳ Check &amp; publish now</button></div>
-        <p class="note">Visitors only see what is published here. “Not published” means that setting is still only on your phone — open its tab once while signed in.</p>
-      </div>
+              </div>
       <div class="sc">
         <h2>🎨 App theme</h2>
         <div id="themes"></div>
-        <p class="note">One choice changes the look of every public page (colours, shapes, graphics). Book Shelf and Articles keep their own looks. This admin panel always stays the same.</p>
-      </div>
-      <div class="sc" id="brandCard"><h2>🏷 Brand &amp; Publishing — in one place</h2><p class="note">Brand details, logo, News Card custom settings and publish state are here. News Card changes are saved automatically.</p>
+              </div>
+      <div class="sc" id="brandCard"><h2>🏷 Brand &amp; Publishing — in one place</h2>
         <label>Phone / WhatsApp<input id="brPh" type="text" inputmode="tel"></label><label class="chk brv"><input type="checkbox" data-bk="phone" checked> 👁 Show on public</label>
         <label>Website<input id="brWeb" type="text"></label><label class="chk brv"><input type="checkbox" data-bk="web" checked> 👁 Show on public</label>
         <label>Instagram ID<input id="brIg" type="text"></label><label class="chk brv"><input type="checkbox" data-bk="ig" checked> 👁 Show on public</label>
@@ -279,10 +277,10 @@ body.at-home #home{display:grid}
       </div></div>
       <div class="sc" id="instCard"><h2>📲 Install app</h2>
         <button type="button" id="instBtn" hidden style="border:0;border-radius:10px;padding:10px 14px;font:inherit;font-size:12px;font-weight:800;background:#d71920;color:#fff;cursor:pointer">⬇ Install app</button>
-        <p class="note">Add this admin panel to your home screen so it opens like an app.</p></div>
+        </div>
       <div class="sc"><h2>👁 Front page menu</h2>
     <label class="toggle"><span>Show “News Card” in the Book Shelf menu</span><input type="checkbox" id="ncShow"></label>
-    <p class="note">Saved for every visitor.</p></div>
+    </div>
       </div></details>
     </div>
   </section>

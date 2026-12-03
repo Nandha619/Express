@@ -81,7 +81,68 @@
       if (CL) { var gb = $('ownerGoogle'); gb.hidden = false; gb.onclick = function () { CL.loginGoogle(); }; }
       msg.textContent = CL && CL.oauthError() || ''; pass.value = ''; confirm.value = ''; setTimeout(function () { (CL && user.value ? pass : user).focus(); }, 100);
     }
-    function unlock() { gate.hidden = true; lock.hidden = false; try { sessionStorage.setItem(SESS, '1'); localStorage.setItem('np_admin_device', '1'); } catch (e) {} }
+    function finishUnlock() { gate.hidden = true; lock.hidden = false; try { sessionStorage.setItem(SESS, '1'); localStorage.setItem('np_admin_device', '1'); } catch (e) {} }
+
+    /* ---------- Pattern lock: Google/password-ku piragu, oru tab-ku oru mura ---------- */
+    var PKEY = 'np_pattern_v1', patFails = 0, patNext = 0;
+    var patBox = null;
+    function patRead() { try { return JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) { return null; } }
+    var patSt = { mode: 'set', onOk: null, seq: [], first: null, drawing: false };
+    function patPaint() {
+      var grid = $('patGrid'), poly = patBox.querySelector('polyline');
+      poly.setAttribute('points', patSt.seq.map(function (i) { return (40 + (i % 3) * 80) + ',' + (40 + Math.floor(i / 3) * 80); }).join(' '));
+      [].forEach.call(grid.querySelectorAll('.pd'), function (d) { d.style.background = patSt.seq.indexOf(+d.dataset.i) >= 0 ? '#6D28D9' : '#fff'; });
+    }
+    function patClear() { patSt.seq = []; patPaint(); }
+    function patClose() { patBox.hidden = true; form.hidden = false; $('ownerGoogle').hidden = !CL; }
+    async function patFinish() {
+      var msgEl = $('patMsg'), p = patSt.seq.join('-');
+      if (patSt.seq.length < 4) { msgEl.textContent = 'Connect at least 4 dots.'; patClear(); return; }
+      if (patSt.mode === 'set') {
+        if (patSt.first === null) { patSt.first = p; msgEl.textContent = 'Draw it again to confirm.'; patClear(); return; }
+        if (p !== patSt.first) { patSt.first = null; msgEl.textContent = 'The two patterns do not match. Start again.'; patClear(); return; }
+        var salt = bytesToHex(crypto.getRandomValues(new Uint8Array(16)));
+        try { localStorage.setItem(PKEY, JSON.stringify({ salt: salt, hash: await digest(p, salt), version: 1 })); } catch (e) {}
+        patClose(); patSt.onOk(); return;
+      }
+      var rec = patRead();
+      if (rec && await digest(p, rec.salt) === rec.hash) { patFails = 0; patClose(); patSt.onOk(); return; }
+      patFails++; if (patFails >= 5) { patNext = Date.now() + 30000; patFails = 0; }
+      msgEl.textContent = 'Wrong pattern.'; patClear();
+    }
+    function patDotAt(x, y) { var el = document.elementFromPoint(x, y); return el && el.classList && el.classList.contains('pd') ? el : null; }
+    function patternStep(onOk) {
+      if (!patBox) {
+        patBox = document.createElement('div'); patBox.id = 'ownerPat'; patBox.hidden = true;
+        patBox.innerHTML = '<h1 id="patTitle"></h1><p class="sub" id="patSub"></p>' +
+          '<div id="patGrid" style="position:relative;width:240px;height:240px;margin:14px auto;touch-action:none;user-select:none">' +
+          '<svg id="patLines" width="240" height="240" style="position:absolute;left:0;top:0;pointer-events:none"><polyline fill="none" stroke="#6D28D9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" points=""></polyline></svg>' +
+          [0,1,2,3,4,5,6,7,8].map(function (i) { return '<span class="pd" data-i="' + i + '" style="position:absolute;left:' + (40 + (i % 3) * 80) + 'px;top:' + (40 + Math.floor(i / 3) * 80) + 'px;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:3px solid #6D28D9;background:#fff;box-sizing:border-box"></span>'; }).join('') +
+          '</div><div id="patMsg" role="status" aria-live="polite" style="min-height:22px;font-size:13px;color:#c51c2c"></div>';
+        $('ownerCard').appendChild(patBox);
+        var grid = $('patGrid');
+        grid.addEventListener('pointerdown', function (e) {
+          if (Date.now() < patNext) { $('patMsg').textContent = 'Please try again in a moment.'; return; }
+          patSt.drawing = true; patSt.seq = []; try { grid.setPointerCapture(e.pointerId); } catch (x) {}
+          var d = patDotAt(e.clientX, e.clientY); if (d) { patSt.seq.push(+d.dataset.i); patPaint(); }
+        });
+        grid.addEventListener('pointermove', function (e) {
+          if (!patSt.drawing) return; var d = patDotAt(e.clientX, e.clientY);
+          if (d && patSt.seq.indexOf(+d.dataset.i) < 0) { patSt.seq.push(+d.dataset.i); patPaint(); }
+        });
+        grid.addEventListener('pointerup', function () { if (!patSt.drawing) return; patSt.drawing = false; patFinish(); });
+        grid.addEventListener('pointercancel', function () { patSt.drawing = false; patClear(); });
+      }
+      patSt.mode = patRead() ? 'check' : 'set'; patSt.onOk = onOk; patSt.seq = []; patSt.first = null; patSt.drawing = false;
+      $('patTitle').textContent = patSt.mode === 'set' ? 'Draw a pattern' : 'Draw your pattern';
+      $('patSub').textContent = patSt.mode === 'set' ? 'Connect at least 4 dots. You will draw it again to confirm.' : 'Draw your pattern to open.';
+      $('patMsg').textContent = '';
+      form.hidden = true; $('ownerGoogle').hidden = true; patBox.hidden = false;
+      patPaint();
+    }
+    /* Owner settings-ல் இருந்து pattern reset: Google மறு-login தேவை (reload செய்தால்) */
+    window.OwnerPattern = { reset: function () { try { localStorage.removeItem(PKEY); sessionStorage.removeItem(SESS); } catch (e) {} if (CL) CL.logout(); location.reload(); } };
+    function unlock() { patternStep(finishUnlock); }
     form.addEventListener('submit', async function (e) {
       e.preventDefault(); msg.textContent = '';
       if (Date.now() < nextTry) { msg.textContent = 'Please try again in a moment.'; return; }

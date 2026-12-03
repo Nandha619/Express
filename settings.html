@@ -275,6 +275,7 @@ body.at-home #home{display:grid}
       <div class="sc"><div class="st-row" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
         <div class="st-mode" id="edMode" role="group" aria-label="Editor layout"><button type="button" data-m="mobile" aria-pressed="false">📱 Mobile</button><button type="button" data-m="desktop" aria-pressed="false">🖥 Computer</button></div>
         <span data-owner-slot style="display:flex;align-items:center"></span>
+        <button type="button" id="patReset" style="font-weight:700">🔁 Reset pattern lock</button>
         <a href="index.html" style="margin-left:auto;font-weight:700">🌐 Public site</a>
       </div></div>
       <div class="sc" id="instCard"><h2>📲 Install app</h2>
@@ -309,6 +310,7 @@ body.at-home #home{display:grid}
 <script src="cloud-config.js"></script>
 <script src="cloud.js"></script>
 <script src="owner-gate.js"></script>
+<script>document.getElementById("patReset").onclick=function(){if(confirm("Reset the pattern lock? You will sign in with Google again and set a new pattern.")&&window.OwnerPattern)OwnerPattern.reset();};</script>
 <script src="visibility.js"></script>
 <script src="article-store.js"></script>
 <script src="articles-admin.js"></script>

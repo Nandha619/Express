@@ -99,8 +99,7 @@ a.btn { text-decoration: none; }
 .checks input { width: 18px; height: 18px; accent-color: var(--accent); }
 .up { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .up .st { color: var(--muted); font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
-.urlrow { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
-.urlrow .btn { flex: 0 0 auto; }
+details.more { margin-top: 8px; } details.more > summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--muted); padding: 4px 0; }
 .thumb { width: 54px; height: 54px; border-radius: 9px; border: 1px solid var(--line); background: var(--field) center / contain no-repeat; flex: none; }
 .thumb.cv { width: 40px; height: 60px; background-size: cover; }
 /* Books editor: large, clear front / back cover tiles */
@@ -249,7 +248,7 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
             <div class="up"><button class="btn primary" type="button" data-act="addbook" id="addBook">➕ Add book</button></div>
           </div>
         </details>
-        <details class="pn" style="order:9"><summary>👁 What shows in the video</summary><div class="body"><p class="hint">Only ticked items appear; the speaker takes the remaining space.</p><div class="checks"><label><input type="checkbox" data-p="show.speakerTag"> Speaker name bar</label><label><input type="checkbox" data-p="show.logo"> Logo</label><label><input type="checkbox" data-p="show.orgName"> Company name</label><label><input type="checkbox" data-p="show.title"> Book title</label><label><input type="checkbox" data-p="show.cover"> Front cover</label><label><input type="checkbox" data-p="show.back"> Back cover</label><label><input type="checkbox" data-p="show.author"> Author</label><label><input type="checkbox" data-p="show.publisher"> Publisher</label><label><input type="checkbox" data-p="show.genre"> Genre</label><label><input type="checkbox" data-p="show.price"> Price</label><label><input type="checkbox" data-p="show.discount"> Discount % (large)</label><label><input type="checkbox" data-p="show.contact"> Contact bar</label><label><input type="checkbox" data-p="show.qr"> QR (only if needed)</label><label><input type="checkbox" data-p="show.cta"> Call-to-action line</label><label><input type="checkbox" data-p="show.dots"> Progress dots</label></div><span class="lab">Only if needed</span><div class="checks"><label><input type="checkbox" data-p="show.festival"> Festival name</label><label><input type="checkbox" data-p="show.date"> Date</label><label><input type="checkbox" data-p="show.place"> Place</label><label><input type="checkbox" data-p="show.stall"> Stall no.</label></div></div></details>
+        <details class="pn" style="order:9"><summary>👁 What shows in the video</summary><div class="body"><p class="hint">Only ticked items appear; the speaker takes the remaining space.</p><div class="checks"><label><input type="checkbox" data-p="show.speakerTag"> Speaker name bar</label><label><input type="checkbox" data-p="show.title"> Book title</label><label><input type="checkbox" data-p="show.cover"> Front cover</label><label><input type="checkbox" data-p="show.author"> Author</label><label><input type="checkbox" data-p="show.price"> Price</label><label><input type="checkbox" data-p="show.discount"> Discount % (large)</label><label><input type="checkbox" data-p="show.logo"> Logo</label><label><input type="checkbox" data-p="show.orgName"> Company name</label></div><details class="more"><summary>➕ More choices</summary><div class="checks"><label><input type="checkbox" data-p="show.back"> Back cover</label><label><input type="checkbox" data-p="show.publisher"> Publisher</label><label><input type="checkbox" data-p="show.genre"> Genre</label><label><input type="checkbox" data-p="show.contact"> Contact bar</label><label><input type="checkbox" data-p="show.qr"> QR (only if needed)</label><label><input type="checkbox" data-p="show.cta"> Call-to-action line</label><label><input type="checkbox" data-p="show.dots"> Progress dots</label><label><input type="checkbox" data-p="show.festival"> Festival name</label><label><input type="checkbox" data-p="show.date"> Date</label><label><input type="checkbox" data-p="show.place"> Place</label><label><input type="checkbox" data-p="show.stall"> Stall no.</label></div></details></div></details>
         <details class="pn" style="order:6">
           <summary>🎨 Theme</summary>
           <div class="body">
@@ -1155,8 +1154,7 @@ var bkOpen = {};
 function placeSpeaker() {
   var spk = document.querySelector('.spk-common'), d = document.querySelector('#books > details.book[open]');
   if (!spk || !d) return;
-  var cv = d.querySelector(':scope > .covers');
-  if (spk.parentNode !== d) d.insertBefore(spk, cv || d.firstChild);
+  if (spk.parentNode !== d || spk !== d.lastElementChild) d.appendChild(spk);
 }
 /* the preview shows the book whose tab is open */
 function followOpenBook() {
@@ -1195,7 +1193,7 @@ function renderBooks() {
       f('title', 'Book title') +
       '<div class="g3">' + f('author', 'Author') + f('publisher', 'Publisher') + f('genre', 'Genre') + '</div>' +
       '<div class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + f('oldP', 'Original price (₹)') + f('newP', 'Discount price (₹)') + '</div>' +
-      (MAKER ? '' : '<div class="__adm bkbtns"><button type="button" class="btn small" data-bkpop="link" data-id="' + b.id + '">🔗 Link</button><button type="button" class="btn small" data-bkpop="mp4" data-id="' + b.id + '">⬇ Export</button></div>') + '</details>';
+      (MAKER ? '' : '<div class="__adm bkbtns"><button type="button" class="btn small" data-bkpop="link" data-id="' + b.id + '">🔗 Link</button><button type="button" class="btn small" data-upmp3="1">⬆ Import</button><button type="button" class="btn small" data-bkpop="mp4" data-id="' + b.id + '">⬇ Export</button></div>') + '</details>';
   }).join('');
   placeSpeaker();
   followOpenBook();
@@ -1209,9 +1207,7 @@ function openBkPop(id, kind) {
   var b = state.books.filter(function (x) { return x.id === id; })[0]; if (!b) return;
   var body = document.getElementById('bkPopBody');
   if (kind === 'link') {
-    body.innerHTML = '<div class="urlrow"><label class="f" style="flex:1 1 auto;min-width:0"><span>▶ YouTube link (visitors watch this when they tap the book)</span><input type="text" data-bid="' + b.id + '" data-bk="yt" value="' + esc(b.yt || '') + '"></label>' +
-      '<button type="button" class="btn small" data-upmp3="1" title="Import owner MP3 / video">⬆ Import</button></div>' +
-      '<p class="hint">Only the link is saved here. The MP3 is the owner\'s speaker audio, shared by every book.</p>';
+    body.innerHTML = '<label class="f"><span>▶ YouTube link (visitors watch this when they tap the book)</span><input type="text" data-bid="' + b.id + '" data-bk="yt" value="' + esc(b.yt || '') + '"></label><p class="hint">Only the link is saved here.</p>';
   } else {
     var cur = state.res || '720';
     body.innerHTML = '<label class="f"><span>Quality</span><select id="resPop" data-bkres="1">' +
@@ -1228,7 +1224,7 @@ document.getElementById('books').addEventListener('click', function (e) {
   var b = e.target.closest('[data-bkpop]'); if (!b) return;
   openBkPop(b.dataset.id, b.dataset.bkpop);
 });
-document.getElementById('bkPopBody').addEventListener('click', function (e) {
+document.getElementById('books').addEventListener('click', function (e) {
   var u = e.target.closest && e.target.closest('[data-upmp3]'); if (!u) return;
   var fi = document.getElementById('spFile'); if (fi) fi.click();
 });

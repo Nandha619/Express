@@ -375,8 +375,9 @@ function videoFromFile(file) {
 
 /* ---------- media சேமிப்பு (செட்டிங் பக்கத்தில் சேர்த்தவை முதல் பக்கத்திலும் தெரிய) ---------- */
 function mkey(kind, id) { return 'bk:' + kind + (id ? ':' + id : ''); }
-function keep(kind, id, file) { if (MAKER) return; if (window.MediaStore) MediaStore.put(mkey(kind, id), { file: file, name: file && file.name }); pubMedia(kind, id, file); }
-function drop(kind, id) { if (MAKER) return; if (window.MediaStore) MediaStore.del(mkey(kind, id)); pubMedia(kind, id, null); }
+/* Owner speaker video = local only (this device, IndexedDB). It is never uploaded to the server. */
+function keep(kind, id, file) { if (MAKER) return; if (window.MediaStore) MediaStore.put(mkey(kind, id), { file: file, name: file && file.name }); if (kind !== 'speaker') pubMedia(kind, id, file); }
+function drop(kind, id) { if (MAKER) return; if (window.MediaStore) MediaStore.del(mkey(kind, id)); if (kind !== 'speaker') pubMedia(kind, id, null); }
 
 /* ---------- பொது வெளியீடு: அட்மின் மாற்றம் → cloud (Supabase); பார்வையாளர்கள் cloud-ஐ மட்டும் படிக்கிறார்கள் ---------- */
 var PUBM = 'np_bk_pub_v1', pubT = 0;

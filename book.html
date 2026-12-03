@@ -98,6 +98,8 @@ a.btn { text-decoration: none; }
 .checks input { width: 18px; height: 18px; accent-color: var(--accent); }
 .up { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .up .st { color: var(--muted); font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
+.urlrow { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.urlrow .btn { flex: 0 0 auto; }
 .thumb { width: 54px; height: 54px; border-radius: 9px; border: 1px solid var(--line); background: var(--field) center / contain no-repeat; flex: none; }
 .thumb.cv { width: 40px; height: 60px; background-size: cover; }
 /* Books editor: large, clear front / back cover tiles */
@@ -229,8 +231,8 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
                       <div class="body">
                         <div class="up">
                           <div class="thumb" id="spThumb"></div>
-                          <select id="spMenu" data-sk="1" class="btn small" aria-label="Speaker video"><option value="">🎤 Speaker video…</option><option value="up">⬆ Upload / change video or image</option><option value="reset">↺ Reset position and zoom</option><option value="rm">🗑 Remove</option></select>
-                          <input type="file" id="spFile" data-file="speaker" accept="video/*,image/*" hidden>
+                          <select id="spMenu" data-sk="1" class="btn small" aria-label="Speaker video"><option value="">🎤 Speaker video…</option><option value="up">⬆ Upload</option><option value="reset">↺ Reset position and zoom</option><option value="rm">🗑 Remove</option></select>
+                          <input type="file" id="spFile" data-file="speaker" accept="video/*,image/*,audio/mpeg,audio/mp3,.mp3" hidden>
                           <button type="button" data-act="rmspeaker" id="spRm" hidden></button>
                           <span class="st" id="spSt">Nothing uploaded yet</span>
                         </div>
@@ -1192,7 +1194,7 @@ function renderBooks() {
       f('title', 'Book title') +
       '<div class="g3">' + f('author', 'Author') + f('publisher', 'Publisher') + f('genre', 'Genre') + '</div>' +
       '<div class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + f('oldP', 'Original price (₹)') + f('newP', 'Discount price (₹)') + '</div>' +
-      (MAKER ? '' : '<div class="__adm bkbtns"><button type="button" class="btn small" data-bkpop="link" data-id="' + b.id + '">🔗 Link</button><button type="button" class="btn small" data-bkpop="mp4" data-id="' + b.id + '">🎬 MP4</button></div>') + '</details>';
+      (MAKER ? '' : '<div class="__adm bkbtns"><button type="button" class="btn small" data-bkpop="link" data-id="' + b.id + '">🔗 Link</button><button type="button" class="btn small" data-bkpop="mp4" data-id="' + b.id + '">⬇ Export</button></div>') + '</details>';
   }).join('');
   placeSpeaker();
   followOpenBook();
@@ -1206,7 +1208,9 @@ function openBkPop(id, kind) {
   var b = state.books.filter(function (x) { return x.id === id; })[0]; if (!b) return;
   var body = document.getElementById('bkPopBody');
   if (kind === 'link') {
-    body.innerHTML = '<label class="f"><span>▶ YouTube link (visitors watch this when they tap the book)</span><input type="text" data-bid="' + b.id + '" data-bk="yt" value="' + esc(b.yt || '') + '"></label><p class="hint">Only the link is saved here.</p>';
+    body.innerHTML = '<div class="urlrow"><label class="f" style="flex:1 1 auto;min-width:0"><span>▶ YouTube link (visitors watch this when they tap the book)</span><input type="text" data-bid="' + b.id + '" data-bk="yt" value="' + esc(b.yt || '') + '"></label>' +
+      '<button type="button" class="btn small" data-upmp3="1" title="Import owner MP3 / video">⬆ Import</button></div>' +
+      '<p class="hint">Only the link is saved here. The MP3 is the owner\'s speaker audio, shared by every book.</p>';
   } else {
     var cur = state.res || '720';
     body.innerHTML = '<label class="f"><span>Quality</span><select id="resPop" data-bkres="1">' +
@@ -1222,6 +1226,10 @@ document.getElementById('bkPop').addEventListener('click', function (e) { if (e.
 document.getElementById('books').addEventListener('click', function (e) {
   var b = e.target.closest('[data-bkpop]'); if (!b) return;
   openBkPop(b.dataset.id, b.dataset.bkpop);
+});
+document.getElementById('bkPopBody').addEventListener('click', function (e) {
+  var u = e.target.closest && e.target.closest('[data-upmp3]'); if (!u) return;
+  var fi = document.getElementById('spFile'); if (fi) fi.click();
 });
 document.getElementById('bkPopBody').addEventListener('change', function (e) {
   if (e.target.dataset && e.target.dataset.bkres) { var r = document.getElementById('res'); if (r) { r.value = e.target.value; r.dispatchEvent(new Event('change', { bubbles: true })); } }
@@ -1285,7 +1293,7 @@ function handleFile(el, file) {
   else if (kind === 'cover') { var id = el.dataset.bid; imgFromFile(file).then(function (m) { media.covers[id] = m; var th = $('#th-' + id); if (th) th.style.backgroundImage = 'url(' + m.url + ')'; dirty = true; keep('cover', id, file); }).catch(function () { setMsg('Could not read the image.', true); }); }
   else if (kind === 'speaker') {
     setPlaying(false);
-    if (file.type.indexOf('video') === 0) videoFromFile(file).then(function (m) { m.kind = 'video'; m.file = file; media.speaker = gSpeaker = m; renderStatus(); dirty = true; keep('speaker', '', file); }).catch(function () { setMsg('This video cannot be played. Try an MP4 (H.264).', true); });
+    if (file.type.indexOf('video') === 0 || file.type.indexOf('audio') === 0 || /\.mp3$/i.test(file.name || '')) videoFromFile(file).then(function (m) { m.kind = 'video'; m.file = file; media.speaker = gSpeaker = m; renderStatus(); dirty = true; keep('speaker', '', file); }).catch(function () { setMsg('This video cannot be played. Try an MP4 (H.264).', true); });
     else imgFromFile(file).then(function (m) { m.kind = 'image'; media.speaker = gSpeaker = m; renderStatus(); dirty = true; keep('speaker', '', file); }).catch(function () { setMsg('Could not read the image.', true); });
   }
   else if (kind === 'music') { media.music = { file: file, name: file.name }; renderStatus(); keep('music', '', file); }

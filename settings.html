@@ -306,6 +306,7 @@ body.at-home #home{display:grid}
 <script src="article-store.js"></script>
 <script src="toast.js"></script>
 <script src="confirm.js"></script>
+<script src="upload-box.js"></script>
 <script src="filecheck.js"></script>
 <script src="media-lib.js"></script>
 <script src="articles-admin.js"></script>
@@ -754,6 +755,7 @@ body.at-home #home{display:grid}
     };
   })();
   $('#logoPick').onclick = function () { $('#logoFile').click(); };
+  if (window.UploadBox) UploadBox.dropTo(document.querySelector('.brand-logo-row'), $('#logoFile'), 'image');
   $('#logoLib').onclick = function () {
     if (!(window.CLOUD && CLOUD.enabled && CLOUD.isAdmin())) { toast('Sign in as owner first'); return; }
     MediaLib.pick('image', function (item) {

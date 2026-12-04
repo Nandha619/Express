@@ -182,7 +182,7 @@ html.m-settings #bCombo,html.m-settings #bPlay{display:none!important}
   <section class="ess" id="vidBox">
     <h3>⬆ Video <small>upload &amp; render</small></h3>
     <div class="row"><button id="bVidUp" type="button">⬆ Upload video (max 3:00)</button><button id="bVidClr" class="alt" type="button">🗑 Remove</button></div>
-    <input type="file" id="fVid" accept="video/*" hidden>
+    <input type="file" id="fVid" accept="video/*" data-lib="video" hidden>
     <small id="vidInfo"></small>
   </section>
   <details class="sub" open id="subZoom">
@@ -250,7 +250,7 @@ html.m-settings #bCombo,html.m-settings #bPlay{display:none!important}
   <details class="sub" open id="subCardPh" hidden>
     <summary>Card photos <small>only for the news-card poster</small></summary>
     <div class="subb">
-      <label>Photos for this news <small>used by the News card, not by the video</small><input type="file" id="fMedia" accept="video/*,image/*" multiple><small id="mInfo"></small></label>
+      <label>Photos for this news <small>used by the News card, not by the video</small><input type="file" id="fMedia" accept="video/*,image/*" data-lib="" multiple><small id="mInfo"></small></label>
       <div class="row"><button class="alt" id="bClr" type="button">Clear photos</button></div>
     </div>
   </details>
@@ -273,7 +273,7 @@ html.m-settings #bCombo,html.m-settings #bPlay{display:none!important}
       <label class="chk"><input type="checkbox" id="gEndOn"> End card over the last 4 seconds of the video</label>
       <div class="row"><label>End card line<input id="gEnd"></label><label>End card thanks line<input id="gThx"></label></div>
       <div class="row"><label>Contact heading (top right)<input id="gCt"></label><label>Phone number<input id="gPh"></label></div>
-      <label>Logo image <small>saved once</small><input type="file" id="fLogo" accept="image/*"></label>
+      <label>Logo image <small>saved once</small><input type="file" id="fLogo" accept="image/*" data-lib="image"></label>
       <div class="row"><button class="alt" id="bSave" type="button">✔ Save settings</button></div>
     </div>
   </details>

@@ -194,11 +194,11 @@
       '<label>எழுத்தாளர் பெயர் *<input type="text" id="fN" maxlength="' + L.name + '" autocomplete="name"></label>' +
       '<label>பதவி *<small>எ.கா. ஆசிரியர், மாணவர், பத்திரிகையாளர்</small><input type="text" id="fR" maxlength="' + L.role + '"></label>' +
       '<div class="fm-ph"><div class="fm-prev" id="fPv">படம் இல்லை</div><div class="fm-pt"><div>உங்கள் புகைப்படம் (JPG) — zoom / crop செய்து, விரும்பினால் உருவம் மட்டும் வெட்டலாம்</div>' +
-      '<label class="fm-btn" for="fP" style="margin:0">📷 புகைப்படம் தேர்வு</label><input type="file" id="fP" accept="image/jpeg,image/png,image/webp,image/*" hidden>' +
+      '<label class="fm-btn" for="fP" style="margin:0">📷 புகைப்படம் தேர்வு</label><input type="file" id="fP" accept="image/jpeg,image/png,image/webp,image/*" data-lib="image" hidden>' +
       '<div class="fm-bar" id="fB" hidden><i></i></div><div id="fS"></div></div></div>' +
       '<div class="fm-ed" id="fEd" hidden></div>' +
       '<label>கட்டுரைத் தலைப்பு *<input type="text" id="fT" maxlength="' + L.title + '"></label>' +
-      '<div class="fm-ph"><div class="fm-prev" id="fAv">கட்டுரை படம்</div><div class="fm-pt"><div>கட்டுரைக்கான படம் (விருப்பம்) — கட்டுரையின் மேலே தெரியும்</div><label class="fm-btn" for="fA" style="margin:0">🖼 படம் தேர்வு</label><input type="file" id="fA" accept="image/*" hidden></div></div>' +
+      '<div class="fm-ph"><div class="fm-prev" id="fAv">கட்டுரை படம்</div><div class="fm-pt"><div>கட்டுரைக்கான படம் (விருப்பம்) — கட்டுரையின் மேலே தெரியும்</div><label class="fm-btn" for="fA" style="margin:0">🖼 படம் தேர்வு</label><input type="file" id="fA" accept="image/*" data-lib="image" hidden></div></div>' +
       '<label>கட்டுரை குறித்த சில வரிகள் *<small>முகப்பில் கட்டத்தில் தெரியும் (அதிகபட்சம் ' + L.summary + ' எழுத்துகள்)</small><textarea id="fU" maxlength="' + L.summary + '"></textarea></label>' +
       '<label>முழுக் கட்டுரை *<small>பத்திகளுக்கு இடையே ஒரு வெற்று வரி விடவும்</small><textarea class="lg" id="fG" maxlength="' + L.body + '"></textarea></label>' +
       '<input class="fm-hp" id="fH" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">' +

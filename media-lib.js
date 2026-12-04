@@ -83,5 +83,38 @@
         .catch(function (x) { msg.textContent = x.message || 'Upload failed'; });
     };
   }
-  window.MediaLib = { list: list, add: add, remove: remove, useIn: useIn, pick: pick };
+  /* Turns a library item into a File (fetched from its public url). */
+  function toFile(item) {
+    return fetch(item.url).then(function (r) { if (!r.ok) throw new Error('Could not open library file'); return r.blob(); })
+      .then(function (b) { return new File([b], item.name || 'file', { type: item.type || b.type || '' }); });
+  }
+  /* Feeds a library file into an existing file input, then fires its change event.
+     The page's own handler runs unchanged, so validation and saving stay exactly as they were. */
+  function feed(input, kind) {
+    pick(kind || input.getAttribute('data-lib') || '', function (item) {
+      toFile(item).then(function (f) {
+        var dt = new DataTransfer(); dt.items.add(f);
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }).catch(function (x) { alert(x.message || 'Could not use this library file'); });
+    });
+  }
+  /* Adds a 📚 Library button before every <input type=file data-lib="…">. Works for inputs added later too. */
+  function decorate(root) {
+    var ins = (root || document).querySelectorAll('input[type=file][data-lib]');
+    for (var i = 0; i < ins.length; i++) {
+      var inp = ins[i];
+      if (inp.getAttribute('data-lib-ready')) continue;
+      inp.setAttribute('data-lib-ready', '1');
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = '📚 Library';
+      b.setAttribute('data-lib-btn', '1');
+      (function (x) { b.onclick = function () { feed(x); }; })(inp);
+      inp.parentNode.insertBefore(b, inp);
+    }
+  }
+  if (typeof MutationObserver !== 'undefined') {
+    var start = function () { decorate(document); new MutationObserver(function () { decorate(document); }).observe(document.body, { childList: true, subtree: true }); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  }
+  window.MediaLib = { list: list, add: add, remove: remove, useIn: useIn, pick: pick, toFile: toFile, feed: feed, decorate: decorate };
 })();

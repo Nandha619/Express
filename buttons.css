@@ -18,3 +18,9 @@ html body .btn.small, html body button.btn.small, html body select.btn.small, ht
   min-height: 32px; padding: 5px 10px; font-size: 13px; border-radius: 8px;
 }
 html body .btn[disabled], html body button.btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+/* Mobile TV: pill buttons (alt / gold / tvcustom / tsDone) get the same shape and size as the rest. Colours unchanged. */
+html body button.alt, html body button.gold, html body button.tvcustom, html body button.tsDone,
+html.m-settings body button.alt, html.m-settings body button.gold, html.m-settings body button.tvcustom, html.m-settings body button.tsDone {
+  border-radius: 10px !important; min-height: 38px; padding: 8px 14px; font-size: 14px;
+}

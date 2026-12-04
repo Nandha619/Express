@@ -35,3 +35,9 @@ html.m-settings body button.alt.alt, html.m-settings body button.gold.gold,
 html.m-settings body .ed-bottom.ed-bottom button, html.m-settings body .ed-bottom.ed-bottom .btn {
   border-radius: 10px !important;
 }
+
+/* Owner Settings: the same 10px corners as Mobile TV and Book (was 8px). Tabs and toggles unchanged. */
+html body .st-btn, html.m-settings body .st-btn.st-btn, html.m-settings body button.alt.alt,
+html.m-settings body button.warn.warn, html.m-settings body .st-btn.primary.primary {
+  border-radius: 10px !important;
+}

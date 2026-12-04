@@ -210,7 +210,9 @@
     var q = function (s) { return box.querySelector(s); }, err = function (m) { q('#fE').textContent = m || ''; };
     q('.fm-x').onclick = closeOverlays;
     q('#fA').onchange = function () {
-      var f = this.files[0]; if (!f) return; var im = new Image(), u = URL.createObjectURL(f);
+      var f = this.files[0]; if (!f) return;
+      var abad = window.NPFile ? NPFile.check(f, 'image') : ''; if (abad) { err(abad); this.value = ''; return; }
+      var im = new Image(), u = URL.createObjectURL(f);
       im.onload = function () {
         var k = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); var qq = .85, d = c.toDataURL('image/jpeg', qq); while (d.length * .75 > 350000 && qq > .4) { qq -= .1; d = c.toDataURL('image/jpeg', qq); }
@@ -288,7 +290,8 @@
     }
     q('#fP').onchange = function (e) {
       var f = e.target.files[0]; e.target.value = ''; if (!f) return;
-      if (!/^image\//.test(f.type)) { err('படக் கோப்பை மட்டும் தேர்வு செய்யவும்'); return; }
+      var pbad = window.NPFile ? NPFile.check(f, 'image') : (/^image\//.test(f.type) ? '' : 'படக் கோப்பை மட்டும் தேர்வு செய்யவும்');
+      if (pbad) { err(pbad); return; }
       err(''); openEditor(f);
     };
     q('#fSub').onclick = function () {

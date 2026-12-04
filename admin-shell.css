@@ -149,3 +149,21 @@ html.m-settings .admin-group-menu[hidden]{display:none!important}
 html.m-settings .admin-group-menu button{min-height:48px!important;background:#FDF6FA!important;color:#3D1A2E!important;border:1px solid #E4D9F7!important}
 html.m-settings .admin-group-menu button[hidden]{display:none!important}
 html.m-settings #adminNav button.active{background:#EDE9FE!important;border-color:#C4B5FD!important;color:#5B21B6!important}
+
+/* ---- Settings: mobile spacing (Phase 8). 16px side gutter, 44px touch targets, consistent card rhythm ---- */
+@media (max-width: 760px) {
+  html.m-settings .st-body > .st-pane,
+  html.m-settings .st-native,
+  html.m-settings main, html.m-settings .wrap {
+    padding-left: 16px !important; padding-right: 16px !important; box-sizing: border-box;
+  }
+  html.m-settings .st-native { gap: 12px; padding-top: 12px !important; }
+  html.m-settings .st-sec { margin: 0; }
+  html.m-settings .sc { padding: 14px; box-sizing: border-box; }
+  html.m-settings .st-row,
+  html.m-settings .brand-logo-row { flex-wrap: wrap; gap: 8px; min-width: 0; }
+  html.m-settings .st-row > *, html.m-settings .brand-logo-row > * { min-width: 0; }
+  html.m-settings .sc button, html.m-settings .st-native button,
+  html.m-settings .brand-logo-row button { min-height: 44px !important; }
+  html.m-settings .sc button:not(.st-tab), html.m-settings .st-native > button { max-width: 100%; }
+}

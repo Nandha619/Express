@@ -1128,7 +1128,7 @@ document.addEventListener('change', function (e) {
 $('#spMenu').addEventListener('change', function (e) {
   var v = e.target.value; e.target.value = '';
   if (v === 'up') $('#spFile').click();
-  else if (v === 'rm') { if (confirm('Remove the speaker video?')) $('#spRm').click(); }
+  else if (v === 'rm') { NPConfirm('Remove the speaker video?', { okText: 'Remove' }).then(function (ok) { if (ok) $('#spRm').click(); }); }
 });
 
 /* ---------- forms ---------- */
@@ -1591,6 +1591,7 @@ requestAnimationFrame(tick);
 </script>
 
 <script src="filecheck.js"></script>
+<script src="confirm.js"></script>
 <script src="theme.js"></script>
 
 <script src="studio-fab.js"></script>

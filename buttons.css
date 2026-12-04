@@ -24,3 +24,14 @@ html body button.alt, html body button.gold, html body button.tvcustom, html bod
 html.m-settings body button.alt, html.m-settings body button.gold, html.m-settings body button.tvcustom, html.m-settings body button.tsDone {
   border-radius: 10px !important; min-height: 38px; padding: 8px 14px; font-size: 14px;
 }
+
+/* One button shape: 10px corners for every action button (Play, Book options, − News, + News, Fit, ±,
+   திரும்பு / மீண்டும் / பதிவிறக்கு, Book 1/2/Add book). Tabs, toggles, the round gear (.ed-btn) and the
+   round Mobile TV button are NOT in this list. The long selectors beat the older magenta and studio rules. */
+html body button.btn, html body select.btn, html body button.alt, html body button.gold,
+html body button.tvcustom, html body button.tsDone, html body .ed-bottom button,
+html.m-settings body button.btn.btn.btn, html.m-settings body select.btn.btn.btn,
+html.m-settings body button.alt.alt, html.m-settings body button.gold.gold,
+html.m-settings body .ed-bottom.ed-bottom button, html.m-settings body .ed-bottom.ed-bottom .btn {
+  border-radius: 10px !important;
+}

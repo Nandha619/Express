@@ -304,6 +304,7 @@ body.at-home #home{display:grid}
 <script src="owner-gate.js"></script>
 <script src="visibility.js"></script>
 <script src="article-store.js"></script>
+<script src="toast.js"></script>
 <script src="articles-admin.js"></script>
 <script src="media-store.js"></script>
 <script src="video-lib.js"></script>
@@ -436,7 +437,7 @@ body.at-home #home{display:grid}
     del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
   var toastT = 0;
-  function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 2400); refreshPrev(); }
+  function toast(m) { if (window.NPToast) NPToast(m); refreshPrev(); }
 
   /* ---------- Mobile / Computer layout: Computer = edit settings LEFT · live preview RIGHT ---------- */
   var edm = 'mobile', prevT = 0, prevSrc = '';

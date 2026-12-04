@@ -247,15 +247,8 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
         </details>
         <details class="pn" style="order:9"><summary>👁 What shows in the video</summary><div class="body"><p class="hint">Only ticked items appear; the speaker takes the remaining space.</p><div class="checks"><label><input type="checkbox" data-p="show.speakerTag"> Speaker name bar</label><label><input type="checkbox" data-p="show.title"> Book title</label><label><input type="checkbox" data-p="show.cover"> Front cover</label><label><input type="checkbox" data-p="show.author"> Author</label><label><input type="checkbox" data-p="show.price"> Price</label><label><input type="checkbox" data-p="show.discount"> Discount % (large)</label><label><input type="checkbox" data-p="show.logo"> Logo</label><label><input type="checkbox" data-p="show.orgName"> Company name</label></div><details class="more"><summary>➕ More choices</summary><div class="checks"><label><input type="checkbox" data-p="show.back"> Back cover</label><label><input type="checkbox" data-p="show.publisher"> Publisher</label><label><input type="checkbox" data-p="show.genre"> Genre</label><label><input type="checkbox" data-p="show.contact"> Contact bar</label><label><input type="checkbox" data-p="show.qr"> QR (only if needed)</label><label><input type="checkbox" data-p="show.cta"> Call-to-action line</label><label><input type="checkbox" data-p="show.dots"> Progress dots</label><label><input type="checkbox" data-p="show.festival"> Festival name</label><label><input type="checkbox" data-p="show.date"> Date</label><label><input type="checkbox" data-p="show.place"> Place</label><label><input type="checkbox" data-p="show.stall"> Stall no.</label></div></details></div></details>
         <details class="pn" style="order:6">
-          <summary>🎨 Theme</summary>
+          <summary>🎨 Font</summary>
           <div class="body">
-            <span class="lab">Video theme</span><div class="themes" id="themes"></div>
-            <div class="colors">
-              <label>Background 1 <input type="color" id="c-bg1" data-p="custom.bg1"></label>
-              <label>Background 2 <input type="color" id="c-bg2" data-p="custom.bg2"></label>
-              <label>Accent <input type="color" id="c-accent" data-p="custom.accent"></label>
-              <label>Text <input type="color" id="c-text" data-p="custom.text"></label>
-            </div>
             <label class="f"><span>Title font</span>
               <select id="fontSel" data-p="font"></select>
             </label>
@@ -300,16 +293,7 @@ function onColor(h) { return lum(h) > 0.42 ? '#15133A' : '#FFFFFF'; }
 
 /* ---------- defaults & state ---------- */
 var THEMES = [
-  { id: 'royal', name: 'Royal Red', fx: 'premium', font: 'Baloo Thambi 2', bg1: '#8E0E1A', bg2: '#2A0408', accent: '#F0B93B', text: '#FFF6E8' },
-  { id: 'vintage', name: 'Vintage Paper', fx: 'vintage', font: 'Noto Serif Tamil', bg1: '#E9D8AE', bg2: '#C8AB74', card: '#F6EBD0', accent: '#8E2B1B', text: '#3A2814' },
-  { id: 'premium', name: 'Premium Glass 3D', fx: 'premium', font: 'Baloo Thambi 2', bg1: '#2A1B63', bg2: '#07061C', accent: '#F2C96B', text: '#FFFFFF' },
-  { id: 'matte', name: 'Matte', fx: 'matte', font: 'Anek Tamil', bg1: '#2F3338', bg2: '#2F3338', accent: '#E0A458', text: '#EFEAE0' },
-  { id: 'white', name: 'White Paper', fx: 'white', font: 'Anek Tamil', bg1: '#FFFFFF', bg2: '#F1F0EB', card: '#FFFFFF', accent: '#1F3A8A', text: '#1B1B1F' },
-  { id: 'library', name: 'Book Library', fx: 'library', font: 'Noto Serif Tamil', bg1: '#3B2314', bg2: '#190D06', card: '#2A170C', accent: '#E3B04B', text: '#FBEFD5' },
-  { id: 'ink', name: 'Ink Blue', bg1: '#1B2160', bg2: '#0A0D2E', accent: '#FFC043', text: '#FFF8E8' },
-  { id: 'turmeric', name: 'Turmeric', bg1: '#FFD24A', bg2: '#F4A81D', accent: '#2B2A8C', text: '#1A1840' },
-  { id: 'emerald', name: 'Emerald', bg1: '#0F6B57', bg2: '#05342C', accent: '#F6D56F', text: '#F2FFF7' },
-  { id: 'hibiscus', name: 'Hibiscus', bg1: '#9B1F52', bg2: '#4A0F2B', accent: '#FFD36B', text: '#FFF2F3' }
+  { id: 'violet', name: 'Violet & Gold', fx: 'premium', font: 'Baloo Thambi 2', bg1: '#2E1065', bg2: '#0A0A0A', accent: '#D4AF37', text: '#FFFFFF' }
 ];
 var FONTS = [
   ['Baloo Thambi 2', 'Baloo Thambi (bold)'], ['Anek Tamil', 'Anek Tamil'], ['Noto Serif Tamil', 'Noto Serif'],
@@ -320,7 +304,7 @@ var DEFAULT = {
   cta: 'Buy now', spName: 'Speaker name', spRole: 'Author',
   wa: '+91 98765 43210', web: 'www.yourwebsite.com', ig: '@yourhandle', qr: '',
   labels: { date: 'Date', place: 'Place', stall: 'Stall no.', author: 'Author', publisher: 'Publisher', price: 'Price', off: 'Off', wa: 'WhatsApp', web: 'Web', ig: 'Instagram' },
-  theme: 'royal', custom: { bg1: '#1B2160', bg2: '#0A0D2E', accent: '#FFC043', text: '#FFF8E8' }, font: 'Baloo Thambi 2',
+  theme: 'violet', custom: { bg1: '#1B2160', bg2: '#0A0D2E', accent: '#FFC043', text: '#FFF8E8' }, font: 'Baloo Thambi 2',
   show: { logo: true, orgName: true, festival: false, date: false, place: false, stall: false, title: true, cover: true, back: true, author: true, publisher: true, genre: true, price: true, discount: true, speakerTag: true, contact: true, qr: false, cta: true, dots: true },
   res: '720', dur: 90, fps: 24, musicVol: 0.2, logoSize: 150, spZoom: 1, spX: 50, spY: 20,
   books: [
@@ -347,7 +331,7 @@ var saveT = 0;
 function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} pubState(); }, 400); }
 function getPath(p) { return p.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, state); }
 function setPath(p, v) { var ks = p.split('.'), o = state; for (var i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = v; }
-function curTheme() { if (state.theme === 'custom') return state.custom; return THEMES.filter(function (t) { return t.id === state.theme; })[0] || THEMES[0]; }
+function curTheme() { return THEMES[0]; }
 
 /* ---------- media (not persisted) ---------- */
 var media = { logo: null, speaker: null, music: null, covers: {}, backs: {}, bkVideo: {} };
@@ -1140,6 +1124,7 @@ function fillForm() {
   renderThemes(); renderBooks(); renderStatus();
 }
 function renderThemes() {
+  if (!$('#themes')) return;
   $('#themes').innerHTML = THEMES.map(function (t) {
     return '<button type="button" class="sw" data-act="theme" data-v="' + t.id + '" aria-pressed="' + (state.theme === t.id) + '"><i style="background:linear-gradient(160deg,' + t.bg1 + ',' + t.bg2 + ')"><b style="background:' + t.accent + '"></b></i><span>' + esc(t.name) + '</span></button>';
   }).join('') + '<button type="button" class="sw" data-act="theme" data-v="custom" aria-pressed="' + (state.theme === 'custom') + '"><i style="background:linear-gradient(160deg,' + state.custom.bg1 + ',' + state.custom.bg2 + ')"><b style="background:' + state.custom.accent + '"></b></i><span>My colours</span></button>';
@@ -1479,14 +1464,7 @@ $('#shareBtn').addEventListener('click', async function () {
 });
 (async function () { try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { dl = null; } if (!dl) $('#saveBtn').title = 'Direct save not available'; })();
 
-/* ---------- follow the app theme ---------- */
-var APP2BOOK = { royal: 'royal', night: 'hibiscus', sun: 'turmeric', ink: 'ink', emerald: 'emerald' }, firstTheme = true;
-window.onAppTheme = function (t) {
-  if (firstTheme) { firstTheme = false; var sv = null; try { sv = localStorage.getItem(KEY); } catch (e) {} if (sv) return; }
-  var id = APP2BOOK[t.id], tt = THEMES.filter(function (x) { return x.id === id; })[0];
-  if (!tt) return; state.theme = id; if (tt.font) { state.font = tt.font; $('#fontSel').value = tt.font; loadFonts(); }
-  renderThemes(); afterEdit();
-};
+/* ---------- one theme: Violet & Gold (app theme no longer changes the book) ---------- */
 /* ---------- boot ---------- */
 /* Mobile / Computer layout (Computer = edit settings left, preview right) — same key as the Mobile TV editor */
 function setEdMode(m) {

@@ -305,6 +305,7 @@ body.at-home #home{display:grid}
 <script src="visibility.js"></script>
 <script src="article-store.js"></script>
 <script src="toast.js"></script>
+<script src="filecheck.js"></script>
 <script src="articles-admin.js"></script>
 <script src="media-store.js"></script>
 <script src="video-lib.js"></script>
@@ -753,7 +754,8 @@ body.at-home #home{display:grid}
   $('#logoPick').onclick = function () { $('#logoFile').click(); };
   $('#logoFile').onchange = function (e) {
     var f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    if (!/^image\//.test(f.type)) { toast('Choose an image'); return; }
+    var bad = window.NPFile ? NPFile.check(f, 'image') : (/^image\//.test(f.type) ? '' : 'Choose an image');
+    if (bad) { toast(bad); return; }
     if (!(window.CLOUD && CLOUD.enabled && CLOUD.isAdmin())) { toast('Sign in as owner first'); return; }
     CLOUD.putSlot('logo', f).then(function () { cloudInfo(); toast('✔ Logo published for everyone'); }).catch(function (x) { toast('⚠ ' + x.message); });
   };
@@ -769,7 +771,8 @@ body.at-home #home{display:grid}
   $('#pdfFile').onchange = function (e) {
     var f = e.target.files[0]; e.target.value = '';
     if (!f) return;
-    if (!/pdf/i.test(f.type + f.name)) { toast('Choose a PDF file only'); return; }
+    var badP = window.NPFile ? NPFile.check(f, 'pdf') : (/pdf/i.test(f.type + f.name) ? '' : 'Choose a PDF file only');
+    if (badP) { toast(badP); return; }
     var cloud = window.CLOUD && CLOUD.enabled && CLOUD.isAdmin();
     f.arrayBuffer().then(function (buf) {
       return dbSet('pdf', { name: f.name, buf: buf }).then(function () { return dbSet('pg', 0); }).then(function () {

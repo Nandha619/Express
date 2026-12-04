@@ -1281,6 +1281,9 @@ document.addEventListener('change', function (e) {
 
 function handleFile(el, file) {
   var kind = el.dataset.file;
+  var fkind = { cover: 'image', back: 'image', bkvideo: 'video', music: 'audio', speaker: '' }[kind] || '';
+  var fbad = window.NPFile ? NPFile.check(file, fkind) : '';
+  if (fbad) { setMsg('⚠ ' + fbad, true); el.value = ''; return; }
   if (kind === 'bkvideo') { var vid = el.dataset.bid; setMsg('🎥 Uploading video…'); videoFromFile(file).then(function (m) { m.kind = 'video'; m.file = file; media.bkVideo[vid] = m; if (window.MediaStore) MediaStore.put(mkey('bkvideo', vid), { file: file, name: file.name }); var cur = state.books[previewIdx]; if (cur && cur.id === vid) pickSpeaker(cur); renderBooks(); dirty = true; setMsg('✔ Video added'); }).catch(function () { setMsg('⚠ Could not read this video', true); }); return; }
   if (kind === 'logo') imgFromFile(file).then(function (m) { media.logo = m; renderStatus(); dirty = true; keep('logo', '', file); }).catch(function () { setMsg('Could not read the image.', true); });
   else if (kind === 'back') { var bid = el.dataset.bid; imgFromFile(file).then(function (m) { media.backs[bid] = m; var th2 = $('#thb-' + bid); if (th2) th2.style.backgroundImage = 'url(' + m.url + ')'; dirty = true; keep('back', bid, file); }).catch(function () { setMsg('Could not read the image.', true); }); }
@@ -1587,6 +1590,7 @@ requestAnimationFrame(tick);
 })();
 </script>
 
+<script src="filecheck.js"></script>
 <script src="theme.js"></script>
 
 <script src="studio-fab.js"></script>

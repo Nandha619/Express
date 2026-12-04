@@ -118,15 +118,15 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
 .tvcustom{width:100%;min-height:56px;font-size:17px;font-weight:700;margin-top:8px;border-radius:14px}
 /* top half = the canvas only: anything else inside the preview box is hidden */
 html.m-settings .stage > :not(canvas){display:none!important}
-/* Make MP4 / Preview no longer pop up over the settings: the bar is a normal block; the two buttons are hidden here
-   (Preview is still started from the timeline ▶ button; MP4 is still in Others → "Make MP4 · this news only" / "each news as own clip") */
+/* Download MP4 / Preview no longer pop up over the settings: the bar is a normal block; the two buttons are hidden here
+   (Preview is still started from the timeline ▶ button; MP4 is still in Others → "Download MP4 · this news only" / "each news as own clip") */
 html.m-settings .vs-render{position:static!important;box-shadow:none!important;bottom:auto!important;z-index:auto!important}
 html.m-settings #bCombo,html.m-settings #bPlay{display:none!important}
 </style>
 <link rel="stylesheet" href="buttons.css">
 </head>
 <body>
-<div class="ed-top" id="edTop"><span class="ed-ttl">Mobile TV studio</span><button type="button" class="ed-btn" id="edExp" aria-label="Make MP4">⬇</button></div>
+<div class="ed-top" id="edTop"><span class="ed-ttl">Mobile TV studio</span><button type="button" class="ed-btn" id="edExp" aria-label="Download MP4">⬇</button></div>
 <main>
 <div class="stage"><canvas id="cv" width="1080" height="1920"></canvas>
 <div id="tl">
@@ -280,13 +280,13 @@ html.m-settings #bCombo,html.m-settings #bPlay{display:none!important}
   <details class="sub" id="subMore">
     <summary>More render options <small>separate clips</small></summary>
     <div class="subb">
-      <div class="row"><button class="alt" id="bOne" type="button">⬇ Make MP4 · this news only</button><button class="alt" id="bAll" type="button">⬇ Make MP4 · each news as own clip</button></div>
+      <div class="row"><button class="alt" id="bOne" type="button">⬇ Download MP4 · this news only</button><button class="alt" id="bAll" type="button">⬇ Download MP4 · each news as own clip</button></div>
     </div>
   </details>
   </div>
   <div class="vs-render" id="vsRender">
   <div class="row">
-    <button id="bCombo" class="gold" type="button">⬇ Make MP4</button>
+    <button id="bCombo" class="gold" type="button">⬇ Download MP4</button>
     <button id="bPlay" class="alt">▶ Preview</button>
     <button id="bCard" class="alt" hidden>🖼 Card</button>
   </div>
@@ -337,7 +337,7 @@ html.m-settings #bCombo,html.m-settings #bPlay{display:none!important}
 <div class="panel" id="cardPanel" style="display:none;border:2px solid var(--red)">
   <h2>🖼 News card (photo)</h2>
   <small>The first page of the video as a photo (1080×1920). Text changed here does not affect the video.</small>
-  <div class="row"><button id="cJpg">⬇ JPG photo</button><button id="cPng" class="alt">⬇ PNG photo</button></div>
+  <div class="row"><button id="cJpg">⬇ Download JPG</button><button id="cPng" class="alt">⬇ Download PNG</button></div>
   <div id="cSt" style="font-size:14px;color:var(--gold);min-height:20px"></div><div id="cOut"></div>
   <div class="tabs" id="ctabs"></div>
   <div class="row"><label>Place<input data-c="loc"></label><label>Date<input data-c="date"></label></div>

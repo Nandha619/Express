@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#351078">
+<title>AI News Writer · Express Media</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#111;--panel:#1b1b1b;--line:#383838;--accent:#8b5cf6;--fg:#f6f3fb;--muted:#aaa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px system-ui,"Noto Sans Tamil",sans-serif}
+header{position:sticky;top:0;background:#171717;border-bottom:1px solid var(--line);padding:14px max(16px,calc((100% - 820px)/2));display:flex;align-items:center;gap:14px;z-index:2}
+a{color:#c4a7ff;text-decoration:none}main{max-width:820px;margin:24px auto;padding:0 16px 48px}
+h1{font-size:24px;margin:0}p{color:var(--muted);line-height:1.6}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:16px 0}
+label{display:block;font-weight:700;margin:12px 0 7px}select,textarea{width:100%;background:#101010;color:var(--fg);border:1px solid #555;border-radius:10px;padding:12px;font:inherit}
+textarea{min-height:220px;resize:vertical;line-height:1.65}button{border:0;border-radius:10px;background:var(--accent);color:white;padding:12px 18px;font:700 15px system-ui;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.secondary{background:#333}.status{font-size:13px;color:var(--muted);min-height:24px}.output{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;min-height:100px}.hidden{display:none!important}
+@media(min-width:700px){.panel{padding:24px}}
+</style>
+</head>
+<body>
+<header><a href="settings.html">← Settings</a><strong>EXPRESS MEDIA</strong></header>
+<main>
+<h1>✦ AI News Writer</h1>
+<p>NVIDIA AI மூலம் செய்தி மறுஎழுத்து, தலைப்பு, சுருக்கம் மற்றும் சமூக ஊடகப் பதிவு உருவாக்கலாம். உரிமையாளர் உள்நுழைவு அவசியம்.</p>
+<section class="panel">
+<label for="task">செயல்பாடு</label>
+<select id="task"><option value="rewrite">செய்தியை மறுஎழுது</option><option value="headline">தலைப்புகள் உருவாக்கு</option><option value="summary">செய்தியைச் சுருக்கு</option><option value="social">சமூக ஊடகப் பதிவு</option></select>
+<label for="source">செய்தி உள்ளடக்கம்</label>
+<textarea id="source" maxlength="12000" placeholder="உங்கள் செய்தி குறிப்புகள் அல்லது முழு செய்தியை இங்கே ஒட்டவும்…"></textarea>
+<div class="row" style="justify-content:space-between;margin-top:12px"><small id="count" class="status">0 / 12,000</small><button id="generate">AI உருவாக்கு</button></div>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+</section>
+<section class="panel">
+<div class="row" style="justify-content:space-between"><strong>AI வெளியீடு</strong><button id="copy" class="secondary" type="button">நகலெடு</button></div>
+<div id="output" class="output">AI பதில் இங்கே தோன்றும்.</div>
+</section>
+<p><small>குறிப்பு: AI உருவாக்கிய செய்தியை வெளியிடுவதற்கு முன் பெயர், தேதி, எண், மேற்கோள் உள்ளிட்ட உண்மைத் தகவல்களை நிருபர் சரிபார்க்க வேண்டும்.</small></p>
+</main>
+<script src="cloud-config.js"></script><script src="cloud.js"></script><script src="owner-gate.js"></script>
+<script>
+(function(){
+ const $=id=>document.getElementById(id), source=$('source'), btn=$('generate'), output=$('output'), status=$('status');
+ source.addEventListener('input',()=>{$('count').textContent=source.value.length.toLocaleString('ta-IN')+' / 12,000'});
+ $('copy').onclick=async()=>{const t=output.textContent;if(!t||t==='AI பதில் இங்கே தோன்றும்.')return;try{await navigator.clipboard.writeText(t);status.textContent='வெளியீடு நகலெடுக்கப்பட்டது.'}catch(e){status.textContent='நகலெடுக்க முடியவில்லை.'}};
+ btn.onclick=async()=>{
+   const text=source.value.trim();if(!text){status.textContent='முதலில் செய்தி உள்ளடக்கத்தை உள்ளிடவும்.';return}
+   if(!window.CLOUD||!CLOUD.enabled||!CLOUD.isAdmin()){status.textContent='அட்மின் உள்நுழைவு தேவை.';return}
+   btn.disabled=true;btn.textContent='உருவாக்குகிறது…';status.textContent='NVIDIA AI-ஐ அணுகுகிறது…';output.textContent='';
+   try{
+     const token=await CLOUD.token();
+     const r=await fetch('/api/ai-news',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({task:$('task').value,text})});
+     const data=await r.json().catch(()=>({}));
+     if(!r.ok)throw new Error(data.error||('HTTP '+r.status));
+     output.textContent=data.text||'பதில் இல்லை.';status.textContent='முடிந்தது · '+(data.model||'NVIDIA AI');
+   }catch(e){status.textContent='பிழை: '+(e.message||'சேவையை அணுக முடியவில்லை');}
+   finally{btn.disabled=false;btn.textContent='AI உருவாக்கு'}
+ };
+})();
+</script>
+</body></html>

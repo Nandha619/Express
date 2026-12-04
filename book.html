@@ -140,7 +140,7 @@ input[type=color] { width: 38px; height: 30px; border: 1px solid var(--line); bo
 html.m-view header.top,html.m-view .side,html.m-view .row2,html.m-view .hint,html.m-view .player{display:none!important}
 .edm{display:none!important}
 .pvbks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 auto 8px;max-width:min(100%,400px)}
-/* எல்லா புத்தகங்களையும் சேர்க்கும் பழைய Make MP4 பொத்தான் இல்லை — ஒவ்வொரு புத்தகத்தின் 🎬 MP4 மட்டும் */
+/* எல்லா புத்தகங்களையும் சேர்க்கும் பழைய Download MP4 பொத்தான் இல்லை — ஒவ்வொரு புத்தகத்தின் 🎬 MP4 மட்டும் */
 #exportBtn{display:none!important}
 html.m-view,html.m-view body{height:100%;overflow:hidden;padding:0!important;margin:0;background:#3a050d;overscroll-behavior:none}
 html.m-view .shell{display:block!important;max-width:none!important;padding:0!important;margin:0!important}
@@ -205,7 +205,7 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
             </select>
           </label>
           <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
-            <button class="btn primary" id="exportBtn" type="button">▶ Make MP4</button>
+            <button class="btn primary" id="exportBtn" type="button">▶ Download MP4</button>
             <button class="btn warn" id="cancelBtn" type="button" hidden>Cancel</button>
           </div>
         </div>
@@ -1200,7 +1200,7 @@ function renderBooks() {
   drawBkTabs();
 }
 /* Book 1 · Book 2 … tabs + ➕ Add book: a tab opens that book's card; Add book adds a new one */
-/* Link / MP4 pop-up: tap Link → the YouTube link box; tap MP4 → quality + Make MP4 */
+/* Link / MP4 pop-up: tap Link → the YouTube link box; tap MP4 → quality + Download MP4 */
 function openBkPop(id, kind) {
   var b = state.books.filter(function (x) { return x.id === id; })[0]; if (!b) return;
   var body = document.getElementById('bkPopBody');
@@ -1211,7 +1211,7 @@ function openBkPop(id, kind) {
     body.innerHTML = '<label class="f"><span>Quality</span><select id="resPop" data-bkres="1">' +
       '<option value="720"' + (cur === '720' ? ' selected' : '') + '>720 × 1280 (recommended, small file)</option>' +
       '<option value="1080"' + (cur === '1080' ? ' selected' : '') + '>1080 × 1920 (sharper, slower)</option></select></label>' +
-      '<button type="button" class="btn primary" data-act="mp4" data-id="' + b.id + '" id="bkPopMp4" style="width:100%">🎬 Make MP4 · ' + esc(b.title || 'book') + '</button>';
+      '<button type="button" class="btn primary" data-act="mp4" data-id="' + b.id + '" id="bkPopMp4" style="width:100%">🎬 Download MP4 · ' + esc(b.title || 'book') + '</button>';
   }
   document.getElementById('bkPop').classList.add('on');
 }

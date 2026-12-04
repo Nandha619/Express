@@ -9,7 +9,7 @@
   var box = box0, filter = 'pending', all = [], K = KIND[kind] || KIND.article;
   var STAT = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' };
   function h(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
-  function toast(m) { var t = document.getElementById('toast'); if (!t) return; t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2400); }
+  function toast(m) { if (window.NPToast) NPToast(m, 2400); }
   var date = function (ms) { try { return new Date(ms).toLocaleString('ta-IN', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return ''; } };
 
   function render() {
@@ -118,7 +118,7 @@
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function h(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
-  function toast(m) { var t = document.getElementById('toast'); if (!t) return; t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2400); }
+  function toast(m) { if (window.NPToast) NPToast(m, 2400); }
   var date = function (ms) { try { return new Date(ms).toLocaleString('ta-IN', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return ''; } };
   function S(k) { return window.ArticleStore.forKind(k); }
   function names() { try { return JSON.parse(lsGet('np_tabs') || '{}') || {}; } catch (e) { return {}; } }

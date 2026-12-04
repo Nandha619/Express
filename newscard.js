@@ -81,7 +81,7 @@
   function syncHist() { if (TB) { TB.undo.disabled = !HIST.length; TB.redo.disabled = !REDO.length; } }
   /* card header that opens / closes its section (the title stays visible) */
   function fold(c, closed) { c.classList.add('nc-fold'); if (closed) c.classList.add('closed'); var t = c.querySelector('h2'); if (t) t.onclick = function () { c.classList.toggle('closed'); }; return c; }
-  function toast(m) { var t = document.getElementById('toast'); if (!t) return; t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2600); }
+  function toast(m) { if (window.NPToast) NPToast(m, 2600); }
   function h(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   var LG = function () { return S.lg[S.tpl]; };
   /* default channel logo (used until the owner uploads another one) */

@@ -86,7 +86,6 @@ body.at-home #home{display:grid}
 <link rel="stylesheet" href="rows.css">
 <link rel="stylesheet" href="sk.css">
 <link rel="stylesheet" href="admin-shell.css">
-<link rel="stylesheet" href="magenta-theme.css">
 <link rel="stylesheet" href="editor-fullscreen.css">
 <link rel="stylesheet" href="split-tv.css">
 <link rel="stylesheet" href="buttons.css">
@@ -251,10 +250,6 @@ body.at-home #home{display:grid}
         <p class="note" id="pubWho"></p>
         <div id="pubRows"></div>
         <div class="row"><button class="alt" id="pubNow" type="button">⟳ Check &amp; publish now</button></div>
-              </div>
-      <div class="sc">
-        <h2>🎨 App theme</h2>
-        <div id="themes"></div>
               </div>
       <div class="sc" id="brandCard"><h2>🏷 Brand &amp; Publishing — in one place</h2>
         <label>Phone / WhatsApp<input id="brPh" type="text" inputmode="tel"></label><label class="chk brv"><input type="checkbox" data-bk="phone" checked> 👁 Show on public</label>
@@ -567,7 +562,7 @@ body.at-home #home{display:grid}
     }
     /* Logo controls already live inside #brandCard. Do not wrap/move #brandCard into itself. */
     foldIntoBrand(pub, 'brandPublishGroup', '🌐 Public status — publish state');
-    ToolStrip.build(tn, [['🖼', 'Brand & Publish', [brand]], ['🎨', 'Theme & Menu', [sc('#themes'), sc('#ncShow'), $('#instCard')]]], 'ts_theme');
+    ToolStrip.build(tn, [['🖼', 'Brand & Publish', [brand]], ['🎨', 'Theme & Menu', [sc('#ncShow'), $('#instCard')]]], 'ts_theme');
   }
   function cardStrip() {
     if (!window.ToolStrip || document.querySelector('#cardBox .nc-dock')) return;   /* the card editor has its own 4-tool dock now */
@@ -795,7 +790,6 @@ body.at-home #home{display:grid}
   $('#sndChk').onchange = function (e) { ls.set('np_sound', e.target.checked ? '1' : '0'); toast('✔ Saved'); };
 
   /* ---------- Look ---------- */
-  if (window.AppTheme) AppTheme.mount('#themes');
   /* ---- Public status: what visitors really get ---- */
   var PUBK = [['yt', '📺 Mobile TV (YouTube)'], ['studio', '🎬 Video Studio'], ['books', '📚 Book Shelf + book video links'], ['epaper', '📰 E-Paper PDF'], ['logo', '🖼 Logo'], ['site', '⚙ Front page menu'], ['cardbrand', '🪪 News Card branding']];
   function pubStatus() {

@@ -232,7 +232,7 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
                         <div class="up">
                           <div class="thumb" id="spThumb"></div>
                           <select id="spMenu" data-sk="1" class="btn small" aria-label="Speaker video"><option value="">🎤 Speaker video…</option><option value="up">⬆ Upload</option><option value="rm">🗑 Remove</option></select>
-                          <input type="file" id="spFile" data-file="speaker" accept="video/*,image/*,audio/mpeg,audio/mp3,.mp3" hidden>
+                          <input type="file" id="spFile" data-file="speaker" data-lib="" accept="video/*,image/*,audio/mpeg,audio/mp3,.mp3" hidden>
                           <button type="button" data-act="rmspeaker" id="spRm" hidden></button>
                           <span class="st" id="spSt">Nothing uploaded yet</span>
                         </div>
@@ -262,7 +262,7 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
             </label>
             <div class="up">
               <label class="btn small" for="musicFile">Background music</label>
-              <input type="file" id="musicFile" data-file="music" accept="audio/*" hidden>
+              <input type="file" id="musicFile" data-file="music" data-lib="audio" accept="audio/*" hidden>
               <button class="btn small warn" type="button" data-act="rmmusic">🗑 Remove</button>
               <span class="st" id="musicSt">No music</span>
             </div>
@@ -1183,15 +1183,15 @@ function renderBooks() {
       '<button type="button" data-act="down" data-id="' + b.id + '"' + (i === n - 1 ? ' disabled' : '') + '></button>' +
       '<button type="button" data-act="rmbook" data-id="' + b.id + '"' + (n <= 1 ? ' disabled' : '') + '></button></span></div></div>' +
       '<div class="covers"><div class="cvbox"><span class="cap">Front cover</span><label class="thumb cv" id="th-' + b.id + '" for="cvf-' + b.id + '" style="' + coverThumb(b.id) + '" title="Tap to add front cover"></label>' +
-      '<div class="acts"><select class="btn small bmenu" data-sk="1" aria-label="Cover options"><option value="">⋯ Cover options</option><option value="fup">⬆ Upload</option><option value="rmcover">🗑 Remove</option></select><input type="file" id="cvf-' + b.id + '" data-file="cover" data-bid="' + b.id + '" accept="image/*" hidden>' +
+      '<div class="acts"><select class="btn small bmenu" data-sk="1" aria-label="Cover options"><option value="">⋯ Cover options</option><option value="fup">⬆ Upload</option><option value="rmcover">🗑 Remove</option></select><input type="file" id="cvf-' + b.id + '" data-file="cover" data-bid="' + b.id + '" data-lib="image" accept="image/*" hidden>' +
       '<button type="button" data-act="rmcover" data-id="' + b.id + '" hidden></button></div></div>' +
       '<div class="cvbox"><span class="cap">Back cover</span><label class="thumb cv" id="thb-' + b.id + '" for="bkf-' + b.id + '" style="' + backThumb(b.id) + '" title="Tap to add back cover"></label>' +
-      '<div class="acts"><select class="btn small bmenu" data-sk="1" aria-label="Cover options"><option value="">⋯ Cover options</option><option value="fup">⬆ Upload</option><option value="rmback">🗑 Remove</option></select><input type="file" id="bkf-' + b.id + '" data-file="back" data-bid="' + b.id + '" accept="image/*" hidden>' +
+      '<div class="acts"><select class="btn small bmenu" data-sk="1" aria-label="Cover options"><option value="">⋯ Cover options</option><option value="fup">⬆ Upload</option><option value="rmback">🗑 Remove</option></select><input type="file" id="bkf-' + b.id + '" data-file="back" data-bid="' + b.id + '" data-lib="image" accept="image/*" hidden>' +
       '<button type="button" data-act="rmback" data-id="' + b.id + '" hidden></button></div></div></div>' +
       f('title', 'Book title') +
       '<div class="g3">' + f('author', 'Author') + f('publisher', 'Publisher') + f('genre', 'Genre') + '</div>' +
       '<div class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + f('oldP', 'Original price (₹)') + f('newP', 'Discount price (₹)') + '</div>' +
-      (MAKER ? '' : '<div class="__adm" style="margin:8px 0"><label class="btn small" for="bkv-' + b.id + '">🎤 ' + (media.bkVideo[b.id] ? 'Change speaker video' : 'Upload speaker video') + '</label><input type="file" id="bkv-' + b.id + '" data-file="bkvideo" data-bid="' + b.id + '" accept="video/*" hidden></div>') + (MAKER ? '' : '<div class="__adm bkbtns"><button type="button" class="btn small" data-bkpop="link" data-id="' + b.id + '">🔗 Link</button><button type="button" class="btn small" data-upmp3="1">⬆ Import</button><button type="button" class="btn small" data-bkpop="mp4" data-id="' + b.id + '">⬇ Export</button></div>') + '</details>';
+      (MAKER ? '' : '<div class="__adm" style="margin:8px 0"><label class="btn small" for="bkv-' + b.id + '">🎤 ' + (media.bkVideo[b.id] ? 'Change speaker video' : 'Upload speaker video') + '</label><input type="file" id="bkv-' + b.id + '" data-file="bkvideo" data-bid="' + b.id + '" data-lib="video" accept="video/*" hidden></div>') + (MAKER ? '' : '<div class="__adm bkbtns"><button type="button" class="btn small" data-bkpop="link" data-id="' + b.id + '">🔗 Link</button><button type="button" class="btn small" data-upmp3="1">⬆ Import</button><button type="button" class="btn small" data-bkpop="mp4" data-id="' + b.id + '">⬇ Export</button></div>') + '</details>';
   }).join('');
   placeSpeaker();
   followOpenBook();

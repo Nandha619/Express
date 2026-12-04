@@ -88,7 +88,7 @@
     if (a.status !== 'approved') btn('✔ Approve (show on front page)', '', function () { return S.setStatus(a.id, 'approved').then(function () { toast('✔ Approved'); }); });
       if (a.status === 'approved') btn('⏸ Take off front page', 'alt', function () { return S.setStatus(a.id, 'pending').then(function () { toast('Moved back to pending'); }); });
       if (a.status === 'pending') btn('✖ Reject', 'alt', function () { return S.setStatus(a.id, 'rejected').then(function () { toast('Rejected'); }); });
-      btn('🗑 Delete', 'warn', function () { return NPConfirm('Delete this post permanently?').then(function (ok) { if (!ok) throw new Error('Cancelled'); return S.remove(a.id); }).then(function () { toast('Deleted'); }); });
+      btn('🗑 Delete', 'warn', function () { if (!confirm('Delete this post permanently?')) return Promise.reject(new Error('Cancelled')); return S.remove(a.id).then(function () { toast('Deleted'); }); });
       c.appendChild(row); out.appendChild(c);
     });
   }
@@ -320,7 +320,7 @@
     if (a.status === 'approved') btn('⏸ Take off front page', 'alt', function () { return Sx.setStatus(a.id, 'pending').then(function () { toast('Moved back to pending'); }); });
     if (a.status === 'pending') btn('✖ Reject', 'alt', function () { return Sx.setStatus(a.id, 'rejected').then(function () { toast('Rejected'); }); });
     }
-    btn('🗑 Delete', 'warn', function () { return NPConfirm('Delete this post permanently?').then(function (ok) { if (!ok) throw new Error('Cancelled'); return Sx.remove(a.id); }).then(function () { toast('Deleted'); }); });
+    btn('🗑 Delete', 'warn', function () { if (!confirm('Delete this post permanently?')) return Promise.reject(new Error('Cancelled')); return Sx.remove(a.id).then(function () { toast('Deleted'); }); });
     c.appendChild(row); return c;
   }
 

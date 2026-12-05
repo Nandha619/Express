@@ -1,4 +1,4 @@
-# AGENTS.md — Express Media (final handoff, service worker np-V101)
+# AGENTS.md — Express Media (final handoff, service worker np-V103)
 
 Read this file first. It is written so that any AI coding assistant can continue the work without the earlier chats.
 
@@ -52,6 +52,7 @@ The Supabase **Google provider must be enabled** (Dashboard → Authentication �
 | `book.html?mode=settings` | Books studio, loaded in an `<iframe>` by `settings.html` |
 | `newscard.js` | News Card editor, mounted **inside** `settings.html` (no iframe) |
 | `settings.css`, `admin-shell.css`, `purple-themes.css`, `buttons.css`, `magenta-theme.css` | Admin look (always light, purple). `admin-shell.css` = bottom navigation, spacing, full-bleed rule for studio frames. |
+| `unify.css` | **One design scale for all studios** (10px controls, 14px cards, 8/12/16 spacing, one font, one focus ring). Loaded last in `settings.html`, `news.html`, `book.html`. Change a value here to change every studio. |
 | `split-tv.css` | **One layout for the three studios**: settings closed → preview fills the screen; settings open → top half preview, bottom half settings; round floating button bottom-right. |
 | `studio-fab.js`, `pvzoom.js`, `studio-rail.css`, `editor-fullscreen.css`, `vstudio.css`, `toolstrip.js` | Floating button (shows the saved logo), two-finger preview zoom, rail / editor styling, studio chrome |
 | `brand.js`, `toast.js`, `confirm.js`, `upload-box.js`, `filecheck.js`, `media-lib.js`, `media-store.js`, `video-lib.js`, `cutout.js` | Brand, toast, shared confirm dialog (`NPConfirm`), drag-and-drop upload + preview (`UploadBox`), file checks, media library, IndexedDB store, video helpers, photo cut-out |

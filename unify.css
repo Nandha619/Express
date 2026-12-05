@@ -1,0 +1,90 @@
+/* Express Media — ONE design scale for every owner studio (unify.css)
+   Loaded LAST on settings.html, news.html (Mobile TV) and book.html, after buttons.css.
+   Scope: html.m-settings / body.st-page only. Public pages keep their own skins (ui.css).
+   Change a number here and Mobile TV, News Card, Books, E-Paper, Broadcast, Inbox and App all change together.
+
+   Scale
+   - Corners : 10px controls (buttons, inputs, tabs)  ·  14px cards and sheets  ·  99px pills
+   - Spacing : 8 / 12 / 16 px
+   - Type    : 12 label  ·  13 body  ·  14 section title  ·  16 page title
+   - Colour  : one purple (#6D28D9), one soft border (#DDD6FE), one text (#1E1033)
+   - Focus   : one 2px purple ring everywhere */
+
+html.m-settings, body.st-page {
+  --x-brand: #6D28D9;
+  --x-brand-2: #7C3AED;
+  --x-brand-soft: #EDE9FE;
+  --x-line: #DDD6FE;
+  --x-ink: #1E1033;
+  --x-mute: #6B5C8A;
+  --x-card: #FFFFFF;
+  --x-r-ctl: 10px;
+  --x-r-card: 14px;
+  --x-gap-1: 8px;
+  --x-gap-2: 12px;
+  --x-gap-3: 16px;
+  --x-fs-label: 12px;
+  --x-fs-body: 13px;
+  --x-fs-title: 14px;
+  --x-fs-page: 16px;
+  --x-font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", "Latha", "Nirmala UI", sans-serif;
+}
+
+/* ---- one font, one body size ---- */
+html.m-settings body, body.st-page {
+  font-family: var(--x-font);
+  font-size: var(--x-fs-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- headings: keep the existing small uppercase section titles; only page titles are set here ---- */
+html.m-settings h1 { font: 800 var(--x-fs-page)/1.3 var(--x-font); }
+html.m-settings label, html.m-settings .lab { font-size: var(--x-fs-label); font-weight: 600; }
+html.m-settings small, html.m-settings .hint, html.m-settings .note { font-size: 11px; line-height: 1.4; }
+
+/* ---- cards: 14px corners, one soft border, and REAL inner space.
+   (rows.css set padding to 4px 0 while purple-themes.css drew a border, so text touched the border.) ---- */
+html.m-settings .sc, html.m-settings .card, html.m-settings .st-sec {
+  border-radius: var(--x-r-card) !important;
+  border: 1px solid var(--x-line) !important;
+}
+html.m-settings .sc { padding: var(--x-gap-3) var(--x-gap-2) !important; box-sizing: border-box; }
+html.m-settings details.in, html.m-settings .ess { border-radius: var(--x-r-ctl) !important; }
+
+/* ---- inputs, selects, text areas: same height, same corners ---- */
+html.m-settings input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),
+html.m-settings select, html.m-settings textarea {
+  border-radius: var(--x-r-ctl) !important;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: var(--x-fs-body);
+  border: 1px solid var(--x-line);
+  box-sizing: border-box;
+}
+html.m-settings textarea { min-height: 72px; line-height: 1.45; }
+
+/* ---- tabs and segmented switches ---- */
+html.m-settings [role="tab"], html.m-settings .yt-seg button, html.m-settings .st-mode button,
+html.m-settings #subBar button {
+  border-radius: var(--x-r-ctl) !important;
+  min-height: 38px;
+  font-size: var(--x-fs-body);
+  font-weight: 700;
+}
+
+/* ---- the same focus ring on every control ---- */
+html.m-settings :is(button, input, select, textarea, summary, a, [role="tab"]):focus-visible {
+  outline: 2px solid var(--x-brand) !important;
+  outline-offset: 2px;
+}
+
+/* ---- rows of buttons keep one gap ---- */
+html.m-settings .row, html.m-settings .btns, html.m-settings .actions, html.m-settings .st-links {
+  gap: var(--x-gap-1);
+}
+
+/* ---- touch targets are never smaller than 38px on a phone ---- */
+@media (max-width: 700px) {
+  html.m-settings button, html.m-settings .btn, html.m-settings select { min-height: 38px; }
+  html.m-settings .btn.small, html.m-settings button.small { min-height: 34px; }
+}

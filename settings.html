@@ -640,6 +640,8 @@ body.at-home #home{display:grid}
     var tb = $('#tabs'), gp = $('#grp'), stk = getComputedStyle(tb).position === 'sticky' && !document.body.classList.contains('pc');
     var nb = $('#adminSidebar'), navH = nb && getComputedStyle(nb).position === 'fixed' ? nb.offsetHeight : 0;   /* bottom navigation covers the bottom of the frame */
     var h = Math.max(240, innerHeight - $('#top').offsetHeight - tb.offsetHeight - (gp.hidden ? 0 : gp.offsetHeight) - navH);
+    var f0 = document.querySelector('.st-pane.on > iframe, .st-pane.on .st-sub.on > iframe');   /* the frame may start a few px below the header: measure it, so its bottom edge meets the bottom navigation exactly */
+    if (f0 && navH) { var off = f0.getBoundingClientRect().top + window.scrollY; if (off > 0) h = Math.max(240, innerHeight - off - navH); }
     document.documentElement.style.setProperty('--tabsH', (stk ? tb.offsetHeight : 0) + 'px');
     document.querySelector('.st-body').style.setProperty('--vs-top', (stk ? tb.offsetHeight : 0) + (gp.hidden || document.body.classList.contains('pc') ? 0 : gp.offsetHeight) + 'px');
     [].forEach.call(document.querySelectorAll('.st-pane > iframe, .st-sub > iframe'), function (f) { f.style.height = h + 'px'; });

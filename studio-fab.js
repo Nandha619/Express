@@ -19,6 +19,7 @@
   }
   refresh();
   addEventListener('storage', refresh);
+  addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.brandSync) refresh(); });
   setTimeout(refresh, 1500);   /* Brand sync may arrive just after load */
 
   window.StudioFab = {

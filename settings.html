@@ -113,9 +113,9 @@ body.at-home #home{display:grid}
   </nav>
   <div class="admin-group-menu" id="adminGroupMenu" hidden aria-label="Combined settings">
     <div class="admin-group-title" id="adminGroupTitle">Studio — Combined settings</div>
-    <button type="button" data-open-page="tv">🎬 Editor</button>
+    <button type="button" data-open-page="tv">🎬 Video Studio</button>
     <button type="button" data-open-page="yt">📡 Broadcast</button>
-    <button type="button" data-open-page="card">🗞 Card</button>
+    <button type="button" data-open-page="card">🗞 News Card</button>
     <button type="button" data-open-page="epaper">📰 E-Paper</button>
   </div>
   <div class="admin-sidebar-foot"><span class="admin-status-dot"></span> Admin access</div>
@@ -133,7 +133,12 @@ body.at-home #home{display:grid}
         <div class="st-kv"><span>Size</span><b id="pdfSize">—</b></div>
         <input type="file" id="pdfFile" accept="application/pdf,.pdf" data-lib="pdf" hidden>
         <div class="st-row">
-          <button type="button" id="pdfPick">⬆ Upload &amp; publish PDF</button>
+          <button type="button" id="pdfPick">⬆ Upload PDF</button>
+        </div>
+        <div class="st-links">
+          <button type="button" class="alt" data-jump-tab="card">🗞 News Card</button>
+          <button type="button" class="alt" data-jump-tab="share">📥 Inbox</button>
+          <button type="button" class="alt" data-jump-tab="theme">🎨 Brand &amp; App</button>
         </div>
         <div class="st-kv"><span>Published on</span><b id="pdfWhen">—</b></div>
         <p class="note">Upload once a week. The new PDF replaces the old one.</p>
@@ -165,6 +170,10 @@ body.at-home #home{display:grid}
         <div class="st-kv"><span>Now streaming</span><b id="ytNow">Nothing chosen yet</b></div>
         <div class="yt-prev" id="ytPrevBox"><iframe id="ytPrev" title="YouTube preview" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
         <p class="note" id="ytMsg"></p>
+        <div class="st-links">
+          <button type="button" class="alt" data-jump-tab="tv">🎬 Video Studio</button>
+          <button type="button" class="alt" data-jump-tab="theme">🎨 Brand &amp; App</button>
+        </div>
       </div>
 
 <details class="st-sec tv-advanced" ><summary>⚙ More options <small>mode · play style</small></summary><div class="st-native">
@@ -259,7 +268,7 @@ body.at-home #home{display:grid}
         <label>QR link (Books &amp; News Card)<input id="brQr" type="text"></label><label class="chk brv"><input type="checkbox" data-bk="qr" checked> 👁 Show on public</label>
         <label>Tagline (News Card)<input id="brTag" type="text"></label><label class="chk brv"><input type="checkbox" data-bk="tagline" checked> 👁 Show on public</label>
         <label>Watermark text (Video)<input id="brWm" type="text"></label><label class="chk brv"><input type="checkbox" data-bk="wm" checked> 👁 Show on public</label>
-        <div class="brand-logo-row"><div class="st-kv"><span>Logo</span><b><img id="logoImg" alt="" style="height:40px;border-radius:8px;vertical-align:middle;display:none"> <span id="logoNone">None</span></b></div><input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden><button type="button" id="logoPick">⬆ Upload</button> <button type="button" id="logoLib">📚 Library</button><button type="button" class="warn" id="logoDel">Remove</button></div>
+        <div class="brand-logo-row"><div class="st-kv"><span>Logo</span><b><img id="logoImg" alt="" style="height:40px;border-radius:8px;vertical-align:middle;display:none"> <span id="logoNone">None</span></b></div><input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden><button type="button" id="logoPick">⬆ Upload</button> <button type="button" id="logoLib">📚 Library</button><button type="button" class="warn" id="logoDel">🗑 Remove</button></div>
         <details class="st-sec"><summary>Advanced <small>editors follow Brand</small></summary>
         <div class="st-row" style="display:grid;gap:8px"><label class="chk"><input type="checkbox" id="fwV"> Video follows Brand</label><label class="chk"><input type="checkbox" id="fwB"> Books follow Brand</label><label class="chk"><input type="checkbox" id="fwC"> News Card follows Brand</label></div>
         </details>
@@ -473,7 +482,8 @@ body.at-home #home{display:grid}
   }
   function refreshPrev() { clearTimeout(prevT); prevT = setTimeout(function () { if (pcOn() && prevView()) syncPrev('reload'); }, 900); }
   $('#edMode').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setEd(b.dataset.m); });
-  addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.brandOpen) openTab('theme'); });
+  addEventListener('message', function (e) { if (e.origin !== location.origin || !e.data) return; if (e.data.brandOpen) openTab('theme'); else if (e.data.openTab) openTab(e.data.openTab); });
+  document.addEventListener('click', function (e) { var j = e.target.closest('[data-jump-tab]'); if (j) openTab(j.dataset.jumpTab); });
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.edModeSync && e.data.edModeSync !== edm) setEd(e.data.edModeSync, true); });
   document.addEventListener('change', function (e) { if (e.target.closest('.st-native')) refreshPrev(); });
   document.addEventListener('click', function (e) { if (e.target.closest('.st-native button, .st-native label.toggle')) refreshPrev(); });
@@ -585,7 +595,12 @@ body.at-home #home{display:grid}
     showBoxes();
     $('#brPh').value = b.phone || ''; $('#brWeb').value = b.web || ''; $('#brIg').value = b.ig || ''; $('#brShorts').value = b.shorts || ''; $('#brTag').value = b.tagline || ''; $('#brQr').value = b.qr || ''; $('#brWm').value = b.wm || '';
     $('#fwV').checked = f.video; $('#fwB').checked = f.books; $('#fwC').checked = f.card;
+    function notifyBrandSync() {
+      if (window.StudioFab && StudioFab.refresh) StudioFab.refresh();
+      [].forEach.call(document.querySelectorAll('.st-pane > iframe, .st-sub > iframe'), function (fr) { try { fr.contentWindow.postMessage({ brandSync: 1 }, location.origin); } catch (e) {} });
+    }
     function reloadEditors() {
+      notifyBrandSync();
       [].forEach.call(document.querySelectorAll('.st-pane > iframe, .st-sub > iframe'), function (fr) { try { fr.contentWindow.location.reload(); } catch (e) {} });
       var cb = $('#cardBox'); if (cb) cb.innerHTML = '';
     }
@@ -677,6 +692,9 @@ body.at-home #home{display:grid}
       b.classList.toggle('active', active);
       if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
+    [].forEach.call(document.querySelectorAll('#adminGroupMenu [data-open-page]'), function (b) {
+      b.classList.toggle('active', b.dataset.openPage === id);
+    });
     [].forEach.call(document.querySelectorAll('.st-tab'), function (b) { b.setAttribute('aria-selected', b.dataset.t === tabOf(id) ? 'true' : 'false'); });
     if (id !== 'share') LAST[tabOf(id) === 'site' ? 'site' : 'create'] = id; renderGrp(id); try { var sb = document.querySelector('.st-tab[aria-selected=true]'), tb = $('#tabs'); if (sb && tb) tb.scrollLeft = sb.offsetLeft - (tb.clientWidth - sb.offsetWidth) / 2; } catch (e) {}
     TABS.forEach(function (t) { $('#p-' + t).classList.toggle('on', t === id); });
@@ -761,7 +779,7 @@ body.at-home #home{display:grid}
   $('#logoLib').onclick = function () {
     if (!(window.CLOUD && CLOUD.enabled && CLOUD.isAdmin())) { toast('Sign in as owner first'); return; }
     MediaLib.pick('image', function (item) {
-      MediaLib.useIn('logo', item).then(function () { cloudInfo(); toast('✔ Logo set from library'); })
+      MediaLib.useIn('logo', item).then(function () { cloudInfo(); if (window.StudioFab) StudioFab.refresh(); [].forEach.call(document.querySelectorAll('.st-pane > iframe, .st-sub > iframe'), function (fr) { try { fr.contentWindow.postMessage({ brandSync: 1 }, location.origin); } catch (e) {} }); toast('✔ Logo set from library'); })
         .catch(function (x) { toast('⚠ ' + x.message); });
     });
   };
@@ -770,14 +788,14 @@ body.at-home #home{display:grid}
     var bad = window.NPFile ? NPFile.check(f, 'image') : (/^image\//.test(f.type) ? '' : 'Choose an image');
     if (bad) { toast(bad); return; }
     if (!(window.CLOUD && CLOUD.enabled && CLOUD.isAdmin())) { toast('Sign in as owner first'); return; }
-    CLOUD.putSlot('logo', f).then(function () { cloudInfo(); toast('✔ Logo published for everyone'); }).catch(function (x) { toast('⚠ ' + x.message); });
+    CLOUD.putSlot('logo', f).then(function () { cloudInfo(); if (window.StudioFab) StudioFab.refresh(); [].forEach.call(document.querySelectorAll('.st-pane > iframe, .st-sub > iframe'), function (fr) { try { fr.contentWindow.postMessage({ brandSync: 1 }, location.origin); } catch (e) {} }); toast('✔ Logo published for everyone'); }).catch(function (x) { toast('⚠ ' + x.message); });
   };
   $('#logoDel').onclick = function () {
     if (!(window.CLOUD && CLOUD.enabled && CLOUD.isAdmin())) { toast('Sign in as owner first'); return; }
     CLOUD.clearSlot('logo').then(function () {
       try { Brand.set({ logo: '', lv: Date.now() }); } catch (e) {}
       try { localStorage.removeItem('tk_logo'); } catch (e) {}
-      cloudInfo(); toast('Logo removed');
+      cloudInfo(); if (window.StudioFab) StudioFab.refresh(); [].forEach.call(document.querySelectorAll('.st-pane > iframe, .st-sub > iframe'), function (fr) { try { fr.contentWindow.postMessage({ brandSync: 1 }, location.origin); } catch (e) {} }); toast('Logo removed');
     }).catch(function (x) { toast('⚠ ' + x.message); });
   };
   $('#pdfPick').onclick = function () { $('#pdfFile').click(); };

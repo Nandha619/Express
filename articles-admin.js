@@ -88,7 +88,7 @@
     if (a.status !== 'approved') btn('✔ Approve (show on front page)', '', function () { return S.setStatus(a.id, 'approved').then(function () { toast('✔ Approved'); }); });
       if (a.status === 'approved') btn('⏸ Take off front page', 'alt', function () { return S.setStatus(a.id, 'pending').then(function () { toast('Moved back to pending'); }); });
       if (a.status === 'pending') btn('✖ Reject', 'alt', function () { return S.setStatus(a.id, 'rejected').then(function () { toast('Rejected'); }); });
-      btn('🗑 Delete', 'warn', function () { return NPConfirm('Delete this post permanently?').then(function (ok) { if (!ok) throw new Error('Cancelled'); return S.remove(a.id); }).then(function () { toast('Deleted'); }); });
+      btn('🗑 Remove', 'warn', function () { return NPConfirm('Delete this post permanently?').then(function (ok) { if (!ok) throw new Error('Cancelled'); return S.remove(a.id); }).then(function () { toast('Deleted'); }); });
       c.appendChild(row); out.appendChild(c);
     });
   }
@@ -203,7 +203,7 @@
     var img = h('img'); img.alt = ''; img.style.cssText = 'max-width:100%;max-height:260px;border-radius:10px;display:none;margin:6px 0';
     var l1 = h('label', '', 'Fee text'), fee = h('input'); fee.type = 'text'; fee.maxLength = 120; l1.appendChild(fee);
     var l2 = h('label', '', 'Contact phone / WhatsApp (shown as Call + WhatsApp buttons)'), ph = h('input'); ph.type = 'tel'; ph.maxLength = 15; l2.appendChild(ph);
-    var row = h('div', 'st-row'), up = h('button', '', '⬆ Upload JPG price list / QR'), sv = h('button', 'alt', '💾 Save text'), rm = h('button', 'warn', '🗑 Remove JPG'); [up, sv, rm].forEach(function (b) { b.type = 'button'; row.appendChild(b); });
+    var row = h('div', 'st-row'), up = h('button', '', '⬆ Upload'), sv = h('button', 'alt', '💾 Save text'), rm = h('button', 'warn', '🗑 Remove'); [up, sv, rm].forEach(function (b) { b.type = 'button'; row.appendChild(b); });
     var f = h('input'); f.type = 'file'; f.accept = 'image/*'; f.hidden = true;
     c.append(img, l1, l2, row, f, h('p', 'note', 'Upload your own JPG (price list, GPay QR, contact). Visitors see it right after they submit an ad.'));
     function paint() { fee.value = cur.fee; ph.value = cur.phone; img.style.display = cur.url ? '' : 'none'; if (cur.url) img.src = cur.url; }
@@ -254,7 +254,7 @@
         if (k !== 'card') {
           var pl = h('div', 'st-row'), pv = h('img'); pv.style.cssText = 'width:56px;height:70px;object-fit:contain;border-radius:8px;display:' + (photo && photo.indexOf('lazy:') !== 0 ? '' : 'none'); if (photo && photo.indexOf('lazy:') !== 0) pv.src = photo;
           var fi = h('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.hidden = true;
-          var up = h('button', 'alt', '🖼 Replace photo'), rm = h('button', 'alt', 'Remove photo'); up.type = rm.type = 'button';
+          var up = h('button', 'alt', '🖼 Replace photo'), rm = h('button', 'warn', '🗑 Remove'); up.type = rm.type = 'button';
           up.onclick = function () { fi.click(); };
           fi.onchange = function () { var x = fi.files[0]; if (!x) return; shrink(x, 1100).then(function (u) { photo = u; pv.src = u; pv.style.display = ''; }).catch(function () { toast('⚠ Could not read that image'); }); };
           rm.onclick = function () { photo = ''; pv.style.display = 'none'; };
@@ -262,7 +262,7 @@
           if (k === 'book') {
             var bl = h('div', 'st-row'), bv = h('img'); bv.style.cssText = 'width:56px;height:70px;object-fit:contain;border-radius:8px;display:' + (photos && photos.indexOf('lazy:') !== 0 ? '' : 'none'); if (photos && photos.indexOf('lazy:') !== 0) bv.src = photos;
             var bf = h('input'); bf.type = 'file'; bf.accept = 'image/*'; bf.hidden = true;
-            var bu = h('button', 'alt', '🖼 Replace back cover'), br = h('button', 'alt', 'Remove back cover'); bu.type = br.type = 'button';
+            var bu = h('button', 'alt', '🖼 Replace back cover'), br = h('button', 'warn', '🗑 Remove'); bu.type = br.type = 'button';
             bu.onclick = function () { bf.click(); };
             bf.onchange = function () { var x = bf.files[0]; if (!x) return; shrink(x, 1100).then(function (u) { photos = u; bv.src = u; bv.style.display = ''; }).catch(function () { toast('⚠ Could not read that image'); }); };
             br.onclick = function () { photos = ''; bv.style.display = 'none'; };
@@ -320,7 +320,7 @@
     if (a.status === 'approved') btn('⏸ Take off front page', 'alt', function () { return Sx.setStatus(a.id, 'pending').then(function () { toast('Moved back to pending'); }); });
     if (a.status === 'pending') btn('✖ Reject', 'alt', function () { return Sx.setStatus(a.id, 'rejected').then(function () { toast('Rejected'); }); });
     }
-    btn('🗑 Delete', 'warn', function () { return NPConfirm('Delete this post permanently?').then(function (ok) { if (!ok) throw new Error('Cancelled'); return Sx.remove(a.id); }).then(function () { toast('Deleted'); }); });
+    btn('🗑 Remove', 'warn', function () { return NPConfirm('Delete this post permanently?').then(function (ok) { if (!ok) throw new Error('Cancelled'); return Sx.remove(a.id); }).then(function () { toast('Deleted'); }); });
     c.appendChild(row); return c;
   }
 

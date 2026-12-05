@@ -1,43 +1,101 @@
-/* One button look for Mobile TV, News Card, Books and Settings.
+/* One button look for Mobile TV, News Card, Books, and all Settings panes.
    Load it LAST in each page (before </head>) so it wins over older per-page rules.
-   Names: Upload · Download · Export · Import · Share · Remove (warn) — same size, same shape. */
-html body .btn, html body button.btn, html body select.btn, html body label.btn {
-  font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2;
-  min-height: 38px; padding: 8px 14px; border-radius: 10px;
-  border: 1px solid var(--line, #cfd5e2); background: var(--field, #fff); color: var(--fg, #1d2433);
+   Standard names: Upload · Download · Export · Import · Share · Save · Remove (warn) — same size, same shape, same purple palette. */
+:is(html.m-settings, body.st-page) {
+  --btn-prim-bg: linear-gradient(135deg, #7C3AED, #6D28D9);
+  --btn-prim-bd: #6D28D9;
+  --btn-prim-fg: #FFFFFF;
+  --btn-alt-bg: #FFFFFF;
+  --btn-alt-bd: #DDD6FE;
+  --btn-alt-fg: #5B21B6;
+  --btn-warn-bg: #FFFFFF;
+  --btn-warn-bd: #FECACA;
+  --btn-warn-fg: #B91C1C;
+}
+
+html body .btn, html body button.btn, html body select.btn, html body label.btn,
+html.m-settings body .st-btn, html.m-settings body .sc button:not(.yt-card):not([role="tab"]) {
+  font: inherit; font-size: 13px; font-weight: 700; line-height: 1.25;
+  min-height: 38px; padding: 8px 14px; border-radius: 10px !important;
+  border: 1px solid var(--btn-alt-bd, #DDD6FE);
+  background: var(--btn-alt-bg, #fff); color: var(--btn-alt-fg, #5B21B6);
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   text-align: center; white-space: normal; cursor: pointer; text-decoration: none;
   box-shadow: none; text-transform: none; letter-spacing: 0; max-width: 100%;
+  transition: background .15s ease, border-color .15s ease, color .15s ease, transform .1s ease;
 }
-html body .btn:hover, html body button.btn:hover { border-color: var(--accent, #d71920); }
-html body .btn.primary, html body button.btn.primary {
-  background: var(--accent, #d71920); color: var(--on-accent, #fff); border-color: var(--accent, #d71920);
+
+html body .btn:hover, html body button.btn:hover,
+html.m-settings body button.alt:hover, html.m-settings body .sc button:hover {
+  border-color: #6D28D9;
 }
-html body .btn.warn, html body button.btn.warn { background: transparent; color: var(--danger, #c0272d); border-color: #efb4b7; }
+
+html body .btn:active, html body button.btn:active,
+html.m-settings body .sc button:active {
+  transform: scale(.98);
+}
+
+/* Primary action buttons */
+html body .btn.primary, html body button.btn.primary,
+html.m-settings body .btn.primary.primary, html.m-settings body .st-btn.primary.primary,
+html.m-settings body button.gold.gold, html.m-settings body .nc-top .nc-dl.nc-dl,
+html.m-settings body .sc button:not(.alt):not(.warn):not(.yt-card):not([role="tab"]):not([aria-pressed]) {
+  background: var(--btn-prim-bg, linear-gradient(135deg, #7C3AED, #6D28D9)) !important;
+  color: var(--btn-prim-fg, #fff) !important;
+  border: 1px solid var(--btn-prim-bd, #6D28D9) !important;
+}
+
+/* Secondary / outline buttons */
+html.m-settings body button.alt.alt, html.m-settings body .btn:not(.primary):not(.warn),
+html.m-settings body button.tvcustom.tvcustom, html.m-settings body button.tsDone.tsDone,
+html.m-settings body .sc button.alt {
+  background: var(--btn-alt-bg, #fff) !important;
+  color: var(--btn-alt-fg, #5B21B6) !important;
+  border: 1px solid var(--btn-alt-bd, #DDD6FE) !important;
+}
+
+/* Active toggle / segmented buttons */
+html.m-settings body .yt-seg button[aria-pressed="true"],
+html.m-settings body .st-mode button[aria-pressed="true"],
+html.m-settings body button.tvcustom[aria-pressed="true"] {
+  background: var(--btn-prim-bg, linear-gradient(135deg, #7C3AED, #6D28D9)) !important;
+  color: var(--btn-prim-fg, #fff) !important;
+  border-color: var(--btn-prim-bd, #6D28D9) !important;
+}
+
+/* Danger / Remove buttons */
+html body .btn.warn, html body button.btn.warn,
+html.m-settings body button.warn.warn, html.m-settings body .sc button.warn {
+  background: var(--btn-warn-bg, #fff) !important;
+  color: var(--btn-warn-fg, #B91C1C) !important;
+  border: 1px solid var(--btn-warn-bd, #FECACA) !important;
+}
+
+/* Compact size */
 html body .btn.small, html body button.btn.small, html body select.btn.small, html body label.btn.small {
-  min-height: 32px; padding: 5px 10px; font-size: 13px; border-radius: 8px;
-}
-html body .btn[disabled], html body button.btn[disabled] { opacity: .5; cursor: not-allowed; }
-
-/* Mobile TV: pill buttons (alt / gold / tvcustom / tsDone) get the same shape and size as the rest. Colours unchanged. */
-html body button.alt, html body button.gold, html body button.tvcustom, html body button.tsDone,
-html.m-settings body button.alt, html.m-settings body button.gold, html.m-settings body button.tvcustom, html.m-settings body button.tsDone {
-  border-radius: 10px !important; min-height: 38px; padding: 8px 14px; font-size: 14px;
+  min-height: 34px; padding: 6px 10px; font-size: 12px; border-radius: 10px !important;
 }
 
-/* One button shape: 10px corners for every action button (Play, Book options, − News, + News, Fit, ±,
-   திரும்பு / மீண்டும் / பதிவிறக்கு, Book 1/2/Add book). Tabs, toggles, the round gear (.ed-btn) and the
-   round Mobile TV button are NOT in this list. The long selectors beat the older magenta and studio rules. */
+html body .btn[disabled], html body button.btn[disabled],
+html.m-settings body button[disabled] {
+  opacity: .5; cursor: not-allowed;
+}
+
+/* One button shape: 10px corners for every action button across Mobile TV, Books, News Card & Settings */
 html body button.btn, html body select.btn, html body button.alt, html body button.gold,
-html body button.tvcustom, html body button.tsDone, html body .ed-bottom button,
+html body button.tvcustom, html body button.tsDone,
 html.m-settings body button.btn.btn.btn, html.m-settings body select.btn.btn.btn,
 html.m-settings body button.alt.alt, html.m-settings body button.gold.gold,
-html.m-settings body .ed-bottom.ed-bottom button, html.m-settings body .ed-bottom.ed-bottom .btn {
+html.m-settings body .st-btn.st-btn, html.m-settings body .st-btn.primary.primary,
+html.m-settings body #tl button {
   border-radius: 10px !important;
 }
 
-/* Owner Settings: the same 10px corners as Mobile TV and Book (was 8px). Tabs and toggles unchanged. */
-html body .st-btn, html.m-settings body .st-btn.st-btn, html.m-settings body button.alt.alt,
-html.m-settings body button.warn.warn, html.m-settings body .st-btn.primary.primary {
-  border-radius: 10px !important;
+/* Connected quick-links bar inside Settings panes */
+html.m-settings .st-links {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-top: 8px;
+  border-top: 1px solid #EDE9FE;
+}
+html.m-settings .st-links button {
+  flex: 1 1 130px; min-height: 36px !important; font-size: 12px !important;
 }

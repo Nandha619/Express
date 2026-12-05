@@ -165,7 +165,7 @@ html.m-settings #bCombo,html.m-settings #bPlay{display:none!important}
         <div class="tabs" id="tabs"></div>
         <div class="row">
           <button class="alt" id="bAdd" type="button">＋ Add news</button>
-          <button class="alt" id="bDel" type="button">🗑 Delete</button>
+          <button class="warn" id="bDel" type="button">🗑 Remove</button>
           <button class="alt" id="bEven" type="button">Even split</button>
           <button class="alt" id="bDate" type="button">📅 Today</button>
         </div>
@@ -181,7 +181,7 @@ html.m-settings #bCombo,html.m-settings #bPlay{display:none!important}
   <div class="vs-pane" data-p="video">
   <section class="ess" id="vidBox">
     <h3>⬆ Video <small>upload &amp; render</small></h3>
-    <div class="row"><button id="bVidUp" type="button">⬆ Upload video (max 3:00)</button><button id="bVidClr" class="alt" type="button">🗑 Remove</button></div>
+    <div class="row"><button id="bVidUp" type="button">⬆ Upload video</button><button id="bVidClr" class="warn" type="button">🗑 Remove</button></div>
     <input type="file" id="fVid" accept="video/*" data-lib="video" hidden>
     <small id="vidInfo"></small>
   </section>
@@ -251,7 +251,7 @@ html.m-settings #bCombo,html.m-settings #bPlay{display:none!important}
     <summary>Card photos <small>only for the news-card poster</small></summary>
     <div class="subb">
       <label>Photos for this news <small>used by the News card, not by the video</small><input type="file" id="fMedia" accept="video/*,image/*" data-lib="" multiple><small id="mInfo"></small></label>
-      <div class="row"><button class="alt" id="bClr" type="button">Clear photos</button></div>
+      <div class="row"><button class="warn" id="bClr" type="button">🗑 Remove photos</button></div>
     </div>
   </details>
   <small id="renderNote">Keep this tab open while rendering. When it finishes, check the video and tap “Download” or “Share”.</small>
@@ -261,7 +261,7 @@ html.m-settings #bCombo,html.m-settings #bPlay{display:none!important}
     <div class="subb">
       <small>One line = one news:<br>headline | place | line1 ; line2 ; line3 | ticker</small>
       <textarea id="bulk" rows="6" placeholder="Headline with *emphasis* | Place | line 1 ; line 2 ; line 3 | ticker text"></textarea>
-      <button class="alt" id="bImp" type="button">Import</button>
+      <button class="alt" id="bImp" type="button">⬆ Import</button>
     </div>
   </details>
   <details class="sub once" id="subOnce">
@@ -274,7 +274,11 @@ html.m-settings #bCombo,html.m-settings #bPlay{display:none!important}
       <div class="row"><label>End card line<input id="gEnd"></label><label>End card thanks line<input id="gThx"></label></div>
       <div class="row"><label>Contact heading (top right)<input id="gCt"></label><label>Phone number<input id="gPh"></label></div>
       <label>Logo image <small>saved once</small><input type="file" id="fLogo" accept="image/*" data-lib="image"></label>
-      <div class="row"><button class="alt" id="bSave" type="button">✔ Save settings</button></div>
+      <div class="row"><button class="alt" id="bSave" type="button">💾 Save settings</button>
+        <div class="st-links" style="width:100%">
+          <button type="button" class="alt" onclick="parent.postMessage({openTab:'yt'},location.origin)">📡 Broadcast</button>
+          <button type="button" class="alt" onclick="parent.postMessage({openTab:'theme'},location.origin)">🎨 Brand &amp; App</button>
+        </div></div>
     </div>
   </details>
   <details class="sub" id="subMore">

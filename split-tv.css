@@ -47,18 +47,18 @@ html.m-settings #p-card.on.sheet-open .nc-ed{display:block!important;flex:1 1 0!
 /* ---------- 4 · the round floating button (same for all three) ---------- */
 html.m-settings .ed-bottom,html.m-settings .nc-setbar{position:fixed!important;left:auto!important;top:auto!important;right:12px!important;bottom:12px!important;width:64px!important;height:64px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;display:flex!important;align-items:center!important;justify-content:center!important;z-index:99!important;flex:none!important;transition:bottom .2s ease}
 html.m-settings #p-card.on .nc-setbar{position:absolute!important;order:9;bottom:12px!important}
-html.m-settings .ed-bottom button,html.m-settings .nc-setbar button{width:64px!important;height:64px!important;min-height:0!important;padding:0!important;margin:0!important;border:2px solid #fff!important;border-radius:50%!important;background:linear-gradient(135deg,#C2185B,#E91E63) center/contain no-repeat!important;color:#fff!important;font-size:0!important;line-height:0!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important;cursor:pointer}
+html.m-settings .ed-bottom button,html.m-settings .nc-setbar button{width:64px!important;height:64px!important;min-height:0!important;padding:0!important;margin:0!important;border:2px solid #fff!important;border-radius:50%!important;background:linear-gradient(135deg,#7C3AED,#6D28D9) center/contain no-repeat!important;color:#fff!important;font-size:0!important;line-height:0!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important;cursor:pointer}
 html.m-settings .ed-bottom button::before,html.m-settings .nc-setbar button::before{content:"⚙";font-size:28px;line-height:1;display:block}
 html.m-settings.has-logo .ed-bottom button,html.m-settings.has-logo .nc-setbar button{background:#fff var(--logo) center/contain no-repeat!important}
 html.m-settings.has-logo .ed-bottom button::before,html.m-settings.has-logo .nc-setbar button::before{content:none}
 
 /* ---------- 5 · preview zoom chip (pvzoom.js) ---------- */
-.pvz-chip{display:none!important;position:absolute;left:10px;top:10px;z-index:5;border:0;border-radius:999px;padding:8px 13px;font:800 13px/1 system-ui,sans-serif;background:rgba(194,24,91,.92);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
+.pvz-chip{display:none!important;position:absolute;left:10px;top:10px;z-index:5;border:0;border-radius:999px;padding:8px 13px;font:800 13px/1 system-ui,sans-serif;background:rgba(109,40,217,.92);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
 html.m-settings .stage > .pvz-chip.on,html.m-settings .nc-pv > .pvz-chip.on{display:block!important}
 
 /* ---------- 6 · tool tabs inside the settings half + Books "Make MP4" bar ---------- */
-html.m-settings #mainPanel .vs-tools button,html.m-settings .side .vs-tools button{background:transparent!important;color:#6a1b4d!important;opacity:1!important;border-radius:12px!important}
-html.m-settings #mainPanel .vs-tools button[aria-selected="true"],html.m-settings .side .vs-tools button[aria-selected="true"]{background:linear-gradient(90deg,#C2185B,#E91E63)!important;color:#fff!important}
+html.m-settings #mainPanel .vs-tools button,html.m-settings .side .vs-tools button{background:transparent!important;color:#5B21B6!important;opacity:1!important;border-radius:10px!important}
+html.m-settings #mainPanel .vs-tools button[aria-selected="true"],html.m-settings .side .vs-tools button[aria-selected="true"]{background:linear-gradient(135deg,#7C3AED,#6D28D9)!important;color:#fff!important}
 html.m-settings:not(.sheet-open) .pg-act{display:none!important}
 html.m-settings.sheet-open .pg-act{right:84px!important;z-index:98!important}
 
@@ -70,11 +70,11 @@ html.m-settings #pnBooks > .body{padding:0!important}
 /* ---------- 8 · News Card: same look as the Mobile TV / Books settings (white sheet, pink accent, no dark bar) ---------- */
 html.m-settings #p-card.on .nc-top{background:#fff!important;box-shadow:none!important;border-radius:0!important;border-top:2px solid #e5e0ee!important;border-bottom:1px solid #e5e0ee!important;padding:6px 8px!important;position:static!important;flex-wrap:nowrap!important;gap:6px!important}
 html.m-settings #p-card.on .nc-top .nc-brand{display:none!important}
-html.m-settings #p-card.on .nc-top button{background:#fff!important;color:#6a1b4d!important;border:1px solid #F8BBD0!important;font-size:12px!important}
-html.m-settings #p-card.on .nc-top .nc-dl{background:linear-gradient(90deg,#C2185B,#E91E63)!important;color:#fff!important;border-color:transparent!important}
+html.m-settings #p-card.on .nc-top button{background:#fff!important;color:#5B21B6!important;border:1px solid #DDD6FE!important;border-radius:10px!important;font-size:12px!important}
+html.m-settings #p-card.on .nc-top .nc-dl{background:linear-gradient(135deg,#7C3AED,#6D28D9)!important;color:#fff!important;border-color:#6D28D9!important}
 html.m-settings #p-card.on .nc-dock{background:#fff!important;padding:6px 8px!important;position:static!important;gap:6px!important}
-html.m-settings #p-card.on .nc-dock button{border:1px solid #F8BBD0!important;background:#fff!important;color:#6a1b4d!important;min-height:48px!important}
-html.m-settings #p-card.on .nc-dock button[aria-pressed=true]{background:linear-gradient(90deg,#C2185B,#E91E63)!important;color:#fff!important;border-color:transparent!important}
+html.m-settings #p-card.on .nc-dock button{border:1px solid #DDD6FE!important;border-radius:10px!important;background:#fff!important;color:#5B21B6!important;min-height:48px!important}
+html.m-settings #p-card.on .nc-dock button[aria-pressed=true]{background:linear-gradient(135deg,#7C3AED,#6D28D9)!important;color:#fff!important;border-color:#6D28D9!important}
 
 /* ---------- 9 · no overlaps (full-screen fix) ---------- */
 /* closed: the Books play bar stays clear of the round button */

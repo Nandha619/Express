@@ -146,7 +146,8 @@ html.m-settings .admin-group-title{grid-column:1/-1;padding:2px 4px 6px;color:#2
   border-radius:14px!important;box-shadow:0 8px 28px rgba(30,20,50,.16)!important;
 }
 html.m-settings .admin-group-menu[hidden]{display:none!important}
-html.m-settings .admin-group-menu button{min-height:48px!important;background:#FDF6FA!important;color:#3D1A2E!important;border:1px solid #E4D9F7!important}
+html.m-settings .admin-group-menu button{min-height:48px!important;background:#FAF7FF!important;color:#2E1065!important;border:1px solid #DDD6FE!important;border-radius:10px!important;font-weight:700!important}
+html.m-settings .admin-group-menu button.active{background:#EDE9FE!important;border-color:#6D28D9!important;color:#5B21B6!important;font-weight:800!important}
 html.m-settings .admin-group-menu button[hidden]{display:none!important}
 html.m-settings #adminNav button.active{background:#EDE9FE!important;border-color:#C4B5FD!important;color:#5B21B6!important}
 

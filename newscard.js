@@ -585,8 +585,8 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     SECS.forEach(function (x) { x.style.display = x.dataset.t === TOOL ? '' : 'none'; });
   }
   function topBar() {
-    var t = h('div', 'nc-top'), bU = btn('↶ திரும்பு', 'alt', undo), bR = btn('↷ மீண்டும்', 'alt', redo),
-      bP = btn('👁 முன்னோட்டம்', 'alt', openPreview), bD = btn('⬇ பதிவிறக்கு', 'nc-dl', function () { download('image/jpeg', 'jpg'); });
+    var t = h('div', 'nc-top'), bU = btn('↶ Undo', 'alt', undo), bR = btn('↷ Redo', 'alt', redo),
+      bP = btn('👁 Preview', 'alt', openPreview), bD = btn('⬇ Download', 'nc-dl', function () { download('image/jpeg', 'jpg'); });
     t.append(h('span', 'nc-brand', 'Express Media'), bU, bR, bP, bD); TB = { undo: bU, redo: bR }; return t;
   }
   function dockBar() {
@@ -607,7 +607,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     if (PVOV || !cv) return; draw();
     var ov = h('div', 'nc-pvov'), top = h('div', 'nc-pvtop'), body = h('div', 'nc-pvbody'), im = h('img');
     im.alt = 'News card'; im.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;max-width:none;max-height:none;padding:8px 12px 16px;box-sizing:border-box';
-    top.append(btn('← Back to Edit', 'alt', closePreview), btn('⬇ பதிவிறக்கு', 'nc-dl', function () { download('image/jpeg', 'jpg'); }));
+    top.append(btn('← Back', 'alt', closePreview), btn('⬇ Download', 'nc-dl', function () { download('image/jpeg', 'jpg'); }));
     body.appendChild(im); ov.append(top, body); document.body.appendChild(ov); PVOV = ov;
     cv.toBlob(function (b) { if (!b || PVOV !== ov) return; ov._u = URL.createObjectURL(b); im.src = ov._u; }, 'image/png');
   }
@@ -647,7 +647,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     var zr = slider(function () { return S.z; }, function (v) { S.z = v; }, 1, 4, 0.01), pxr = slider(function () { return S.px; }, function (v) { S.px = v; }, -540, 540, 2), pyr = slider(function () { return S.py; }, function (v) { S.py = v; }, -700, 700, 2);
     UI.pz = zr; UI.px = pxr; UI.py = pyr;
     function resetPhoto() { S.z = 1; S.px = 0; S.py = 0; syncSliders(); save(); draw(); }
-    var rmB = btn('✖ Remove extra photos', 'alt', function () { photo2 = photo3 = null; draw(); }), plRow = h('div', 'ncx'), p2b = file('📷 Photo 2', 'btn st-btn', function (f) { readImg(f, 2000).then(function (c) { photo2 = c; draw(); }, function (e) { toast(e.message); }); }),
+    var rmB = btn('🗑 Remove extra', 'warn', function () { photo2 = photo3 = null; draw(); }), plRow = h('div', 'ncx'), p2b = file('📷 Photo 2', 'btn st-btn', function (f) { readImg(f, 2000).then(function (c) { photo2 = c; draw(); }, function (e) { toast(e.message); }); }),
       p3b = file('📷 Photo 3', 'btn st-btn', function (f) { readImg(f, 2000).then(function (c) { photo3 = c; draw(); }, function (e) { toast(e.message); }); });
     function plSync() { var L = S.pl | 0; p2b.style.display = L ? '' : 'none'; p3b.style.display = L === 1 ? '' : 'none'; rmB.style.display = L ? '' : 'none'; }
     var plBtns = h('div', 'st-row'); plBtns.append(p2b, p3b, rmB);
@@ -656,13 +656,13 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     var phRow = h('div', 'st-row');
     phRow.append(file('📷 Choose photo', 'btn st-btn primary', function (f) {
       readImg(f, 2000).then(function (c) { photo = c; resetPhoto(); }, function (e) { toast(e.message); });
-    }), btn('✖ Remove', 'alt', function () { photo = null; draw(); }), btn('↺ Reset', 'alt', resetPhoto));
+    }), btn('🗑 Remove', 'warn', function () { photo = null; draw(); }), btn('↺ Reset', 'alt', resetPhoto));
     var det = h('details', 'st-sec'); det.appendChild(h('summary', '', '🔍 Zoom & move photo (only if needed)'));
     var di = h('div', 'st-native'); di.append(lab('Zoom', zr), lab('← →', pxr), lab('↑ ↓', pyr)); det.appendChild(di);
     TAPF = { head: null, script: null, rep: null, photo: det };
     var ppRow = h('div', 'st-row'); ppRow.append(file('🪪 Passport photo in script (optional)', 'btn st-btn', function (f) {
       readImg(f, 600).then(function (c) { ppImg = c; S.ppOn = true; draw(); }, function (e) { toast(e.message); });
-    }), btn('✖ Remove passport photo', 'alt', function () { ppImg = null; draw(); }));
+    }), btn('🗑 Remove photo', 'warn', function () { ppImg = null; draw(); }));
     /* Report-only options: sub-titles, script columns, justify, photo layout, passport photo. Classic and Simple never read them.
        Simple keeps its own Label (the pill on the photo). */
     var subRow = h('div', 'ncx'), colRow = h('div', 'ncx'), tagRow = h('div', 'ncx');   /* tagRow is a wrapper: Settings CSS forces every bare <label> row to display:grid !important, so a label itself can never be hidden */
@@ -714,7 +714,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
 
     var lg = card('Logo');
     var lgPrev = h('div', 'nc-tag'), lgImg = h('img'); lgImg.style.display = logoImg ? '' : 'none'; if (S.logoData) lgImg.src = S.logoData; lgPrev.appendChild(lgImg);
-    lgPrev.append(file('⬆ Upload logo (PNG)', 'alt', function (f) {
+    lgPrev.append(file('⬆ Upload logo', 'alt', function (f) {
       readImg(f, 900, true).then(function (c) { S.logoData = c.toDataURL('image/png'); fromData(S.logoData, function (im) { logoImg = im; lgImg.src = S.logoData; lgImg.style.display = ''; save(); draw(); }); }, function (e) { toast(e.message); });
     }), btn('✖ Use text logo', 'alt', function () { S.logoData = ''; logoImg = null; lgImg.style.display = 'none'; save(); draw(); }));
     var lt = h('label', 'toggle'); lt.appendChild(h('span', '', 'Second logo line uses the card colour'));
@@ -726,7 +726,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     var qPrev = h('div', 'nc-tag'), qImgEl = h('img'); qImgEl.style.display = qrImg ? '' : 'none'; if (S.qrData) qImgEl.src = S.qrData; qPrev.appendChild(qImgEl);
     var qUrl = txt('qrUrl', 'https://youtube.com/@yourchannel');
     function setQr(d) { S.qrData = d; fromData(d, function (im) { qrImg = im; qImgEl.src = d || ''; qImgEl.style.display = d ? '' : 'none'; save(); draw(); }); }
-    qPrev.append(file('⬆ Upload QR image', 'alt', function (f) { readImg(f, 700).then(function (c) { setQr(c.toDataURL('image/png')); }, function (e) { toast(e.message); }); }), btn('✖ Remove', 'alt', function () { setQr(''); }));
+    qPrev.append(file('⬆ Upload QR', 'alt', function (f) { readImg(f, 700).then(function (c) { setQr(c.toDataURL('image/png')); }, function (e) { toast(e.message); }); }), btn('✖ Remove', 'alt', function () { setQr(''); }));
     var qGen = btn('⚡ Make QR from the link above', 'alt', function () {
       if (!S.qrUrl.trim()) { toast('Type the link first'); return; }
       qrFromUrl(S.qrUrl.trim()).then(setQr, function (e) { toast(e.message || 'QR failed'); });

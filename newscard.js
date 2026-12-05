@@ -586,8 +586,8 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
   }
   function topBar() {
     var t = h('div', 'nc-top'), bU = btn('↶ Undo', 'alt', undo), bR = btn('↷ Redo', 'alt', redo),
-      bP = btn('👁 Preview', 'alt', openPreview), bD = btn('⬇ Download', 'nc-dl', function () { download('image/jpeg', 'jpg'); });
-    t.append(h('span', 'nc-brand', 'Express Media'), bU, bR, bP, bD); TB = { undo: bU, redo: bR }; return t;
+      bP = btn('👁 Preview', 'alt', openPreview);
+    t.append(h('span', 'nc-brand', 'Express Media'), bU, bR, bP); TB = { undo: bU, redo: bR }; return t;
   }
   function dockBar() {
     var d = h('div', 'nc-dock'); DOCKB = [];
@@ -607,7 +607,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     if (PVOV || !cv) return; draw();
     var ov = h('div', 'nc-pvov'), top = h('div', 'nc-pvtop'), body = h('div', 'nc-pvbody'), im = h('img');
     im.alt = 'News card'; im.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;max-width:none;max-height:none;padding:8px 12px 16px;box-sizing:border-box';
-    top.append(btn('← Back', 'alt', closePreview), btn('⬇ Download', 'nc-dl', function () { download('image/jpeg', 'jpg'); }));
+    top.append(btn('← Back', 'alt', closePreview));
     body.appendChild(im); ov.append(top, body); document.body.appendChild(ov); PVOV = ov;
     cv.toBlob(function (b) { if (!b || PVOV !== ov) return; ov._u = URL.createObjectURL(b); im.src = ov._u; }, 'image/png');
   }

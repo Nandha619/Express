@@ -121,7 +121,7 @@ html.m-settings .stage > :not(canvas){display:none!important}
 /* Download MP4 / Preview no longer pop up over the settings: the bar is a normal block; the two buttons are hidden here
    (Preview is still started from the timeline ▶ button; MP4 is still in Others → "Download MP4 · this news only" / "each news as own clip") */
 html.m-settings .vs-render{position:static!important;box-shadow:none!important;bottom:auto!important;z-index:auto!important}
-html.m-settings #bCombo,html.m-settings #bPlay{display:none!important}
+html.m-settings #bCombo,#bPlay,#subMore{display:none!important} /* one Preview (timeline), one main Download (⬇ top); code kept */
 </style>
 <link rel="stylesheet" href="buttons.css">
 <link rel="stylesheet" href="unify.css">
@@ -166,7 +166,7 @@ html.m-settings #bCombo,html.m-settings #bPlay{display:none!important}
         <div class="tabs" id="tabs"></div>
         <div class="row">
           <button class="alt" id="bAdd" type="button">＋ Add news</button>
-          <button class="warn" id="bDel" type="button">🗑 Remove</button>
+          <button class="warn" id="bDel" type="button">🗑 Remove news</button>
           <button class="alt" id="bEven" type="button">Even split</button>
           <button class="alt" id="bDate" type="button">📅 Today</button>
         </div>
@@ -182,7 +182,7 @@ html.m-settings #bCombo,html.m-settings #bPlay{display:none!important}
   <div class="vs-pane" data-p="video">
   <section class="ess" id="vidBox">
     <h3>⬆ Video <small>upload &amp; render</small></h3>
-    <div class="row"><button id="bVidUp" type="button">⬆ Upload video</button><button id="bVidClr" class="warn" type="button">🗑 Remove</button></div>
+    <div class="row"><button id="bVidUp" type="button">⬆ Upload video</button><button id="bVidClr" class="warn" type="button">🗑 Remove video</button></div>
     <input type="file" id="fVid" accept="video/*" data-lib="video" hidden>
     <small id="vidInfo"></small>
   </section>
@@ -190,7 +190,7 @@ html.m-settings #bCombo,html.m-settings #bPlay{display:none!important}
     <summary>Footage zoom <small>drag · pinch</small></summary>
     <div class="subb">
       <small>Drag to move · pinch to zoom</small>
-      <div class="row"><button class="alt" id="bRst" type="button">↺ Reset zoom</button></div>
+      <div class="row"><button class="alt" id="bRst" type="button">↺ Reset video zoom</button></div>
       <details class="in"><summary>Precise (sliders)</summary><div class="subb"><label>Zoom<input type="range" data-k="zoom" min="1" max="4" step="0.01" value="1"></label><div class="row"><label>Left / right<input type="range" data-k="px" min="-540" max="540" step="2" value="0"></label><label>Up / down<input type="range" data-k="py" min="-600" max="600" step="2" value="0"></label></div></div></details>
     </div>
   </details>
@@ -275,11 +275,7 @@ html.m-settings #bCombo,html.m-settings #bPlay{display:none!important}
       <div class="row"><label>End card line<input id="gEnd"></label><label>End card thanks line<input id="gThx"></label></div>
       <div class="row"><label>Contact heading (top right)<input id="gCt"></label><label>Phone number<input id="gPh"></label></div>
       <label>Logo image <small>saved once</small><input type="file" id="fLogo" accept="image/*" data-lib="image"></label>
-      <div class="row"><button class="alt" id="bSave" type="button">💾 Save settings</button>
-        <div class="st-links" style="width:100%">
-          <button type="button" class="alt" onclick="parent.postMessage({openTab:'yt'},location.origin)">📡 Broadcast</button>
-          <button type="button" class="alt" onclick="parent.postMessage({openTab:'theme'},location.origin)">🎨 Brand &amp; App</button>
-        </div></div>
+      <div class="row"><button class="alt" id="bSave" type="button">💾 Save settings</button></div>
     </div>
   </details>
   <details class="sub" id="subMore">
@@ -330,7 +326,7 @@ html.m-settings #bCombo,html.m-settings #bPlay{display:none!important}
       <div class="row"><label>Starting story number (e.g. 7 for part 2)<input id="gFrom" type="number" min="1" max="10"></label></div>
       <small id="cInfo"></small>
       <div class="row"><button class="alt" id="bTpl" type="button">⭐ Save these settings as default</button><button class="alt" id="bTplRst" type="button">↺ Reset this story to default</button></div>
-      <div class="row"><button class="alt" id="bCP" type="button">▶ Combo preview</button></div>
+      <div class="row" style="display:none!important"><button class="alt" id="bCP" type="button">▶ Combo preview</button></div>
       <label>Thumbnail title <small>made from all the headlines</small><input id="gThTitle" placeholder="Today's top news"></label>
       <div class="row"><button class="alt" id="bThumb" type="button">🖼 Thumbnail · all headlines</button></div>
       <div id="thOut" style="display:grid;gap:8px"></div>
@@ -353,7 +349,7 @@ html.m-settings #bCombo,html.m-settings #bPlay{display:none!important}
   <details class="in"><summary>🔍 Zoom — precise</summary><div class="subb">
   <label>🔍 Zoom<input type="range" data-c="zoom" min="1" max="4" step="0.01" value="1"></label>
   <div class="row"><label>↔<input type="range" data-c="px" min="-540" max="540" step="2" value="0"></label><label>↕<input type="range" data-c="py" min="-600" max="600" step="2" value="0"></label></div></div></details>
-  <div class="row"><button class="alt" id="cRst">↺ Reset zoom</button><button class="alt" id="cSync">↻ Take from video news</button><button class="alt" id="cBack">🎬 Back to video</button></div>
+  <div class="row"><button class="alt" id="cRst">↺ Reset card zoom</button><button class="alt" id="cSync">↻ Take from video news</button><button class="alt" id="cBack">🎬 Back to video</button></div>
   <small>Add photos under “Card photos” first. On the card, drag to move; tap the date / place to edit.</small>
 </div>
 <div id="tsPop" role="dialog" aria-label="Title and script"><div class="tsBox"><div id="tsSlot"></div><button type="button" class="alt tsDone" id="tsDone">✔ Done</button></div></div>

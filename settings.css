@@ -281,20 +281,20 @@ html.m-settings .stage .phone{max-width:min(100%,240px)}
 .st-top{border-bottom:3px solid #ffc83d}
 @media (min-width:700px){#tabs.st-tabs{justify-content:center}}
 /* purplebright — calm, light; section tabs at the top */
-html[data-app-theme="purplebright"]:not(.bright), html[data-app-theme="purplebright"]:not(.bright) .st-page{--s-bg:#faf7ff;--s-card:#ffffff;--s-card2:#FCE4EC;--s-line:#e4d9f7;--s-field:#ffffff;--s-fg:#1e1033;--s-mut:#6b5c8a;--s-acc:#C2185B;--s-gold:#8b5cf6;color-scheme:light}
+html[data-app-theme="purplebright"]:not(.bright), html[data-app-theme="purplebright"]:not(.bright) .st-page{--s-bg:#faf7ff;--s-card:#ffffff;--s-card2:#EDE9FE;--s-line:#e4d9f7;--s-field:#ffffff;--s-fg:#1e1033;--s-mut:#6b5c8a;--s-acc:#6D28D9;--s-gold:#8b5cf6;color-scheme:light}
 html[data-app-theme="purplebright"]:not(.bright).m-settings,html[data-app-theme="purplebright"]:not(.bright).m-settings body,html[data-app-theme="purplebright"]:not(.bright) .st-page{background:#faf7ff!important;color:#1e1033}
 html[data-app-theme="purplebright"]:not(.bright) .st-top{background:#ffffff!important;border-bottom:1px solid #e4d9f7!important;box-shadow:none}
 html[data-app-theme="purplebright"]:not(.bright) .st-head h1{color:#1e1033!important}
-html[data-app-theme="purplebright"]:not(.bright) .st-back{background:#FCE4EC!important;color:#880E4F!important;border-color:#e4d9f7!important}
+html[data-app-theme="purplebright"]:not(.bright) .st-back{background:#EDE9FE!important;color:#2E1065!important;border-color:#e4d9f7!important}
 html[data-app-theme="purplebright"]:not(.bright) #tabs.st-tabs{background:#ffffff!important;border:0!important;border-bottom:1px solid #e4d9f7!important;box-shadow:none!important}
 html[data-app-theme="purplebright"]:not(.bright) .st-tab{color:#6b5c8a!important}
-html[data-app-theme="purplebright"]:not(.bright) .st-tab[aria-selected=true],html[data-app-theme="purplebright"]:not(.bright).m-settings .stp,html[data-app-theme="purplebright"]:not(.bright) .pgr button[aria-selected=true]{background:#C2185B!important;color:#fff!important}
-html[data-app-theme="purplebright"]:not(.bright).m-settings button.gold,html[data-app-theme="purplebright"]:not(.bright).m-settings .btn.primary,html[data-app-theme="purplebright"]:not(.bright) .sc .btn.primary,html[data-app-theme="purplebright"]:not(.bright) .sc button:not(.alt):not(.warn),html[data-app-theme="purplebright"]:not(.bright) .st-btn.primary{background:#C2185B!important;color:#fff!important;box-shadow:none!important}
-html[data-app-theme="purplebright"]:not(.bright).m-settings button.alt,html[data-app-theme="purplebright"]:not(.bright) .sc button.alt,html[data-app-theme="purplebright"]:not(.bright).m-settings .btn:not(.primary){background:#fff!important;color:#880E4F!important;border:1px solid #F8BBD0!important}
-html[data-app-theme="purplebright"]:not(.bright).m-settings input,html[data-app-theme="purplebright"]:not(.bright).m-settings select,html[data-app-theme="purplebright"]:not(.bright).m-settings textarea,html[data-app-theme="purplebright"]:not(.bright) .sc input,html[data-app-theme="purplebright"]:not(.bright) .sc select,html[data-app-theme="purplebright"]:not(.bright) .sc textarea{background:#fff!important;color:#1e1033!important;border-color:#F8BBD0!important}
+html[data-app-theme="purplebright"]:not(.bright) .st-tab[aria-selected=true],html[data-app-theme="purplebright"]:not(.bright).m-settings .stp,html[data-app-theme="purplebright"]:not(.bright) .pgr button[aria-selected=true]{background:#6D28D9!important;color:#fff!important}
+html[data-app-theme="purplebright"]:not(.bright).m-settings button.gold,html[data-app-theme="purplebright"]:not(.bright).m-settings .btn.primary,html[data-app-theme="purplebright"]:not(.bright) .sc .btn.primary,html[data-app-theme="purplebright"]:not(.bright) .sc button:not(.alt):not(.warn),html[data-app-theme="purplebright"]:not(.bright) .st-btn.primary{background:#6D28D9!important;color:#fff!important;box-shadow:none!important}
+html[data-app-theme="purplebright"]:not(.bright).m-settings button.alt,html[data-app-theme="purplebright"]:not(.bright) .sc button.alt,html[data-app-theme="purplebright"]:not(.bright).m-settings .btn:not(.primary){background:#fff!important;color:#2E1065!important;border:1px solid #DDD6FE!important}
+html[data-app-theme="purplebright"]:not(.bright).m-settings input,html[data-app-theme="purplebright"]:not(.bright).m-settings select,html[data-app-theme="purplebright"]:not(.bright).m-settings textarea,html[data-app-theme="purplebright"]:not(.bright) .sc input,html[data-app-theme="purplebright"]:not(.bright) .sc select,html[data-app-theme="purplebright"]:not(.bright) .sc textarea{background:#fff!important;color:#1e1033!important;border-color:#DDD6FE!important}
 html[data-app-theme="purplebright"]:not(.bright) .sc,html[data-app-theme="purplebright"]:not(.bright).m-settings .panel,html[data-app-theme="purplebright"]:not(.bright).m-settings details.sub,html[data-app-theme="purplebright"]:not(.bright).m-settings details.pn,html[data-app-theme="purplebright"]:not(.bright).m-settings .card,html[data-app-theme="purplebright"]:not(.bright) .st-sec{background:#fff!important;border:1px solid #e4d9f7!important;box-shadow:0 1px 6px rgba(76,29,149,.06)!important;border-radius:14px!important}
-html[data-app-theme="purplebright"]:not(.bright) .sc h2,html[data-app-theme="purplebright"]:not(.bright).m-settings h2,html[data-app-theme="purplebright"]:not(.bright).m-settings details[open]>summary{color:#880E4F!important}
-html[data-app-theme="purplebright"]:not(.bright).m-settings .bar>div{background:#C2185B}
+html[data-app-theme="purplebright"]:not(.bright) .sc h2,html[data-app-theme="purplebright"]:not(.bright).m-settings h2,html[data-app-theme="purplebright"]:not(.bright).m-settings details[open]>summary{color:#2E1065!important}
+html[data-app-theme="purplebright"]:not(.bright).m-settings .bar>div{background:#6D28D9}
 
 /* Books: sticky action bar (Make MP4 + progress) */
 html.m-settings .pg-act{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;gap:4px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--s-card,#fff);border-top:1px solid var(--s-line,#ddd3f1);box-shadow:0 -4px 14px rgba(76,29,149,.12)}
@@ -335,26 +335,26 @@ body.at-home #home { display:grid; }
 /* ===== Mandatory light admin workspace: dark theme is disabled ===== */
 html.m-settings, html.m-settings body, body.st-page {
   color-scheme:light!important;
-  --s-bg:#FFFFFF!important; --s-card:#fff!important; --s-card2:#FDF4F8!important;
-  --s-line:#F3D9E6!important; --s-field:#fff!important; --s-fg:#2A0F1F!important;
-  --s-mut:#716b80!important; --s-acc:#C2185B!important; --s-on:#fff!important;
-  background:#FFFFFF!important; color:#2A0F1F!important;
+  --s-bg:#FFFFFF!important; --s-card:#fff!important; --s-card2:#FAF7FF!important;
+  --s-line:#E4D9F7!important; --s-field:#fff!important; --s-fg:#1E1033!important;
+  --s-mut:#716b80!important; --s-acc:#6D28D9!important; --s-on:#fff!important;
+  background:#FFFFFF!important; color:#1E1033!important;
 }
 html.m-settings .sc, html.m-settings .panel, html.m-settings .card,
 html.m-settings details, html.m-settings details.pn, body.st-page .sc,
 body.st-page .st-sec {
-  background:#fff!important; color:#2A0F1F!important; border-color:#F3D9E6!important;
+  background:#fff!important; color:#1E1033!important; border-color:#E4D9F7!important;
   box-shadow:0 1px 6px rgba(76,29,149,.06)!important;
 }
 html.m-settings input, html.m-settings select, html.m-settings textarea,
 body.st-page input, body.st-page select, body.st-page textarea {
-  color:#2A0F1F!important; background:#fff!important; border-color:#F8BBD0!important;
+  color:#1E1033!important; background:#fff!important; border-color:#DDD6FE!important;
 }
 html.m-settings button.gold, html.m-settings .btn.primary, html.m-settings .st-btn.primary,
 body.st-page button.gold, body.st-page .btn.primary {
-  background:#C2185B!important; color:#fff!important; border-color:#C2185B!important;
+  background:#6D28D9!important; color:#fff!important; border-color:#6D28D9!important;
 }
 html.m-settings button.alt, html.m-settings .btn:not(.primary),
 body.st-page button.alt, body.st-page .btn:not(.primary) {
-  background:#fff!important; color:#880E4F!important; border-color:#F8BBD0!important;
+  background:#fff!important; color:#2E1065!important; border-color:#DDD6FE!important;
 }

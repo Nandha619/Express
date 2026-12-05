@@ -167,3 +167,14 @@ html.m-settings #adminNav button.active{background:#EDE9FE!important;border-colo
   html.m-settings .brand-logo-row button { min-height: 44px !important; }
   html.m-settings .sc button:not(.st-tab), html.m-settings .st-native > button { max-width: 100%; }
 }
+
+/* ---- Full-screen studios (Mobile TV, Books, News Card): the preview iframe is edge-to-edge on phones.
+   The 16px gutters above are for text panels only; a pane that holds a studio iframe gets none, so the 9:16 preview can use the whole width. ---- */
+@media (max-width: 760px) {
+  html.m-settings .st-body:has(> .st-pane.on iframe),
+  html.m-settings .st-body:has(> #p-card.on) { padding-left: 0 !important; padding-right: 0 !important; gap: 0 !important; }
+  html.m-settings .st-body > .st-pane:has(iframe),
+  html.m-settings .st-body > .st-pane > .st-sub:has(> iframe),
+  html.m-settings .st-body > #p-card.on { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0 !important; margin-right: 0 !important; border-radius: 0 !important; }
+  html.m-settings .st-body > .st-pane iframe { width: 100% !important; max-width: 100% !important; }
+}

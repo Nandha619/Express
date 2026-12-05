@@ -75,3 +75,11 @@ html.m-settings #p-card.on .nc-top .nc-dl{background:linear-gradient(90deg,#C218
 html.m-settings #p-card.on .nc-dock{background:#fff!important;padding:6px 8px!important;position:static!important;gap:6px!important}
 html.m-settings #p-card.on .nc-dock button{border:1px solid #F8BBD0!important;background:#fff!important;color:#6a1b4d!important;min-height:48px!important}
 html.m-settings #p-card.on .nc-dock button[aria-pressed=true]{background:linear-gradient(90deg,#C2185B,#E91E63)!important;color:#fff!important;border-color:transparent!important}
+
+/* ---------- 9 · no overlaps (full-screen fix) ---------- */
+/* closed: the Books play bar stays clear of the round button */
+html.m-settings:not(.sheet-open) .stage .player{align-self:flex-start!important;margin-left:8px!important;width:calc(100% - 92px)!important;max-width:none!important}
+/* open: the Make-MP4 status bar is one short line, and the settings can scroll past it */
+html.m-settings .pg-act{padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px))!important;gap:2px!important}
+html.m-settings .pg-act .msg{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html.m-settings #mainPanel,html.m-settings .side{padding-bottom:120px!important}

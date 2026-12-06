@@ -119,15 +119,15 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
 /* top half = the canvas only: anything else inside the preview box is hidden */
 html.m-settings .stage > :not(canvas){display:none!important}
 /* Download MP4 / Preview no longer pop up over the settings: the bar is a normal block; the two buttons are hidden here
-   (Preview is still started from the timeline ▶ button; MP4 is still in Others → "Download MP4 · this news only" / "each news as own clip") */
+   (Preview is started from the timeline ▶ button; the one Download MP4 button stays visible) */
 html.m-settings .vs-render{position:static!important;box-shadow:none!important;bottom:auto!important;z-index:auto!important}
-html.m-settings #bCombo,#bPlay,#subMore{display:none!important} /* one Preview (timeline), one main Download (⬇ top); code kept */
+html.m-settings #bPlay,#subMore{display:none!important} /* Preview = timeline ▶; the one main Download MP4 stays visible */
 </style>
 <link rel="stylesheet" href="buttons.css">
 <link rel="stylesheet" href="unify.css">
 </head>
 <body>
-<div class="ed-top" id="edTop"><span class="ed-ttl">Mobile TV studio</span></div>
+<div class="ed-top" id="edTop"><span class="ed-ttl">Editor</span></div>
 <main>
 <div class="stage"><canvas id="cv" width="1080" height="1920"></canvas>
 <div id="tl">
@@ -141,7 +141,7 @@ html.m-settings #bCombo,#bPlay,#subMore{display:none!important} /* one Preview (
 </div></div>
 <div id="vInfo"></div>
 <div class="panel" id="mainPanel">
-  <h2>News Studio <small>Mobile TV template</small></h2>
+  <h2>Editor <small>Mobile TV</small></h2>
   <nav class="vs-tools" id="vsTools" role="tablist" aria-label="Video Studio">
     <button type="button" role="tab" data-t="content" aria-selected="true"><i aria-hidden="true">✎</i><span>Content</span></button>
     <button type="button" role="tab" data-t="style" aria-selected="false"><i aria-hidden="true">🎨</i><span>Style</span></button>

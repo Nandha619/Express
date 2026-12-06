@@ -49,8 +49,7 @@ html,body{margin:0}
 #grp{top:var(--tabsH,0)}
 #instCard{display:none!important}
 .st-head h1{white-space:nowrap}
-#tabs,html body.st-page #grp{display:none!important}
-#siteBtn{display:none!important}
+html body.st-page #grp{display:none!important}
 #top,.st-top{display:none!important}
 #home{display:none;padding:6px;width:100%;box-sizing:border-box}
 body.at-home #home{display:block;grid-column:1/-1;grid-row:1/-1;overflow:hidden;height:var(--homeH,calc(100dvh - 56px))}
@@ -66,7 +65,6 @@ body.at-home .st-pane,body.at-home .st-prev{display:none!important}
 .tile:active{transform:scale(.97)}
 .tile:focus-visible{outline:3px solid #fff;outline-offset:-5px}
 .tile b.n{position:absolute;top:8px;right:10px;font-size:26px;font-weight:800}
-#siteBtn[aria-pressed=true]{background:var(--s-acc);color:var(--s-on)}
 @media (prefers-reduced-motion:reduce){.st-pane > .st-native{animation:none}}
 /* Simplified searchable Settings home */
 #home{display:none;grid-template-rows:auto minmax(0,1fr);gap:8px}
@@ -242,12 +240,6 @@ body.at-home #home{display:grid}
 
 </main>
 
-<!-- section tabs: bottom bar -->
-<nav class="st-tabs" id="tabs" role="tablist" aria-label="Settings sections">
-    <button class="st-tab" role="tab" data-t="create" type="button">✎ Create</button>
-    <button class="st-tab" role="tab" data-t="inbox" type="button">📥 Inbox &amp; Publish</button>
-    <button class="st-tab" role="tab" data-t="site" type="button">⚙ Site</button>
-  </nav>
 <div class="st-toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="theme.js"></script>
@@ -584,7 +576,6 @@ body.at-home #home{display:grid}
       var b = document.createElement('button'); b.type = 'button'; b.dataset.p = it[0]; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', it[0] === id ? 'true' : 'false');
       b.textContent = it[0] === 'share' ? '📥 Inbox' + (pendingN ? ' (' + pendingN + ')' : '') : it[1]; box.appendChild(b);
     });
-    var sb = $('#siteBtn'); if (sb) sb.setAttribute('aria-pressed', g === 'site' ? 'true' : 'false');
     try { var on = box.querySelector('[aria-selected=true]'); if (on) box.scrollLeft = Math.max(0, on.offsetLeft - 12); } catch (e) {}
   }
   function tabNames() { try { return JSON.parse(ls.get('np_tabs') || '{}') || {}; } catch (e) { return {}; } }
@@ -597,13 +588,13 @@ body.at-home #home{display:grid}
     });
   }
   function fitFrames() {
-    var tb = $('#tabs'), gp = $('#grp'), stk = getComputedStyle(tb).position === 'sticky' && !document.body.classList.contains('pc');
+    var gp = $('#grp'), stk = false;
     var nb = $('#adminSidebar'), navH = nb && getComputedStyle(nb).position === 'fixed' ? nb.offsetHeight : 0;   /* bottom navigation covers the bottom of the frame */
-    var h = Math.max(240, innerHeight - $('#top').offsetHeight - tb.offsetHeight - (gp.hidden ? 0 : gp.offsetHeight) - navH);
+    var h = Math.max(240, innerHeight - (gp.hidden ? 0 : gp.offsetHeight) - navH);
     var f0 = document.querySelector('.st-pane.on > iframe, .st-pane.on .st-sub.on > iframe');   /* the frame may start a few px below the header: measure it, so its bottom edge meets the bottom navigation exactly */
     if (f0 && navH) { var off = f0.getBoundingClientRect().top + window.scrollY; if (off > 0) h = Math.max(240, innerHeight - off - navH); }
-    document.documentElement.style.setProperty('--tabsH', (stk ? tb.offsetHeight : 0) + 'px');
-    document.querySelector('.st-body').style.setProperty('--vs-top', (stk ? tb.offsetHeight : 0) + (gp.hidden || document.body.classList.contains('pc') ? 0 : gp.offsetHeight) + 'px');
+    document.documentElement.style.setProperty('--tabsH', '0px');
+    document.querySelector('.st-body').style.setProperty('--vs-top', (gp.hidden || document.body.classList.contains('pc') ? 0 : gp.offsetHeight) + 'px');
     [].forEach.call(document.querySelectorAll('.st-pane > iframe, .st-sub > iframe'), function (f) { f.style.height = h + 'px'; });
   }
   /* Book Shelf: ஒரே பக்கம் — புத்தகங்கள், preview, MP4 export எல்லாம் ஒன்றாக */
@@ -640,8 +631,7 @@ body.at-home #home{display:grid}
     [].forEach.call(document.querySelectorAll('#adminGroupMenu [data-open-page]'), function (b) {
       b.classList.toggle('active', b.dataset.openPage === id);
     });
-    [].forEach.call(document.querySelectorAll('.st-tab'), function (b) { b.setAttribute('aria-selected', b.dataset.t === tabOf(id) ? 'true' : 'false'); });
-    if (id !== 'share') LAST[tabOf(id) === 'site' ? 'site' : 'create'] = id; renderGrp(id); try { var sb = document.querySelector('.st-tab[aria-selected=true]'), tb = $('#tabs'); if (sb && tb) tb.scrollLeft = sb.offsetLeft - (tb.clientWidth - sb.offsetWidth) / 2; } catch (e) {}
+    if (id !== 'share') LAST[tabOf(id) === 'site' ? 'site' : 'create'] = id; renderGrp(id);
     TABS.forEach(function (t) { $('#p-' + t).classList.toggle('on', t === id); });
     if (SRC[id] && !$('#p-' + id + ' > iframe')) {
       var f = document.createElement('iframe');
@@ -662,8 +652,6 @@ body.at-home #home{display:grid}
       wantKind = null;
     }
   }
-  $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('.st-tab'); if (b) openTab(b.dataset.t); });
-  $('#siteBtn').addEventListener('click', function () { openTab(tabOf(cur) === 'site' ? (LAST.create || 'tv') : 'site'); });
   $('#grp').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) openTab(b.dataset.p); });
   $('#subtabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { openSub(b.dataset.s); try { history.replaceState(null, '', '#' + b.dataset.s); } catch (x) {} window.scrollTo(0, 0); } });
   /* காத்திருப்பு எண்ணிக்கை: "📚 Book Shelf" தாவலிலும் "📥 Posts" துணைத் தாவலிலும் */

@@ -633,7 +633,7 @@ body.at-home #home{display:grid}
     });
     if (id !== 'share') LAST[tabOf(id) === 'site' ? 'site' : 'create'] = id; renderGrp(id);
     TABS.forEach(function (t) { $('#p-' + t).classList.toggle('on', t === id); });
-    if (SRC[id] && !$('#p-' + id + ' > iframe')) {
+    if (SRC[id] && !document.querySelector('#p-' + id + ' > iframe')) {   /* $() returns a dummy element when nothing matches, so it can't be used for a "does it exist" test */
       var f = document.createElement('iframe');
       f.title = id; f.src = SRC[id];
       f.allow = 'camera;microphone;fullscreen;autoplay;clipboard-write;display-capture';

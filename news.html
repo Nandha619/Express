@@ -1711,7 +1711,7 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
   var panel=document.getElementById('mainPanel'),tl=document.getElementById('tl'),vt=document.querySelector('.vs-tools');
   if(panel&&vt)panel.insertBefore(vt,panel.firstChild);
   if(panel&&tl)panel.insertBefore(tl,panel.firstChild);
-  if(window.StudioFab)StudioFab.make(function(){de.classList.toggle('sheet-open')});
+  if(window.StudioFab)StudioFab.make(function(){StudioFab.cycle(de)});
   var st=document.querySelector('.stage'),cvv=document.getElementById('cv');
   if(window.PvZoom&&st&&cvv)PvZoom.attach(st,cvv);
 })();

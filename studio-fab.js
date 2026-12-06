@@ -1,6 +1,6 @@
 /* Round floating Settings button of the owner studios (Mobile TV, Books, News Card).
    Bottom-right corner. It shows the saved logo (Brand & Theme) and falls back to a ⚙ icon when there is no logo.
-   Tapping it opens the settings in the bottom half of the screen and tapping again closes them (layout: split-tv.css). */
+   Tapping it: 1st = settings in the bottom half, 2nd = settings full screen, 3rd = preview full screen (layout: split-tv.css). */
 (function () {
   'use strict';
   var de = document.documentElement;
@@ -22,8 +22,20 @@
   addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.brandSync) refresh(); });
   setTimeout(refresh, 1500);   /* Brand sync may arrive just after load */
 
+  /* 3 steps on every tap of the round button:
+     closed (preview full screen) → half (preview top, settings bottom) → settings full screen → closed again.
+     "sheet-open" = half or full; "sheet-full" = settings full screen. el = <html> (Mobile TV, Books) or #p-card (News Card). */
+  function cycle(el) {
+    if (!el) return;
+    var c = el.classList;
+    if (!c.contains('sheet-open')) { c.add('sheet-open'); c.remove('sheet-full'); }
+    else if (!c.contains('sheet-full')) { c.add('sheet-full'); }
+    else { c.remove('sheet-full'); c.remove('sheet-open'); }
+  }
+
   window.StudioFab = {
     refresh: refresh,
+    cycle: cycle,
     /* creates the floating button; onClick runs when it is tapped */
     make: function (onClick) {
       var old = document.querySelector('.ed-bottom'); if (old) old.remove();

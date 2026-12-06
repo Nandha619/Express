@@ -83,3 +83,11 @@ html.m-settings:not(.sheet-open) .stage .player{align-self:flex-start!important;
 html.m-settings .pg-act{padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px))!important;gap:2px!important}
 html.m-settings .pg-act .msg{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 html.m-settings #mainPanel,html.m-settings .side{padding-bottom:120px!important}
+
+/* ---------- 10 · third step: settings FULL screen (class "sheet-full", always together with "sheet-open") ---------- */
+/* Round button taps: 1 = half · 2 = settings full screen · 3 = preview full screen (closed) */
+html.m-settings.sheet-full #mainPanel,html.m-settings.sheet-full .side{top:0!important;border-top:0!important}
+html.m-settings.sheet-full .stage{visibility:hidden!important}
+html.m-settings #p-card.on.sheet-full .nc-pv{display:none!important}
+html.m-settings #p-card.on.sheet-full .nc-top{border-top:0!important}
+html.m-settings #p-card.on.sheet-full .nc-ed{max-height:none!important;flex:1 1 0!important}

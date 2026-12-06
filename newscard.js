@@ -623,7 +623,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     if (!MODE && document.documentElement.classList.contains('m-settings')) {
       var sb = h('nav', 'nc-setbar'), sbb = h('button', '', 'Settings');
       sbb.type = 'button'; sbb.setAttribute('aria-label', 'Settings'); sbb.title = 'Settings';
-      sbb.onclick = function () { if (window.StudioFab) StudioFab.refresh(); var pc = document.getElementById('p-card'); if (pc) pc.classList.toggle('sheet-open'); };
+      sbb.onclick = function () { if (window.StudioFab) StudioFab.refresh(); if (window.StudioFab) StudioFab.cycle(document.getElementById('p-card')); };
       sb.appendChild(sbb);
       /* tapping the preview (without dragging) opens the settings half too */
       var dn = null;

@@ -1594,7 +1594,7 @@ requestAnimationFrame(tick);
   if(!de.classList.contains('m-settings'))return;
   var side=document.querySelector('.side'),edm=document.getElementById('edMode');
   if(edm&&side)side.insertBefore(edm,side.firstChild);
-  if(window.StudioFab)StudioFab.make(function(){de.classList.toggle('sheet-open')});
+  if(window.StudioFab)StudioFab.make(function(){StudioFab.cycle(de)});
   var pb=document.getElementById('pnBooks');   /* the tab is already called Books: no collapsing accordion */
   if(pb){pb.open=true;pb.addEventListener('toggle',function(){if(!pb.open)pb.open=true})}
   var st=document.querySelector('.stage'),ph=document.getElementById('phone');

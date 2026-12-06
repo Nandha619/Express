@@ -93,13 +93,6 @@ body.at-home #home{display:grid}
 </head>
 <body class="st-page">
 
-<header class="st-top" id="top" hidden>
-  <div class="st-head">
-    <a class="st-back" id="back" href="index.html">← Back</a>
-    <h1>⚙ Settings</h1>
-    <button type="button" id="siteBtn" class="st-bright" title="Site settings" aria-label="Site settings">⚙</button>
-  </div>
-</header>
 
 <main class="st-body">
   <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin sections">
@@ -269,7 +262,6 @@ body.at-home #home{display:grid}
       <div class="sc"><div class="st-row" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
         <div class="st-mode" id="edMode" role="group" aria-label="Editor layout"><button type="button" data-m="mobile" aria-pressed="false">📱 Mobile</button><button type="button" data-m="desktop" aria-pressed="false">🖥 Computer</button></div>
         <span data-owner-slot style="display:flex;align-items:center"></span>
-        <a href="index.html" style="margin-left:auto;font-weight:700">🌐 Public site</a>
       </div></div>
       <div class="sc" id="instCard"><h2>📲 Install app</h2>
         <button type="button" id="instBtn" hidden style="border:0;border-radius:10px;padding:10px 14px;font:inherit;font-size:12px;font-weight:800;background:#6D28D9;color:#fff;cursor:pointer">⬇ Install app</button>
@@ -323,7 +315,7 @@ body.at-home #home{display:grid}
 /* ---------- ▶ YouTube tab: channel · what to stream on Mobile TV ---------- */
 (function () {
   'use strict';
-  var $ = function (s) { return document.querySelector(s); };
+  var $ = function (s) { return document.querySelector(s) || document.createElement('i'); };
   var mounted = false, vids = [], msgT = 0, chanDirty = false;
   var NOTE = {
     latest: 'Default. Mobile TV always plays your channel’s newest Short, repeating, with no YouTube buttons — upload a new Short on YouTube and it appears here by itself. Needs the channel connected.',
@@ -435,7 +427,7 @@ body.at-home #home{display:grid}
 <script>
 (function () {
   'use strict';
-  var $ = function (s) { return document.querySelector(s); };
+  var $ = function (s) { return document.querySelector(s) || document.createElement('i'); };
   var ls = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },

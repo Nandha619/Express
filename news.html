@@ -127,7 +127,7 @@ html.m-settings #bCombo,#bPlay,#subMore{display:none!important} /* one Preview (
 <link rel="stylesheet" href="unify.css">
 </head>
 <body>
-<div class="ed-top" id="edTop"><span class="ed-ttl">Mobile TV studio</span><button type="button" class="ed-btn" id="edExp" aria-label="Download MP4">⬇</button></div>
+<div class="ed-top" id="edTop"><span class="ed-ttl">Mobile TV studio</span></div>
 <main>
 <div class="stage"><canvas id="cv" width="1080" height="1920"></canvas>
 <div id="tl">
@@ -167,8 +167,6 @@ html.m-settings #bCombo,#bPlay,#subMore{display:none!important} /* one Preview (
         <div class="row">
           <button class="alt" id="bAdd" type="button">＋ Add news</button>
           <button class="warn" id="bDel" type="button">🗑 Remove news</button>
-          <button class="alt" id="bEven" type="button">Even split</button>
-          <button class="alt" id="bDate" type="button">📅 Today</button>
         </div>
         <small id="nTime"></small>
         <label>Starts at<input id="nStart" inputmode="decimal" placeholder="0:00" autocomplete="off"></label>
@@ -220,34 +218,11 @@ html.m-settings #bCombo,#bPlay,#subMore{display:none!important} /* one Preview (
     <summary>Video theme <small>colours of the video</small></summary>
     <div class="subb">
       <div id="appThemes"></div>
-      <div class="row"><button class="alt tvcustom" id="myColBtn" type="button" aria-pressed="false">🎨 Custom colours</button></div>
-      <div id="myCols" hidden style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
-        <label>Main colour <input type="color" id="mc-red" style="display:block;width:100%;height:40px;padding:2px;border-radius:8px;cursor:pointer"></label>
-        <label>Highlight <input type="color" id="mc-yel" style="display:block;width:100%;height:40px;padding:2px;border-radius:8px;cursor:pointer"></label>
-        <label>Page background <input type="color" id="mc-page" style="display:block;width:100%;height:40px;padding:2px;border-radius:8px;cursor:pointer"></label>
-        <label>Panel <input type="color" id="mc-panel" style="display:block;width:100%;height:40px;padding:2px;border-radius:8px;cursor:pointer"></label>
-        <label>Text <input type="color" id="mc-ink" style="display:block;width:100%;height:40px;padding:2px;border-radius:8px;cursor:pointer"></label>
-        <button class="alt" id="mcReset" type="button">↺ Reset</button>
-      </div>
-      <small>Pick a ready theme or choose your own colours — the video and the front page use the same colours.</small>
+      <small>Pick a theme — the video and the front page use the same colours.</small>
     </div>
   </details>
   </div>
   <div class="vs-pane" data-p="adv" hidden>
-  <details class="sub" open id="subOut">
-    <summary>Quality &amp; sound <small>when needed</small></summary>
-    <div class="subb">
-      <div class="row"><button class="alt" id="qHD" type="button">HD · 1080 · 30</button><button class="alt" id="qMid" type="button">Balanced · 1080 · 24</button><button class="alt" id="qFast" type="button">Fast · 720 · 20</button></div>
-      <details class="in"><summary>Resolution &amp; frame rate</summary><div class="subb"><div class="row">
-        <label>Resolution<select id="xRes"><option value="1080" selected>1080 × 1920 (HD, recommended)</option><option value="720">720 × 1280 (smaller, faster)</option></select></label>
-        <label>Frame rate<select id="xFps"><option value="20">Fast (20 fps)</option><option value="24">Balanced (24 fps)</option><option value="30" selected>Smooth (30 fps, recommended)</option></select></label>
-      </div></div></details>
-      <label class="chk" hidden><input type="checkbox" id="gSfx"> Sound effects in the MP4 (whoosh / impact)</label>
-      <label class="chk" hidden><input type="checkbox" id="gTick"> Typing tick sound</label>
-      <label class="chk" hidden><input type="checkbox" id="gSfxP"> Effects in the preview too</label>
-      <small>The sound of your uploaded video is always kept in the MP4.</small>
-    </div>
-  </details>
   <details class="sub" open id="subCardPh" hidden>
     <summary>Card photos <small>only for the news-card poster</small></summary>
     <div class="subb">
@@ -257,14 +232,6 @@ html.m-settings #bCombo,#bPlay,#subMore{display:none!important} /* one Preview (
   </details>
   <small id="renderNote">Keep this tab open while rendering. When it finishes, check the video and tap “Download” or “Share”.</small>
   
-  <details class="sub" id="subBulk">
-    <summary>Bulk paste news <small>occasionally</small></summary>
-    <div class="subb">
-      <small>One line = one news:<br>headline | place | line1 ; line2 ; line3 | ticker</small>
-      <textarea id="bulk" rows="6" placeholder="Headline with *emphasis* | Place | line 1 ; line 2 ; line 3 | ticker text"></textarea>
-      <button class="alt" id="bImp" type="button">⬆ Import</button>
-    </div>
-  </details>
   <details class="sub once" id="subOnce">
     <summary>Channel setup <small>one-time · hidden</small></summary>
     <div class="subb">
@@ -278,18 +245,11 @@ html.m-settings #bCombo,#bPlay,#subMore{display:none!important} /* one Preview (
       <div class="row"><button class="alt" id="bSave" type="button">💾 Save settings</button></div>
     </div>
   </details>
-  <details class="sub" id="subMore">
-    <summary>More render options <small>separate clips</small></summary>
-    <div class="subb">
-      <div class="row"><button class="alt" id="bOne" type="button">⬇ Download MP4 · this news only</button><button class="alt" id="bAll" type="button">⬇ Download MP4 · each news as own clip</button></div>
-    </div>
-  </details>
   </div>
   <div class="vs-render" id="vsRender">
   <div class="row">
     <button id="bCombo" class="gold" type="button">⬇ Download MP4</button>
     <button id="bPlay" class="alt">▶ Preview</button>
-    <button id="bCard" class="alt" hidden>🖼 Card</button>
   </div>
   <div id="st">Ready. 1080×1920 · 30 FPS</div><small id="net"></small>
   <div class="bar" aria-hidden="true"><div id="xProg"></div></div>
@@ -298,6 +258,8 @@ html.m-settings #bCombo,#bPlay,#subMore{display:none!important} /* one Preview (
   <!-- legacy controls: no longer shown (promo pop-ups and the Top-10 builder were removed from the editor);
        kept hidden so previously saved settings and the shared code still find their fields -->
   <div id="legacy" hidden>
+<select id="xRes"><option value="1080" selected>1080</option></select><select id="xFps"><option value="30" selected>30</option></select>
+<input type="checkbox" id="gSfx"><input type="checkbox" id="gTick"><input type="checkbox" id="gSfxP">
 <input data-k="ticker" aria-label="legacy ticker">
 <label>⏱ Length of this story (combo mode; seconds)<select data-k="len"><option value="20">20 s</option><option value="30">30 s</option><option value="40">40 s</option><option value="50">50 s</option><option value="60">60 s</option></select></label>
 <label>Default promo text<input id="gPrDef" placeholder="BREAKING NEWS"></label>
@@ -313,9 +275,7 @@ html.m-settings #bCombo,#bPlay,#subMore{display:none!important} /* one Preview (
   <label>🎬 Promo text for this story (leave empty for the default; separate several phrases with |)<input data-k="promo" placeholder="BREAKING NEWS | JUST IN | NEWS UPDATE"></label>
   <label>⏱ Promo times (seconds or min:sec; comma separated, e.g. 10, 25, 1:05; empty = interval mode)<input data-k="promoAt" placeholder="10, 25, 1:05" inputmode="text"></label><small id="promoAtInfo"></small>
   <div class="row" style="align-items:end"><label>Preview time <b id="pScrubT">0:00</b><input type="range" id="pScrub" min="0" max="90" step="0.1" value="0"></label></div>
-  <div class="row"><button class="alt" id="bPrAdd" type="button">＋ Add promo at this time</button><button class="alt" id="bPrClr" type="button">✖ Clear times</button></div>
 <div class="row"><label>Repeat every (seconds)<input id="gPrEvery" type="number" min="5" max="180"></label></div>
-      <div class="row"><button class="alt" id="bPrTest" type="button">▶ Test promo</button></div>
 </div></details>
     </div>
   </details>
@@ -325,12 +285,6 @@ html.m-settings #bCombo,#bPlay,#subMore{display:none!important} /* one Preview (
       <label style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="gCombo" style="width:auto"> Combo mode: each story plays for its own length, then a promo; end card only at the very end</label>
       <div class="row"><label>Starting story number (e.g. 7 for part 2)<input id="gFrom" type="number" min="1" max="10"></label></div>
       <small id="cInfo"></small>
-      <div class="row"><button class="alt" id="bTpl" type="button">⭐ Save these settings as default</button><button class="alt" id="bTplRst" type="button">↺ Reset this story to default</button></div>
-      <div class="row" style="display:none!important"><button class="alt" id="bCP" type="button">▶ Combo preview</button></div>
-      <label>Thumbnail title <small>made from all the headlines</small><input id="gThTitle" placeholder="Today's top news"></label>
-      <div class="row"><button class="alt" id="bThumb" type="button">🖼 Thumbnail · all headlines</button></div>
-      <div id="thOut" style="display:grid;gap:8px"></div>
-      <small>The thumbnail is also made automatically every time a Combo video finishes, and is saved with it in Settings → Share → My videos.</small>
     </div>
   </details>
   </div>
@@ -338,7 +292,7 @@ html.m-settings #bCombo,#bPlay,#subMore{display:none!important} /* one Preview (
 <div class="panel" id="cardPanel" style="display:none;border:2px solid var(--red)">
   <h2>🖼 News card (photo)</h2>
   <small>The first page of the video as a photo (1080×1920). Text changed here does not affect the video.</small>
-  <div class="row"><button id="cJpg">⬇ Download JPG</button><button id="cPng" class="alt">⬇ Download PNG</button></div>
+  <div class="row"><button id="cJpg">⬇ Download JPG</button></div>
   <div id="cSt" style="font-size:14px;color:var(--gold);min-height:20px"></div><div id="cOut"></div>
   <div class="tabs" id="ctabs"></div>
   <div class="row"><label>Place<input data-c="loc"></label><label>Date<input data-c="date"></label></div>
@@ -349,7 +303,7 @@ html.m-settings #bCombo,#bPlay,#subMore{display:none!important} /* one Preview (
   <details class="in"><summary>🔍 Zoom — precise</summary><div class="subb">
   <label>🔍 Zoom<input type="range" data-c="zoom" min="1" max="4" step="0.01" value="1"></label>
   <div class="row"><label>↔<input type="range" data-c="px" min="-540" max="540" step="2" value="0"></label><label>↕<input type="range" data-c="py" min="-600" max="600" step="2" value="0"></label></div></div></details>
-  <div class="row"><button class="alt" id="cRst">↺ Reset card zoom</button><button class="alt" id="cSync">↻ Take from video news</button><button class="alt" id="cBack">🎬 Back to video</button></div>
+  <div class="row"><button class="alt" id="cRst">↺ Reset card zoom</button><button class="alt" id="cBack">🎬 Back to video</button></div>
   <small>Add photos under “Card photos” first. On the card, drag to move; tap the date / place to edit.</small>
 </div>
 <div id="tsPop" role="dialog" aria-label="Title and script"><div class="tsBox"><div id="tsSlot"></div><button type="button" class="alt tsDone" id="tsDone">✔ Done</button></div></div>
@@ -358,7 +312,7 @@ html.m-settings #bCombo,#bPlay,#subMore{display:none!important} /* one Preview (
 <script>
 let SBY=1140;let GOLD="#FFC800",RED="#D71920",YEL="#FFC800",PAGE="#f3f3f3",PANEL="#ffffff",PANEL2="#f1f1f1",INK="#101010",TKB="#070707",TKT="#ffffff",YR="255,200,0";const _sh=(h,f)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=f<0?0:255,p=Math.abs(f);r=Math.round(r+(m-r)*p);g=Math.round(g+(m-g)*p);b=Math.round(b+(m-b)*p);return "#"+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)};let VY=536,VH=600,HB=256,BRH=70,HLB=524;const VX=20,VW=1040,TKY=1814,GAP=12,TT=1180,TH=560,TW=940,W=1080,H=1920,FONT='"Noto Sans Tamil","Latha","Nirmala UI","Tamil Sangam MN",sans-serif';
 const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
-const $=s=>document.querySelector(s);
+const _gh={};const $=s=>document.querySelector(s)||(_gh[s]||(_gh[s]=document.createElement("input")));/* removed buttons: harmless stand-ins so old code lines keep working */
 const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+d.getFullYear()};
 const blank=()=>({headline:"சென்னையில் கனமழை தொடரும்\nமக்கள் எச்சரிக்கையுடன் இருக்க வேண்டும்",loc:"சென்னை",date:today(),script:"சென்னை மற்றும் புறநகர் பகுதிகளில் கடந்த 12 மணி நேரமாக தொடரும் *கனமழையால்* சில தாழ்வான பகுதிகளில் நீர் தேங்கியுள்ளது. மக்கள் தேவையில்லாமல் *வெளியே செல்ல வேண்டாம்* என மாவட்ட நிர்வாகம் எச்சரிக்கை விடுத்துள்ளது.",ticker:"சென்னையில் கனமழை தொடரும் | பள்ளிகளுக்கு இன்று விடுமுறை",breaking:true});
 const FL=[["gBrk","brk"],["gTk1","tk1"],["gTk2","tk2"],["gEnd","end"],["gThx","thx"],["gWm","wm"],["gCt","ct"],["gPh","ph"]];
@@ -1692,14 +1646,10 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
     if(on()){orig({cv:cv(ld())});try{sig="";render(true)}catch(e){}return}
     orig(t);
   };
-  var btn=document.getElementById("myColBtn"),pan=document.getElementById("myCols");
+  var btn=null,pan=null;/* custom colours removed */
   var ids={red:"mc-red",yel:"mc-yel",page:"mc-page",panel:"mc-panel",ink:"mc-ink"};
-  function show(){var o=on();btn.setAttribute("aria-pressed",o?"true":"false");btn.style.outline=o?"2px solid var(--gold)":"";pan.hidden=!o;pan.style.display=o?"grid":"none";
-    var c=ld();for(var k in ids)document.getElementById(ids[k]).value=c[k]}
+  function show(){}
   function refresh(){try{var id=AppTheme.get(),T=AppTheme.themes;for(var i=0;i<T.length;i++)if(T[i].id===id){window.onAppTheme(T[i]);break}}catch(e){}}
-  btn.onclick=function(){lss(A,on()?"0":"1");show();refresh()};
-  for(var k in ids)(function(k){document.getElementById(ids[k]).oninput=function(e){var c=ld();c[k]=e.target.value;lss(K,JSON.stringify(c));lss(A,"1");show();refresh()}})(k);
-  document.getElementById("mcReset").onclick=function(){lss(K,JSON.stringify(D));refresh();show()};
   /* preset தேர்வு → My colours அணையும் (capture: theme.js கைப்பிடிக்கு முன்) */
   var box=document.getElementById("appThemes");
   box.addEventListener("click",function(e){if(e.target.closest(".at-sw")&&on()){lss(A,"0");show()}},true);

@@ -180,7 +180,6 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
       </div>
       <div class="row2" hidden>
         <label hidden><input type="checkbox" id="safeChk"></label>
-        <button class="btn small" id="restart" type="button" hidden>Restart</button>
       </div>
       <p class="hint" style="width:min(100%,400px);margin:0 auto">No sound in the preview. The speaker video's sound is included in the MP4.</p>
     </section>
@@ -228,18 +227,7 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
           <summary>📚 Books</summary>
           <div class="body">
             <div id="spkHold" hidden></div>
-            <div class="spk-common" style="display:none!important"><span class="lab">🎤 Speaker video <small style="font-weight:500;opacity:.7">· same for every book</small></span>
-                      <div class="body">
-                        <div class="up">
-                          <div class="thumb" id="spThumb"></div>
-                          <select id="spMenu" data-sk="1" class="btn small" aria-label="Speaker video"><option value="">🎤 Speaker video…</option><option value="up">⬆ Upload</option><option value="rm">🗑 Remove</option></select>
-                          <input type="file" id="spFile" data-file="speaker" data-lib="" accept="video/*,image/*,audio/mpeg,audio/mp3,.mp3" hidden>
-                          <button type="button" data-act="rmspeaker" id="spRm" hidden></button>
-                          <span class="st" id="spSt">Nothing uploaded yet</span>
-                        </div>
-                        <p class="hint">On the preview, touch and drag to move the video. Pinch with two fingers to zoom.</p>
-                      </div>
-                    </div>
+            
 
             <p class="hint" id="slotHint"></p>
             <div id="bkTabs" class="bktabs" role="tablist" aria-label="Books"></div>

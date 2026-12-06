@@ -161,29 +161,6 @@ body.at-home #home{display:grid}
         <p class="note" id="ytMsg"></p>
       </div>
 
-<details class="st-sec tv-advanced" ><summary>⚙ More options <small>mode · play style</small></summary><div class="st-native">
-      <div class="sc">
-        <h2>Broadcast type</h2>
-        <div class="yt-seg" id="ytMode" role="group" aria-label="What to stream">
-          <button type="button" data-m="latest" aria-pressed="true">Latest Short (automatic)</button>
-          <button type="button" data-m="video" aria-pressed="false">Selected video</button>
-          <button type="button" data-m="live" aria-pressed="false">Live</button>
-        </div>
-        <p class="note" id="ytModeNote"></p>
-        <div id="ytPlayBox">
-          <div class="yt-seg" id="ytPlay" role="group" aria-label="Play style">
-            <button type="button" data-p="one" aria-pressed="true">One Short – repeat</button>
-            <button type="button" data-p="many" aria-pressed="false">Several Shorts in a row</button>
-          </div>
-          <div id="ytCountBox" class="st-row" style="display:none;align-items:center;gap:10px"><span>How many newest Shorts</span>
-            <button type="button" class="alt" id="ytMinus" aria-label="Less">−</button>
-            <input id="ytNum" type="number" min="2" max="10" inputmode="numeric" style="width:70px;text-align:center;font-weight:800">
-            <button type="button" class="alt" id="ytPlus" aria-label="More">＋</button></div>
-        </div>
-      </div>
-
-</div></details>
-
 <details class="st-sec"><summary>📡 Channel settings <small>link · API key</small></summary><div class="st-native">
       <div class="sc">
         <h2>Channel connection</h2>
@@ -200,22 +177,7 @@ body.at-home #home{display:grid}
             <input id="ytKey" type="password" placeholder="AIza…" autocomplete="off" spellcheck="false">
           </label>
           <p class="note">Optional. Press Connect channel after typing.</p>
-                  <div class="st-row"><button type="button" class="alt" id="ytDisc">Disconnect</button></div>
         </div></details>
-      </div>
-
-</div></details>
-
-<details class="st-sec tv-advanced" ><summary>🎞 Pick a specific video</summary><div class="st-native">
-      <div class="sc" id="ytVidBox">
-        <h2>Pick a video <small id="ytCount"></small></h2>
-        <div class="st-row"><button type="button" class="alt" id="ytLoad">Load my videos</button></div>
-        <div class="yt-grid" id="ytGrid"></div>
-        <p class="note" id="ytGridNote"></p>
-        <label>Or paste a YouTube video link
-          <input id="ytLink" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url">
-        </label>
-        <div class="st-row"><button type="button" class="st-btn primary" id="ytUse">Use this video</button></div>
       </div>
 
 </div></details>
@@ -243,7 +205,6 @@ body.at-home #home{display:grid}
         <h2>🌐 Public status</h2>
         <p class="note" id="pubWho"></p>
         <div id="pubRows"></div>
-        <div class="row"><button class="alt" id="pubNow" type="button">⟳ Check &amp; publish now</button></div>
               </div>
       <div class="sc" id="brandCard"><h2>🏷 Brand &amp; Publishing — in one place</h2>
         <label>Phone / WhatsApp<input id="brPh" type="text" inputmode="tel"></label><label class="chk brv"><input type="checkbox" data-bk="phone" checked> 👁 Show on public</label>

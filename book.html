@@ -206,7 +206,6 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
           </label>
           <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
             <button class="btn primary" id="exportBtn" type="button">⬇ Download MP4</button>
-            <button class="btn warn" id="cancelBtn" type="button" hidden>Cancel</button>
           </div>
         </div>
         <div class="bar" style="margin-top:12px" aria-hidden="true"><div id="prog"></div></div>
@@ -1181,7 +1180,7 @@ function renderBooks() {
       f('title', 'Book title') +
       '<div class="g3">' + f('author', 'Author') + f('publisher', 'Publisher') + f('genre', 'Genre') + '</div>' +
       '<div class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + f('oldP', 'Original price (₹)') + f('newP', 'Discount price (₹)') + '</div>' +
-      (MAKER ? '' : '<div class="__adm" style="margin:8px 0"><label class="btn small" for="bkv-' + b.id + '">🎤 ' + (media.bkVideo[b.id] ? 'Change speaker video' : 'Upload speaker video') + '</label><input type="file" id="bkv-' + b.id + '" data-file="bkvideo" data-bid="' + b.id + '" data-lib="video" accept="video/*" hidden></div>') + (MAKER ? '' : '<div class="__adm bkbtns"><button type="button" class="btn small" data-bkpop="link" data-id="' + b.id + '">🔗 Link</button><button type="button" class="btn small" data-upmp3="1">⬆ Import</button><button type="button" class="btn small" data-bkpop="mp4" data-id="' + b.id + '">⬇ Export MP4</button></div>') + '</details>';
+      (MAKER ? '' : '<div class="__adm bkbtns"><button type="button" class="btn small" data-bkpop="link" data-id="' + b.id + '">🔗 Link</button><button type="button" class="btn small" data-upmp3="1">⬆ Import</button><button type="button" class="btn small" data-bkpop="mp4" data-id="' + b.id + '">⬇ Export MP4</button></div>') + '</details>';
   }).join('');
   placeSpeaker();
   followOpenBook();

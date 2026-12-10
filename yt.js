@@ -18,8 +18,9 @@
     o.title = String(c.title || '').slice(0, 200);
     o.mute = c.mute !== false;
     o.loop = c.loop !== false;
-    o.play = c.play === 'many' ? 'many' : 'one';
-    o.count = Math.max(2, Math.min(10, parseInt(c.count, 10) || 2));
+    o.count = Math.max(1, Math.min(10, parseInt(c.count, 10) || 1));   /* Last Shorts: 1 = the newest Short on repeat, N = the latest N Shorts in a loop */
+    o.play = c.play === 'many' && o.count > 1 ? 'many' : 'one';
+    if (o.play === 'one') o.count = 1;
     o.script = String(c.script || '').slice(0, 3000);
     return o;
   }

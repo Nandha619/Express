@@ -3,6 +3,7 @@
    ஏற்கப்பட்ட (approved) கட்டுரைகள் மட்டுமே தெரியும். */
 (function () {
   'use strict';
+  var RB0 = function (t) { return window.RichBox ? RichBox.strip(t) : String(t == null ? '' : t); };
   var S = window.ArticleStore, clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
   var ls = { g: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, s: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   var TOP = 5;
@@ -157,8 +158,8 @@
     var bar = h('div', 'rd-bar'), back = h('button', 'back', '← திரும்பு'), sp = h('span', 'sp'), mi = h('button', '', 'A−'), pl = h('button', '', 'A+');
     mi.setAttribute('aria-label', 'எழுத்தைச் சிறிதாக்கு'); pl.setAttribute('aria-label', 'எழுத்தைப் பெரிதாக்கு');
     var dlb = h('button', '', '⬇'), shb = h('button', '', '⤴'); dlb.setAttribute('aria-label', 'Download'); shb.setAttribute('aria-label', 'Share');
-    var ainfo = function () { return { title: a.title, text: a.name + (a.role ? ' · ' + a.role : '') + '\n' + (a.summary || String(a.body).slice(0, 200)), view: 'article' }; };
-    var acard = function () { return window.ShareKit.card({ title: a.title, by: Vis.shown(a, 'name') ? a.name : '', role: Vis.shown(a, 'role') ? a.role : '', body: Vis.shown(a, 'body') ? (a.summary || String(a.body).slice(0, 400)) : '', photo: Vis.shown(a, 'photo') ? a.photo : '', hero: Vis.shown(a, 'photo') && /^data:image/.test(a.photos || '') ? a.photos : '', view: 'article' }); };
+    var ainfo = function () { return { title: a.title, text: a.name + (a.role ? ' · ' + a.role : '') + '\n' + (a.summary || RB0(a.body).slice(0, 200)), view: 'article' }; };
+    var acard = function () { return window.ShareKit.card({ title: a.title, by: Vis.shown(a, 'name') ? a.name : '', role: Vis.shown(a, 'role') ? a.role : '', body: Vis.shown(a, 'body') ? (a.summary || RB0(a.body).slice(0, 400)) : '', photo: Vis.shown(a, 'photo') ? a.photo : '', hero: Vis.shown(a, 'photo') && /^data:image/.test(a.photos || '') ? a.photos : '', view: 'article' }); };
     dlb.onclick = function () { if (window.ShareKit) acard().then(function (b) { ShareKit.saved(b, 'article-' + Date.now() + '.jpg', ainfo()); }); };
     shb.onclick = function () { if (window.ShareKit) acard().then(function (b) { var o = ainfo(); o.blob = b; o.filename = 'article.jpg'; ShareKit.share(o); }); };
     bar.append(back, sp, dlb, shb, mi, pl);
@@ -168,7 +169,7 @@
     pg.appendChild(h('h1', 'rd-h', a.title));
     pg.appendChild(h('div', 'rd-dt', dateTa(a.createdAt)));
     var body = h('div', 'rd-body');
-    if (Vis.shown(a, 'body')) String(a.body).replace(/\r/g, '').split(/\n\s*\n/).forEach(function (p) { p = p.trim(); if (p) { var e = h('p'); e.textContent = p; body.appendChild(e); } });
+    if (Vis.shown(a, 'body')) String(a.body).replace(/\r/g, '').split(/\n\s*\n/).forEach(function (p) { p = p.trim(); if (p) { var e = h('p'); if (window.RichBox) RichBox.fill(e, p); else e.textContent = p; body.appendChild(e); } });
     pg.appendChild(body); pg.appendChild(h('div', 'rd-end', '❦'));
     var by = h('div', 'rd-by'), av = h('div', 'av'), im = Vis.shown(a, 'photo') ? portrait(a) : null; if (im) av.appendChild(im); else if (Vis.shown(a, 'name')) av.textContent = initial(a.name);
     var who = h('div'); if (Vis.shown(a, 'name')) who.appendChild(h('div', 'nm', a.name)); if (Vis.shown(a, 'role')) who.appendChild(h('div', 'rl', a.role)); by.append(av, who);
@@ -207,6 +208,7 @@
       (S.mode === 'local' ? '<div class="fm-mode">சோதனை முறை: கட்டுரை இந்தச் சாதனத்தில் மட்டும் சேமிக்கப்படும். (README → Articles அமைப்பு)</div>' : '') +
       '</div>';
     host.appendChild(fm);
+    if (window.RichBox) RichBox.attach(fm.querySelector('#fG'), { mode: 'rich' });
     var q = function (s) { return box.querySelector(s); }, err = function (m) { q('#fE').textContent = m || ''; };
     q('.fm-x').onclick = closeOverlays;
     q('#fA').onchange = function () {

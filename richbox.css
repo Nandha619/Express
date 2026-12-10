@@ -1,0 +1,18 @@
+/* RichBox — toolbar text box (see richbox.js). Looks like a normal rich-text field: icons on top, text below. */
+.rb { border: 1px solid #c9c4d6; border-radius: 6px; background: #fff; color: #1E1033; margin: 6px 0; box-sizing: border-box; width: 100%; box-shadow: 0 1px 3px rgba(30,16,51,.12); overflow: hidden; }
+.rb:focus-within { border-color: #6D28D9; box-shadow: 0 0 0 2px rgba(109,40,217,.25); }
+.rb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding: 8px 8px 6px; border-bottom: 1px solid #ece7f5; background: #fff; }
+.rb .rb-b { all: unset; box-sizing: border-box; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 10px; cursor: pointer; color: #4a4560; font: 700 20px/1 system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+.rb .rb-b:active { background: #EDE9FE; }
+.rb .rb-bold b { font-weight: 900; }
+.rb .rb-un u { text-decoration-thickness: 2px; }
+.rb .rb-red span { color: #dc2626; border-bottom: 3px solid #dc2626; line-height: 1; padding: 0 2px; }
+.rb .rb-pt { all: unset; margin-left: auto; padding: 0 10px; height: 46px; display: grid; place-items: center; color: #6B5C8A; font: 600 16px/1 system-ui, sans-serif; cursor: pointer; }
+.rb-ed { padding: 12px 14px; min-height: 140px; font: 400 17px/1.7 system-ui, "Noto Sans Tamil", "Nirmala UI", sans-serif; outline: none; overflow-wrap: anywhere; white-space: pre-wrap; max-height: 60vh; overflow-y: auto; }
+.rb-ed:empty::before { content: attr(data-ph); color: #9a91a7; }
+.rb-ed ul { margin: 4px 0; padding-left: 22px; }
+.rb .rb-ta[hidden], .rb .rb-ed[hidden] { display: none !important; }
+.rb .rb-ta { display: block; width: 100%; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; margin: 0; }
+.rb-marks > textarea { display: block; width: 100%; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; margin: 0 !important; padding: 12px 14px !important; box-sizing: border-box; font-size: 16px; }
+/* the label text above a boxed field should not squeeze the box */
+label:has(> .rb) { display: block; }

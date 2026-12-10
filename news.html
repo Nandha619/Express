@@ -125,6 +125,8 @@ html.m-settings #bPlay,#subMore{display:none!important} /* Preview = timeline â–
 </style>
 <link rel="stylesheet" href="buttons.css">
 <link rel="stylesheet" href="unify.css">
+<link rel="stylesheet" href="richbox.css">
+<link rel="stylesheet" href="admin-compact.css">
 </head>
 <body>
 <div class="ed-top" id="edTop"><span class="ed-ttl">Editor</span></div>
@@ -1702,6 +1704,8 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
   }
 })();
 </script>
+<script src="richbox.js"></script>
+<script>(function(){if(window.RichBox&&document.documentElement.classList.contains("m-settings"))RichBox.scan(document,{'textarea[data-k="headline"]':"marks",'textarea[data-k="script"]':"marks",'#gTicker':"marks",'textarea[data-c="headline"]':"marks",'textarea[data-c="script"]':"marks"})})();</script>
 <script src="studio-fab.js"></script>
 <script src="pvzoom.js"></script>
 <script>/* Mobile TV settings layout (same as Books and News Card): closed = full-screen preview; the round logo button opens the settings in the bottom half. The tool tabs and the timeline live inside the settings. */

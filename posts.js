@@ -57,7 +57,7 @@
     if (a.name && a.name !== '-') meta.appendChild(h('div', '', (kind === 'shopping' ? '🏪 ' : '👤 ') + a.name));
     if (a.role && a.role !== '-') meta.appendChild(h('div', '', (kind === 'shopping' ? '📞 ' : '📍 ') + a.role));
     if (meta.childNodes.length) pg.appendChild(meta);
-    var body = h('div', 'rd-body'); if (a.body !== a.title) String(a.body).replace(/\r/g, '').split(/\n\s*\n/).forEach(function (p) { p = p.trim(); if (p) { var e = h('p'); e.textContent = p; body.appendChild(e); } });
+    var body = h('div', 'rd-body'); if (a.body !== a.title) String(a.body).replace(/\r/g, '').split(/\n\s*\n/).forEach(function (p) { p = p.trim(); if (p) { var e = h('p'); if (window.RichBox) RichBox.fill(e, p); else e.textContent = p; body.appendChild(e); } });
     pg.appendChild(body); rd.append(bar, pg); host.appendChild(rd); back.onclick = closeOv;
   }
   function openForm() {
@@ -77,6 +77,7 @@
       '<div class="fm-err" id="pE" role="alert"></div><button class="fm-btn pri" id="pSub" type="button">சமர்ப்பிக்கவும்</button>' +
       (S.mode === 'local' ? '<div class="fm-mode">சோதனை முறை: இந்தச் சாதனத்தில் மட்டும் சேமிக்கப்படும்.</div>' : '');
     host.appendChild(fm);
+    if (window.RichBox) RichBox.attach(fm.querySelector('#pG'), { mode: 'rich' });
     var q = function (s) { return box.querySelector(s); }, err = function (m) { q('#pE').textContent = m || ''; };
     q('.fm-x').onclick = closeOv;
     q('#pP').onchange = function (e) {

@@ -3,6 +3,7 @@
    Market.mount(sc, hostEl) — storage/approval through ArticleStore('shopping') (admin approval required). */
 (function () {
   'use strict';
+  var RB0 = function (t) { return window.RichBox ? RichBox.strip(t) : String(t == null ? '' : t); };
   var S, root, host, all = [], openCat = '', q = '', tms = [];
   function h(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function css() {
@@ -91,8 +92,8 @@
   }
   function ov() { closeOv(); var o = h('div', 'mk-ov'); host.appendChild(o); return o; }
   function closeOv() { if (host) [].forEach.call(host.querySelectorAll('.mk-ov'), function (e) { e.remove(); }); }
-  function adInfo(m) { return { title: m.a.title, text: m.a.title + ' — ' + (m.price || '') + (m.loc ? ' · ' + m.loc : '') + (m.phone ? ' · ' + m.phone : '') + (m.a.body && m.a.body !== m.a.summary ? '\n' + m.a.body : ''), view: 'shopping' }; }
-  function adBlob(m) { var SK = window.ShareKit; return m.imgs.length ? SK.dataBlob(m.imgs[0]) : SK.card({ title: m.a.title, by: m.price, role: m.loc, body: m.a.body || m.a.summary, view: 'shopping' }); }
+  function adInfo(m) { return { title: m.a.title, text: m.a.title + ' — ' + (m.price || '') + (m.loc ? ' · ' + m.loc : '') + (m.phone ? ' · ' + m.phone : '') + (m.a.body && m.a.body !== m.a.summary ? '\n' + RB0(m.a.body) : ''), view: 'shopping' }; }
+  function adBlob(m) { var SK = window.ShareKit; return m.imgs.length ? SK.dataBlob(m.imgs[0]) : SK.card({ title: m.a.title, by: m.price, role: m.loc, body: RB0(m.a.body) || m.a.summary, view: 'shopping' }); }
   function adDownload(m) { var SK = window.ShareKit; if (!SK) return; adBlob(m).then(function (b) { SK.saved(b, 'ad-' + Date.now() + (/png/.test(b.type) ? '.png' : '.jpg'), adInfo(m)); }); }
   function adShare(m) { var SK = window.ShareKit; if (!SK) return; adBlob(m).then(function (b) { var i = adInfo(m); i.blob = b; i.filename = 'ad.' + (/png/.test(b.type) ? 'png' : 'jpg'); SK.share(i); }); }
   function detail(m) { S.full(m.a).then(function () { var n = parse(m.a); m.imgs = n.imgs; detail0(m); }); }
@@ -102,7 +103,7 @@
     if (m.imgs.length && Vis.shown(m.a, 'photo')) { var g = h('div', 'mk-gal'); m.imgs.forEach(function (u) { var i = h('img'); i.src = u; i.alt = m.a.title; g.appendChild(i); }); o.appendChild(g); }
     var n = h('div', 'mk-in'); n.appendChild(h('div', 'mk-pr', m.price || 'Price on request')); n.appendChild(h('div', 'mk-ti', m.a.title));
     var ch = h('div', 'mk-chips'); if (m.loc) ch.appendChild(h('span', '', '📍 ' + m.loc)); if (m.det) m.det.split(' ; ').forEach(function (d) { ch.appendChild(h('span', '', d)); }); if (m.a.createdAt) ch.appendChild(h('span', '', '🕒 ' + new Date(m.a.createdAt).toLocaleDateString('en-IN'))); n.appendChild(ch);
-    if (m.a.body && m.a.body !== m.a.summary && Vis.shown(m.a, 'body')) n.appendChild(h('div', 'mk-ds', m.a.body));
+    if (m.a.body && m.a.body !== m.a.summary && Vis.shown(m.a, 'body')) { var ds = h('div', 'mk-ds'); if (window.RichBox) RichBox.fill(ds, m.a.body); else ds.textContent = m.a.body; n.appendChild(ds); }
     var sl = h('div', 'mk-sll'); sl.appendChild(h('i', '', '👤')); var st = h('div'); st.appendChild(h('b', '', Vis.shown(m.a, 'name') && m.a.name && m.a.name !== '-' ? m.a.name : 'Seller')); st.appendChild(document.createElement('br')); if (m.phone && Vis.shown(m.a, 'phone')) st.appendChild(h('small', '', m.phone)); sl.appendChild(st); n.appendChild(sl);
     o.appendChild(n);
     if (m.phone && Vis.shown(m.a, 'phone')) {
@@ -140,7 +141,7 @@
       '<label>Phone number *<input id="mR" type="tel" inputmode="tel" maxlength="15"></label>' +
       '<input class="mk-hp" id="mH" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="mk-er" id="mE" role="alert"></div>' +
       '<button class="mk-go" id="mS" type="button">Submit</button><small style="color:#9aa4bd">Your ad becomes visible to everyone after the admin approves it.' + (S.mode === 'local' ? ' (Test mode: saved on this device only.)' : '') + '</small>';
-    o.appendChild(fm); var Q = function (s) { return fm.querySelector(s); }, er = function (m) { Q('#mE').textContent = m || ''; };
+    o.appendChild(fm); if (window.RichBox) RichBox.attach(fm.querySelector('#mB'), { mode: 'rich' }); var Q = function (s) { return fm.querySelector(s); }, er = function (m) { Q('#mE').textContent = m || ''; };
     function ph() {
       var w = Q('#mP'); w.innerHTML = '';
       imgs.forEach(function (d, i) { var t = h('div', 't'), im = h('img'); im.src = d; t.appendChild(im); var x = h('u', '', '✕'); x.onclick = function () { imgs.splice(i, 1); ph(); }; t.appendChild(x); w.appendChild(t); });

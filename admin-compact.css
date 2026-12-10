@@ -1,0 +1,52 @@
+/* Express Media — admin compact (admin-compact.css)
+   Loaded LAST on settings.html, news.html and book.html. Scope: html.m-settings only (owner studios).
+   1) Only key icons and short labels: the grey explanation lines under buttons / fields are hidden.
+      Live status text (any element with an id, e.g. #ytMsg, #mInfo, #net) is kept.
+   2) Phone-sized: 44px+ touch targets, 16px input text (no zoom on focus), roomy tabs and switches. */
+
+/* ---- 1 · no explanations ---- */
+html.m-settings summary small,
+html.m-settings h2 small, html.m-settings h3 small,
+html.m-settings label > small:not([id]),
+html.m-settings .subb > small:not([id]),
+html.m-settings .st-native > small:not([id]),
+html.m-settings p.note:not([id]),
+html.m-settings p.hint:not([id]),
+html.m-settings .home-search small,
+html.m-settings .sc > p.note:not([id]) { display: none !important; }
+
+/* ---- 2 · touch sizes ---- */
+html.m-settings :is(.sc, .st-native, .subb, .st-sec, .pn, .side, #mainPanel) :is(button, .btn, [role="button"], label.fm-btn, .st-btn)
+{ min-height: 46px !important; padding: 8px 14px; font-size: 14px !important; }
+
+html.m-settings input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),
+html.m-settings select { min-height: 46px !important; font-size: 16px !important; }
+html.m-settings textarea { font-size: 16px !important; min-height: 96px; line-height: 1.5 !important; }
+
+html.m-settings summary { min-height: 48px; display: flex; align-items: center; gap: 8px; font-size: 15px; }
+html.m-settings details > summary { padding-top: 10px; padding-bottom: 10px; }
+
+html.m-settings input[type=checkbox], html.m-settings input[type=radio] { width: 24px; height: 24px; flex: none; }
+html.m-settings label:has(> input[type=checkbox]), html.m-settings label:has(> input[type=radio]) { min-height: 44px; display: flex; align-items: center; gap: 10px; }
+
+html.m-settings input[type=range] { height: 36px; }
+html.m-settings input[type=range]::-webkit-slider-thumb { width: 28px; height: 28px; }
+html.m-settings input[type=range]::-moz-range-thumb { width: 28px; height: 28px; }
+
+html.m-settings [role="tab"], html.m-settings .yt-seg button, html.m-settings .st-mode button,
+html.m-settings #subBar button { min-height: 46px !important; font-size: 14px !important; }
+
+/* buttons in a row share the width evenly so every one is a big, easy target */
+html.m-settings .st-row { gap: 8px; }
+html.m-settings .st-row > button { flex: 1 1 calc(50% - 8px); }
+
+/* icon first: the leading emoji / icon gets bigger than the short label */
+
+/* nav at the bottom: bigger icons, short labels */
+html.m-settings #adminNav button { min-height: 56px !important; }
+html.m-settings #adminNav .nav-icon { font-size: 20px !important; }
+html.m-settings #adminNav button span:last-child { font-size: 11px; }
+@media (max-width: 760px) {
+  html.m-settings #adminNav button { min-width: 64px !important; font-size: 11px !important; }
+  html.m-settings .sc { padding: 14px !important; }
+}

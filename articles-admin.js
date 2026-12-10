@@ -58,7 +58,7 @@
       var dt = h('span', 'note', date(a.createdAt)); tx.append(t, by, dt); top.append(im, tx); c.appendChild(top);
       c.appendChild(h('p', 'note', a.summary));
       var det = document.createElement('details'), sm = h('summary', '', 'Read full details'), bd = h('div', 'body'); bd.style.cssText = 'white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere';
-      bd.textContent = a.body; det.append(sm, bd); c.appendChild(det);
+      if (window.RichBox) RichBox.fill(bd, a.body); else bd.textContent = a.body; det.append(sm, bd); c.appendChild(det);
       var ks = Vis.keysFor(kind);
       if (ks.length) {
         var vd = document.createElement('details'), vs = h('summary', '', '👁 பொது பக்கத்தில் காட்டுவது / மறைப்பது'), vw = h('div', ''); vw.style.cssText = 'display:grid;gap:6px;padding:6px 0';
@@ -76,7 +76,7 @@
       function btn(txt, cls, fn) { var b = h('button', cls, txt); b.type = 'button'; b.onclick = function () { b.disabled = true; fn().then(load).catch(function (e) { toast('⚠ ' + e.message); b.disabled = false; if (/sign-in|Session/i.test(e.message)) render(); }); }; row.appendChild(b); }
       if (k === 'book') {
       var ob = h('button', '', '🎬 Open in video editor (render & download MP4)'); ob.type = 'button';
-      ob.onclick = function () { try { localStorage.setItem('bk_import', JSON.stringify({ title: a.title, author: a.name, publisher: a.role, genre: a.extra, body: a.body, photo: a.photo, photos: a.photos })); } catch (e) { toast('⚠ Storage full'); return; } openBookImport(); };
+      ob.onclick = function () { try { localStorage.setItem('bk_import', JSON.stringify({ title: a.title, author: a.name, publisher: a.role, genre: a.extra, body: (window.RichBox ? RichBox.strip(a.body) : a.body), photo: a.photo, photos: a.photos })); } catch (e) { toast('⚠ Storage full'); return; } openBookImport(); };
       row.appendChild(ob);
     }
     var dt0 = null;
@@ -295,13 +295,13 @@
     var dt = h('span', 'note', date(a.createdAt)); tx.append(badge, t, by, dt); top.append(im, tx); c.appendChild(top);
     c.appendChild(h('p', 'note', a.summary));
     var det = document.createElement('details'), sm = h('summary', '', 'Read full details'), bd = h('div', 'body'); bd.style.cssText = 'white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere';
-    bd.textContent = a.body; det.append(sm, bd); c.appendChild(det);
+    if (window.RichBox) RichBox.fill(bd, a.body); else bd.textContent = a.body; det.append(sm, bd); c.appendChild(det);
     var row = h('div', 'st-row');
     function btn(txt, cls, fn) { var b = h('button', cls, txt); b.type = 'button'; b.onclick = function () { b.disabled = true; fn().then(load).catch(function (e) { toast('⚠ ' + e.message); b.disabled = false; if (/sign-in|Session/i.test(e.message)) render(); }); }; row.appendChild(b); }
     /* Books: Edit opens the Books settings directly and loads this book there for changes (no inline form) */
     if (k === 'book') {
       var ob = h('button', '', '✏ Edit in Books'); ob.type = 'button';
-      ob.onclick = function () { try { localStorage.setItem('bk_import', JSON.stringify({ id: a.id, title: a.title, author: a.name, publisher: a.role, genre: a.extra, body: a.body, photo: a.photo, photos: a.photos })); } catch (e) { toast('⚠ Storage full'); return; } openBookImport(); };
+      ob.onclick = function () { try { localStorage.setItem('bk_import', JSON.stringify({ id: a.id, title: a.title, author: a.name, publisher: a.role, genre: a.extra, body: (window.RichBox ? RichBox.strip(a.body) : a.body), photo: a.photo, photos: a.photos })); } catch (e) { toast('⚠ Storage full'); return; } openBookImport(); };
       row.appendChild(ob);
     } else if (k === 'article' || k === 'shopping') {
       /* கட்டுரை / விளம்பரம்: அவற்றின் சொந்த எழுதும் திரை நிரப்பப்பட்டுத் திறக்கும் */

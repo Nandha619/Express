@@ -300,6 +300,7 @@ html,body{background:#000}
 
 </style>
 <link rel="stylesheet" href="articles.css">
+<link rel="stylesheet" href="richbox.css">
 <link rel="stylesheet" href="pcmode.css">
 <link rel="stylesheet" href="purple-themes.css">
 <link rel="stylesheet" href="ui.css">
@@ -925,7 +926,7 @@ function openSub(){$('#subBar').classList.add('on');$('#shelfBtn').setAttribute(
 })();
 /* Books தவிர்த்த பிரிவுகள் — பார்வை மட்டும் (திருத்துதல் செட்டிங்ஸில்) */
 /* heavy section scripts load only when that section is first opened (faster first paint) */
-const LZ={},LZG={article:['cutout.js','articles.js'],shopping:['banner.js','posts.js','market.js'],events:['banner.js','posts.js','events.js'],newscard:['newscard.js','newscard-public.js']};
+const LZ={},LZG={article:['richbox.js','cutout.js','articles.js'],shopping:['richbox.js','banner.js','posts.js','market.js'],events:['richbox.js','banner.js','posts.js','events.js'],newscard:['newscard.js','newscard-public.js']};
 function lzOne(src){return LZ[src]||(LZ[src]=new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{delete LZ[src];no()};document.head.appendChild(e)}))}
 function renderSec(id){
   window.__want=id;const g=LZG[id];if(!g)return renderSec0(id);

@@ -73,15 +73,17 @@ html.m-view #tl{display:none}
 #tl button{padding:5px 10px;font-size:12px;min-height:32px}
 #tl small{color:#6b7385;font-size:11px;line-height:1.4}
 #tlScroll{overflow-x:auto;overflow-y:hidden;border-radius:8px;border:1px solid #dfe3ea;background:#eef0f4;scrollbar-width:thin;touch-action:pan-x}
-#tlBar{position:relative;height:56px;min-width:100%;cursor:pointer;user-select:none;-webkit-user-select:none}
-.tl-blk{position:absolute;top:0;bottom:0;box-sizing:border-box;border-right:1px solid #fff;background:#dde1e8;color:#2b3140;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 8px;font:700 12px/1.2 system-ui,sans-serif;overflow:hidden;pointer-events:none;white-space:nowrap}
+#tlBar{position:relative;height:88px;min-width:100%;cursor:pointer;user-select:none;-webkit-user-select:none}
+.tl-blk{position:absolute;top:0;bottom:32px;box-sizing:border-box;border-right:1px solid #fff;background:#dde1e8;color:#2b3140;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 8px;font:700 12px/1.2 system-ui,sans-serif;overflow:hidden;pointer-events:none;white-space:nowrap}
 .tl-blk.alt{background:#e7eaf0}
 .tl-blk.on{background:#fbe3e4;color:#8f1218;box-shadow:inset 0 0 0 2px #d71920}
 .tl-blk span{font-weight:500;font-size:10px;opacity:.7}
 .tl-blk em{font-style:normal;font-weight:500;font-size:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;opacity:.85}
-.tl-h{position:absolute;top:0;bottom:0;width:26px;margin-left:-13px;cursor:ew-resize;z-index:3;touch-action:none}
+.tl-h{position:absolute;top:0;bottom:32px;width:26px;margin-left:-13px;cursor:ew-resize;z-index:3;touch-action:none}
 .tl-h::after{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:6px;border-radius:3px;background:#f2b33d;box-shadow:0 0 0 1px #b8842a}
 #tlHead{position:absolute;top:0;bottom:0;width:2px;background:#d71920;pointer-events:none;z-index:4}
+.tl-knob{position:absolute;bottom:0;left:-27px;width:56px;height:34px;border-radius:17px;background:#d71920;color:#fff;font:800 11px/34px system-ui,sans-serif;text-align:center;pointer-events:auto;touch-action:none;cursor:ew-resize;box-shadow:0 1px 4px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
+.tl-knob::before{content:"";position:absolute;left:50%;top:-6px;margin-left:-4px;border:4px solid transparent;border-bottom-color:#d71920;border-top:0}
 .seg{display:flex;gap:0;border:1px solid var(--s-line,#dfe3ea);border-radius:8px;overflow:hidden}
 .seg button{flex:1;border:0!important;border-radius:0!important;background:transparent!important}
 .seg button.on{background:var(--s-acc,#d71920)!important;color:#fff!important}
@@ -107,8 +109,19 @@ if(a!==b&&sessionStorage.getItem('studio_sync')!==a){sessionStorage.setItem('stu
 /* timeline controls: zoom | preview | news, one row each group */
 .tl-ctl{flex-wrap:wrap;justify-content:space-between;gap:8px}
 .tl-grp{display:flex;gap:6px;align-items:center}
+.tl-ctl{align-items:stretch}
+.tl-left{display:flex;flex-direction:column;gap:6px;flex:1 1 150px}
+.tl-left .tl-grp button{flex:1}
+.tl-grp.tl-r{flex-direction:column;align-items:stretch;justify-content:space-between}
+#tlList{font-weight:800}
+.dpr{display:flex;gap:10px;align-items:stretch}.dpr>*{flex:1 1 0;min-width:0}
+.dpb{position:relative;display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid #cfd4de;border-radius:10px;background:#fff;font-weight:700;overflow:hidden;margin:0}
+.dpb input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.dpr>input{min-height:46px}
 #tsPop{position:fixed;inset:0;z-index:95;background:rgba(10,8,20,.55);display:none;align-items:flex-end;justify-content:center}
 #tsPop.on{display:flex}
+html.m-settings #tsPop{z-index:300}
+html.m-settings #tsPop .tsBox{padding-bottom:84px}
 #tsPop .tsBox{background:#fff;width:100%;max-height:80dvh;overflow-y:auto;border-radius:16px 16px 0 0;padding:12px 14px 18px}
 #tsPop .tsDone{width:100%;margin-top:10px;min-height:44px;font-weight:700}
 /* Mobile TV theme: 10 colour dots, 5 per row; Custom = big button */
@@ -133,20 +146,24 @@ html.m-settings #bPlay,#subMore{display:none!important} /* Preview = timeline �
 <main>
 <div class="stage"><canvas id="cv" width="1080" height="1920"></canvas>
 <div id="tl">
-  <div id="tlScroll"><div id="tlBar" aria-label="News timeline"><div id="tlHead"></div></div></div>
+  <div id="tlScroll"><div id="tlBar" aria-label="News timeline"><div id="tlHead"><b class="tl-knob" id="tlKnob" aria-label="Drag to choose where to add news">0:00</b></div></div></div>
   <div class="tl-row tl-ctl">
-    <span class="tl-grp"><button id="tlZo" type="button" class="alt" aria-label="Zoom out" title="Zoom out">−</button><button id="tlFit" type="button" class="alt" title="Fit whole video">Fit</button><button id="tlZi" type="button" class="alt" aria-label="Zoom in" title="Zoom in">＋</button></span>
-    <span class="tl-grp"><button id="tlPlay" type="button" class="alt" aria-label="Preview" title="Preview">▶ Preview</button><button id="tlSnd" type="button" class="alt" aria-label="Preview sound" title="Preview sound">🔇</button></span>
-    <span class="tl-grp"><button id="tlMerge" type="button" class="alt" title="Delete this news (its time goes to the previous)">− News</button><button id="tlSplit" type="button" class="alt" title="Add a news and write its title &amp; script">＋ News</button></span>
+    <div class="tl-left">
+      <span class="tl-grp"><button id="tlMerge" type="button" class="alt" aria-label="Remove news">− News</button><button id="tlSplit" type="button" class="alt" aria-label="Add news at the pin">＋ News</button></span>
+      <span class="tl-grp"><button id="tlZo" type="button" class="alt" aria-label="Zoom out">−</button><button id="tlFit" type="button" class="alt">Fit</button><button id="tlZi" type="button" class="alt" aria-label="Zoom in">＋</button></span>
+    </div>
+    <span class="tl-grp tl-r"><button id="tlList" type="button" class="alt" aria-label="News list and key word">☰ List</button></span>
+    <span class="tl-grp tl-r"><button id="tlPlay" type="button" class="alt" aria-label="Preview">▶ Preview</button><button id="tlSnd" type="button" class="alt" aria-label="Preview sound">🔇</button></span>
   </div>
-  <div class="tl-row"><span id="tlT">0:00 / 0:00</span><span class="tl-sp"></span><small class="tl-lg" id="tlLg">Tap a block to edit it · drag a gold handle to move where a news starts · pinch or ＋/− to zoom</small></div>
+  <div class="tl-row"><span id="tlT">0:00 / 0:00</span><span class="tl-sp"></span><small class="tl-lg" id="tlLg">Drag the red pin to the exact spot, then tap ＋ News · gold handle = where a news starts</small></div>
 </div></div>
 <div id="vInfo"></div>
 <div class="panel" id="mainPanel">
   <h2>Editor <small>Mobile TV</small></h2>
   <nav class="vs-tools" id="vsTools" role="tablist" aria-label="Video Studio">
     <button type="button" role="tab" data-t="content" aria-selected="true"><i aria-hidden="true">✎</i><span>Content</span></button>
-    <button type="button" role="tab" data-t="style" aria-selected="false"><i aria-hidden="true">🎨</i><span>Style</span></button>
+    <button type="button" role="tab" data-t="video" aria-selected="false"><i aria-hidden="true">🎞</i><span>Video</span></button>
+    <button type="button" role="tab" data-t="style" aria-selected="false"><i aria-hidden="true">🎨</i><span>Theme</span></button>
     <button type="button" role="tab" data-t="adv" aria-selected="false"><i aria-hidden="true">⚙</i><span>Others</span></button>
   </nav>
   <div class="vs-pane" data-p="text">
@@ -154,51 +171,34 @@ html.m-settings #bPlay,#subMore{display:none!important} /* Preview = timeline �
     <h3>✎ Title &amp; caption <small id="nHead">News 1</small></h3>
     <label>Title <small>max 2 lines — longer text gets a smaller font · line 1 black, line 2 red; *word* = red</small><textarea data-k="headline" rows="2"></textarea></label>
     <label>Caption <small>text fills the box with clear, large letters; whatever does not fit moves to the next page (sentence by sentence) · *word* = red · after a full stop (.) the next sentences can move to the next page</small><textarea data-k="script" rows="5"></textarea></label>
-    <div class="row" style="align-items:end">
-      <label>Date<input data-k="date" placeholder="DD-MM-YYYY"></label>
-      <label style="flex:0 0 130px">Pick date<input type="date" id="dPick"></label>
-      <label>Place<input data-k="loc"></label>
+    <div class="dpr">
+      <label class="dpb"><span id="dTxt">📅 Date</span><input type="date" id="dPick" aria-label="Pick date"></label>
+      <input data-k="loc" placeholder="Place" aria-label="Place">
     </div>
+    <input data-k="date" hidden>
   </section>
   </div>
   <div class="vs-pane" data-p="news">
-    <details class="sub" id="moreNews">
-      <summary>News list &amp; timing <small>add · delete · start time · key word</small></summary>
-      <div class="subb">
-        <div class="tabs" id="tabs"></div>
-        <div class="row">
-          <button class="alt" id="bAdd" type="button">＋ Add news</button>
-          <button class="warn" id="bDel" type="button">🗑 Remove news</button>
-        </div>
-        <small id="nTime"></small>
-        <label>Starts at<input id="nStart" inputmode="decimal" placeholder="0:00" autocomplete="off"></label>
-        <label class="chk"><input type="checkbox" data-k="pro"> Play a 2.5 s promo (key word) when this news starts</label>
-        <label class="chk"><input type="checkbox" data-k="breaking"> Show the key-word bar on this news</label>
-        <label>Key word <small>BREAKING NEWS / JUST IN / ... — one place; changes the bar, promo and ticker badge everywhere</small><input id="gLabel" placeholder="BREAKING NEWS"></label>
-        <small id="pgInfo"></small>
-      </div>
-    </details>
+    <section class="ess" id="listBox">
+      <h3>☰ News list &amp; key word</h3>
+      <div class="tabs" id="tabs"></div>
+      <small id="nTime"></small>
+      <label>Starts at<input id="nStart" inputmode="decimal" placeholder="0:00" autocomplete="off"></label>
+      <label class="chk"><input type="checkbox" data-k="pro"> 2.5 s promo when this news starts</label>
+      <label class="chk"><input type="checkbox" data-k="breaking"> Key-word bar on this news</label>
+      <label>Key word<input id="gLabel" placeholder="BREAKING NEWS"></label>
+      <label>Ticker <small>separate items with |</small><textarea id="gTicker" rows="4" style="min-height:96px;font-size:15px;line-height:1.5;resize:vertical;width:100%" placeholder="Headline one | Headline two"></textarea></label>
+      <small id="pgInfo"></small>
+    </section>
   </div>
   <div class="vs-pane" data-p="video">
   <section class="ess" id="vidBox">
-    <h3>⬆ Video <small>upload &amp; render</small></h3>
-    <div class="row"><button id="bVidUp" type="button">⬆ Upload video</button><button id="bVidClr" class="warn" type="button">🗑 Remove video</button></div>
+    <h3>🎞 Video</h3>
+    <div class="row"><button id="bVidUp" type="button">⬆ Upload video</button><button id="bCombo" class="gold" type="button">⬇ Download MP4</button></div>
     <input type="file" id="fVid" accept="video/*" data-lib="video" hidden>
     <small id="vidInfo"></small>
-  </section>
-  <details class="sub" open id="subZoom">
-    <summary>Footage zoom <small>drag · pinch</small></summary>
-    <div class="subb">
-      <small>Drag to move · pinch to zoom</small>
-      <div class="row"><button class="alt" id="bRst" type="button">↺ Reset video zoom</button></div>
-      <details class="in"><summary>Precise (sliders)</summary><div class="subb"><label>Zoom<input type="range" data-k="zoom" min="1" max="4" step="0.01" value="1"></label><div class="row"><label>Left / right<input type="range" data-k="px" min="-540" max="540" step="2" value="0"></label><label>Up / down<input type="range" data-k="py" min="-600" max="600" step="2" value="0"></label></div></div></details>
-    </div>
-  </details>
-  </div>
-  <div class="vs-pane" data-p="ticker">
-  <section class="ess" id="tkBox">
-    <h3>⏱ Ticker <small>common for all news</small></h3>
-    <label>Ticker text <small>separate items with |</small><textarea id="gTicker" rows="5" style="min-height:120px;font-size:15px;line-height:1.5;resize:vertical;width:100%" placeholder="Headline one | Headline two"></textarea></label>
+    <div id="st">Ready. 1080×1920 · 30 FPS</div><small id="net"></small>
+    <div class="bar" aria-hidden="true"><div id="xProg"></div></div>
   </section>
   </div>
   <div class="vs-pane" data-p="wm">
@@ -206,12 +206,8 @@ html.m-settings #bPlay,#subMore{display:none!important} /* Preview = timeline �
     <summary>Watermark <small>drag · pinch</small></summary>
     <div class="subb">
       <label>Text<input id="gWm"></label>
-      <div class="row"><button class="alt" id="bWmEdit" type="button">✋ Adjust on preview</button></div>
-      <small>Tap the watermark on the preview (or the button), then drag to move; pinch, mouse wheel or the corner dot resizes; tap outside to finish.</small>
-      <details class="in"><summary>Precise (size · position · opacity · colour)</summary><div class="subb">
-        <div class="row"><label>Size<input type="range" id="gWmS" min="20" max="140" step="2"></label><label>Opacity<input type="range" id="gWmO" min="0.1" max="1" step="0.05"></label></div>
-        <div class="row"><label>Left / right<input type="range" id="gWmX" min="0" max="100"></label><label>Up / down<input type="range" id="gWmY" min="0" max="100"></label><label>Colour<input type="color" id="gWmC" style="padding:2px;height:34px"></label></div>
-      </div></details>
+      <small>Tap the watermark on the preview, then drag to move; pinch, mouse wheel or the corner dot resizes; tap outside to finish.</small>
+      
     </div>
   </details>
   </div>
@@ -232,7 +228,7 @@ html.m-settings #bPlay,#subMore{display:none!important} /* Preview = timeline �
       <div class="row"><button class="warn" id="bClr" type="button">🗑 Remove photos</button></div>
     </div>
   </details>
-  <small id="renderNote">Keep this tab open while rendering. When it finishes, check the video and tap “Download” or “Share”.</small>
+  
   
   <details class="sub once" id="subOnce">
     <summary>Channel setup <small>one-time · hidden</small></summary>
@@ -248,17 +244,11 @@ html.m-settings #bPlay,#subMore{display:none!important} /* Preview = timeline �
     </div>
   </details>
   </div>
-  <div class="vs-render" id="vsRender">
-  <div class="row">
-    <button id="bCombo" class="gold" type="button">⬇ Download MP4</button>
-    <button id="bPlay" class="alt">▶ Preview</button>
-  </div>
-  <div id="st">Ready. 1080×1920 · 30 FPS</div><small id="net"></small>
-  <div class="bar" aria-hidden="true"><div id="xProg"></div></div>
-  </div>
+  
   <!-- legacy controls: no longer shown (promo pop-ups and the Top-10 builder were removed from the editor);
        kept hidden so previously saved settings and the shared code still find their fields -->
-  <div id="legacy" hidden>
+  <div id="legacy" hidden><button id="bAdd" type="button">add</button><button id="bDel" type="button">del</button><button id="bPlay" type="button">▶ Preview</button><button id="bRst" type="button"></button><button id="bVidClr" type="button"></button><input type="range" data-k="zoom" min="1" max="4" step="0.01" value="1"><input type="range" data-k="px" min="-540" max="540" step="2" value="0"><input type="range" data-k="py" min="-600" max="600" step="2" value="0"><div class="row"><label>Size<input type="range" id="gWmS" min="20" max="140" step="2"></label><label>Opacity<input type="range" id="gWmO" min="0.1" max="1" step="0.05"></label></div>
+        <div class="row"><label>Left / right<input type="range" id="gWmX" min="0" max="100"></label><label>Up / down<input type="range" id="gWmY" min="0" max="100"></label><label>Colour<input type="color" id="gWmC" style="padding:2px;height:34px"></label></div>
 <select id="xRes"><option value="1080" selected>1080</option></select><select id="xFps"><option value="30" selected>30</option></select>
 <input type="checkbox" id="gSfx"><input type="checkbox" id="gTick"><input type="checkbox" id="gSfxP">
 <input data-k="ticker" aria-label="legacy ticker">
@@ -884,7 +874,7 @@ t=rec?Math.min(t,DD):playing?Math.min(t,DD):(window._scrub!=null?window._scrub:M
 
 /* ---------- UI ---------- */
 function tabs(){["#tabs","#ctabs"].forEach(q=>{const t=$(q);t.innerHTML="";items.forEach((_,i)=>{const b=document.createElement("button");b.textContent=i+1;b.className=i===cur?"on":"";b.onclick=()=>sel(i);t.appendChild(b)})})}
-function fill(){document.querySelectorAll("[data-k]").forEach(e=>{const v=items[cur][e.dataset.k];if(e.type==="checkbox")e.checked=!!v;else e.value=v==null?e.defaultValue:v});$("#gName").value=G.name;$("#gDur").value=G.dur;$("#gSub").value=G.sub;$("#gSl").value=G.slide;FL.forEach(([i,k])=>{$("#"+i).value=G[k]});wmFill();promoFill();comboFill();window.labelFill&&window.labelFill();$("#gSfx").checked=G.sfx!==false;$("#gTick").checked=!!G.tick;$("#gSfxP").checked=!!G.sfxp;fillCard()}
+function fill(){document.querySelectorAll("[data-k]").forEach(e=>{const v=items[cur][e.dataset.k];if(e.type==="checkbox")e.checked=!!v;else e.value=v==null?e.defaultValue:v});$("#gName").value=G.name;$("#gDur").value=G.dur;$("#gSub").value=G.sub;$("#gSl").value=G.slide;FL.forEach(([i,k])=>{$("#"+i).value=G[k]});wmFill();promoFill();comboFill();(function(){var d=$("#dTxt");if(d)d.textContent="📅 "+(items[cur].date||"Date")})();window.labelFill&&window.labelFill();$("#gSfx").checked=G.sfx!==false;$("#gTick").checked=!!G.tick;$("#gSfxP").checked=!!G.sfxp;fillCard()}
 function sel(i){cur=i;window._scrub=null;if(cardMode)getCard(items[i]);startT=performance.now();tabs();fill();playMedia()}
 function playMedia(){Object.values(media).forEach(L=>L.forEach(m=>{m.el._on=false;if(m.type==="v"){m.el.pause();m.el.playbackRate=1;m._pb=false}}))}
 document.querySelectorAll("[data-k]").forEach(e=>e.addEventListener("input",()=>{items[cur][e.dataset.k]=e.type==="checkbox"?e.checked:e.type==="range"?+e.value:e.value;if(e.dataset.k==="date")items[cur].dm=true;save()}));
@@ -956,9 +946,10 @@ cv.addEventListener("pointerdown",e=>{tap=inFrame(e)&&ptr.size===1?{x:e.clientX,
 cv.addEventListener("pointermove",e=>{if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8)tap=null});
 cv.addEventListener("pointerup",e=>{if(!tap)return;tap=null;if(wmTap){wmTap=false;return}if(wmSel){wmSel=false;wmBtn();return}const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;if(y<VY+12||y>VY+100)return;const it=tgt();
  if(x<540){const v=prompt("Date (DD-MM-YYYY)",it.date||"");if(v!==null){it.date=v.trim();it.dm=true}}else{const v=prompt("Place",it.loc||"");if(v!==null)it.loc=v.trim()}save();fill()});
+$("#dPick").addEventListener("click",function(){try{this.showPicker&&this.showPicker()}catch(e){}});
 $("#dPick").onchange=e=>{const v=e.target.value;if(!v)return;const [y,m,d]=v.split("-");const it=items[cur];it.date=d+"-"+m+"-"+y;it.dm=true;save();fill();e.target.value=""};
 cv.addEventListener("wheel",e=>{if(!inFrame(e))return;e.preventDefault();if(wmSel&&WMB){wmScale(e.deltaY<0?1.06:.94);return}const it=tgt();it.zoom=clamp((it.zoom||1)*(e.deltaY<0?1.06:.94),1,4);syncAdj()},{passive:false});
-$("#bRst").onclick=()=>{Object.assign(items[cur],{zoom:1,px:0,py:0});syncAdj()};
+
 __every(()=>{$("#mInfo").textContent=((media[cur]||[]).length)+" file(s) added";const n=window._pg||1;$("#pgInfo").textContent="Script pages: "+n+" · 6 s each · this news lasts "+Math.round(durOf(items[cur]))+" s (long text repeats the pages)"},700);
 
 /* ---------- saved settings (on this phone only, works offline) ---------- */
@@ -1052,7 +1043,7 @@ $("#bPrTest").onclick=()=>{const it=items[cur],tl=promoTimes(it),DU=+G.prDur||4,
   G.prOn=true;$("#gPrOn").checked=true;playing=true;$("#bPlay").textContent="⏸ Preview";startT=performance.now()-Math.max(0,T-.5)*1000;$("#st").textContent="Promo in 0.5 s…"};
 function wmFill(){$("#gWmS").value=G.wmS||56;$("#gWmO").value=G.wmO==null?.4:G.wmO;$("#gWmX").value=G.wmX==null?100:G.wmX;$("#gWmY").value=G.wmY==null?100:G.wmY;$("#gWmC").value=G.wmC||"#ffffff"}
 [["gWmS","wmS",1],["gWmO","wmO",1],["gWmX","wmX",1],["gWmY","wmY",1],["gWmC","wmC",0]].forEach(([i,k,n])=>{$("#"+i).oninput=e=>{G[k]=n?+e.target.value:e.target.value;save()}});
-$("#bWmEdit").onclick=()=>{if(!wmSel&&!G.wm){$("#st").textContent="Enter the watermark text first.";return}wmSel=!wmSel;wmBtn();if(wmSel)cv.scrollIntoView({block:"nearest",behavior:"smooth"})};
+
 function WMARK(fx,fy,fw,fh){
   WMB=null;if(!G.wm)return;const o=G.wmO==null?.4:G.wmO,px=G.wmX==null?100:G.wmX,py=G.wmY==null?100:G.wmY,s=shrink(G.wm,fw-28,G.wmS||56,800);
   ctx.save();ctx.beginPath();ctx.rect(fx,fy,fw,fh);ctx.clip();ctx.font=`800 ${s}px ${FONT}`;ctx.textAlign="left";
@@ -1554,14 +1545,14 @@ $("#bEven").onclick=even;
 $("#nStart").onchange=e=>{if(cur===0){e.target.value="0:00";return}const v=parseT(e.target.value);if(v==null){sig="";return}setBoundary(cur,v);sig="";sel(cur)};
 
 /* News + : the Title & script box opens as a pop-up; closing it puts the box back where it was */
-(function(){var pop=document.getElementById("tsPop"),slot=document.getElementById("tsSlot"),home=null,nxt=null;
-  function back(){if(home&&document.getElementById("essBox")){home.insertBefore(document.getElementById("essBox"),nxt);}home=null;nxt=null;pop.classList.remove("on")}
-  window.tsOpen=function(){var el=document.getElementById("essBox");if(!el)return;if(!home){home=el.parentNode;nxt=el.nextSibling}slot.appendChild(el);pop.classList.add("on")};
+(function(){var pop=document.getElementById("tsPop"),slot=document.getElementById("tsSlot"),c=null;
+  function back(){if(c&&document.getElementById(c.id)){c.h.insertBefore(document.getElementById(c.id),c.n)}c=null;pop.classList.remove("on")}
+  window.tsOpen=function(id){id=id||"essBox";if(c)back();var el=document.getElementById(id);if(!el)return;c={id:id,h:el.parentNode,n:el.nextSibling};slot.appendChild(el);pop.classList.add("on")};
   document.getElementById("tsDone").onclick=back;
   pop.addEventListener("click",function(e){if(e.target===pop)back()});
 })();
 /* ---- timeline ---- */
-const bar=$("#tlBar"),head=$("#tlHead"),tT=$("#tlT"),scr=$("#tlScroll");let sig="",drag=null,tlZ=1;
+const bar=$("#tlBar"),head=$("#tlHead"),kn=$("#tlKnob"),tT=$("#tlT"),scr=$("#tlScroll");let sig="",drag=null,tlZ=1;
 const signature=()=>[cur,tlZ,Math.round(totalDur()*10),items.map(x=>segLen(x)+(x.pro?"p":"")+":"+(x.headline||"").slice(0,24)).join(",")].join("~");
 function setZoom(z,focusFrac){
   const old=tlZ,vw=scr.clientWidth,center=focusFrac!=null?focusFrac:((scr.scrollLeft+vw/2)/Math.max(1,bar.offsetWidth));
@@ -1586,6 +1577,7 @@ const isMob=()=>document.documentElement.classList.contains("ed-mobile");
 function toEditor(){if(!isMob())return;const el=$("#essBox");if(el)el.scrollIntoView({block:"start",behavior:"smooth"})}
 let tp=null;
 bar.addEventListener("pointerdown",e=>{
+  if(e.target.closest(".tl-knob")){try{bar.setPointerCapture(e.pointerId)}catch(x){}drag={scrub:true,knob:true};openAt(timeAt(e));return}
   const h=e.target.closest(".tl-h");
   if(h){try{bar.setPointerCapture(e.pointerId)}catch(x){}drag={k:+h.dataset.k};return}
   if(e.pointerType==="mouse"){try{bar.setPointerCapture(e.pointerId)}catch(x){}drag={scrub:true};openAt(timeAt(e));return}
@@ -1593,7 +1585,7 @@ bar.addEventListener("pointerdown",e=>{
 bar.addEventListener("pointermove",e=>{if(!drag)return;
   if(drag.scrub){openAt(timeAt(e));return}
   setBoundary(drag.k,timeAt(e));render(true)});
-const end=e=>{if(drag){const d=drag;drag=null;if(!d.scrub)sel(d.k);else toEditor();return}
+const end=e=>{if(drag){const d=drag;drag=null;if(!d.scrub)sel(d.k);else if(!d.knob)toEditor();return}
   if(tp&&e&&Math.abs(e.clientX-tp.x)<8&&Math.abs(e.clientY-tp.y)<8&&performance.now()-tp.t<600){openAt(timeAt(e));toEditor()}tp=null};
 bar.addEventListener("pointerup",end);bar.addEventListener("pointercancel",()=>{drag=null;tp=null});
 /* zoom: buttons, ctrl/⌘ + wheel, two-finger pinch */
@@ -1605,7 +1597,8 @@ scr.addEventListener("touchstart",e=>{if(e.touches.length===2){pin={d:dist(e.tou
 scr.addEventListener("touchmove",e=>{if(pin&&e.touches.length===2){e.preventDefault();const r=bar.getBoundingClientRect(),cx=(e.touches[0].clientX+e.touches[1].clientX)/2;setZoom(pin.z*dist(e.touches)/pin.d,(cx-r.left)/r.width)}},{passive:false});
 scr.addEventListener("touchend",e=>{if(e.touches.length<2)pin=null});
 $("#tlPlay").onclick=()=>$("#bPlay").click();
-$("#tlSplit").onclick=()=>{$("#bAdd").click();tsOpen()};
+$("#tlSplit").onclick=()=>{$("#bAdd").click();tsOpen("essBox")};
+$("#tlList").onclick=()=>tsOpen("listBox");
 $("#tlMerge").onclick=()=>$("#bDel").click();
 $("#tlSnd").onclick=()=>{window._snd=!window._snd;$("#tlSnd").textContent=window._snd?"🔊":"🔇"};
 
@@ -1631,7 +1624,7 @@ const _fill=fill;
 fill=function(){_fill();endOn.checked=G.endOn!==false;if(document.activeElement!==gt)gt.value=G.ticker||"";info();sig=""};
 let lastCur=-1;
 (function frame(){const L=segLen(items[cur]),t=clamp(window._pt||0,0,L);
-  const g=segAt(cur)+t,T=totalDur();head.style.left=(g/T*100)+"%";if(tlZ>1&&playing){const hx=g/T*bar.offsetWidth;if(hx<scr.scrollLeft+20||hx>scr.scrollLeft+scr.clientWidth-40)scr.scrollLeft=hx-scr.clientWidth*.3}
+  const g=segAt(cur)+t,T=totalDur();head.style.left=(g/T*100)+"%";kn.textContent=fmt1(g);if(tlZ>1&&playing){const hx=g/T*bar.offsetWidth;if(hx<scr.scrollLeft+20||hx>scr.scrollLeft+scr.clientWidth-40)scr.scrollLeft=hx-scr.clientWidth*.3}
   tT.textContent=fmt(g)+" / "+fmt(T);
   $("#tlPlay").textContent=playing?"⏸":"▶";
   render(false);requestAnimationFrame(frame)})();
@@ -1681,9 +1674,9 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
 (function(){
   var tabs=[].slice.call(document.querySelectorAll('#vsTools button')),panes=[].slice.call(document.querySelectorAll('#mainPanel .vs-pane'));
   if(!tabs.length)return;
-  var G={text:'content',video:'content',ticker:'content',news:'content',wm:'style',theme:'style',out:'adv',adv:'adv'};
+  var G={text:'content',video:'video',news:'list',wm:'style',theme:'style',out:'adv',adv:'adv'};
   function show(n){
-    n=G[n]||n;if(['content','style','adv'].indexOf(n)<0)n='content';
+    n=G[n]||n;if(['content','video','style','adv'].indexOf(n)<0)n='content';
     tabs.forEach(function(b){var on=b.getAttribute('data-t')===n;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1});
     panes.forEach(function(p){p.hidden=G[p.getAttribute('data-p')]!==n});
     try{sessionStorage.setItem('vs_tool',n)}catch(e){}
@@ -1707,7 +1700,7 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
       if(moved||!mp||(typeof wmSel!=='undefined'&&wmSel))return;
       var r=cvEl.getBoundingClientRect(),y=(e.clientY-r.top)*H/r.height;
       /* the setting for what was touched opens in the bottom half of the screen */
-      if(y>=TKY)show('ticker');
+      if(y>=TKY){if(window.tsOpen)tsOpen('listBox')}
       else if((y>=HB&&y<HLB)||y>=SBY)show('text');
       else show('content');
       document.documentElement.classList.add('sheet-open');

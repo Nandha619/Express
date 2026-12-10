@@ -333,21 +333,32 @@ try{const l=localStorage.getItem("tk_logo");if(l)setLogo(l)}catch(e){}
 /* ---------- helpers ---------- */
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const ease=x=>1-Math.pow(1-clamp(x),3);
-function tok(s){let g=false;return (s||"").trim().split(/\s+/).filter(Boolean).map(w=>{if(w[0]==="*")g=true;const o={t:w.replace(/\*/g,""),g};if(w.length>1&&w.endsWith("*"))g=false;return o})}
-function wrap(toks,maxW,font){ctx.font=font;const sp=ctx.measureText(" ").width;const L=[];let c=[],w=0;for(const k of toks){k.w=ctx.measureText(k.t).width;if(c.length&&w+sp+k.w>maxW){L.push(c);c=[];w=0}w+=(c.length?sp:0)+k.w;c.push(k)}if(c.length)L.push(c);return L}
+/* text marks typed in the boxes: **bold**  ~~italic~~  __underline__  *red*  (toggle on / off; an unclosed mark lasts to the end) */
+function tok(s){const src=(s||"").replace(/\r/g,""),out=[];let b=0,i=0,u=0,r=0,cur="",st=null,p=0;
+  const flush=()=>{if(cur){out.push({t:cur,g:!!st.r,b:st.b,i:st.i,u:st.u});cur="";st=null}};
+  while(p<src.length){const two=src.substr(p,2),ch=src[p];
+    if(two==="**"){b^=1;p+=2;continue}if(two==="~~"){i^=1;p+=2;continue}if(two==="__"){u^=1;p+=2;continue}if(ch==="*"){r^=1;p++;continue}
+    if(/\s/.test(ch)){flush();p++;continue}
+    if(!cur)st={b,i,u,r};cur+=ch;p++}
+  flush();return out}
+/* font for one word: bold = weight 900, italic = italic prefix */
+function vf(font,k){let f=font;if(k.b)f=f.replace(/^\d+/,"900");if(k.i)f="italic "+f;return f}
+/* draw one word (fillStyle already set); underline under it when asked */
+function dk(k,x,y,s,base,txt){const t=txt==null?k.t:txt;ctx.font=vf(base,k);ctx.fillText(t,x,y);if(k.u)ctx.fillRect(x,y+s*.1,ctx.measureText(t).width,Math.max(2,Math.round(s*.06)))}
+function wrap(toks,maxW,font){ctx.font=font;const sp=ctx.measureText(" ").width;const L=[];let c=[],w=0;for(const k of toks){ctx.font=vf(font,k);k.w=ctx.measureText(k.t).width;if(c.length&&w+sp+k.w>maxW){L.push(c);c=[];w=0}w+=(c.length?sp:0)+k.w;c.push(k)}if(c.length)L.push(c);ctx.font=font;return L}
 function fit(text,maxW,start,maxL,wt){let s=start,L;for(;s>=34;s-=4){L=wrap(tok(text),maxW,`${wt} ${s}px ${FONT}`);if(L.length<=maxL)break}return{L,s}}
-function drawLine(line,x,y,s,wt,col){ctx.font=`${wt} ${s}px ${FONT}`;const sp=ctx.measureText(" ").width;for(const k of line){ctx.fillStyle=k.g?RED:col;ctx.fillText(k.t,x,y);x+=k.w+sp}}
+function drawLine(line,x,y,s,wt,col){const base=`${wt} ${s}px ${FONT}`;ctx.font=base;const sp=ctx.measureText(" ").width;for(const k of line){ctx.fillStyle=k.g?RED:col;dk(k,x,y,s,base);x+=k.w+sp}}
 /* caption line: justified to the box width (except a paragraph's last line); words rise + fade in one after another */
-function drawLineA(line,x,y,s,col,wi,lt,nW){ctx.font=`700 ${s}px ${FONT}`;const sp0=ctx.measureText(" ").width;let sp=sp0;
+function drawLineA(line,x,y,s,col,wi,lt,nW){const base=`700 ${s}px ${FONT}`;ctx.font=base;const sp0=ctx.measureText(" ").width;let sp=sp0;
   if(DSN){x=W/2-(line.reduce((a,k)=>a+k.w,0)+sp0*(line.length-1))/2}
   else if(!line.last&&line.length>1){const tw=line.reduce((a,k)=>a+k.w,0),ex=(TW-tw)/(line.length-1);if(ex<sp0*3.2&&ex>0)sp=ex}
   const st=STILL?0:Math.min(.1,1.3/Math.max(1,nW));let n=wi;const ga=ctx.globalAlpha;
-  for(const k of line){const q=STILL?1:ease((lt-n*st)/.28);ctx.globalAlpha=ga*q;ctx.fillStyle=k.g?RED:col;ctx.fillText(k.t,x,y+(1-q)*16);x+=k.w+sp;n++}ctx.globalAlpha=ga}
+  for(const k of line){const q=STILL?1:ease((lt-n*st)/.28);ctx.globalAlpha=ga*q;ctx.fillStyle=k.g?RED:col;dk(k,x,y+(1-q)*16,s,base);x+=k.w+sp;n++}ctx.globalAlpha=ga}
 function shrink(text,maxW,s,wt){while(s>22){ctx.font=`${wt} ${s}px ${FONT}`;if(ctx.measureText(text).width<=maxW)break;s-=2}return s}
 function glass(x,y,w,h,r,tint){ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=tint||"rgba(255,255,255,.09)";ctx.fill();const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,"rgba(255,255,255,.22)");g.addColorStop(.5,"rgba(255,255,255,.03)");g.addColorStop(1,"rgba(255,255,255,.07)");ctx.fillStyle=g;ctx.fill();ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=2;ctx.stroke();ctx.restore()}
 function pin(x,y,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y-8,13,Math.PI,0);ctx.lineTo(x,y+16);ctx.closePath();ctx.fill();ctx.fillStyle="#101010";ctx.beginPath();ctx.arc(x,y-8,5,0,7);ctx.fill()}
 function cover(src,sw,sh,x,y,w,h,z,ox,oy){const s=Math.max(w/sw,h/sh)*z,dw=sw*s,dh=sh*s,mx=(dw-w)/2,my=(dh-h)/2;ox=clamp(ox||0,-mx,mx);oy=clamp(oy||0,-my,my);ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,8);ctx.clip();ctx.drawImage(src,x+(w-dw)/2+ox,y+(h-dh)/2+oy,dw,dh);ctx.restore()}
-const plain=s=>(s||"").replace(/\*/g,"");
+const plain=s=>(s||"").replace(/\*\*|~~|__|\*/g,"");
 let STILL=false,cardMode=false,wmSel=false,WMB=null;
 const MLF=it=>{if(!STILL)return VID?[oneM(cur)]:[];const L=media[cur]||[],m=L[(it.idx||1)-1];if(m)return[m];return VID?[oneM(cur)]:[]};
 
@@ -435,7 +446,7 @@ function HEADD(it,t){ /* one clean card: headline on top, news below */
   rrp(VX,y0+2,VW,FH,26);ctx.fillStyle=PANEL;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=LINE();ctx.stroke();
   ctx.textAlign="left";
   HL.forEach((o,i)=>{ctx.font=`800 ${hs}px ${FONT}`;const sp=ctx.measureText(" ").width,w=o.l.reduce((x,k)=>x+k.w,0)+sp*(o.l.length-1),yy=top+hs*.98+i*hl;let x=540-w/2+10;
-    for(const k of o.l){ctx.fillStyle=(k.g||o.pi>0)?RED:INK;ctx.fillText(k.t,x,yy);x+=k.w+sp}});
+    for(const k of o.l){ctx.fillStyle=(k.g||o.pi>0)?RED:INK;dk(k,x,yy,hs,`800 ${hs}px ${FONT}`);x+=k.w+sp}ctx.font=`800 ${hs}px ${FONT}`});
   ctx.fillStyle=LINE();ctx.fillRect(VX+40,HLB-3,VW-80,2);
   ctx.restore();
 }
@@ -801,7 +812,7 @@ function HEAD2(it,t){
   HL.forEach((o,i)=>{if(rem<=0)return;const sp=(ctx.font=`800 ${hs}px ${FONT}`,ctx.measureText(" ").width),w=o.l.reduce((x,k)=>x+k.w,0)+sp*(o.l.length-1),c=o.pi>0?RED:INK,yy=top+hs*.98+i*hl;
     let x=540-w/2;
     for(const k of o.l){if(rem<=0)break;const n=Math.min(rem,k.gs.length),txt=n>=k.gs.length?k.t:k.gs.slice(0,n).join("");
-      ctx.font=`800 ${hs}px ${FONT}`;ctx.fillStyle=k.g?RED:c;ctx.fillText(txt,x,yy);ctx.fillText(txt,x+hs*.03,yy);
+      ctx.font=vf(`800 ${hs}px ${FONT}`,k);ctx.fillStyle=k.g?RED:c;ctx.fillText(txt,x,yy);ctx.fillText(txt,x+hs*.03,yy);if(k.u)ctx.fillRect(x,yy+hs*.1,ctx.measureText(txt).width,Math.max(2,Math.round(hs*.06)));
       ex=x+ctx.measureText(txt).width+hs*.03;ey=yy;rem-=n;x+=k.w+sp}});
   ctx.restore();
   /* தட்டச்சு நடக்கும்போது மினுங்கும் cursor */
@@ -1705,7 +1716,7 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
 })();
 </script>
 <script src="richbox.js"></script>
-<script>(function(){if(window.RichBox&&document.documentElement.classList.contains("m-settings"))RichBox.scan(document,{'textarea[data-k="headline"]':"marks",'textarea[data-k="script"]':"marks",'#gTicker':"marks",'textarea[data-c="headline"]':"marks",'textarea[data-c="script"]':"marks"})})();</script>
+<script>(function(){if(window.RichBox&&document.documentElement.classList.contains("m-settings"))RichBox.scan(document,{'textarea[data-k="headline"]':"tv",'textarea[data-k="script"]':"tv"})})();</script>
 <script src="studio-fab.js"></script>
 <script src="pvzoom.js"></script>
 <script>/* Mobile TV settings layout (same as Books and News Card): closed = full-screen preview; the round logo button opens the settings in the bottom half. The tool tabs and the timeline live inside the settings. */

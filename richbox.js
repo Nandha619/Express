@@ -133,17 +133,21 @@
     function setVal(v) { VAL.set.call(ta, v); }
     function fire() { ta.dispatchEvent(new Event('input', { bubbles: true })); }
 
-    if (!rich) {                                   /* ---- marks mode (canvas fields) ---- */
+    if (!rich) {                                   /* ---- marks mode (Mobile TV video text): marks typed into a normal text box ---- */
       wrapEl.appendChild(ta);
       wrapEl.addEventListener('click', function (e) { if (!e.target.closest('button,select,input,textarea')) e.preventDefault(); });
-      bar.appendChild(mk('rb-red', 'Red', '<span>A</span>', function () {
-        var s = ta.selectionStart, e = ta.selectionEnd, v = VAL.get.call(ta); if (s === e) return;
-        setVal(v.slice(0, s) + '*' + v.slice(s, e) + '*' + v.slice(e)); ta.focus(); ta.setSelectionRange(s, e + 2); fire();
-      }));
+      var mark = function (m) {
+        var s0 = ta.selectionStart, e0 = ta.selectionEnd, v = VAL.get.call(ta); if (s0 === e0) return;
+        setVal(v.slice(0, s0) + m + v.slice(s0, e0) + m + v.slice(e0)); ta.focus(); ta.setSelectionRange(s0, e0 + 2 * m.length); fire();
+      };
+      bar.appendChild(mk('rb-bold', 'Bold', '<b>B</b>', function () { mark('**'); }));
+      bar.appendChild(mk('rb-it', 'Italic', '<i>I</i>', function () { mark('~~'); }));
+      bar.appendChild(mk('rb-un', 'Underline', '<u>U</u>', function () { mark('__'); }));
+      bar.appendChild(mk('rb-red', 'Red', '<span>A</span>', function () { mark('*'); }));
       bar.appendChild(mk('rb-cl', 'Clear', ICON.clear, function () {
-        var s = ta.selectionStart, e = ta.selectionEnd, v = VAL.get.call(ta);
-        var a = s === e ? 0 : s, b = s === e ? v.length : e;
-        setVal(v.slice(0, a) + v.slice(a, b).replace(/\*([^*\n]+?)\*/g, '$1') + v.slice(b)); fire();
+        var s0 = ta.selectionStart, e0 = ta.selectionEnd, v = VAL.get.call(ta);
+        var a0 = s0 === e0 ? 0 : s0, b0 = s0 === e0 ? v.length : e0;
+        setVal(v.slice(0, a0) + v.slice(a0, b0).replace(/\*\*|~~|__|\*/g, '') + v.slice(b0)); fire();
       }));
       var api0 = { el: wrapEl }; ta._rb = api0; return api0;
     }

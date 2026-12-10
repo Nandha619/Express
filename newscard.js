@@ -464,7 +464,8 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     /* write page: the default template is the live preview — empty fields show the default text, typed text replaces it at once */
     var hs = S.headline, ss = S.script, ps = S.place, rs = S.reporter, pv = BLANK && MODE;
     if (pv) { if (!String(S.headline).trim()) S.headline = DM.headline; if (!String(S.script).trim()) S.script = DM.script; if (!String(S.place || '').trim()) S.place = DM.place; if (!String(S.reporter || '').trim()) S.reporter = DM.reporter; }
-    try { [drawClassic, drawReport, drawSimple][S.tpl](g); } finally { if (pv) { S.headline = hs; S.script = ss; S.place = ps; S.reporter = rs; } }
+    var MK = /\*\*|~~|__|\*/g; S.headline = String(S.headline || '').replace(MK, ''); S.script = String(S.script || '').replace(MK, '');   /* the card poster is plain text: typing marks are never printed */
+    try { [drawClassic, drawReport, drawSimple][S.tpl](g); } finally { S.headline = hs; S.script = ss; if (pv) { S.place = ps; S.reporter = rs; } }
   }
   function redraw() { clearTimeout(timer); timer = setTimeout(draw, 30); }
 

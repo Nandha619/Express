@@ -57,7 +57,7 @@
     if (a.name && a.name !== '-') meta.appendChild(h('div', '', (kind === 'shopping' ? '🏪 ' : '👤 ') + a.name));
     if (a.role && a.role !== '-') meta.appendChild(h('div', '', (kind === 'shopping' ? '📞 ' : '📍 ') + a.role));
     if (meta.childNodes.length) pg.appendChild(meta);
-    var body = h('div', 'rd-body'); if (a.body !== a.title) String(a.body).replace(/\r/g, '').split(/\n\s*\n/).forEach(function (p) { p = p.trim(); if (p) { var e = h('p'); if (window.RichBox) RichBox.fill(e, p); else e.textContent = p; body.appendChild(e); } });
+    var body = h('div', 'rd-body'); if (a.body !== a.title) if (window.RichBox && RichBox.isHtml(a.body)) { var rv = h('div'); RichBox.fill(rv, a.body); body.appendChild(rv); } else String(a.body).replace(/\r/g, '').split(/\n\s*\n/).forEach(function (p) { p = p.trim(); if (p) { var e = h('p'); if (window.RichBox) RichBox.fill(e, p); else e.textContent = p; body.appendChild(e); } });
     pg.appendChild(body); rd.append(bar, pg); host.appendChild(rd); back.onclick = closeOv;
   }
   function openForm() {

@@ -169,7 +169,7 @@
     pg.appendChild(h('h1', 'rd-h', a.title));
     pg.appendChild(h('div', 'rd-dt', dateTa(a.createdAt)));
     var body = h('div', 'rd-body');
-    if (Vis.shown(a, 'body')) String(a.body).replace(/\r/g, '').split(/\n\s*\n/).forEach(function (p) { p = p.trim(); if (p) { var e = h('p'); if (window.RichBox) RichBox.fill(e, p); else e.textContent = p; body.appendChild(e); } });
+    if (Vis.shown(a, 'body')) if (window.RichBox && RichBox.isHtml(a.body)) { var rv = h('div'); RichBox.fill(rv, a.body); body.appendChild(rv); } else String(a.body).replace(/\r/g, '').split(/\n\s*\n/).forEach(function (p) { p = p.trim(); if (p) { var e = h('p'); if (window.RichBox) RichBox.fill(e, p); else e.textContent = p; body.appendChild(e); } });
     pg.appendChild(body); pg.appendChild(h('div', 'rd-end', '❦'));
     var by = h('div', 'rd-by'), av = h('div', 'av'), im = Vis.shown(a, 'photo') ? portrait(a) : null; if (im) av.appendChild(im); else if (Vis.shown(a, 'name')) av.textContent = initial(a.name);
     var who = h('div'); if (Vis.shown(a, 'name')) who.appendChild(h('div', 'nm', a.name)); if (Vis.shown(a, 'role')) who.appendChild(h('div', 'rl', a.role)); by.append(av, who);

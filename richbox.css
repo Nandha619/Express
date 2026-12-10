@@ -16,3 +16,26 @@
 .rb-marks > textarea { display: block; width: 100%; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; margin: 0 !important; padding: 12px 14px !important; box-sizing: border-box; font-size: 16px; }
 /* the label text above a boxed field should not squeeze the box */
 label:has(> .rb) { display: block; }
+
+/* ---- full toolbar (rich mode) ---- */
+.rb { position: relative; }
+.rb-bar .rb-br { flex-basis: 100%; height: 0; }
+.rb .rb-col span { color: #dc2626; border-bottom: 3px solid #dc2626; line-height: 1; padding: 0 2px; font-weight: 800; }
+.rb .rb-sz { all: unset; box-sizing: border-box; height: 40px; min-width: 76px; padding: 0 28px 0 12px; border: 1px solid #d8d2e6; border-radius: 6px; color: #4a4560; font: 500 16px/40px system-ui, sans-serif; cursor: pointer;
+  background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%234a4560' stroke-width='2'/></svg>") no-repeat right 10px center; }
+.rb .rb-ins i { font-style: normal; font-size: 13px; margin-left: 6px; }
+.rb .rb-ins { margin-left: 0; padding-left: 6px; }
+.rb .rb-barplain .rb-b, .rb .rb-barplain .rb-sz, .rb .rb-barplain .rb-ins { display: none; }
+.rb-pop { position: absolute; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; max-width: 260px; padding: 10px; background: #fff; border: 1px solid #d8d2e6; border-radius: 10px; box-shadow: 0 6px 20px rgba(30,16,51,.22); }
+.rb-pop[hidden] { display: none; }
+.rb .rb-dot { all: unset; box-sizing: border-box; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid #fff; box-shadow: 0 0 0 1px #d8d2e6; }
+.rb .rb-dot-x { display: grid; place-items: center; background: #fff; color: #4a4560; font: 700 16px system-ui; }
+.rb .rb-mi { all: unset; box-sizing: border-box; width: 100%; min-height: 46px; padding: 0 12px; display: flex; align-items: center; font: 500 16px system-ui, sans-serif; color: #1E1033; cursor: pointer; border-radius: 8px; white-space: nowrap; }
+.rb .rb-mi:active { background: #EDE9FE; }
+.rb-ed img, .rb-view img { max-width: 100%; height: auto; display: block; margin: 8px 0; border-radius: 6px; }
+.rb-ed blockquote, .rb-view blockquote { margin: 4px 0 4px 22px; padding: 0; border: 0; }
+.rb-ed hr, .rb-view hr { border: 0; border-top: 1px solid #c9c4d6; margin: 10px 0; }
+.rb-view ul, .rb-view ol { padding-left: 22px; margin: 4px 0; }
+.rb-ed ol { margin: 4px 0; padding-left: 22px; }
+.rb-view { overflow-wrap: anywhere; }
+.rb .rb-ins { display: flex; align-items: center; }

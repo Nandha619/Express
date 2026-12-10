@@ -93,7 +93,7 @@
       var r = {
         name: String(a.name || '').trim().slice(0, LIM.name), role: String(a.role || '').trim().slice(0, LIM.role),
         title: String(a.title || '').trim().slice(0, LIM.title), summary: String(a.summary || '').trim().slice(0, LIM.summary), extra: String(a.extra || '').trim().slice(0, LIM.extra),
-        body: String(a.body || '').trim().slice(0, LIM.body), photo: a.photo || '', photos: typeof a.photos === 'string' ? a.photos.slice(0, 600000) : '', cutout: !!a.cutout,
+        body: (function (b) { b = String(b || '').trim(); return b.indexOf('<!--rb-->') === 0 ? b.slice(0, 380000) : b.slice(0, LIM.body); })(a.body), photo: a.photo || '', photos: typeof a.photos === 'string' ? a.photos.slice(0, 600000) : '', cutout: !!a.cutout,
         kind: KINDS.indexOf(a.kind) >= 0 ? a.kind : 'article', extra: String(a.extra || '').trim().slice(0, LIM.extra),
         status: 'pending', createdAt: Date.now()
       };

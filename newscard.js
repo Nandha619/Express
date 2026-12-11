@@ -168,6 +168,52 @@
   }
 
   /* ---------- drawing helpers ---------- */
+  /* ---------- text marks on the card:  **bold**  ~~italic~~  __underline__  *red*  ----------
+     The marks are turned into one invisible state letter in front of every word (U+E100 + flags), so wrapping, fitting and justifying
+     work exactly as before; fillText / measureText of this canvas then draw each word with its own weight, slant, colour and underline. */
+  var MKRE = /\*\*|~~|__|\*/g, RUNRE = /[-]/;
+  function plainT(t) { return String(t == null ? '' : t).replace(MKRE, ''); }
+  function encodeMarks(src) {
+    src = String(src == null ? '' : src); if (!/\*\*|~~|__|\*/.test(src)) return src;
+    var f = 0, buf = '', out = '', i = 0;
+    function flush() { if (!buf) return; out += buf.replace(/(\S+)/g, function (w) { return String.fromCharCode(0xE100 + f) + w; }); buf = ''; }
+    while (i < src.length) {
+      var two = src.substr(i, 2), bit = two === '**' ? 1 : two === '~~' ? 2 : two === '__' ? 4 : 0, w = 2;
+      if (!bit && src[i] === '*') { bit = 8; w = 1; }
+      if (bit) { flush(); f ^= bit; i += w; } else { buf += src[i++]; }
+    }
+    flush(); return out;
+  }
+  function patchCtx(g) {
+    if (g._mk) return; g._mk = 1;
+    var mt = g.measureText.bind(g), ft = g.fillText.bind(g);
+    function runs(t) {
+      var out = [], f = 0, cur = '';
+      for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i); if (c >= 0xE100 && c <= 0xE10F) { if (cur) out.push({ s: cur, f: f }); cur = ''; f = c - 0xE100; } else cur += t[i]; }
+      if (cur) out.push({ s: cur, f: f }); return out;
+    }
+    function fnt(b, f) {
+      if (f & 1) b = /\b[1-9]00\b/.test(b) ? b.replace(/\b[1-9]00\b/, '900') : 'bold ' + b;
+      if ((f & 2) && b.indexOf('italic') < 0) b = 'italic ' + b;
+      return b;
+    }
+    g.measureText = function (t) {
+      t = String(t); if (!RUNRE.test(t)) return mt(t);
+      var base = g.font, w = 0; runs(t).forEach(function (r) { g.font = fnt(base, r.f); w += mt(r.s).width; }); g.font = base; return { width: w };
+    };
+    g.fillText = function (t, x, y, mw) {
+      t = String(t); if (!RUNRE.test(t)) return mw ? ft(t, x, y, mw) : ft(t, x, y);
+      var base = g.font, al = g.textAlign, fs = g.fillStyle, px = parseFloat((base.match(/(\d+(?:\.\d+)?)px/) || [0, 30])[1]), R = runs(t), tw = g.measureText(t).width, k = mw && tw > mw ? mw / tw : 1;
+      var x0 = x - tw * k * (al === 'center' ? .5 : al === 'right' || al === 'end' ? 1 : 0);
+      g.save(); g.textAlign = 'left'; if (k < 1) { g.translate(x0, 0); g.scale(k, 1); x0 = 0; }
+      var cx = k < 1 ? 0 : x0;
+      R.forEach(function (r) {
+        g.font = fnt(base, r.f); var w = mt(r.s).width; g.fillStyle = (r.f & 8) ? '#d7141a' : fs;
+        ft(r.s, cx, y); if (r.f & 4) g.fillRect(cx, y + px * .42, w, Math.max(2, Math.round(px * .06))); cx += w;
+      });
+      g.restore();
+    };
+  }
   function wrap(g, text, maxW) {
     var out = [];
     String(text || '').split('\n').forEach(function (para) {
@@ -468,7 +514,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     /* write page: the default template is the live preview — empty fields show the default text, typed text replaces it at once */
     var hs = S.headline, ss = S.script, ps = S.place, rs = S.reporter, pv = BLANK && MODE;
     if (pv) { if (!String(S.headline).trim()) S.headline = DM.headline; if (!String(S.script).trim()) S.script = DM.script; if (!String(S.place || '').trim()) S.place = DM.place; if (!String(S.reporter || '').trim()) S.reporter = DM.reporter; }
-    var MK = /\*\*|~~|__|\*/g; S.headline = String(S.headline || '').replace(MK, ''); S.script = String(S.script || '').replace(MK, '');   /* the card poster is plain text: typing marks are never printed */
+    patchCtx(g); S.headline = encodeMarks(S.headline); S.script = encodeMarks(S.script);   /* marks → per-word state letters (see patchCtx) */
     try { [drawClassic, drawReport, drawSimple][S.tpl](g); } finally { S.headline = hs; S.script = ss; if (pv) { S.place = ps; S.reporter = rs; } }
   }
   function redraw() { clearTimeout(timer); timer = setTimeout(draw, 30); }
@@ -530,7 +576,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
   function fname(ext) { return 'news-card-' + SIZES[S.fmt][0].replace(':', 'x') + '-' + new Date().toISOString().slice(0, 10) + '.' + ext; }
   function capText() {
     if (S.caption && S.caption.trim()) return S.caption.trim();
-    var t = S.headline.replace(/\s*\n\s*/g, ' ').trim();
+    var t = plainT(S.headline).replace(/\s*\n\s*/g, ' ').trim();
     return (t ? t + '\n\n' : '') + (S.phone ? S.contactLbl + ' ' + S.phone : '');
   }
   function download(type, ext, quiet) {
@@ -563,7 +609,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     toast('Saving…');
     St.listAll().then(function (l) {
       var a = (l || []).filter(function (x) { return x.id === EDIT.id; })[0]; if (!a) throw new Error('That post no longer exists');
-      var f = { title: S.headline.replace(/\s*\n\s*/g, ' ').trim(), name: S.reporter || '-', summary: S.script.slice(0, 380), photo: d,
+      var f = { title: plainT(S.headline).replace(/\s*\n\s*/g, ' ').trim(), name: S.reporter || '-', summary: plainT(S.script).slice(0, 380), photo: d,
         body: JSON.stringify({ headline: S.headline, script: S.script, reporter: S.reporter, place: S.place || '', date: S.date || '', tpl: S.tpl, fmt: S.fmt }) };
       if (EDIT.ph) f.photos = ph;
       return St.update(a, f).then(function () { return a.status; });
@@ -578,7 +624,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     var q = .82, d = out.toDataURL('image/jpeg', q); while (d.length * .75 > 300000 && q > .4) { q -= .08; d = out.toDataURL('image/jpeg', q); }
     var ph = ''; if (photo) { var pc = document.createElement('canvas'), pk = Math.min(1, 900 / Math.max(photo.width, photo.height)); pc.width = Math.round(photo.width * pk); pc.height = Math.round(photo.height * pk); pc.getContext('2d').drawImage(photo, 0, 0, pc.width, pc.height); var pq = .8; ph = pc.toDataURL('image/jpeg', pq); while (ph.length * .75 > 200000 && pq > .4) { pq -= .1; ph = pc.toDataURL('image/jpeg', pq); } }
     var body = JSON.stringify({ headline: S.headline, script: S.script, reporter: S.reporter, place: S.place || '', date: S.date || '', tpl: S.tpl, fmt: S.fmt });
-    window.ArticleStore.forKind('card').submit({ kind: 'card', title: S.headline.replace(/\s*\n\s*/g, ' ').trim(), name: S.reporter || '-', role: '-', summary: S.script.slice(0, 380), body: body, photo: d, photos: ph })
+    window.ArticleStore.forKind('card').submit({ kind: 'card', title: plainT(S.headline).replace(/\s*\n\s*/g, ' ').trim(), name: S.reporter || '-', role: '-', summary: plainT(S.script).slice(0, 380), body: body, photo: d, photos: ph })
       .then(function () { msg.textContent = '✔ Sent! It will show after approval.'; b.textContent = '✔ Submitted'; try { localStorage.removeItem('tk_card_pub2'); localStorage.removeItem('tk_card_pub'); } catch (e) {} setTimeout(function () { if (PUBOPT.done) PUBOPT.done(); }, 1600); })
       .catch(function (e) { msg.textContent = '⚠ ' + (e && e.message || 'Could not send'); b.disabled = false; });
   }
@@ -686,7 +732,8 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     dpI.onchange = function () { var p = dpI.value.split('-'); if (p.length === 3) { S.date = (+p[2]) + '/ ' + MONTHS[+p[1] - 1] + '/ ' + p[0]; save(); dpShow(); redraw(); } };
     dpB.append(dpT, dpI); dpShow(); UI.dp = { sync: dpShow };
     var plI = txt('place', 'Place'), dateRow = h('div', 'ncdpr'); dateRow.append(dpB, plI);
-    var hA = area('headline', 2), sA = area('script', 5), repI = txt('reporter', 'நரேஷ்');
+    var hA = area('headline', 2), sA = area('script', 5);
+    var repI = txt('reporter', 'நரேஷ்');
     TAPF.head = hA; TAPF.script = sA; TAPF.rep = repI;
     imgC.append(phRow, h('p', 'note', 'Drag the photo on the card to move it. Pinch (or mouse wheel) to zoom.'), plRow, ppRow);
     txtC.append(h('p', 'note', 'Tap the headline, script, reporter or photo on the card to edit it.'),
@@ -696,6 +743,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
         S.headline = ''; S.script = ''; S.reporter = ''; S.place = ''; S.date = todayTa(); S.caption = ''; S.z = 1; S.px = 0; S.py = 0; photo = photo2 = photo3 = null; EDIT = null; save(); build(host); draw();
       })
     );
+    if (window.RichBox) { RichBox.attach(hA, { mode: 'marks' }); RichBox.attach(sA, { mode: 'marks' }); }   /* B · I · U · red — drawn on the card */
 
     /* 3 · logo position */
     var lp = tag(card('Logo (admin only — changes the public card)'), 'layout');

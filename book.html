@@ -5,7 +5,8 @@ details.book[open]>summary.bsum::after{transform:rotate(90deg)}
 details.book .btl{opacity:.75;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46%}
 details.book .bh{display:flex;justify-content:flex-end}
 .cvbox .thumb.cv{max-width:150px}
-</style><script>(function(){var m=new URLSearchParams(location.search).get('mode')||'';document.documentElement.classList.add('m-'+(m||'full'));if(m==='settings'){var l=document.createElement('link');l.rel='stylesheet';l.href='settings.css';document.head.appendChild(l);var p=document.createElement('link');p.rel='stylesheet';p.href='pcresolve.css';document.head.appendChild(p)}})();</script><script src="cloud-config.js"></script><script src="cloud.js"></script><script src="media-store.js"></script><script src="video-lib.js"></script><script src="article-store.js"></script><link rel="stylesheet" href="rows.css">
+</style><script src="fonts.js"></script>
+<script>(function(){var m=new URLSearchParams(location.search).get('mode')||'';document.documentElement.classList.add('m-'+(m||'full'));if(m==='settings'){var l=document.createElement('link');l.rel='stylesheet';l.href='settings.css';document.head.appendChild(l);var p=document.createElement('link');p.rel='stylesheet';p.href='pcresolve.css';document.head.appendChild(p)}})();</script><script src="cloud-config.js"></script><script src="cloud.js"></script><script src="media-store.js"></script><script src="video-lib.js"></script><script src="article-store.js"></script><link rel="stylesheet" href="rows.css">
 <link rel="stylesheet" href="studio-rail.css">
 <link rel="stylesheet" href="split-tv.css">
 <link rel="stylesheet" href="magenta-theme.css">
@@ -246,7 +247,7 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
               <label>Accent <input type="color" id="c-accent" data-p="custom.accent"></label>
               <label>Text <input type="color" id="c-text" data-p="custom.text"></label>
             </div>
-            <label class="f"><span>Title font</span>
+            <label class="f"><span>Font</span>
               <select id="fontSel" data-p="font"></select>
             </label>
             <div class="up">
@@ -304,7 +305,8 @@ var THEMES = [
 ];
 var FONTS = [
   ['Baloo Thambi 2', 'Baloo Thambi (bold)'], ['Anek Tamil', 'Anek Tamil'], ['Noto Serif Tamil', 'Noto Serif'],
-  ['Kavivanar', 'Kavivanar (handwriting)'], ['Mukta Malar', 'Mukta Malar'], ['Hind Madurai', 'Hind Madurai'], ['Tiro Tamil', 'Tiro Tamil']
+  ['Kavivanar', 'Kavivanar (handwriting)'], ['Mukta Malar', 'Mukta Malar'], ['Hind Madurai', 'Hind Madurai'], ['Tiro Tamil', 'Tiro Tamil'],
+  ['Noto Sans Tamil', 'Noto Sans Bold'], ['Catamaran', 'Catamaran'], ['Roboto', 'Roboto'], ['Montserrat', 'Montserrat'], ['Poppins', 'Poppins'], ['Oswald', 'Oswald'], ['Open Sans', 'Open Sans']
 ];
 var DEFAULT = {
   org: 'Your Publisher', fest: 'Book Fair 2027', date: 'Jan 8 – 19', place: 'YMCA Grounds, Nandanam', stall: 'F-24',
@@ -1045,6 +1047,7 @@ function drawFrame(ctx, t, o) {
 /* ---------- fonts ---------- */
 function loadFonts() {
   var jobs = [];
+  if (window.FontKit) jobs.push(FontKit.load(state.font));
   [state.font, 'Noto Sans Tamil'].forEach(function (f) {
     [500, 700, 800].forEach(function (w) { jobs.push(document.fonts.load(w + ' 40px "' + f + '"', 'தமிழ் புத்தகம் ABC ₹ 123')); });
   });

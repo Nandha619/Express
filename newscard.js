@@ -9,7 +9,8 @@
   var W = 1080, KEY = 'tk_card';
   var SIZES = [['4:5', 'All apps', 1350], ['1:1', 'Square', 1080], ['9:16', 'Story / Status', 1920]];
   var TPLS = ['📰 Classic', '📑 Report', '✨ Simple'];
-  var FONT = '"Noto Sans Tamil","Nirmala UI",Latha,"Tamil Sangam MN","Noto Sans",system-ui,sans-serif';
+  var FONT0 = '"Noto Sans Tamil","Nirmala UI",Latha,"Tamil Sangam MN","Noto Sans",system-ui,sans-serif';
+  var FONT = FONT0;   /* the whole card can use one font from fonts.js (S.font) */
   var MONTHS = ['ஜனவரி', 'பிப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்', 'ஜூலை', 'ஆகஸ்ட்', 'செப்டம்பர்', 'அக்டோபர்', 'நவம்பர்', 'டிசம்பர்'];
   var ACC = [['Purple', '#5b17b5'], ['Red', '#c8102e'], ['Blue', '#1457c7'], ['Green', '#0f8a4b'], ['Orange', '#e8590c'], ['Black', '#1a1a1a']];
 
@@ -153,6 +154,7 @@
       '.nc.owner .nc-pv{display:block;text-align:center}' +
       '.nc.owner .nc-pv canvas{height:min(30vh,380px)!important;width:auto!important;max-width:100%;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.25)}' +
       '.nc.owner .nc-pv:after{content:"PREVIEW";display:block;font:800 10px system-ui;letter-spacing:.14em;opacity:.55;margin-top:4px}';
+    s.textContent += '.ncdpr{display:flex;gap:10px;align-items:stretch}.ncdpr>*{flex:1 1 0;min-width:0}.ncdp{position:relative;display:flex;align-items:center;justify-content:center;min-height:46px;border:1.5px solid rgba(128,128,150,.45);border-radius:12px;font-weight:800;overflow:hidden}.ncdp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}';
     document.head.appendChild(s);
     if (!document.getElementById('ncFont')) {
       var l = document.createElement('link'); l.id = 'ncFont'; l.rel = 'stylesheet';
@@ -456,6 +458,8 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
   }
 
   function draw() {
+    FONT = (S.font && window.FontKit && FontKit.known(S.font)) ? FontKit.stack(S.font) : FONT0;
+    if (S.font && window.FontKit && !draw._fl) { draw._fl = 1; FontKit.load(S.font).then(function () { draw._fl = 0; if (draw._ok !== S.font) { draw._ok = S.font; draw(); } }); }
     if (!cv) return;
     H = SIZES[S.fmt][2]; if (cv.width !== W) cv.width = W; if (cv.height !== H) cv.height = H;
     cv.style.aspectRatio = W + ' / ' + H;
@@ -660,7 +664,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     }), btn('🗑 Remove', 'warn', function () { photo = null; draw(); }), btn('↺ Reset', 'alt', resetPhoto));
     var det = h('details', 'st-sec'); det.appendChild(h('summary', '', '🔍 Zoom & move photo (only if needed)'));
     var di = h('div', 'st-native'); di.append(lab('Zoom', zr), lab('← →', pxr), lab('↑ ↓', pyr)); det.appendChild(di);
-    TAPF = { head: null, script: null, rep: null, photo: det };
+    TAPF = { head: null, script: null, rep: null, photo: phRow };
     var ppRow = h('div', 'st-row'); ppRow.append(file('🪪 Passport photo in script (optional)', 'btn st-btn', function (f) {
       readImg(f, 600).then(function (c) { ppImg = c; S.ppOn = true; draw(); }, function (e) { toast(e.message); });
     }), btn('🗑 Remove photo', 'warn', function () { ppImg = null; draw(); }));
@@ -676,11 +680,15 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
       subRow.style.display = rp ? '' : 'none'; colRow.style.display = rp ? '' : 'none'; ppRow.style.display = rp ? '' : 'none';
       plRow.style.display = (rp && MODE !== 'pub') ? '' : 'none'; tagRow.style.display = S.tpl === 2 ? '' : 'none';
     } };
-    var dIn = txt('date', '14/ ஜூலை/ 2026'), dateRow = h('div', 'st-row');
-    dateRow.append(lab('Date', dIn), btn('↻ Today', 'alt', function () { S.date = todayTa(); dIn.value = S.date; save(); redraw(); }));
+    var dpB = h('div', 'ncdp'), dpT = h('span', '', ''), dpI = h('input'); dpI.type = 'date'; dpI.setAttribute('aria-label', 'Pick date');
+    function dpShow() { dpT.textContent = '📅 ' + (S.date || 'Date'); }
+    dpI.onclick = function () { try { dpI.showPicker && dpI.showPicker(); } catch (e) {} };
+    dpI.onchange = function () { var p = dpI.value.split('-'); if (p.length === 3) { S.date = (+p[2]) + '/ ' + MONTHS[+p[1] - 1] + '/ ' + p[0]; save(); dpShow(); redraw(); } };
+    dpB.append(dpT, dpI); dpShow(); UI.dp = { sync: dpShow };
+    var plI = txt('place', 'Place'), dateRow = h('div', 'ncdpr'); dateRow.append(dpB, plI);
     var hA = area('headline', 2), sA = area('script', 5), repI = txt('reporter', 'நரேஷ்');
     TAPF.head = hA; TAPF.script = sA; TAPF.rep = repI;
-    imgC.append(phRow, h('p', 'note', 'Drag the photo on the card to move it. Pinch (or mouse wheel) to zoom.'), det, plRow, ppRow);
+    imgC.append(phRow, h('p', 'note', 'Drag the photo on the card to move it. Pinch (or mouse wheel) to zoom.'), plRow, ppRow);
     txtC.append(h('p', 'note', 'Tap the headline, script, reporter or photo on the card to edit it.'),
       lab('Headline (up to 2–3 lines — Enter = new line)', hA), lab('Script', sA), subRow, colRow, tagRow,
       lab('Reporter name', repI), dateRow,
@@ -741,7 +749,9 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
       var ci = h('input'); ci.type = 'color'; ci.value = S.acc; ci.title = 'My colour'; ci.oninput = function () { S.acc = ci.value; save(); draw(); }; ci.onchange = themeBtns; th.appendChild(ci);
     }
     themeBtns();
-    ct.append(lab('Tagline (Classic)', txt('tagline')), lab('Contact line', txt('contactLbl')), lab('Phone / WhatsApp number', txt('phone')));
+    var fSel = h('select'); (window.FontKit ? FontKit.LIST : [{ n: 'Noto Sans Tamil' }]).forEach(function (f) { var o = h('option'); o.value = f.n; o.textContent = f.n.replace(/ Tamil$/, ''); fSel.appendChild(o); });
+    fSel.value = S.font || 'Noto Sans Tamil'; fSel.onchange = function () { S.font = fSel.value; draw._ok = null; save(); draw(); };
+    ct.append(lab('Font', fSel), lab('Tagline (Classic)', txt('tagline')), lab('Contact line', txt('contactLbl')), lab('Phone / WhatsApp number', txt('phone')));
     var colC = tag(card('நிறம் · Colour'), 'color'); colC.append(h('p', 'note', 'Card colour — tap one, or pick your own'), th);
     bi.append(lg, qc, ct); br.appendChild(bi);
 

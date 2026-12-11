@@ -190,7 +190,7 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
       <section class="card exp" aria-label="MP4 export">
         <h2>MP4 export</h2>
         <div class="grid2" style="margin-top:8px">
-          <label class="f"><span>Quality</span>
+          <label class="f" hidden style="display:none"><span>Quality</span>
             <select id="res" data-p="res">
               <option value="720">720 × 1280 (recommended, small file)</option>
               <option value="1080">1080 × 1920 (sharper, slower)</option>
@@ -201,22 +201,22 @@ html.m-maker body{padding-bottom:130px!important}#mkBar{display:none}html.m-make
               <option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option><option value="90">1½ min (90 s)</option><option value="120">2 min</option><option value="180">3 min</option><option value="240">4 min</option><option value="300">5 min</option>
             </select>
           </label>
-          <label class="f"><span>Render speed</span>
+          <label class="f" hidden style="display:none"><span>Render speed</span>
             <select id="fps" data-p="fps">
               <option value="20">Fastest (20 fps)</option><option value="24">Fast (24 fps, recommended)</option><option value="30">Smooth (30 fps, slower)</option>
             </select>
           </label>
           <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
-            <button class="btn primary" id="exportBtn" type="button">⬇ Download MP4</button>
+            <button class="btn primary" id="exportBtn" type="button">⬇ Export</button>
           </div>
         </div>
         <div class="bar" style="margin-top:12px" aria-hidden="true"><div id="prog"></div></div>
-        <p class="msg" id="expMsg" role="status" aria-live="polite">Ready. Keep this tab open while rendering. 720p can take a few minutes.</p>
+        <p class="msg" id="expMsg" role="status" aria-live="polite">Ready. 1080×1920 · 30 FPS. Keep this tab open while rendering.</p>
         <div id="result" hidden style="display:grid;gap:10px">
           <video id="outVid" controls playsinline></video>
           <div class="up">
-            <button class="btn primary" id="saveBtn" type="button">⬇ Download</button>
-            <button class="btn" id="shareBtn" type="button">📤 Share</button>
+            <button class="btn" id="saveBtn" type="button">⬇ Download again</button>
+            <button class="btn primary" id="shareBtn" type="button">📤 Share</button>
             <span class="st" id="sizeTxt"></span>
             <span class="st" id="savedTxt" style="display:block"></span>
           </div>
@@ -1200,11 +1200,7 @@ function openBkPop(id, kind) {
   if (kind === 'link') {
     body.innerHTML = '<label class="f"><span>▶ YouTube link (visitors watch this when they tap the book)</span><input type="text" data-bid="' + b.id + '" data-bk="yt" value="' + esc(b.yt || '') + '"></label><p class="hint">Only the link is saved here.</p>';
   } else {
-    var cur = state.res || '720';
-    body.innerHTML = '<label class="f"><span>Quality</span><select id="resPop" data-bkres="1">' +
-      '<option value="720"' + (cur === '720' ? ' selected' : '') + '>720 × 1280 (recommended, small file)</option>' +
-      '<option value="1080"' + (cur === '1080' ? ' selected' : '') + '>1080 × 1920 (sharper, slower)</option></select></label>' +
-      '<button type="button" class="btn primary" data-act="mp4" data-id="' + b.id + '" id="bkPopMp4" style="width:100%">🎬 Download MP4 · ' + esc(b.title || 'book') + '</button>';
+    body.innerHTML = '<button type="button" class="btn primary" data-act="mp4" data-id="' + b.id + '" id="bkPopMp4" style="width:100%">⬇ Export · ' + esc(b.title || 'book') + '</button><p class="hint">1080 × 1920 · 30 FPS</p>';
   }
   document.getElementById('bkPop').classList.add('on');
 }
@@ -1373,7 +1369,7 @@ async function buildAudio(SR) {
   return { L: L, R: R };
 }
 function showResult(blob) {
-  outBlob = blob; var url = URL.createObjectURL(blob), v = $('#outVid');
+  outBlob = blob; setTimeout(function () { try { $('#saveBtn').click(); } catch (e) {} }, 400); var url = URL.createObjectURL(blob), v = $('#outVid');
   v.src = url; $('#result').hidden = false; $('#sizeTxt').textContent = (blob.size / 1048576).toFixed(1) + ' MB · ' + TOTAL + ' s · MP4';
   var sn = $('#savedTxt'); if (sn) sn.textContent = 'Saving to Share → My videos…';
   var d = new Date(), nm = 'book-promo-' + TOTAL + 's-' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0') + '.mp4';
@@ -1381,6 +1377,7 @@ function showResult(blob) {
 }
 async function doExport() {
   if (exporting) return;
+  state.res = '1080'; state.fps = 30;
   var solo = exportOnly; exportOnly = null;
   if (!('VideoEncoder' in window) || !window.Mp4Muxer) { setMsg('MP4 export is not possible in this browser. Use Chrome or Edge on a computer.', true); return; }
   exporting = true; cancelFlag = false; soloBook = solo; pickSpeaker(solo); setPlaying(false);

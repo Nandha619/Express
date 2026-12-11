@@ -760,10 +760,9 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     var sh = card('Save & share');
     var ar = h('div', 'nc-act');
     if (EDIT) ar.append(btn('💾 Save to this post', 'st-btn primary', saveBack));
-    ar.append(btn('📤 Share', 'st-btn primary', nativeShare), btn('⬇ Download JPG', 'alt', function () { download('image/jpeg', 'jpg'); }), btn('⬇ Download PNG', 'alt', function () { download('image/png', 'png'); }));
+    ar.append(btn('⬇ Download JPG', 'st-btn primary', function () { download('image/jpeg', 'jpg'); }));
     var cp = area('caption', 3); cp.placeholder = 'Caption for posts (empty = headline + contact)';
-    sh.append(ar, h('p', 'note', '“Share” opens your phone’s share sheet with the picture and the caption — pick WhatsApp, Facebook, Instagram, X, YouTube… there. “Download” saves the picture to this device.'),
-      lab('Caption', cp));
+    sh.append(ar, lab('Caption', cp));
 
     /* 5 · brand (set once) */
     var br = h('details', 'st-sec'); br.appendChild(h('summary', '', '🏷 Logo image · QR · contact · colour (set once)'));

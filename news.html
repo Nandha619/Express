@@ -135,6 +135,40 @@ html.m-settings .stage > :not(canvas){display:none!important}
    (Preview is started from the timeline ▶ button; the one Download MP4 button stays visible) */
 html.m-settings .vs-render{position:static!important;box-shadow:none!important;bottom:auto!important;z-index:auto!important}
 html.m-settings #bPlay,#subMore{display:none!important} /* Preview = timeline ▶; the one main Download MP4 stays visible */
+
+/* ===== Mobile TV settings: timeline fully visible, controls highlighted, one-line text toolbar, Export tab ===== */
+html.m-settings #tlBar{height:104px!important}
+html.m-settings .tl-blk{bottom:40px!important;font-size:12px!important}
+html.m-settings .tl-h{bottom:40px!important}
+html.m-settings .tl-blk em{white-space:nowrap}
+html.m-settings #tlScroll{min-height:104px!important;overflow-y:hidden}
+html.m-settings #tl{overflow:visible!important;padding-bottom:8px!important}
+.tl-lg{display:none!important}
+html.m-settings #tl .tl-row:last-child{margin-top:2px}
+/* the controls stand out from the page */
+html.m-settings #tl .tl-ctl{padding:8px;border-radius:12px;background:#f6f1ff;border:1px solid #e0d4fb}
+html.m-settings #tl #tlMerge,html.m-settings #tl #tlSplit{background:#6D28D9!important;border-color:#6D28D9!important;color:#fff!important;font-weight:800}
+html.m-settings #tl #tlZo,html.m-settings #tl #tlFit,html.m-settings #tl #tlZi{background:#FFF1C9!important;border:1.5px solid #E5A91A!important;color:#5a3d00!important;font-weight:800}
+html.m-settings #tl #tlList{background:#fff!important;border:1.5px solid #6D28D9!important;color:#4c1d95!important}
+html.m-settings #tl #tlPlay{background:#D71920!important;border-color:#D71920!important;color:#fff!important;font-weight:800}
+html.m-settings #tl #tlSnd{background:#1E1033!important;border-color:#1E1033!important;color:#fff!important}
+/* text boxes: B I U A, font and clear all on ONE line */
+.rb-bar:not(:has(.rb-br)){flex-wrap:nowrap!important;gap:2px!important;padding:6px!important}
+.rb-bar:not(:has(.rb-br)) .rb-b{width:38px!important;height:40px!important;flex:none}
+.rb-bar:not(:has(.rb-br)) .rb-sz{flex:1 1 0!important;min-width:0!important;width:auto!important}
+/* Export tab: Theme / Watermark / Channel setup are separate folded sections under the Export box */
+.exp-more{display:grid;gap:8px;margin-top:10px}
+.exp-more>details.sub>summary{display:flex!important;justify-content:space-between;cursor:pointer;min-height:44px;align-items:center}
+.exp-more>details.sub:not([open])>.subb{display:none}
+#vidBox #st{margin-top:6px}
+html.m-settings #mainPanel .vs-pane[data-p="exp"]{background:transparent!important;color:#1E1033!important}
+html.m-settings .exp-more>details.sub{background:#fff!important;border:1px solid #e0d4fb!important;border-radius:12px!important;color:#1E1033!important;overflow:hidden}
+html.m-settings .exp-more>details.sub>summary{padding:0 14px;color:#4c1d95!important;font-weight:800}
+html.m-settings .exp-more>details.sub>.subb{padding:4px 14px 14px!important;color:#1E1033!important}
+html.m-settings .exp-more small,html.m-settings #vidBox small{color:#6b6480!important}
+html.m-settings #vidBox #st{color:#4c1d95!important}
+
+#vidBox .row button{min-height:48px;font-weight:800}
 </style>
 <link rel="stylesheet" href="buttons.css">
 <link rel="stylesheet" href="unify.css">
@@ -155,16 +189,14 @@ html.m-settings #bPlay,#subMore{display:none!important} /* Preview = timeline �
     <span class="tl-grp tl-r"><button id="tlList" type="button" class="alt" aria-label="News list and key word">☰ List</button></span>
     <span class="tl-grp tl-r"><button id="tlPlay" type="button" class="alt" aria-label="Preview">▶ Preview</button><button id="tlSnd" type="button" class="alt" aria-label="Preview sound">🔇</button></span>
   </div>
-  <div class="tl-row"><span id="tlT">0:00 / 0:00</span><span class="tl-sp"></span><small class="tl-lg" id="tlLg">Drag the red pin to the exact spot, then tap ＋ News · gold handle = where a news starts</small></div>
+  <div class="tl-row"><span id="tlT">0:00 / 0:00</span></div>
 </div></div>
 <div id="vInfo"></div>
 <div class="panel" id="mainPanel">
   <h2>Editor <small>Mobile TV</small></h2>
   <nav class="vs-tools" id="vsTools" role="tablist" aria-label="Video Studio">
     <button type="button" role="tab" data-t="content" aria-selected="true"><i aria-hidden="true">✎</i><span>Content</span></button>
-    <button type="button" role="tab" data-t="video" aria-selected="false"><i aria-hidden="true">🎞</i><span>Video</span></button>
-    <button type="button" role="tab" data-t="style" aria-selected="false"><i aria-hidden="true">🎨</i><span>Theme</span></button>
-    <button type="button" role="tab" data-t="adv" aria-selected="false"><i aria-hidden="true">⚙</i><span>Others</span></button>
+    <button type="button" role="tab" data-t="adv" aria-selected="false"><i aria-hidden="true">⬇</i><span>Export</span></button>
   </nav>
   <div class="vs-pane" data-p="text">
   <section class="ess" id="essBox">
@@ -191,18 +223,24 @@ html.m-settings #bPlay,#subMore{display:none!important} /* Preview = timeline �
       <small id="pgInfo"></small>
     </section>
   </div>
-  <div class="vs-pane" data-p="video">
+  <div class="vs-pane" data-p="exp" hidden>
   <section class="ess" id="vidBox">
-    <h3>🎞 Video</h3>
-    <div class="row"><button id="bVidUp" type="button">⬆ Upload video</button><button id="bCombo" class="gold" type="button">⬇ Download MP4</button></div>
+    <h3>⬇ Export <small>1080×1920 · 30 FPS</small></h3>
+    <div class="row"><button id="bVidUp" type="button">⬆ Upload video</button><button id="bCombo" class="gold" type="button">⬇ Export</button></div>
     <input type="file" id="fVid" accept="video/*" data-lib="video" hidden>
     <small id="vidInfo"></small>
     <div id="st">Ready. 1080×1920 · 30 FPS</div><small id="net"></small>
     <div class="bar" aria-hidden="true"><div id="xProg"></div></div>
   </section>
-  </div>
-  <div class="vs-pane" data-p="wm">
-  <details class="sub" open id="subWm">
+  <div class="exp-more">
+  <details class="sub" id="subTheme">
+    <summary>Video theme <small>colours of the video</small></summary>
+    <div class="subb">
+      <div id="appThemes"></div>
+      <small>Pick a theme — the video and the front page use the same colours.</small>
+    </div>
+  </details>
+  <details class="sub" id="subWm">
     <summary>Watermark <small>drag · pinch</small></summary>
     <div class="subb">
       <label>Text<input id="gWm"></label>
@@ -210,28 +248,8 @@ html.m-settings #bPlay,#subMore{display:none!important} /* Preview = timeline �
       
     </div>
   </details>
-  </div>
-  <div class="vs-pane" data-p="theme">
-  <details class="sub" open id="subTheme">
-    <summary>Video theme <small>colours of the video</small></summary>
-    <div class="subb">
-      <div id="appThemes"></div>
-      <small>Pick a theme — the video and the front page use the same colours.</small>
-    </div>
-  </details>
-  </div>
-  <div class="vs-pane" data-p="adv" hidden>
-  <details class="sub" open id="subCardPh" hidden>
-    <summary>Card photos <small>only for the news-card poster</small></summary>
-    <div class="subb">
-      <label>Photos for this news <small>used by the News card, not by the video</small><input type="file" id="fMedia" accept="video/*,image/*" data-lib="" multiple><small id="mInfo"></small></label>
-      <div class="row"><button class="warn" id="bClr" type="button">🗑 Remove photos</button></div>
-    </div>
-  </details>
-  
-  
   <details class="sub once" id="subOnce">
-    <summary>Channel setup <small>one-time · hidden</small></summary>
+    <summary>Channel setup <small>one-time</small></summary>
     <div class="subb">
       <div class="row"><label>Channel name<input id="gName"></label><label>Sub title<input id="gSub"></label></div>
       <div class="row"><label>Key-word bar text<input id="gBrk"></label></div>
@@ -243,6 +261,16 @@ html.m-settings #bPlay,#subMore{display:none!important} /* Preview = timeline �
       <div class="row"><button class="alt" id="bSave" type="button">💾 Save settings</button></div>
     </div>
   </details>
+  </div>
+  <details class="sub" open id="subCardPh" hidden>
+    <summary>Card photos <small>only for the news-card poster</small></summary>
+    <div class="subb">
+      <label>Photos for this news <small>used by the News card, not by the video</small><input type="file" id="fMedia" accept="video/*,image/*" data-lib="" multiple><small id="mInfo"></small></label>
+      <div class="row"><button class="warn" id="bClr" type="button">🗑 Remove photos</button></div>
+    </div>
+  </details>
+  
+  
   </div>
   
   <!-- legacy controls: no longer shown (promo pop-ups and the Top-10 builder were removed from the editor);
@@ -1259,11 +1287,12 @@ async function addResult(o,i,nm,combo){
   row.style.cssText="display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px";
   const v=document.createElement("video");v.src=URL.createObjectURL(o.blob);v.controls=true;v.playsInline=true;v.style.cssText="width:min(100%,240px);border-radius:10px;background:#000";
   const b=document.createElement("button"),sb=document.createElement("button"),br=document.createElement("div");br.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px";
-  b.textContent="⬇ Download ("+(o.blob.size/1048576).toFixed(1)+" MB)";sb.textContent="📤 Share";sb.className="alt";
+  b.textContent="⬇ Download again ("+(o.blob.size/1048576).toFixed(1)+" MB)";b.className="alt";sb.textContent="📤 Share";
   b.onclick=async()=>{try{await saveOut(o,name);xMsg("✔ Downloaded.")}catch(e){xMsg("Could not download — "+errTxt(e),1)}};
-  sb.onclick=async()=>{try{xMsg(shMsg(await shareOut(o,name)))}catch(e){xMsg("Could not share — "+errTxt(e),1)}};br.append(b,sb);
+  sb.onclick=async()=>{try{xMsg(shMsg(await shareOut(o,name)))}catch(e){xMsg("Could not share — "+errTxt(e),1)}};br.append(sb,b);
   const sv=document.createElement("small");sv.style.cssText="color:var(--mut)";sv.textContent="Saving to Share → My videos…";
   row.append(v,br,sv);outList.appendChild(row);
+  saveOut(o,name).catch(e=>xMsg("Could not download — "+errTxt(e),1));
   let extra=null;
   if(combo){try{o.cap=capOf();const tb=await thumbBlob("v");if(tb){extra={thumb:tb,caption:o.cap};const th=document.createElement("div");th.style.cssText="display:grid;gap:6px";const tl=document.createElement("small");tl.textContent="🖼 Thumbnail — all headlines";th.appendChild(tl);thumbRow(th,tb,"thumbnail-"+(items[i].date||today())+".jpg");row.appendChild(th)}}catch(e){}}
   if(window.VideoLib)VideoLib.save("tv",o.blob,name,extra).then(r=>{sv.textContent=r?"✔ Saved in Settings → Share → My videos (with its thumbnail — download or share from there)":"⚠ Could not store in Share (device storage is full) — use Download"});else sv.remove()}
@@ -1275,7 +1304,7 @@ async function runExport(list){
   let done=0,note="";
   try{
     for(let k=0;k<list.length;k++){const o=await exportOne(list[k],k,list.length);addResult(o,list[k]);done++;note=o.note}
-    $("#xProg").style.width="100%";xMsg("Done — "+done+" video(s). Check below and tap “Download” or “Share”."+note)
+    $("#xProg").style.width="100%";xMsg("Done — "+done+" video(s). Downloaded — tap “Share” below to send it."+note)
   }catch(e){
     if(e&&e.message==="cancel")xMsg("Export cancelled"+(done?" ("+done+" ready)":"")+".");
     else xMsg("Export failed: "+errTxt(e),1);
@@ -1422,7 +1451,7 @@ async function exportCombo(){
     const o={blob:new Blob([muxer.target.buffer],{type:"video/mp4"}),ext:"mp4"};
     await addResult(o,R.a,"news-"+items.length+"-"+(items[R.a].date||today())+".mp4",true);ok=true;
     $("#xProg").style.width="100%";
-    xMsg("Done — news "+(R.a+1)+"–"+(R.b+1)+" ("+Math.round(D)+" s). Check below and tap “Download” or “Share”."+(R.b<items.length-1?""+(R.b+2)+"":"")+note)
+    xMsg("Done — news "+(R.a+1)+"–"+(R.b+1)+" ("+Math.round(D)+" s). Downloaded — tap “Share” below to send it."+(R.b<items.length-1?""+(R.b+2)+"":"")+note)
   }catch(e){
     if(e&&e.message==="cancel")xMsg("Export cancelled.");else xMsg("Export failed: "+errTxt(e),1);
     $("#xProg").style.width="0%"
@@ -1679,9 +1708,9 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
 (function(){
   var tabs=[].slice.call(document.querySelectorAll('#vsTools button')),panes=[].slice.call(document.querySelectorAll('#mainPanel .vs-pane'));
   if(!tabs.length)return;
-  var G={text:'content',video:'video',news:'list',wm:'style',theme:'style',out:'adv',adv:'adv'};
+  var G={text:'content',video:'adv',style:'adv',news:'list',wm:'adv',theme:'adv',out:'adv',adv:'adv',exp:'adv'};
   function show(n){
-    n=G[n]||n;if(['content','video','style','adv'].indexOf(n)<0)n='content';
+    n=G[n]||n;if(['content','adv'].indexOf(n)<0)n='content';
     tabs.forEach(function(b){var on=b.getAttribute('data-t')===n;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1});
     panes.forEach(function(p){p.hidden=G[p.getAttribute('data-p')]!==n});
     try{sessionStorage.setItem('vs_tool',n)}catch(e){}
@@ -1694,7 +1723,7 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
   var first='content';try{first=sessionStorage.getItem('vs_tool')||'content'}catch(e){}
   show(first);
   if(typeof toEditor==='function'){var te=toEditor;toEditor=function(){show('content');te()}}
-  if(typeof wmBtn==='function'){var wb=wmBtn;wmBtn=function(){wb();if(typeof wmSel!=='undefined'&&wmSel)show('wm')}}
+  if(typeof wmBtn==='function'){var wb=wmBtn;wmBtn=function(){wb();if(typeof wmSel!=='undefined'&&wmSel){show('wm');var d=document.getElementById('subWm');if(d)d.open=true}}}
   /* tap the ticker or the headline / caption area of the preview → open that tool */
   var cvEl=document.getElementById('cv'),dn=null;
   if(cvEl){

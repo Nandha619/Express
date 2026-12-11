@@ -45,6 +45,11 @@
   /* ---------- sanitizer: only a short allow-list survives ---------- */
   var CSSCOL = /^(#[0-9a-f]{3,8}|rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*(,\s*[\d.]+\s*)?\)|transparent)$/i;
   var IMG = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/;
+  /* font names allowed in saved text (same list as fonts.js; falls back to a built-in copy when fonts.js is not loaded) */
+  var NAMES = ['Noto Sans Tamil', 'Noto Serif Tamil', 'Mukta Malar', 'Hind Madurai', 'Catamaran', 'Anek Tamil', 'Roboto', 'Montserrat', 'Poppins', 'Oswald', 'Open Sans'];
+  function FK() {
+    return window.FontKit || { LIST: NAMES.map(function (n) { return { n: n }; }), known: function (n) { return NAMES.indexOf(n) >= 0; }, stack: function (n) { return '"' + n + '","Noto Sans Tamil",sans-serif'; }, load: function () {}, ensureHtml: function () {} };
+  }
   var MAP = { b: 'b', strong: 'b', i: 'i', em: 'i', u: 'u', s: 's', strike: 's', br: 'br', hr: 'hr', ul: 'ul', ol: 'ol', li: 'li', div: 'div', p: 'p', blockquote: 'blockquote', font: 'span', span: 'span', img: 'img' };
   var DROP = { script: 1, style: 1, iframe: 1, object: 1, embed: 1, link: 1, meta: 1, svg: 1, math: 1, form: 1, textarea: 1, select: 1, button: 1, input: 1 };
   function sanitize(htmlStr) {
@@ -64,6 +69,9 @@
           var bg = st.backgroundColor || '', fs = st.fontSize || '';
           if (c && CSSCOL.test(c)) el.style.color = c;
           if (bg && CSSCOL.test(bg) && bg !== 'transparent') { el.style.backgroundColor = bg; if (!el.style.color) el.style.color = '#111'; }
+          var ff = (tag === 'font' && n.getAttribute('face')) || st.fontFamily || '';
+          ff = String(ff).split(',')[0].replace(/["']/g, '').trim();
+          if (ff && FK().known(ff) && ff !== 'Noto Sans Tamil') el.style.fontFamily = FK().stack(ff);
           if (/^\d{1,2}(\.\d+)?px$/.test(fs)) { var px = parseFloat(fs); el.style.fontSize = Math.max(10, Math.min(48, px)) + 'px'; }
           if (!el.getAttribute('style')) { walk(n, dst); return; }          /* empty span: keep only the text */
         }
@@ -86,7 +94,7 @@
     return d.textContent.replace(/\n{3,}/g, '\n\n').trim();
   }
 
-  function html(stored) { return isHtml(stored) ? sanitize(String(stored).slice(PFX.length)) : parse(stored, true); }
+  function html(stored) { if (isHtml(stored)) { var h = sanitize(String(stored).slice(PFX.length)); FK().ensureHtml(h); return h; } return parse(stored, true); }
   function strip(stored) { return isHtml(stored) ? htmlToText(sanitize(String(stored).slice(PFX.length))) : parse(stored, false); }
   function fill(el, stored) { el.innerHTML = html(stored); if (isHtml(stored)) el.classList.add('rb-view'); return el; }
 
@@ -144,6 +152,14 @@
       bar.appendChild(mk('rb-it', 'Italic', '<i>I</i>', function () { mark('~~'); }));
       bar.appendChild(mk('rb-un', 'Underline', '<u>U</u>', function () { mark('__'); }));
       bar.appendChild(mk('rb-red', 'Red', '<span>A</span>', function () { mark('*'); }));
+      if (ta.hasAttribute('data-rbfont')) {                       /* one font for the whole box (drawn on the video canvas) */
+        var mf = document.createElement('select'); mf.className = 'rb-sz rb-ff'; mf.setAttribute('aria-label', 'Font');
+        FK().LIST.forEach(function (f) { var o = document.createElement('option'); o.value = f.n; o.textContent = f.n.replace(/ Tamil$/, ''); mf.appendChild(o); });
+        mf.addEventListener('change', function () { Promise.resolve(FK().load(mf.value)).then(function () { ta.dispatchEvent(new CustomEvent('rbfont', { bubbles: true, detail: mf.value })); }); });
+        ta._rbSetFont = function (n) { mf.value = FK().known(n) ? n : 'Noto Sans Tamil'; };
+        ta._rbSetFont('');
+        bar.appendChild(mf);
+      }
       bar.appendChild(mk('rb-cl', 'Clear', ICON.clear, function () {
         var s0 = ta.selectionStart, e0 = ta.selectionEnd, v = VAL.get.call(ta);
         var a0 = s0 === e0 ? 0 : s0, b0 = s0 === e0 ? v.length : e0;
@@ -229,6 +245,18 @@
       var on = false; try { on = /253,\s*224,\s*71/.test(document.queryCommandValue('backColor')); } catch (e) {}
       cmd('hiliteColor', on ? 'transparent' : '#fde047', true);
     }));
+    var ff = document.createElement('select'); ff.className = 'rb-sz rb-ff'; ff.setAttribute('aria-label', 'Font');
+    var f0 = document.createElement('option'); f0.value = ''; f0.textContent = 'Font'; ff.appendChild(f0);
+    FK().LIST.forEach(function (f) { var o = document.createElement('option'); o.value = f.n; o.textContent = f.n.replace(/ Tamil$/, ''); ff.appendChild(o); });
+    ff.addEventListener('change', function () {
+      var nm = ff.value; ff.value = ''; if (!nm) return;
+      Promise.resolve(FK().load(nm)).then(function () {
+        back(); document.execCommand('fontName', false, nm);
+        ed.querySelectorAll('font[face]').forEach(function (f) { var v = f.getAttribute('face'); f.removeAttribute('face'); f.style.fontFamily = FK().stack(v); });
+        sync();
+      });
+    });
+    bar.appendChild(ff);
     var sz = document.createElement('select'); sz.className = 'rb-sz'; sz.setAttribute('aria-label', 'Font size');
     var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Size'; sz.appendChild(o0);
     SIZES.forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n; sz.appendChild(o); });

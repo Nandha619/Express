@@ -169,8 +169,8 @@ html.m-settings #bPlay,#subMore{display:none!important} /* Preview = timeline �
   <div class="vs-pane" data-p="text">
   <section class="ess" id="essBox">
     <h3>✎ Title &amp; caption <small id="nHead">News 1</small></h3>
-    <label>Title <small>max 2 lines — longer text gets a smaller font · line 1 black, line 2 red; *word* = red</small><textarea data-k="headline" rows="2"></textarea></label>
-    <label>Caption <small>text fills the box with clear, large letters; whatever does not fit moves to the next page (sentence by sentence) · *word* = red · after a full stop (.) the next sentences can move to the next page</small><textarea data-k="script" rows="5"></textarea></label>
+    <label>Title <small>max 2 lines — longer text gets a smaller font · line 1 black, line 2 red; *word* = red</small><textarea data-k="headline" data-rbfont rows="2"></textarea></label>
+    <label>Caption <small>text fills the box with clear, large letters; whatever does not fit moves to the next page (sentence by sentence) · *word* = red · after a full stop (.) the next sentences can move to the next page</small><textarea data-k="script" data-rbfont rows="5"></textarea></label>
     <div class="dpr">
       <label class="dpb"><span id="dTxt">📅 Date</span><input type="date" id="dPick" aria-label="Pick date"></label>
       <input data-k="loc" placeholder="Place" aria-label="Place">
@@ -301,7 +301,7 @@ html.m-settings #bPlay,#subMore{display:none!important} /* Preview = timeline �
 </main>
 <script>function __every(f,ms){return setInterval(function(){if(!document.hidden&&innerWidth>0)f()},ms)}</script>
 <script>
-let SBY=1140;let GOLD="#FFC800",RED="#D71920",YEL="#FFC800",PAGE="#f3f3f3",PANEL="#ffffff",PANEL2="#f1f1f1",INK="#101010",TKB="#070707",TKT="#ffffff",YR="255,200,0";const _sh=(h,f)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=f<0?0:255,p=Math.abs(f);r=Math.round(r+(m-r)*p);g=Math.round(g+(m-g)*p);b=Math.round(b+(m-b)*p);return "#"+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)};let VY=536,VH=600,HB=256,BRH=70,HLB=524;const VX=20,VW=1040,TKY=1814,GAP=12,TT=1180,TH=560,TW=940,W=1080,H=1920,FONT='"Noto Sans Tamil","Latha","Nirmala UI","Tamil Sangam MN",sans-serif';
+let SBY=1140;let GOLD="#FFC800",RED="#D71920",YEL="#FFC800",PAGE="#f3f3f3",PANEL="#ffffff",PANEL2="#f1f1f1",INK="#101010",TKB="#070707",TKT="#ffffff",YR="255,200,0";const _sh=(h,f)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=f<0?0:255,p=Math.abs(f);r=Math.round(r+(m-r)*p);g=Math.round(g+(m-g)*p);b=Math.round(b+(m-b)*p);return "#"+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)};let VY=536,VH=600,HB=256,BRH=70,HLB=524;const VX=20,VW=1040,TKY=1814,GAP=12,TT=1180,TH=560,TW=940,W=1080,H=1920,FONT0='"Noto Sans Tamil","Latha","Nirmala UI","Tamil Sangam MN",sans-serif';let FONT=FONT0;
 const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
 const _gh={};const $=s=>document.querySelector(s)||(_gh[s]||(_gh[s]=document.createElement("input")));/* removed buttons: harmless stand-ins so old code lines keep working */
 const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+d.getFullYear()};
@@ -429,7 +429,7 @@ function BRKD(it,t){ /* small, quiet tag (only when the news is marked breaking)
   ctx.fillStyle="#fff";ctx.textAlign="left";ctx.fillText(txt,bx+42,by+33);ctx.restore();
 }
 function ALERT(){}
-function HEADD(it,t){ /* one clean card: headline on top, news below */
+function _HEADD(it,t){ /* one clean card: headline on top, news below */
   const L=headlineLayout(it),{y0,hh,HL,hs}=L,S=STILL;
   const FH=TKY-GAP-y0-2,p=S?1:ease((t-.4)/.6),hl=hs*1.2,top=y0+(hh-HL.length*hl)/2;
   ctx.save();ctx.globalAlpha=p;ctx.translate(0,(1-p)*24);
@@ -479,12 +479,13 @@ function draw(it,t){
   p=a(1.7,.7);SBY=DSN?HLB+6:VY+VH+GAP;ctx.save();ctx.globalAlpha=p;
   if(DSN)BOXD(VX,HB+2,VW,TKY-GAP-HB-2,t);else{ctx.fillStyle=PANEL;ctx.fillRect(VX,SBY,VW,TKY-GAP-SBY);
   BOXFX(VX,SBY,VW,TKY-GAP-SBY,t)}
+  const _SF=FONT;FONT=(window.FontKit&&it.fb)?(FontKit.load(it.fb),FontKit.stack(it.fb)):FONT0;
   const SP=STILL?scriptFull(it.script):scriptPages(it.script),sf=SP.sf,sl=SP.sl,gp=SP.gp,np=STILL?1:SP.np,per=STILL?Math.max(1,sl.length):SP.per;window._pg=STILL?1:SP.np;
   const ps0=2,pdur=6,uu=Math.max(0,t-ps0),pix=np>1?Math.floor(uu/pdur)%np:0,lt=np>1?uu%pdur:uu;
   const pl=SP.pages?SP.pages[pix]||[]:sl.slice(pix*per,(pix+1)*per),fo=np>1?1-ease((lt-(pdur-.35))/.35):1;
   const BHh=TKY-GAP-SBY,y0=SBY+(DSN?18+Math.max(0,(BHh-36-pl.length*gp)*.12):Math.max(14,(BHh-pl.length*gp)/2)),nW=pl.reduce((a,l)=>a+l.length,0);let wi=0;
   ctx.globalAlpha=p*fo;
-  pl.forEach((ln,i)=>{drawLineA(ln,60,y0+i*gp+gp/2+sf*.3,sf,INK,wi,STILL?9:lt,nW);wi+=ln.length});
+  pl.forEach((ln,i)=>{drawLineA(ln,60,y0+i*gp+gp/2+sf*.3,sf,INK,wi,STILL?9:lt,nW);wi+=ln.length});FONT=_SF;
   ctx.restore();
 
   if(DSN)ALERT(t);
@@ -581,6 +582,7 @@ const BLUR_OK=typeof ctx.filter==="string";
 const blurT=px=>{if(BLUR_OK&&!STILL&&px>.4)ctx.filter="blur("+px.toFixed(1)+"px)"};
 const BRK_CYC=5,BRK_T0=.3;
 const _bo=document.createElement("canvas");
+var headlineLayout=withF('fh',_headlineLayout),HEADD=withF('fh',_HEADD),HEAD2=withF('fh',_HEAD2);
 function BRKBAND(it,t){
   const y0=HB,h=BRH,S=STILL,ws=(G.brk||"").trim().split(/\s+/),l=ws[0]||"",r=ws.slice(1).join(" ");
   const eB=S?1:ease(t/.35);if(eB<=0)return;
@@ -782,14 +784,15 @@ function promoFull(text,u,DU,fx,fy,fw,fh){
 }
 /* தமிழ் எழுத்துக்கூட்டு (grapheme) பிரிப்பு — தட்டச்சு animation-ல் எழுத்துகள் உடையாமல் வர */
 let _seg=null;const GR=s=>{try{_seg=_seg||new Intl.Segmenter("ta",{granularity:"grapheme"});return Array.from(_seg.segment(s),x=>x.segment)}catch(e){return Array.from(s)}};
-function headlineLayout(it){
+function withF(k,fn){return function(it){const p=FONT;FONT=(window.FontKit&&it&&it[k])?(FontKit.load(it[k]),FontKit.stack(it[k])):FONT0;try{return fn.apply(this,arguments)}finally{FONT=p}}}
+function _headlineLayout(it){
   const y0=(it.breaking&&!DSN)?HB+BRH:HB,hh=HLB-y0,aH=hh-26,paras=(it.headline||"").split("\n");let hs=98,HL=[];
   for(;hs>=18;hs-=2){HL=[];paras.forEach((pr,pi)=>{if(pr.trim())wrap(tok(pr),1000,`800 ${hs}px ${FONT}`).forEach(l=>HL.push({l,pi}))});if(HL.length<=2&&HL.length*hs*1.2<=aH)break}
   let N=0;HL.forEach(o=>o.l.forEach(k=>{k.gs=GR(k.t);N+=k.gs.length}));
   return{y0,hh,aH,HL,hs,N,dur:Math.min(2.2,Math.max(.7,N*.05)),T0:it.breaking?1.5:1.0}
 }
 /* headline: panel மேலே எழும் (slide-up + fade) → தலைப்பு தட்டச்சு (blur நீக்கத்துடன்) → அமைதியாக நிற்கும் */
-function HEAD2(it,t){
+function _HEAD2(it,t){
   const L=headlineLayout(it),{y0,hh,aH,HL,hs,N,dur,T0}=L,S=STILL;
   const p=S?1:ease((t-(it.breaking?.95:.5))/.6),hl=hs*1.2,top=y0+10+(aH-HL.length*hl)/2;
   ctx.save();ctx.globalAlpha=p;ctx.translate(0,(1-p)*40);
@@ -874,7 +877,7 @@ t=rec?Math.min(t,DD):playing?Math.min(t,DD):(window._scrub!=null?window._scrub:M
 
 /* ---------- UI ---------- */
 function tabs(){["#tabs","#ctabs"].forEach(q=>{const t=$(q);t.innerHTML="";items.forEach((_,i)=>{const b=document.createElement("button");b.textContent=i+1;b.className=i===cur?"on":"";b.onclick=()=>sel(i);t.appendChild(b)})})}
-function fill(){document.querySelectorAll("[data-k]").forEach(e=>{const v=items[cur][e.dataset.k];if(e.type==="checkbox")e.checked=!!v;else e.value=v==null?e.defaultValue:v});$("#gName").value=G.name;$("#gDur").value=G.dur;$("#gSub").value=G.sub;$("#gSl").value=G.slide;FL.forEach(([i,k])=>{$("#"+i).value=G[k]});wmFill();promoFill();comboFill();(function(){var d=$("#dTxt");if(d)d.textContent="📅 "+(items[cur].date||"Date")})();window.labelFill&&window.labelFill();$("#gSfx").checked=G.sfx!==false;$("#gTick").checked=!!G.tick;$("#gSfxP").checked=!!G.sfxp;fillCard()}
+function fill(){document.querySelectorAll("[data-k]").forEach(e=>{const v=items[cur][e.dataset.k];if(e.type==="checkbox")e.checked=!!v;else e.value=v==null?e.defaultValue:v});$("#gName").value=G.name;$("#gDur").value=G.dur;$("#gSub").value=G.sub;$("#gSl").value=G.slide;FL.forEach(([i,k])=>{$("#"+i).value=G[k]});wmFill();promoFill();comboFill();(function(){var d=$("#dTxt");if(d)d.textContent="📅 "+(items[cur].date||"Date")})();window.labelFill&&window.labelFill();[['headline','fh'],['script','fb']].forEach(([k,f])=>{const t=document.querySelector('textarea[data-k="'+k+'"]');if(t&&t._rbSetFont)t._rbSetFont(items[cur][f])});$("#gSfx").checked=G.sfx!==false;$("#gTick").checked=!!G.tick;$("#gSfxP").checked=!!G.sfxp;fillCard()}
 function sel(i){cur=i;window._scrub=null;if(cardMode)getCard(items[i]);startT=performance.now();tabs();fill();playMedia()}
 function playMedia(){Object.values(media).forEach(L=>L.forEach(m=>{m.el._on=false;if(m.type==="v"){m.el.pause();m.el.playbackRate=1;m._pb=false}}))}
 document.querySelectorAll("[data-k]").forEach(e=>e.addEventListener("input",()=>{items[cur][e.dataset.k]=e.type==="checkbox"?e.checked:e.type==="range"?+e.value:e.value;if(e.dataset.k==="date")items[cur].dm=true;save()}));
@@ -1427,7 +1430,9 @@ async function exportCombo(){
     segs.forEach(g=>stopVid(g.i));try{if(venc&&venc.state!=="closed")venc.close()}catch(e){}try{if(aenc&&aenc.state!=="closed")aenc.close()}catch(e){}
     window._exp=false;lock(false);$("#xCancel").hidden=true;try{wl&&wl.release()}catch(e){}sel(R.a);startT=performance.now()}
 }
-$("#bCombo").onclick=exportCombo;
+document.addEventListener("rbfont",e=>{const t=e.target,k=t&&t.dataset&&t.dataset.k;if(!k||!items[cur])return;items[cur][k==="headline"?"fh":"fb"]=e.detail;save()});
+const fontsReady=()=>Promise.all(items.flatMap(it=>[it.fh,it.fb]).filter(Boolean).map(n=>FontKit.load(n)));
+$("#bCombo").onclick=async()=>{try{await fontsReady()}catch(e){}exportCombo()};
 </script>
 
 <script>
@@ -1708,6 +1713,7 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
   }
 })();
 </script>
+<script src="fonts.js"></script>
 <script src="richbox.js"></script>
 <script>(function(){if(window.RichBox&&document.documentElement.classList.contains("m-settings"))RichBox.scan(document,{'textarea[data-k="headline"]':"tv",'textarea[data-k="script"]':"tv"})})();</script>
 <script src="studio-fab.js"></script>

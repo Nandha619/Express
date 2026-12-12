@@ -174,18 +174,6 @@ html.m-settings #mainPanel #tvHead{position:sticky!important;top:0!important;z-i
 html.m-settings #mainPanel #tvHead .vs-tools{position:static!important;margin:0!important;border-bottom:0!important}
 html.m-settings #mainPanel #tvHead #tl{margin:0 0 6px!important}
 html.m-settings #subWm .row{margin-top:6px}
-/* compact header so the Content / Export area keeps room in the half-screen sheet */
-html.m-settings #mainPanel #tvHead #tlBar{height:78px!important}
-html.m-settings #mainPanel #tvHead .tl-blk,html.m-settings #mainPanel #tvHead .tl-h{bottom:38px!important}
-html.m-settings #mainPanel #tvHead #tlScroll{min-height:78px!important}
-html.m-settings #mainPanel #tvHead #tl{gap:4px;padding-top:4px!important;padding-bottom:0!important}
-html.m-settings #mainPanel #tvHead #tl .tl-ctl{padding:4px!important;gap:3px;flex-wrap:nowrap}
-html.m-settings #mainPanel #tvHead #tl .tl-left,html.m-settings #mainPanel #tvHead #tl .tl-grp{display:flex;gap:3px;flex-wrap:nowrap}
-html.m-settings #mainPanel #tvHead #tl .tl-left{flex:1 1 auto;min-width:0}
-html.m-settings #mainPanel #tvHead #tl button{min-height:30px;padding:2px 5px;font-size:11px;min-width:0;flex:0 1 auto}
-html.m-settings #mainPanel #tvHead #tl .tl-row:last-child{display:none}
-html.m-settings #mainPanel #tvHead .vs-tools button{min-height:36px!important}
-html.m-settings #mainPanel #tvHead .vs-tools button i{font-size:14px}
 </style>
 <link rel="stylesheet" href="buttons.css">
 <link rel="stylesheet" href="unify.css">
@@ -1735,7 +1723,13 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
   }
   window.vsTool=show;
   tabs.forEach(function(b,i){
-    b.addEventListener('click',function(){var t=b.getAttribute('data-t');show(fold&&b.getAttribute('aria-selected')==='true'?'':t)});
+    b.addEventListener('click',function(){var t=b.getAttribute('data-t'),de=document.documentElement;
+      if(!fold){show(t);return}
+      /* settings layout, same tab tapped again and again: 1st = opens (half screen) · 2nd = full screen · 3rd = closes */
+      if(b.getAttribute('aria-selected')!=='true'){show(t);de.classList.add('sheet-open');de.classList.remove('sheet-full')}
+      else if(!de.classList.contains('sheet-full')){de.classList.add('sheet-open','sheet-full')}
+      else{show('');de.classList.remove('sheet-full')}
+    });
     b.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();var n=tabs[(i+d+tabs.length)%tabs.length];show(n.getAttribute('data-t'));n.focus()});
   });
   var first='content';if(!fold){try{first=sessionStorage.getItem('vs_tool')||'content'}catch(e){}}

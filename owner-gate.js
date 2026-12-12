@@ -90,7 +90,7 @@
       submit.disabled = true;
       try {
         if (CL) {
-          await CL.login(u, p); failures = 0; unlock();
+          msg.textContent = 'Use Google sign-in.'; return;
         } else if (setup) {
           if (p !== confirm.value) { msg.textContent = 'The two passwords do not match.'; return; }
           var salt = bytesToHex(crypto.getRandomValues(new Uint8Array(16))), hash = await digest(p, salt);

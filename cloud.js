@@ -36,12 +36,6 @@
       .catch(function () { try { sessionStorage.removeItem(SK); } catch (e) {} throw new Error('Session expired — sign in again'); });
   }
   function save(j, email) { jset(SK, { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (+j.expires_in || 3600) * 1000, email: (j.user && j.user.email) || email || '' }); }
-  function login(email, pass) {
-    if (!enabled) return Promise.resolve();
-    return http('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: email, password: pass }) })
-      .then(function (j) { save(j, email); })
-      .catch(function (e) { throw new Error(/invalid|credentials|400|grant/i.test(e.message) ? 'Incorrect email or password' : e.message); });
-  }
   /* Google உள்நுழைவு: Supabase வழியாக Google-க்கு அனுப்பும். திரும்பி வரும்போது அதை இங்கே எடுத்துக்கொள்கிறோம். */
   var oauthError = '', justSignedIn = false;
   function loginGoogle() {
@@ -122,7 +116,7 @@
   }
 
   window.CLOUD = {
-    enabled: enabled, adminEmail: C.adminEmail || '', login: login, loginGoogle: loginGoogle, logout: logout, justSignedIn: function () { var v = justSignedIn; justSignedIn = false; return v; }, oauthError: function () { return oauthError; }, isAdmin: isAdmin, email: function () { var s = sess(); return s ? s.email : ''; },
+    enabled: enabled, adminEmail: C.adminEmail || '', loginGoogle: loginGoogle, logout: logout, justSignedIn: function () { var v = justSignedIn; justSignedIn = false; return v; }, oauthError: function () { return oauthError; }, isAdmin: isAdmin, email: function () { var s = sess(); return s ? s.email : ''; },
     token: token, rest: rest, kvGet: kvGet, kvSet: kvSet, kvDel: kvDel,
     upload: upload, removeFiles: removeFiles, publicUrl: pubUrl, putSlot: putSlot, clearSlot: clearSlot
   };

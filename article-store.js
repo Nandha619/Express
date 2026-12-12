@@ -120,7 +120,6 @@
     /* அட்மின் */
     isAdmin: function () { return cloud ? CL.isAdmin() : true; },
     adminName: function () { return cloud ? CL.email() : ''; },
-    login: function (email, pass) { return cloud ? CL.login(email, pass) : Promise.resolve(); },
     logout: function () { if (cloud) CL.logout(); },
     listAll: function () {
       if (!cloud) return Promise.resolve((jget(LKEY) || []).slice().sort(byNew));

@@ -60,7 +60,7 @@
   }
   /* Undo: each burst of changes (typing, dragging) is one step. A new step starts after 1.5 s of no changes. */
   var HIST = [], REDO = [], lastSnap = '', lastPush = 0;
-  var TOOL = '', TOOLS = [['image', '🖼', 'படம்'], ['text', '✏', 'உரை'], ['color', '🎨', 'நிறம்'], ['layout', '▦', 'அமைப்பு']], DOCKB = [], SECS = [], TB = null, PVOV = null;
+  var TOOL = '', TOOLS = [['content', '✎', 'Content'], ['export', '⬇', 'Export']], DOCKB = [], SECS = [], TB = null, PVOV = null;
   function save() {
     try { var j = JSON.stringify(S); if (j !== lastSnap) { REDO.length = 0; if (lastSnap && Date.now() - lastPush > 1500) { HIST.push(lastSnap); if (HIST.length > 60) HIST.shift(); } lastPush = Date.now(); lastSnap = j; } } catch (e) {}
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save — storage is full'); } publishBrand(); syncHist();
@@ -102,7 +102,7 @@
     '.nc.owner .nc-pv{overflow:hidden;max-width:100%}.nc.owner .nc-pv canvas{max-width:100%!important;width:auto!important}' +
     '.nc-top button{flex:1 1 0;min-width:0;width:auto;max-width:none;min-height:40px!important;margin:0!important;padding:6px 4px!important;border-radius:10px!important;font-size:12px!important;line-height:1.2!important;text-align:center;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}' +
     '.nc-top .nc-brand{flex:0 0 auto!important;width:auto!important}' +
-    '.nc-dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:sticky;bottom:0;z-index:6;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));background:var(--s-bg,#15100e)}' +
+    '.nc-dock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;position:sticky;bottom:0;z-index:6;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));background:var(--s-bg,#15100e)}' +
     '.nc-dock button{min-height:56px;padding:4px;border-radius:14px;border:1.5px solid rgba(128,128,150,.45);background:transparent;color:inherit;font:800 13px "Noto Sans Tamil",system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;gap:2px}' +
     '.nc-dock button .ic{font-size:18px;line-height:1}' +
     '.nc-dock button[aria-pressed=true]{background:#d71920;border-color:transparent;color:#fff}' +
@@ -686,7 +686,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
       wrapEl.append.apply(wrapEl, [top, pv, dock, ed].filter(Boolean));
     }
     /* 1 · design */
-    var ds = tag(card('Design'), 'layout');
+    var ds = tag(card('Design'), 'export');
     ds.appendChild(h('p', 'note', 'Template'));
     ds.appendChild(seg(TPLS, function () { return S.tpl; }, function (i) { S.tpl = i; save(); syncSliders(); draw(); }));
     ds.appendChild(h('p', 'note', 'Size — one card for every app'));
@@ -694,7 +694,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     ds.appendChild(h('p', 'note', '4:5 works on Instagram, Facebook, WhatsApp, X and YouTube posts. 1:1 is the safest square. 9:16 is for Stories, Reels covers and Status.'));
 
     /* 2 · news */
-    var imgC = tag(card('படம் · Image'), 'image'), txtC = tag(card('உரை · Text'), 'text');
+    var imgC = tag(card('படம் · Photo'), 'content'), txtC = tag(card('உரை · Title & caption'), 'content');
     var zr = slider(function () { return S.z; }, function (v) { S.z = v; }, 1, 4, 0.01), pxr = slider(function () { return S.px; }, function (v) { S.px = v; }, -540, 540, 2), pyr = slider(function () { return S.py; }, function (v) { S.py = v; }, -700, 700, 2);
     UI.pz = zr; UI.px = pxr; UI.py = pyr;
     function resetPhoto() { S.z = 1; S.px = 0; S.py = 0; syncSliders(); save(); draw(); }
@@ -746,7 +746,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     if (window.RichBox) { RichBox.attach(hA, { mode: 'marks' }); RichBox.attach(sA, { mode: 'marks' }); }   /* B · I · U · red — drawn on the card */
 
     /* 3 · logo position */
-    var lp = tag(card('Logo (admin only — changes the public card)'), 'layout');
+    var lp = tag(card('Logo (admin only — changes the public card)'), 'export');
     var ls = slider(function () { return S.tpl === 0 ? lhVal() / 100 : LG().s; }, function (v) { if (S.tpl === 0) S.lh = Math.round(v * 100); else LG().s = v; }, 0.3, 3.8, 0.01),
       lx = slider(function () { return LG().x; }, function (v) { LG().x = v; }, -560, 560, 2),
       ly = slider(function () { return LG().y; }, function (v) { LG().y = v; }, -700, 700, 2);
@@ -757,7 +757,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
       btn('↺ Reset logo', 'alt', function () { S.lh = DEF.lh; S.lg[S.tpl] = { x: 0, y: 0, s: 1 }; syncSliders(); save(); draw(); }));
 
     /* 4 · share */
-    var sh = card('Save & share');
+    var sh = tag(card('Download'), 'export');
     var ar = h('div', 'nc-act');
     if (EDIT) ar.append(btn('💾 Save to this post', 'st-btn primary', saveBack));
     ar.append(btn('⬇ Download JPG', 'st-btn primary', function () { download('image/jpeg', 'jpg'); }));
@@ -799,7 +799,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     var fSel = h('select'); (window.FontKit ? FontKit.LIST : [{ n: 'Noto Sans Tamil' }]).forEach(function (f) { var o = h('option'); o.value = f.n; o.textContent = f.n.replace(/ Tamil$/, ''); fSel.appendChild(o); });
     fSel.value = S.font || 'Noto Sans Tamil'; fSel.onchange = function () { S.font = fSel.value; draw._ok = null; save(); draw(); };
     ct.append(lab('Font', fSel), lab('Tagline (Classic)', txt('tagline')), lab('Contact line', txt('contactLbl')), lab('Phone / WhatsApp number', txt('phone')));
-    var colC = tag(card('நிறம் · Colour'), 'color'); colC.append(h('p', 'note', 'Card colour — tap one, or pick your own'), th);
+    var colC = tag(card('நிறம் · Theme colour'), 'export'); colC.append(h('p', 'note', 'Card colour — tap one, or pick your own'), th);
     bi.append(lg, qc, ct); br.appendChild(bi);
 
     if (MODE) {
@@ -844,10 +844,10 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
         if (!window.CLOUD || !CLOUD.enabled) { dmM.textContent = 'Cloud is not connected.'; return; }
         CLOUD.kvSet('carddemo', v).then(function () { Object.keys(v).forEach(function (k) { DM[k] = v[k]; }); dmM.textContent = '✔ Saved — the public page shows it now.'; toast('✔ Default text saved'); }, function () { dmM.textContent = '⚠ Could not save — sign in as owner and try again.'; });
       })).parentNode, btn('↺ Original text', 'alt', function () { DM.headline = DEMO_H; DM.script = DEMO_S; DM.place = ''; DM.reporter = ''; UI.dm(); dmM.textContent = 'Original restored here — press Save to publish it.'; }), dmM);
-      tag(dmc, 'layout');
-      var kids = [ds, imgC, txtC, colC, lp];
-      if (BRANDHOST) BRANDHOST.appendChild(br); else { tag(br, 'layout'); kids.push(br); }
-      kids.push(dmc, sh); ed.append.apply(ed, kids);
+      tag(dmc, 'export');
+      var kids = [imgC, txtC, sh, colC, ds, lp];
+      if (BRANDHOST) BRANDHOST.appendChild(br); else { tag(br, 'export'); kids.push(br); }
+      kids.push(dmc); ed.append.apply(ed, kids);
     }
     SECS = [].slice.call(ed.children).filter(function (x) { return x.dataset && x.dataset.t; });
     applyTool(); syncHist();
@@ -867,7 +867,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
       var f = TAPF; if (!f || r === 'logo') return;
       var el = r === 'head' ? f.head : r === 'script' ? f.script : r === 'rep' ? f.rep : f.photo;
       if (!el) return;
-      if (!MODE) { TOOL = r === 'photo' ? 'image' : 'text'; applyTool(); }
+      if (!MODE) { TOOL = 'content'; applyTool(); }
       if (r === 'photo') el.open = true;
       try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (x) {}
       if (r !== 'photo' && el.focus) { try { el.focus({ preventScroll: true }); } catch (x) {} }

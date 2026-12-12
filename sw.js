@@ -1,8 +1,8 @@
-/* Express Media service worker (v11)
+/* Express Media service worker (np-V121)
    - சொந்தக் கோப்புகள்: எப்போதும் புதியது (சர்வரிடம் 304 சரிபார்ப்பு மட்டும் — முழு பதிவிறக்கம் இல்லை);
      இணையம் மெதுவாக இருந்தாலோ இல்லாவிட்டாலோ சேமித்த நகல் உடனே
    - CDN நூலகங்கள் (pdf.js, mp4-muxer, qrcode) & எழுத்துருக்கள்: ஒருமுறை பதிவிறக்கி, பிறகு உடனே / ஆஃப்லைனிலும் */
-const VER='np-V120',LIB='np-lib-v1'; /* one cache only: np-V1 */
+const VER='np-V121',LIB='np-lib-v1'; /* one cache only: np-V1 */
 const CORE=['./','index.html','settings.html','news.html','book.html',
   'settings.css','admin-shell.css','pcresolve.css','vstudio.css','toolstrip.js','brand.js','rows.css','sk.css','buttons.css','unify.css','richbox.css','fonts.js','richbox.js','admin-compact.css','sk.js','purple-themes.css','ui.css','articles.css','manifest.json','icon.svg','icon-192.png','icon-512.png',
   'media-store.js','yt.js','youtube-config.js','newscard.js','events.js','newscard-public.js','video-lib.js','pager.js','visibility.js','article-store.js','cutout.js','articles.js','posts.js','market.js','banner.js',
@@ -33,7 +33,9 @@ async function own(e,r){
   e.waitUntil(net.catch(()=>{}));
   const hit=await caches.match(r,{ignoreSearch:true});
   if(!hit)return net;
-  return Promise.race([net,new Promise(ok=>setTimeout(()=>ok(hit),WAIT))]).catch(()=>hit);
+  /* a server error (5xx) must never replace a good cached copy */
+  const good=net.then(res=>res&&res.status>=500?hit:res);
+  return Promise.race([good,new Promise(ok=>setTimeout(()=>ok(hit),WAIT))]).catch(()=>hit);
 }
 /* version உள்ள CDN கோப்புகள்: cache-first (CORS வழியாக எடுத்தால் opaque அளவு இடம் தவிர்க்கலாம்) */
 async function lib(r){
@@ -62,5 +64,5 @@ self.addEventListener('fetch',e=>{
   if(u.origin===self.location.origin&&u.pathname.indexOf('/api/')===0)return; /* serverless answers (e.g. the newest video) must never come from the cache */
   if(u.origin===self.location.origin)e.respondWith(own(e,r));
   else if(LIBHOST.test(u.hostname))e.respondWith(lib(r));
-  else if(u.hostname==='fonts.googleapis.com')e.respondWith(swr(e,r));
+  else if(u.hostname==='fonts.googleapis.com')e.respondWith(swr(e,r).then(x=>x||Response.error()));
 });

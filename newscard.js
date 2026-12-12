@@ -645,7 +645,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     TOOLS.forEach(function (t) {
       var b = h('button'); b.type = 'button'; b.dataset.k = t[0]; b.innerHTML = '<span class="ic">' + t[1] + '</span><span>' + t[2] + '</span>';
       b.onclick = function () {
-        TOOL = TOOL === t[0] ? '' : t[0]; applyTool();
+        TOOL = (TOOL === t[0] && !document.documentElement.classList.contains('m-settings')) ? '' : t[0]; applyTool();
         var sec = TOOL ? SECS.filter(function (x) { return x.dataset.t === TOOL; })[0] : null;
         if (sec) { try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
       };
@@ -680,7 +680,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
       var dn = null;
       pv.addEventListener('pointerdown', function (e) { dn = { x: e.clientX, y: e.clientY }; });
       pv.addEventListener('pointerup', function (e) { if (dn && Math.abs(e.clientX - dn.x) + Math.abs(e.clientY - dn.y) < 8) { var pc = document.getElementById('p-card'); if (pc) pc.classList.add('sheet-open'); } dn = null; });
-      wrapEl.append.apply(wrapEl, [top, pv, dock, ed, sb].filter(Boolean));
+      wrapEl.append.apply(wrapEl, [pv, dock, ed, sb].filter(Boolean));   /* Undo · Redo · Preview go to the top of the Content tab (below) */
       if (window.PvZoom) PvZoom.attach(pv, cv);   /* two-finger zoom of the preview */
     } else {
       wrapEl.append.apply(wrapEl, [top, pv, dock, ed].filter(Boolean));
@@ -849,6 +849,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
       if (BRANDHOST) BRANDHOST.appendChild(br); else { tag(br, 'export'); kids.push(br); }
       kids.push(dmc); ed.append.apply(ed, kids);
     }
+    if (top && !MODE && document.documentElement.classList.contains('m-settings')) { tag(top, 'content'); ed.insertBefore(top, ed.firstChild); if (!TOOL) TOOL = 'content'; }   /* Settings: Content opens first */
     SECS = [].slice.call(ed.children).filter(function (x) { return x.dataset && x.dataset.t; });
     applyTool(); syncHist();
     host.appendChild(wrapEl);

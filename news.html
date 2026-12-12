@@ -1713,28 +1713,21 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
   var tabs=[].slice.call(document.querySelectorAll('#vsTools button')),panes=[].slice.call(document.querySelectorAll('#mainPanel .vs-pane'));
   if(!tabs.length)return;
   var G={text:'content',video:'adv',style:'adv',news:'list',wm:'adv',theme:'adv',out:'adv',adv:'adv',exp:'adv'};
-  var fold=document.documentElement.classList.contains('m-settings'); /* settings layout: nothing is open until a tab is tapped */
+  var fold=document.documentElement.classList.contains('m-settings'); /* settings layout: half screen = timeline only · full screen = + Content / Export tabs (Content is open) */
   function show(n){
-    n=n?(G[n]||n):'';if(n&&['content','adv'].indexOf(n)<0)n='content';
-    if(!n&&!fold)n='content';
-    tabs.forEach(function(b){var on=b.getAttribute('data-t')===n;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=(on||!n)?0:-1});
-    panes.forEach(function(p){p.hidden=!n||G[p.getAttribute('data-p')]!==n});
+    n=n?(G[n]||n):'';if(['content','adv'].indexOf(n)<0)n='content';
+    tabs.forEach(function(b){var on=b.getAttribute('data-t')===n;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1});
+    panes.forEach(function(p){p.hidden=G[p.getAttribute('data-p')]!==n});
     if(!fold){try{sessionStorage.setItem('vs_tool',n)}catch(e){}}
   }
   window.vsTool=show;
   tabs.forEach(function(b,i){
-    b.addEventListener('click',function(){var t=b.getAttribute('data-t'),de=document.documentElement;
-      if(!fold){show(t);return}
-      /* settings layout, same tab tapped again and again: 1st = opens (half screen) · 2nd = full screen · 3rd = closes */
-      if(b.getAttribute('aria-selected')!=='true'){show(t);de.classList.add('sheet-open');de.classList.remove('sheet-full')}
-      else if(!de.classList.contains('sheet-full')){de.classList.add('sheet-open','sheet-full')}
-      else{show('');de.classList.remove('sheet-full')}
-    });
+    b.addEventListener('click',function(){show(b.getAttribute('data-t'))});
     b.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();var n=tabs[(i+d+tabs.length)%tabs.length];show(n.getAttribute('data-t'));n.focus()});
   });
   var first='content';if(!fold){try{first=sessionStorage.getItem('vs_tool')||'content'}catch(e){}}
-  show(fold?'':first);
-  if(typeof toEditor==='function'){var te=toEditor;toEditor=function(){if(!fold)show('content');te()}}
+  show(first);
+  if(typeof toEditor==='function'){var te=toEditor;toEditor=function(){te()}}
   if(typeof wmBtn==='function'){var wb=wmBtn;wmBtn=function(){wb();if(typeof wmSel!=='undefined'&&wmSel){show('wm');var d=document.getElementById('subWm');if(d)d.open=true}}}
   /* tap the ticker or the headline / caption area of the preview → open that tool */
   var cvEl=document.getElementById('cv'),dn=null;

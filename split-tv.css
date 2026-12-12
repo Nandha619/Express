@@ -40,8 +40,8 @@ html.m-settings #p-card.on .nc-pv::before,html.m-settings #p-card.on .nc-pv::aft
 html.m-settings #p-card.on .nc-top{order:1}
 html.m-settings #p-card.on .nc-dock{order:2}
 html.m-settings #p-card.on .nc-ed{order:3}
-html.m-settings #p-card.on .nc-top,html.m-settings #p-card.on .nc-dock,html.m-settings #p-card.on .nc-ed{display:none!important}
-html.m-settings #p-card.on.sheet-open .nc-top,html.m-settings #p-card.on.sheet-open .nc-dock{display:flex!important;flex:none!important;flex-wrap:nowrap;zoom:.82}
+html.m-settings #p-card.on .nc-dock,html.m-settings #p-card.on .nc-ed{display:none!important}
+html.m-settings #p-card.on.sheet-open .nc-dock{display:flex!important;flex:none!important;flex-wrap:nowrap;zoom:.82}
 html.m-settings #p-card.on.sheet-open .nc-ed{display:block!important;flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;padding-bottom:90px!important;zoom:.82}
 
 /* ---------- 4 · the round floating button (same for all three) ---------- */
@@ -91,3 +91,9 @@ html.m-settings.sheet-full .stage{visibility:hidden!important}
 html.m-settings #p-card.on.sheet-full .nc-pv{display:none!important}
 html.m-settings #p-card.on.sheet-full .nc-top{border-top:0!important}
 html.m-settings #p-card.on.sheet-full .nc-ed{max-height:none!important;flex:1 1 0!important}
+
+/* ---------- 11 · Mobile TV: half screen = timeline + News − ＋ / Fit − ＋ / play only; full screen (2nd tap) adds Content / Export ---------- */
+html.m-settings:not(.sheet-full) #mainPanel #vsTools,html.m-settings:not(.sheet-full) #mainPanel .vs-pane{display:none!important}
+/* News Card: Undo / Redo / Preview sit at the top of the Content tab */
+html.m-settings #p-card.on .nc-ed > .nc-top{display:flex!important;flex-wrap:nowrap;position:static!important;margin:0 0 8px!important;border-radius:10px!important;border:1px solid #e5e0ee!important}
+html.m-settings #p-card.on .nc-ed > .nc-top[style*="display: none"]{display:none!important}

@@ -169,6 +169,23 @@ html.m-settings .exp-more small,html.m-settings #vidBox small{color:#6b6480!impo
 html.m-settings #vidBox #st{color:#4c1d95!important}
 
 #vidBox .row button{min-height:48px;font-weight:800}
+/* Timeline + News − ＋ / Fit − ＋ + the Content / Export tabs = one fixed header block; Content and Export open only when tapped */
+html.m-settings #mainPanel #tvHead{position:sticky!important;top:0!important;z-index:8;flex:none;background:#fff;border-bottom:1px solid #e5e0ee;margin:0 0 6px!important;padding:0 0 4px}
+html.m-settings #mainPanel #tvHead .vs-tools{position:static!important;margin:0!important;border-bottom:0!important}
+html.m-settings #mainPanel #tvHead #tl{margin:0 0 6px!important}
+html.m-settings #subWm .row{margin-top:6px}
+/* compact header so the Content / Export area keeps room in the half-screen sheet */
+html.m-settings #mainPanel #tvHead #tlBar{height:78px!important}
+html.m-settings #mainPanel #tvHead .tl-blk,html.m-settings #mainPanel #tvHead .tl-h{bottom:38px!important}
+html.m-settings #mainPanel #tvHead #tlScroll{min-height:78px!important}
+html.m-settings #mainPanel #tvHead #tl{gap:4px;padding-top:4px!important;padding-bottom:0!important}
+html.m-settings #mainPanel #tvHead #tl .tl-ctl{padding:4px!important;gap:3px;flex-wrap:nowrap}
+html.m-settings #mainPanel #tvHead #tl .tl-left,html.m-settings #mainPanel #tvHead #tl .tl-grp{display:flex;gap:3px;flex-wrap:nowrap}
+html.m-settings #mainPanel #tvHead #tl .tl-left{flex:1 1 auto;min-width:0}
+html.m-settings #mainPanel #tvHead #tl button{min-height:30px;padding:2px 5px;font-size:11px;min-width:0;flex:0 1 auto}
+html.m-settings #mainPanel #tvHead #tl .tl-row:last-child{display:none}
+html.m-settings #mainPanel #tvHead .vs-tools button{min-height:36px!important}
+html.m-settings #mainPanel #tvHead .vs-tools button i{font-size:14px}
 </style>
 <link rel="stylesheet" href="buttons.css">
 <link rel="stylesheet" href="unify.css">
@@ -244,8 +261,9 @@ html.m-settings #vidBox #st{color:#4c1d95!important}
     <summary>Watermark <small>drag · pinch</small></summary>
     <div class="subb">
       <label>Text<input id="gWm"></label>
+      <div class="row"><label>Size<input type="range" id="gWmS" min="20" max="140" step="2"></label><label>Opacity<input type="range" id="gWmO" min="0.1" max="1" step="0.05"></label></div>
+        <div class="row"><label>Left / right<input type="range" id="gWmX" min="0" max="100"></label><label>Up / down<input type="range" id="gWmY" min="0" max="100"></label><label>Colour<input type="color" id="gWmC" style="padding:2px;height:34px"></label></div>
       <small>Tap the watermark on the preview, then drag to move; pinch, mouse wheel or the corner dot resizes; tap outside to finish.</small>
-      
     </div>
   </details>
   <details class="sub once" id="subOnce">
@@ -275,9 +293,7 @@ html.m-settings #vidBox #st{color:#4c1d95!important}
   
   <!-- legacy controls: no longer shown (promo pop-ups and the Top-10 builder were removed from the editor);
        kept hidden so previously saved settings and the shared code still find their fields -->
-  <div id="legacy" hidden><button id="bAdd" type="button">add</button><button id="bDel" type="button">del</button><button id="bPlay" type="button">▶ Preview</button><button id="bRst" type="button"></button><button id="bVidClr" type="button"></button><input type="range" data-k="zoom" min="1" max="4" step="0.01" value="1"><input type="range" data-k="px" min="-540" max="540" step="2" value="0"><input type="range" data-k="py" min="-600" max="600" step="2" value="0"><div class="row"><label>Size<input type="range" id="gWmS" min="20" max="140" step="2"></label><label>Opacity<input type="range" id="gWmO" min="0.1" max="1" step="0.05"></label></div>
-        <div class="row"><label>Left / right<input type="range" id="gWmX" min="0" max="100"></label><label>Up / down<input type="range" id="gWmY" min="0" max="100"></label><label>Colour<input type="color" id="gWmC" style="padding:2px;height:34px"></label></div>
-<select id="xRes"><option value="1080" selected>1080</option></select><select id="xFps"><option value="30" selected>30</option></select>
+  <div id="legacy" hidden><button id="bAdd" type="button">add</button><button id="bDel" type="button">del</button><button id="bPlay" type="button">▶ Preview</button><button id="bRst" type="button"></button><button id="bVidClr" type="button"></button><input type="range" data-k="zoom" min="1" max="4" step="0.01" value="1"><input type="range" data-k="px" min="-540" max="540" step="2" value="0"><input type="range" data-k="py" min="-600" max="600" step="2" value="0"><select id="xRes"><option value="1080" selected>1080</option></select><select id="xFps"><option value="30" selected>30</option></select>
 <input type="checkbox" id="gSfx"><input type="checkbox" id="gTick"><input type="checkbox" id="gSfxP">
 <input data-k="ticker" aria-label="legacy ticker">
 <label>⏱ Length of this story (combo mode; seconds)<select data-k="len"><option value="20">20 s</option><option value="30">30 s</option><option value="40">40 s</option><option value="50">50 s</option><option value="60">60 s</option></select></label>
@@ -1709,20 +1725,22 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
   var tabs=[].slice.call(document.querySelectorAll('#vsTools button')),panes=[].slice.call(document.querySelectorAll('#mainPanel .vs-pane'));
   if(!tabs.length)return;
   var G={text:'content',video:'adv',style:'adv',news:'list',wm:'adv',theme:'adv',out:'adv',adv:'adv',exp:'adv'};
+  var fold=document.documentElement.classList.contains('m-settings'); /* settings layout: nothing is open until a tab is tapped */
   function show(n){
-    n=G[n]||n;if(['content','adv'].indexOf(n)<0)n='content';
-    tabs.forEach(function(b){var on=b.getAttribute('data-t')===n;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1});
-    panes.forEach(function(p){p.hidden=G[p.getAttribute('data-p')]!==n});
-    try{sessionStorage.setItem('vs_tool',n)}catch(e){}
+    n=n?(G[n]||n):'';if(n&&['content','adv'].indexOf(n)<0)n='content';
+    if(!n&&!fold)n='content';
+    tabs.forEach(function(b){var on=b.getAttribute('data-t')===n;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=(on||!n)?0:-1});
+    panes.forEach(function(p){p.hidden=!n||G[p.getAttribute('data-p')]!==n});
+    if(!fold){try{sessionStorage.setItem('vs_tool',n)}catch(e){}}
   }
   window.vsTool=show;
   tabs.forEach(function(b,i){
-    b.addEventListener('click',function(){show(b.getAttribute('data-t'))});
+    b.addEventListener('click',function(){var t=b.getAttribute('data-t');show(fold&&b.getAttribute('aria-selected')==='true'?'':t)});
     b.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();var n=tabs[(i+d+tabs.length)%tabs.length];show(n.getAttribute('data-t'));n.focus()});
   });
-  var first='content';try{first=sessionStorage.getItem('vs_tool')||'content'}catch(e){}
-  show(first);
-  if(typeof toEditor==='function'){var te=toEditor;toEditor=function(){show('content');te()}}
+  var first='content';if(!fold){try{first=sessionStorage.getItem('vs_tool')||'content'}catch(e){}}
+  show(fold?'':first);
+  if(typeof toEditor==='function'){var te=toEditor;toEditor=function(){if(!fold)show('content');te()}}
   if(typeof wmBtn==='function'){var wb=wmBtn;wmBtn=function(){wb();if(typeof wmSel!=='undefined'&&wmSel){show('wm');var d=document.getElementById('subWm');if(d)d.open=true}}}
   /* tap the ticker or the headline / caption area of the preview → open that tool */
   var cvEl=document.getElementById('cv'),dn=null;
@@ -1752,8 +1770,7 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
   var de=document.documentElement;
   if(!de.classList.contains('m-settings'))return;
   var panel=document.getElementById('mainPanel'),tl=document.getElementById('tl'),vt=document.querySelector('.vs-tools');
-  if(panel&&vt)panel.insertBefore(vt,panel.firstChild);
-  if(panel&&tl)panel.insertBefore(tl,panel.firstChild);
+  if(panel&&vt&&tl){var hd=document.createElement('div');hd.id='tvHead';hd.appendChild(tl);hd.appendChild(vt);panel.insertBefore(hd,panel.firstChild)}
   if(window.StudioFab)StudioFab.make(function(){StudioFab.cycle(de)});
   var st=document.querySelector('.stage'),cvv=document.getElementById('cv');
   if(window.PvZoom&&st&&cvv)PvZoom.attach(st,cvv);

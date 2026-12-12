@@ -59,7 +59,7 @@
           nt.appendChild(go); cb.appendChild(nt);
         }
       }
-      if (page === 'video') { if (q('gPh')) hide(q('gPh').closest('.row')); if (q('gWm')) hide(q('gWm').closest('label')); }
+      if (page === 'video') { if (q('gPh')) hide(q('gPh').closest('.row')); if (q('gWm') && b.wm) { var wi = q('gWm'); wi.disabled = true; wi.title = 'Set in Brand & Theme'; } }
       var fid = { video: 'fLogo', books: 'logoFile' }[page], fe = fid && document.getElementById(fid), ak = 'np_brand_logo_' + page;
       if (b.logo && fe && localStorage.getItem(ak) !== String(b.lv || b.v)) {
         fetch(b.logo).then(function (r) { return r.blob(); }).then(function (bl) {

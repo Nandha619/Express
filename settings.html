@@ -133,6 +133,23 @@ body.at-home #home{display:grid}
         <div class="st-kv"><span>Published on</span><b id="pdfWhen">—</b></div>
         <p class="note">Upload once a week. The new PDF replaces the old one.</p>
       </div>
+      <div class="sc" id="arcCard">
+        <h2>🗂 Past issues (Telegram)</h2>
+        <label>Telegram group link
+          <input id="arcGroup" type="url" placeholder="https://t.me/krishnagiriexpress" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </label>
+        <label>Issue date (Sunday)
+          <input id="arcDate" type="date">
+        </label>
+        <label>Telegram post link
+          <input id="arcLink" type="url" placeholder="https://t.me/krishnagiriexpress/123" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </label>
+        <div class="st-row">
+          <button type="button" id="arcAdd">＋ Add issue</button>
+        </div>
+        <div id="arcList"></div>
+        <p class="note">Each Sunday: upload the PDF to the Telegram group, tap Copy Link on that message, paste it here and tap Add. Visitors see the list under 🗂 Past issues on the E-Paper page.</p>
+      </div>
       <details class="st-sec"><summary>⚙ More options <small>sound · remove PDF</small></summary><div class="st-native">
       <div class="sc">
         <div class="st-row"><button type="button" class="warn" id="pdfDel">🗑 Remove PDF</button></div>
@@ -755,6 +772,61 @@ body.at-home #home{display:grid}
     dbDel('pdf').then(function () { return dbDel('pg'); }).then(function () { return window.CLOUD && CLOUD.enabled && CLOUD.isAdmin() ? CLOUD.clearSlot('epaper') : null; }).then(function () { loadPdfInfo(); toast('PDF removed'); }).catch(function (e) { toast('⚠ ' + e.message); });
   };
 
+  /* ---------- E-Paper: past issues (Telegram links, one per Sunday) → kv 'epaper_archive' ---------- */
+  (function () {
+    var box = $('#arcList'); if (!box) return;
+    var data = { group: '', issues: [] };
+    var okLink = function (u) { try { var x = new URL(u); return x.protocol === 'https:' && /^(t\.me|telegram\.me)$/.test(x.hostname); } catch (e) { return false; } };
+    var iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    var lastSunday = function () { var d = new Date(); d.setDate(d.getDate() - d.getDay()); return iso(d); };
+    var fmt = function (s) { var p = s.split('-').map(Number), d = new Date(p[0], p[1] - 1, p[2]); return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + d.toLocaleDateString('en-IN', { weekday: 'long' }); };
+    var canPub = function () { if (window.CLOUD && CLOUD.enabled && CLOUD.isAdmin()) return true; toast('Sign in as owner first'); return false; };
+    function save(msg) {
+      data.issues.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+      return CLOUD.kvSet('epaper_archive', data).then(function () { draw(); toast(msg); }).catch(function (e) { toast('⚠ ' + e.message); });
+    }
+    function draw() {
+      box.textContent = '';
+      if (!data.issues.length) { var p = document.createElement('p'); p.className = 'note'; p.textContent = 'No past issues yet.'; box.appendChild(p); return; }
+      data.issues.forEach(function (it) {
+        var row = document.createElement('div'); row.className = 'st-kv'; row.style.cssText = 'align-items:center;padding:6px 0;border-bottom:1px solid rgba(128,128,160,.25)';
+        var a = document.createElement('a'); a.href = it.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = fmt(it.date); a.style.cssText = 'color:inherit;font-weight:600';
+        var x = document.createElement('button'); x.type = 'button'; x.textContent = '🗑'; x.setAttribute('aria-label', 'Remove ' + it.date); x.style.cssText = 'flex:none;min-width:44px;min-height:36px';
+        x.onclick = function () {
+          if (!canPub()) return;
+          (window.NPConfirm ? NPConfirm('Remove ' + fmt(it.date) + ' from the list? (The PDF stays in Telegram.)', { ok: 'Remove' }) : Promise.resolve(true)).then(function (yes) {
+            if (!yes) return; data.issues = data.issues.filter(function (i) { return i.date !== it.date; }); save('Removed');
+          });
+        };
+        row.appendChild(a); row.appendChild(x); box.appendChild(row);
+      });
+    }
+    function load() {
+      $('#arcDate').value = $('#arcDate').value || lastSunday();
+      if (!window.CLOUD || !CLOUD.enabled) { draw(); return; }
+      CLOUD.kvGet('epaper_archive').then(function (r) {
+        var v = (r && r.value) || {};
+        data = { group: okLink(v.group) ? v.group : '', issues: (Array.isArray(v.issues) ? v.issues : []).filter(function (i) { return i && /^\d{4}-\d{2}-\d{2}$/.test(i.date) && okLink(i.url); }) };
+        $('#arcGroup').value = data.group; draw();
+      }).catch(function () { draw(); });
+    }
+    $('#arcAdd').onclick = function () {
+      var d = $('#arcDate').value, u = $('#arcLink').value.trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { toast('Choose the issue date'); return; }
+      if (!okLink(u)) { toast('Paste the Telegram post link (it starts with https://t.me/)'); return; }
+      var g = $('#arcGroup').value.trim(); if (g && !okLink(g)) { toast('Group link must start with https://t.me/'); return; }
+      if (!canPub()) return;
+      data.issues = data.issues.filter(function (i) { return i.date !== d; }); data.issues.push({ date: d, url: u });
+      if (g) data.group = g;
+      save('✔ Added — visitors see it now').then(function () { $('#arcLink').value = ''; });
+    };
+    $('#arcGroup').onchange = function () {
+      var g = this.value.trim(); if (g && !okLink(g)) { toast('Group link must start with https://t.me/'); return; }
+      if (!canPub()) return; data.group = g; save('✔ Group link saved');
+    };
+    load();
+  })();
+
   /* ---------- E-Paper: தேதி, ஒலி ---------- */
   ls.del('np_dldate');   /* file name always uses today's date */
   $('#sndChk').checked = ls.get('np_sound') !== '0';
@@ -762,7 +834,7 @@ body.at-home #home{display:grid}
 
   /* ---------- Look ---------- */
   /* ---- Public status: what visitors really get ---- */
-  var PUBK = [['yt', '📺 Mobile TV (YouTube)'], ['studio', '🎬 Video Studio'], ['books', '📚 Book Shelf + book video links'], ['epaper', '📰 E-Paper PDF'], ['logo', '🖼 Logo'], ['site', '⚙ Front page menu'], ['cardbrand', '🪪 News Card branding']];
+  var PUBK = [['yt', '📺 Mobile TV (YouTube)'], ['studio', '🎬 Video Studio'], ['books', '📚 Book Shelf + book video links'], ['epaper', '📰 E-Paper PDF'], ['epaper_archive', '🗂 Past issues (Telegram)'], ['logo', '🖼 Logo'], ['site', '⚙ Front page menu'], ['cardbrand', '🪪 News Card branding']];
   function pubStatus() {
     var who = $('#pubWho'), rows = $('#pubRows'); if (!who || !rows) return;
     if (!window.CLOUD || !CLOUD.enabled) { who.textContent = 'Cloud is off — nothing is public.'; rows.innerHTML = ''; return; }

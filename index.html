@@ -114,6 +114,23 @@ html,body{background:#000}
 #hint.on{animation:hint 4.2s both}
 @keyframes hint{10%,85%{opacity:1}100%{opacity:0}}
 #hint i{display:inline-block;font-style:normal;color:var(--accent,#ff4d55);animation:nudge .9s infinite}
+/* Past issues: weekly PDFs kept in the Telegram group (list = kv 'epaper_archive') */
+#arcBtn{display:none;position:absolute;top:10px;right:10px;z-index:9;align-items:center;gap:6px;height:38px;padding:0 14px;border:0;border-radius:19px;font:inherit;font-size:13px;font-weight:800;color:#fff;background:rgba(0,0,0,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);cursor:pointer}
+#app.pp #arcBtn:not([hidden]){display:flex}
+#arc{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;background:var(--bg,#fffdf0);color:var(--fg,#101010)}#arc[hidden]{display:none}
+#arc .arc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:3px solid var(--red)}
+#arc .arc-h b{font-size:20px;color:var(--red)}
+#arc .arc-x{width:38px;height:38px;border-radius:50%;border:1px solid var(--line,#ddd);background:var(--field,#f3f3f3);color:inherit;font:800 18px/1 inherit;cursor:pointer}
+#arc .arc-y{display:flex;gap:8px;overflow-x:auto;padding:10px 14px 0;scrollbar-width:none}#arc .arc-y:empty{display:none}
+#arc .arc-y button{flex:0 0 auto;border:0;border-radius:16px;padding:7px 16px;font:inherit;font-size:14px;font-weight:800;background:var(--field,#f3f3f3);color:inherit;cursor:pointer}
+#arc .arc-y button.on{background:var(--red);color:var(--on,#fff)}
+#arc .arc-l{flex:1;min-height:0;overflow:auto;padding:10px 14px}
+#arc .arc-r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:8px;border-radius:12px;background:var(--panel,#fff);border:1px solid var(--line,#ececec);color:inherit;text-decoration:none}
+#arc .arc-r span{display:flex;flex-direction:column;gap:2px;min-width:0}#arc .arc-r b{font-size:16px}#arc .arc-r small{font-size:12px;color:var(--muted,#777)}
+#arc .arc-r em{flex:0 0 auto;font-style:normal;font-size:13px;font-weight:800;padding:8px 14px;border-radius:10px;color:var(--on,#fff);background:var(--red)}
+#arc .arc-none{padding:36px 10px;text-align:center;color:var(--muted,#777);font-size:14px}
+#arc .arc-g{display:block;margin:6px 14px calc(14px + env(safe-area-inset-bottom,0px));padding:12px;border-radius:12px;text-align:center;font-weight:800;text-decoration:none;color:#fff;background:#229ED9}
+#arc .arc-g[hidden]{display:none}
 @keyframes nudge{50%{transform:translateX(-6px)}}
 #load{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);font-weight:700}
 #load.on{display:flex}
@@ -650,6 +667,8 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
 </div>
 <div id="bkYt" class="ovl" hidden><button type="button" class="ovx" id="bkYtX" aria-label="Back">←</button><button type="button" class="ovx ovs" id="bkYtS" aria-label="Share">⤴</button><iframe id="bkYtF" title="Book video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
 <div id="bkMk" class="ovl" hidden><button type="button" class="ovx" id="bkMkX" aria-label="Close">✕</button><iframe id="bkMkF" title="Add your books" allow="clipboard-write"></iframe></div>
+<button type="button" id="arcBtn" hidden aria-label="Past issues">🗂 <span>Past issues</span></button>
+<div id="arc" hidden role="dialog" aria-label="Past issues"><div class="arc-h"><b>Past issues</b><button type="button" class="arc-x" id="arcX" aria-label="Close">✕</button></div><div class="arc-y" id="arcY"></div><div class="arc-l" id="arcL"></div><a class="arc-g" id="arcG" hidden target="_blank" rel="noopener noreferrer">✈ Join our Telegram group</a></div>
 <div id="sec"></div><div id="tv"><div id="ytCover" hidden><div class="yc-bg"></div><b class="yc-msg">Loading today news…</b><b class="yc-t" id="ycT" hidden></b><span class="yc-s" id="ycS" hidden></span></div></div><div id="bk"></div><div id="lib"></div><div id="bkBar"><button type="button" id="bkBack" aria-label="Back to shelf" title="Shelf">←</button><div class="bkr"><button type="button" class="pill" id="bkSub">🔔 Subscribe</button><button type="button" class="pill" id="bkShare">📤 Share Shorts</button></div><button type="button" id="bkAgain" aria-label="Play again" title="Again">↻</button></div></div><div id="toast"></div>
 </div>
 <script>
@@ -853,7 +872,8 @@ function show(v){
   $('#actBtn').setAttribute('aria-label',dl?'Download '+dlDateStr():'Settings');
   /* Mobile TV: இந்தக் காட்சிக்கு வரும்போது மட்டும் இயங்கும் (பேட்டரி சேமிப்பு) */
   tvRender(v);
-  if(v==='paper')ensurePaper();
+  $('#app').classList.toggle('pp',v==='paper');
+  if(v==='paper'){ensurePaper();arcLoad()}
   if(v==='books'){ensureBk();if(bkMode==='shelf'){const a=bkApi();if(a)a.setMode('')}}
   else{const a=bkApi();if(a)a.setMode('')}
   if(v==='books'&&(bkMode==='shelf'||isPC()))openLib();
@@ -885,7 +905,36 @@ window.__shelfAPI={
   edit(){location.href='settings.html#shelf'},
   close(){show('paper')}
 };
-function closeOvl(){['bkYt','bkMk'].forEach(n=>{const o=$('#'+n);if(o&&!o.hidden){o.hidden=true;$('#'+n+'F').src='about:blank'}})}
+function closeOvl(){['bkYt','bkMk'].forEach(n=>{const o=$('#'+n);if(o&&!o.hidden){o.hidden=true;$('#'+n+'F').src='about:blank'}});const a=$('#arc');if(a)a.hidden=true}
+/* ---------- Past issues: every Sunday's PDF stays in the Telegram group; the owner lists date + link in Settings → E-Paper ---------- */
+let arc=null,arcYear='';
+const arcOk=u=>{try{const x=new URL(u);return x.protocol==='https:'&&/^(t\.me|telegram\.me)$/.test(x.hostname)}catch(e){return false}};
+const arcDate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+async function arcLoad(){
+  if(arc||!window.CLOUD||!CLOUD.enabled)return;
+  let r;try{r=await CLOUD.kvGet('epaper_archive')}catch(e){return}
+  const v=(r&&r.value)||{};
+  arc={group:arcOk(v.group)?v.group:'',issues:(Array.isArray(v.issues)?v.issues:[]).filter(i=>i&&/^\d{4}-\d{2}-\d{2}$/.test(i.date)&&arcOk(i.url)).sort((a,b)=>a.date<b.date?1:-1)};
+  $('#arcBtn').hidden=!(arc.issues.length||arc.group);
+}
+function arcRender(){
+  const years=[...new Set(arc.issues.map(i=>i.date.slice(0,4)))];
+  if(!years.includes(arcYear))arcYear=years[0]||'';
+  const Y=$('#arcY');Y.textContent='';
+  if(years.length>1)years.forEach(y=>{const b=document.createElement('button');b.type='button';b.textContent=y;b.className=y===arcYear?'on':'';b.onclick=()=>{arcYear=y;arcRender()};Y.appendChild(b)});
+  const L=$('#arcL');L.textContent='';
+  const rows=arc.issues.filter(i=>i.date.slice(0,4)===arcYear);
+  if(!rows.length){const p=document.createElement('p');p.className='arc-none';p.textContent='Past issues will appear here.';L.appendChild(p)}
+  rows.forEach(i=>{
+    const dt=arcDate(i.date),a=document.createElement('a');a.className='arc-r';a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';
+    const s=document.createElement('span'),b=document.createElement('b'),sm=document.createElement('small'),e=document.createElement('em');
+    b.textContent=dt.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});sm.textContent=dt.toLocaleDateString('en-IN',{weekday:'long'});e.textContent='⬇ Download';
+    s.append(b,sm);a.append(s,e);L.appendChild(a);
+  });
+  const g=$('#arcG');g.hidden=!arc.group;if(arc.group)g.href=arc.group;
+}
+$('#arcBtn').onclick=async()=>{await arcLoad();if(!arc){toast('Could not load past issues');return}arcRender();$('#arc').hidden=false};
+$('#arcX').onclick=()=>{$('#arc').hidden=true};
 let bkYtCur=null;
 function openBkYt(id,b){
   closeOvl();bkYtCur={id,b};

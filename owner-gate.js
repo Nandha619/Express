@@ -74,11 +74,13 @@
       hint.textContent = setup ? 'Set a username and a strong password of at least 8 characters. They are stored on this device.' : 'Sign-in for private use. Do not share the password with anyone.';
       if (CL) {
         subtitle.textContent = 'Admin sign-in'; submit.textContent = 'Sign in'; user.type = 'email'; user.placeholder = 'Admin email'; user.removeAttribute('maxlength');
-        hint.textContent = 'Only the website owner can sign in here, with their Google account. Visitors do not need this page.';
-        /* Google மட்டும்: email/password புலங்களை மறைக்கிறோம்; Gmail கடவுச்சொல்லை Google தான் சரிபார்க்கும் */
-        user.parentNode.hidden = true; pass.parentNode.hidden = true; submit.hidden = true;
+        hint.textContent = 'Only the website owner can sign in here. Visitors do not need this page.';
+        /* Email + password நேரடியாக டைப் செய்யலாம் */
+        user.parentNode.hidden = false; pass.parentNode.hidden = false; submit.hidden = false;
+        user.name = 'email'; user.setAttribute('autocomplete', 'username'); user.setAttribute('inputmode', 'email'); user.setAttribute('autocapitalize', 'none');
+        pass.removeAttribute('minlength'); pass.placeholder = 'Password';
+        user.parentNode.firstChild.nodeValue = 'Email';
       }
-      if (CL) { var gb = $('ownerGoogle'); gb.hidden = false; gb.onclick = function () { CL.loginGoogle(); }; }
       msg.textContent = CL && CL.oauthError() || ''; pass.value = ''; confirm.value = ''; setTimeout(function () { (CL && user.value ? pass : user).focus(); }, 100);
     }
     function unlock() { gate.hidden = true; lock.hidden = false; try { sessionStorage.setItem(SESS, '1'); localStorage.setItem('np_admin_device', '1'); } catch (e) {} }
@@ -86,11 +88,11 @@
       e.preventDefault(); msg.textContent = '';
       if (Date.now() < nextTry) { msg.textContent = 'Please try again in a moment.'; return; }
       var u = user.value.trim(), p = pass.value;
-      if (!u || p.length < 8) { msg.textContent = 'Enter a username and a password of at least 8 characters.'; return; }
+      if (CL ? (!u || !p) : (!u || p.length < 8)) { msg.textContent = CL ? 'Enter your email and password.' : 'Enter a username and a password of at least 8 characters.'; return; }
       submit.disabled = true;
       try {
         if (CL) {
-          msg.textContent = 'Use Google sign-in.'; return;
+          await CL.login(u, p); failures = 0; unlock();
         } else if (setup) {
           if (p !== confirm.value) { msg.textContent = 'The two passwords do not match.'; return; }
           var salt = bytesToHex(crypto.getRandomValues(new Uint8Array(16))), hash = await digest(p, salt);

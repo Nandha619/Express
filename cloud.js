@@ -57,6 +57,25 @@
     justSignedIn = true;
   }
   takeOAuthReturn();
+  /* Email + password உள்நுழைவு: உரிமையாளர் email-ஐ நேரடியாக டைப் செய்யலாம். adminEmail-உடன் ஒத்தால் மட்டுமே ஏற்கும். */
+  function login(email, password) {
+    if (!enabled) return Promise.reject(new Error('Cloud is not set up'));
+    email = String(email || '').trim();
+    if (email.toLowerCase() !== String(C.adminEmail || '').toLowerCase()) {
+      return Promise.reject(new Error('This email is not the owner account.'));
+    }
+    return http('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: email, password: password }) })
+      .then(function (j) {
+        var em = (j.user && j.user.email) || email;
+        if (em.toLowerCase() !== String(C.adminEmail || '').toLowerCase()) throw new Error('This email is not the owner account.');
+        save(j, em);
+      })
+      .catch(function (e) {
+        if (/invalid login|invalid_grant|invalid credentials/i.test(e.message)) throw new Error('Wrong email or password.');
+        if (/provider.*not enabled|email.*disabled|signups? not allowed/i.test(e.message)) throw new Error('Email sign-in is switched off in Supabase Auth settings.');
+        throw e;
+      });
+  }
   function logout() { try { sessionStorage.removeItem(SK); } catch (e) {} }
   function isAdmin() { return !!sess(); }
   function auth() { return isAdmin() ? token() : Promise.resolve(null); }
@@ -116,7 +135,7 @@
   }
 
   window.CLOUD = {
-    enabled: enabled, adminEmail: C.adminEmail || '', loginGoogle: loginGoogle, logout: logout, justSignedIn: function () { var v = justSignedIn; justSignedIn = false; return v; }, oauthError: function () { return oauthError; }, isAdmin: isAdmin, email: function () { var s = sess(); return s ? s.email : ''; },
+    enabled: enabled, adminEmail: C.adminEmail || '', loginGoogle: loginGoogle, login: login, logout: logout, justSignedIn: function () { var v = justSignedIn; justSignedIn = false; return v; }, oauthError: function () { return oauthError; }, isAdmin: isAdmin, email: function () { var s = sess(); return s ? s.email : ''; },
     token: token, rest: rest, kvGet: kvGet, kvSet: kvSet, kvDel: kvDel,
     upload: upload, removeFiles: removeFiles, publicUrl: pubUrl, putSlot: putSlot, clearSlot: clearSlot
   };

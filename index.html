@@ -76,10 +76,13 @@ html,body{background:#000}
    and it is invisible unless it reports "playing" — so a paused / cued / ended screen of the player (play, next, replay buttons…) is never seen */
 #tv iframe.ytf{position:absolute;left:0;top:-100px;width:100%;height:calc(100% + 200px);background:#000;pointer-events:none;opacity:0;transition:opacity .2s}
 #tv iframe.ytf.on{opacity:1}
-/* Every page fills the whole screen on tablets / wide screens (no gaps left & right); the 9:16 frame stays only for the PC side-panel layout. If the tall Mobile TV frame ever fails to start playing, .ytsafe returns it to the plain frame size */
+/* Every page fills the whole screen on tablets / wide screens (no gaps left & right); the 9:16 frame stays only for the PC side-panel layout. */
 @media not all and (min-width:1000px) and (min-height:520px){
   #app{left:0!important;right:0!important;width:100vw!important;max-width:none!important;margin:0!important}
-  #app:not(.ytsafe) #tv iframe.ytf{top:50%;transform:translateY(-50%);height:max(calc(100% + 200px),calc(100vw * 16 / 9 + 200px))}
+}
+/* wider than 9:16 (tablets): the whole video fits the screen, nothing cropped or zoomed */
+@media (min-aspect-ratio:9/16) and (not ((min-width:1000px) and (min-height:520px))){
+  #tv iframe.ytf{top:0;transform:none;height:100%}
 }
 
 /* Mobile TV start-up poster: brand + newest thumbnail while the player loads (never a bare black screen) */

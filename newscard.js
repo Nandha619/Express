@@ -12,7 +12,7 @@
   var FONT0 = '"Noto Sans Tamil","Nirmala UI",Latha,"Tamil Sangam MN","Noto Sans",system-ui,sans-serif';
   var FONT = FONT0;   /* the whole card can use one font from fonts.js (S.font) */
   var MONTHS = ['ஜனவரி', 'பிப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்', 'ஜூலை', 'ஆகஸ்ட்', 'செப்டம்பர்', 'அக்டோபர்', 'நவம்பர்', 'டிசம்பர்'];
-  var ACC = [['Purple', '#5b17b5'], ['Red', '#c8102e'], ['Blue', '#1457c7'], ['Green', '#0f8a4b'], ['Orange', '#e8590c'], ['Black', '#1a1a1a']];
+  var ACC = [['Wine', '#5a2348'], ['Gold', '#b78a3a'], ['Purple', '#5b17b5'], ['Red', '#c8102e'], ['Blue', '#1457c7'], ['Green', '#0f8a4b'], ['Orange', '#e8590c'], ['Black', '#1a1a1a']];
 
   function todayTa() { var d = new Date(); return d.getDate() + '/ ' + MONTHS[d.getMonth()] + '/ ' + d.getFullYear(); }
   var DEF = {
@@ -20,7 +20,7 @@
     lh: 226,
     logo1: 'கிருஷ்ணகிரி', logo2: 'எக்ஸ்பிரஸ்', logoCol1: '#141414', useAccLogo: true,
     tagline: 'மெய்ப்பொருள் காண்பது அறிவு', contactLbl: 'செய்தி & விளம்பர தொடர்புக்கு', phone: '9489-21-2424',
-    acc: '#5b17b5', showQr: true, qrUrl: '',
+    acc: '#5a2348', showQr: true, qrUrl: '',
     tag: 'BREAKING NEWS', slogan: 'நாம் வாசிப்போம்... மாற்றம் காண்போம்...', sub: '', cap: '', cols: 0, pl: 0,
     headline: 'புதிய வீட்டு வசதி வாரியத்திற்கு\nபுதிய தார் சாலை',
     script: 'கிருஷ்ணகிரி புதிய வீட்டு வசதி வாரியப் பகுதி மக்களின் நீண்ட நாள் கோரிக்கையை நிறைவேற்றும் வகையில், கிருஷ்ணகிரி சட்டமன்ற உறுப்பினர் தார் சாலை அமைக்கும் பணியை பூமி பூஜையுடன் துவக்கி வைத்தார்.',

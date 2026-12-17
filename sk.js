@@ -24,10 +24,10 @@
       var R = 50, C = 60, a0 = -135, a1 = 135;
       function pt(a, r) { var t = (a - 90) * Math.PI / 180; return [C + r * Math.cos(t), C + r * Math.sin(t)]; }
       function arc(from, to) { var p = pt(from, R), q = pt(to, R); return 'M' + p[0] + ' ' + p[1] + 'A' + R + ' ' + R + ' 0 ' + (to - from > 180 ? 1 : 0) + ' 1 ' + q[0] + ' ' + q[1]; }
-      var tr = document.createElementNS(NS, 'path'); tr.setAttribute('d', arc(a0, a1)); tr.setAttribute('fill', 'none'); tr.setAttribute('stroke', '#e4d9f7'); tr.setAttribute('stroke-width', 9); tr.setAttribute('stroke-linecap', 'round');
-      var pr = document.createElementNS(NS, 'path'); pr.setAttribute('fill', 'none'); pr.setAttribute('stroke', '#8b5cf6'); pr.setAttribute('stroke-width', 9); pr.setAttribute('stroke-linecap', 'round'); pr.style.filter = 'drop-shadow(0 0 4px rgba(139,92,246,.7))';
-      var body = document.createElementNS(NS, 'circle'); body.setAttribute('cx', C); body.setAttribute('cy', C); body.setAttribute('r', 37); body.setAttribute('fill', '#faf7ff'); body.setAttribute('stroke', '#d9cff0'); body.setAttribute('stroke-width', 2);
-      var dot = document.createElementNS(NS, 'circle'); dot.setAttribute('r', 5); dot.setAttribute('fill', '#6d28d9');
+      var tr = document.createElementNS(NS, 'path'); tr.setAttribute('d', arc(a0, a1)); tr.setAttribute('fill', 'none'); tr.setAttribute('stroke', '#dccbaa'); tr.setAttribute('stroke-width', 9); tr.setAttribute('stroke-linecap', 'round');
+      var pr = document.createElementNS(NS, 'path'); pr.setAttribute('fill', 'none'); pr.setAttribute('stroke', '#b78a3a'); pr.setAttribute('stroke-width', 9); pr.setAttribute('stroke-linecap', 'round'); pr.style.filter = 'drop-shadow(0 0 4px rgba(183,138,58,.7))';
+      var body = document.createElementNS(NS, 'circle'); body.setAttribute('cx', C); body.setAttribute('cy', C); body.setAttribute('r', 37); body.setAttribute('fill', '#f6efe0'); body.setAttribute('stroke', '#eae3d5'); body.setAttribute('stroke-width', 2);
+      var dot = document.createElementNS(NS, 'circle'); dot.setAttribute('r', 5); dot.setAttribute('fill', '#5a2348');
       var tx = document.createElementNS(NS, 'text'); tx.setAttribute('class', 'sk-kv'); tx.setAttribute('x', C); tx.setAttribute('y', C + 6);
       [tr, pr, body, dot, tx].forEach(function (n) { svg.appendChild(n); });
       wrap.append(svg); wrap._upd = function () {
@@ -66,7 +66,7 @@
     };
     el.addEventListener('change', wrap._upd); wrap._upd(); items.push(wrap);
   }
-  var PRE = ['#6d28d9', '#be185d', '#dc2626', '#f59e0b', '#16a34a', '#0e7490', '#1d4ed8', '#111827', '#ffffff'];
+  var PRE = ['#5a2348', '#be185d', '#dc2626', '#f59e0b', '#16a34a', '#0e7490', '#1d4ed8', '#111827', '#ffffff'];
   function doColor(el) {
     var wrap = mk('div', 'sk-d'); el.parentNode.insertBefore(wrap, el);
     PRE.forEach(function (c) { var b = mk('button'); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', c); b.onclick = function () { el.value = c; fire(el); wrap._upd(); }; wrap.appendChild(b); });

@@ -23,12 +23,12 @@ details.book .bh{display:flex;justify-content:flex-end}
 <style>
 /* Layout: sticky phone-shaped preview on the left, stacked editing panels and export card on the right. */
 :root {
-  --bg: #F6F5FB;
+  --bg: #faf9f6;
   --panel: #FFFFFF;
   --fg: #17153A;
   --muted: #5E5C80;
-  --line: #E2E0F0;
-  --field: #FBFAFF;
+  --line: #efeae1;
+  --field: #fdfdfc;
   --accent: #3B2FC9;
   --on-accent: #FFFFFF;
   --warm: #F2A900;
@@ -39,13 +39,13 @@ details.book .bh{display:flex;justify-content:flex-end}
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0F1030; --panel: #171944; --fg: #EEEDFF; --muted: #A3A1CC; --line: #2B2D66;
-    --field: #121438; --accent: #9A91FF; --on-accent: #0F1030; --warm: #FFC043; --danger: #FF8A80;
+    --field: #121438; --accent: #e3d1ac; --on-accent: #0F1030; --warm: #FFC043; --danger: #FF8A80;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0F1030; --panel: #171944; --fg: #EEEDFF; --muted: #A3A1CC; --line: #2B2D66;
-  --field: #121438; --accent: #9A91FF; --on-accent: #0F1030; --warm: #FFC043; --danger: #FF8A80;
+  --field: #121438; --accent: #e3d1ac; --on-accent: #0F1030; --warm: #FFC043; --danger: #FF8A80;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -292,7 +292,7 @@ function onColor(h) { return lum(h) > 0.42 ? '#15133A' : '#FFFFFF'; }
 var THEMES = [
   { id: 'royal', name: 'Royal Red', fx: 'premium', font: 'Baloo Thambi 2', bg1: '#8E0E1A', bg2: '#2A0408', accent: '#F0B93B', text: '#FFF6E8' },
   { id: 'vintage', name: 'Vintage Paper', fx: 'vintage', font: 'Noto Serif Tamil', bg1: '#E9D8AE', bg2: '#C8AB74', card: '#F6EBD0', accent: '#8E2B1B', text: '#3A2814' },
-  { id: 'premium', name: 'Premium Glass 3D', fx: 'premium', font: 'Baloo Thambi 2', bg1: '#2A1B63', bg2: '#07061C', accent: '#F2C96B', text: '#FFFFFF' },
+  { id: 'premium', name: 'Premium Glass 3D', fx: 'premium', font: 'Baloo Thambi 2', bg1: '#483641', bg2: '#07061C', accent: '#F2C96B', text: '#FFFFFF' },
   { id: 'matte', name: 'Matte', fx: 'matte', font: 'Anek Tamil', bg1: '#2F3338', bg2: '#2F3338', accent: '#E0A458', text: '#EFEAE0' },
   { id: 'white', name: 'White Paper', fx: 'white', font: 'Anek Tamil', bg1: '#FFFFFF', bg2: '#F1F0EB', card: '#FFFFFF', accent: '#1F3A8A', text: '#1B1B1F' },
   { id: 'library', name: 'Book Library', fx: 'library', font: 'Noto Serif Tamil', bg1: '#3B2314', bg2: '#190D06', card: '#2A170C', accent: '#E3B04B', text: '#FBEFD5' },
@@ -558,7 +558,7 @@ function drawBg(ctx, t, th) {
   ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
   if (fx === 'white') { grain(ctx, 0.5); ctx.fillStyle = 'rgba(60,90,160,.07)'; for (var ly = 170; ly < VH; ly += 64) ctx.fillRect(0, ly, VW, 2); ctx.fillStyle = 'rgba(200,60,60,.14)'; ctx.fillRect(100, 0, 2, VH); return; }
   if (fx === 'library') {
-    var pal = ['#7A2E22', '#2F4A3A', '#31405E', '#8A6A2A', '#5A3A5E', '#3F2A1C', '#6E3B2A'];
+    var pal = ['#7A2E22', '#2F4A3A', '#31405E', '#8A6A2A', '#6d2b53', '#3F2A1C', '#6E3B2A'];
     for (var sr = 0; sr < 5; sr++) {
       var py = 330 + sr * 390, bx0 = -10 - (sr * 17) % 30, n0 = 0;
       while (bx0 < VW) { var bw = 34 + (n0 * 37 + sr * 11) % 38, bh = 220 + (n0 * 53 + sr * 29) % 120; ctx.fillStyle = pal[(n0 + sr * 3) % 7]; ctx.fillRect(bx0, py - bh, bw - 3, bh); ctx.fillStyle = 'rgba(227,176,75,.55)'; ctx.fillRect(bx0, py - bh + 30, bw - 3, 4); ctx.fillRect(bx0, py - 40, bw - 3, 4); bx0 += bw; n0++; }
@@ -577,7 +577,7 @@ function drawBg(ctx, t, th) {
     return;
   }
   if (fx === 'premium') {
-    var cols = ['#7B5CFF', '#22D3EE', th.accent];
+    var cols = ['#d6bb85', '#22D3EE', th.accent];
     for (var i = 0; i < 7; i++) {
       var r = 150 + (i * 37) % 140, x = 540 + Math.sin(t * 0.35 + i * 1.9) * 430, y = 200 + ((i * 290 + t * 26) % 1600);
       var rg = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.05, x, y, r); rg.addColorStop(0, rgba('#FFFFFF', 0.22)); rg.addColorStop(0.35, rgba(cols[i % 3], 0.22)); rg.addColorStop(1, rgba(cols[i % 3], 0));

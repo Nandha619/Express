@@ -4,7 +4,7 @@
 (function () {
   if (!document.getElementById('ubStyle')) {
     var st = document.createElement('style'); st.id = 'ubStyle';
-    st.textContent = '.ub-over{outline:2px dashed #8B5CF6!important;outline-offset:4px;background:#EDE9FE!important}';
+    st.textContent = '.ub-over{outline:2px dashed #b78a3a!important;outline-offset:4px;background:#efe4cf!important}';
     document.head.appendChild(st);
   }
   function feed(input, file) {
@@ -37,9 +37,9 @@
     box.className = 'ub-prev';
     box.style.cssText = 'display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;min-width:0';
     var thumb = document.createElement('span');
-    thumb.style.cssText = 'width:44px;height:44px;border-radius:10px;background:#EDE9FE;display:grid;place-items:center;overflow:hidden;flex:0 0 auto;font-size:20px';
+    thumb.style.cssText = 'width:44px;height:44px;border-radius:10px;background:#efe4cf;display:grid;place-items:center;overflow:hidden;flex:0 0 auto;font-size:20px';
     var meta = document.createElement('span');
-    meta.style.cssText = 'flex:1 1 140px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:#1e1033';
+    meta.style.cssText = 'flex:1 1 140px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:#111011';
     var rep = document.createElement('button'); rep.type = 'button'; rep.textContent = '↻ Replace';
     var rem = document.createElement('button'); rem.type = 'button'; rem.textContent = '✕ Remove'; rem.className = 'warn';
     box.appendChild(thumb); box.appendChild(meta); box.appendChild(rep); box.appendChild(rem);

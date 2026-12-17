@@ -18,12 +18,12 @@ html.m-settings .stage:has(> .player){--pvx:64px}
 html.m-settings .stage .player{position:relative;z-index:3;flex:none!important;width:min(100%,420px)!important;background:var(--bg,#fff)}
 
 /* ---------- 2 · settings half (Mobile TV #mainPanel, Books .side) ---------- */
-html.m-settings #mainPanel,html.m-settings .side{position:fixed!important;left:0!important;right:0!important;top:50%!important;bottom:0!important;width:auto!important;max-width:none!important;max-height:none!important;margin:0!important;padding:8px 10px 90px!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;gap:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;background:#fff!important;border:0!important;border-top:2px solid #e5e0ee!important;border-radius:0!important;box-shadow:0 -6px 18px rgba(45,25,75,.10)!important;transform:translateY(105%)!important;visibility:hidden;transition:transform .2s ease,visibility 0s linear .2s;z-index:96;zoom:.82}
+html.m-settings #mainPanel,html.m-settings .side{position:fixed!important;left:0!important;right:0!important;top:50%!important;bottom:0!important;width:auto!important;max-width:none!important;max-height:none!important;margin:0!important;padding:8px 10px 90px!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;gap:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;background:#fff!important;border:0!important;border-top:2px solid #dfd3bc!important;border-radius:0!important;box-shadow:0 -6px 18px rgba(45,25,75,.10)!important;transform:translateY(105%)!important;visibility:hidden;transition:transform .2s ease,visibility 0s linear .2s;z-index:96;zoom:.82}
 html.m-settings.sheet-open #mainPanel,html.m-settings.sheet-open .side{transform:none!important;visibility:visible;transition:transform .2s ease,visibility 0s}
 html.m-settings #mainPanel > h2{display:none!important}
 html.m-settings #mainPanel .vs-pane{position:static!important;left:auto!important;top:auto!important;bottom:auto!important;width:100%!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;border:0!important;padding:4px 2px!important}
 /* the tool tabs (Content / Style / Others · Books tabs) are the header of the settings half — they are NOT shown while it is closed */
-html.m-settings #mainPanel .vs-tools,html.m-settings .side .vs-tools{position:sticky!important;top:0!important;display:flex!important;flex:none!important;width:100%!important;height:auto!important;margin:0 0 6px!important;border:0!important;border-bottom:1px solid #e5e0ee!important;border-radius:0!important;background:#fff!important;z-index:6;overflow:visible!important;order:0}
+html.m-settings #mainPanel .vs-tools,html.m-settings .side .vs-tools{position:sticky!important;top:0!important;display:flex!important;flex:none!important;width:100%!important;height:auto!important;margin:0 0 6px!important;border:0!important;border-bottom:1px solid #dfd3bc!important;border-radius:0!important;background:#fff!important;z-index:6;overflow:visible!important;order:0}
 html.m-settings #mainPanel .vs-tools button,html.m-settings .side .vs-tools button{min-height:44px!important}
 /* the timeline sits at the top of the Mobile TV settings, under the tool tabs */
 html.m-settings #tl{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;width:100%!important;height:auto!important;min-height:0!important;margin:0 0 8px!important;display:grid!important;flex:none!important}
@@ -47,18 +47,18 @@ html.m-settings #p-card.on.sheet-open .nc-ed{display:block!important;flex:1 1 0!
 /* ---------- 4 · the round floating button (same for all three) ---------- */
 html.m-settings .ed-bottom,html.m-settings .nc-setbar{position:fixed!important;left:auto!important;top:auto!important;right:12px!important;bottom:12px!important;width:64px!important;height:64px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;display:flex!important;align-items:center!important;justify-content:center!important;z-index:99!important;flex:none!important;transition:bottom .2s ease}
 html.m-settings #p-card.on .nc-setbar{position:absolute!important;order:9;bottom:12px!important}
-html.m-settings .ed-bottom button,html.m-settings .nc-setbar button{width:64px!important;height:64px!important;min-height:0!important;padding:0!important;margin:0!important;border:2px solid #fff!important;border-radius:50%!important;background:linear-gradient(135deg,#7C3AED,#6D28D9) center/contain no-repeat!important;color:#fff!important;font-size:0!important;line-height:0!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important;cursor:pointer}
+html.m-settings .ed-bottom button,html.m-settings .nc-setbar button{width:64px!important;height:64px!important;min-height:0!important;padding:0!important;margin:0!important;border:2px solid #fff!important;border-radius:50%!important;background:linear-gradient(135deg,#a97a2c,#5a2348) center/contain no-repeat!important;color:#fff!important;font-size:0!important;line-height:0!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important;cursor:pointer}
 html.m-settings .ed-bottom button::before,html.m-settings .nc-setbar button::before{content:"⚙";font-size:28px;line-height:1;display:block}
 html.m-settings.has-logo .ed-bottom button,html.m-settings.has-logo .nc-setbar button{background:#fff var(--logo) center/contain no-repeat!important}
 html.m-settings.has-logo .ed-bottom button::before,html.m-settings.has-logo .nc-setbar button::before{content:none}
 
 /* ---------- 5 · preview zoom chip (pvzoom.js) ---------- */
-.pvz-chip{display:none!important;position:absolute;left:10px;top:10px;z-index:5;border:0;border-radius:999px;padding:8px 13px;font:800 13px/1 system-ui,sans-serif;background:rgba(109,40,217,.92);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
+.pvz-chip{display:none!important;position:absolute;left:10px;top:10px;z-index:5;border:0;border-radius:999px;padding:8px 13px;font:800 13px/1 system-ui,sans-serif;background:rgba(90,35,72,.92);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
 html.m-settings .stage > .pvz-chip.on,html.m-settings .nc-pv > .pvz-chip.on{display:block!important}
 
 /* ---------- 6 · tool tabs inside the settings half + Books "Make MP4" bar ---------- */
-html.m-settings #mainPanel .vs-tools button,html.m-settings .side .vs-tools button{background:transparent!important;color:#5B21B6!important;opacity:1!important;border-radius:10px!important}
-html.m-settings #mainPanel .vs-tools button[aria-selected="true"],html.m-settings .side .vs-tools button[aria-selected="true"]{background:linear-gradient(135deg,#7C3AED,#6D28D9)!important;color:#fff!important}
+html.m-settings #mainPanel .vs-tools button,html.m-settings .side .vs-tools button{background:transparent!important;color:#4a1c3b!important;opacity:1!important;border-radius:10px!important}
+html.m-settings #mainPanel .vs-tools button[aria-selected="true"],html.m-settings .side .vs-tools button[aria-selected="true"]{background:linear-gradient(135deg,#a97a2c,#5a2348)!important;color:#fff!important}
 html.m-settings:not(.sheet-open) .pg-act{display:none!important}
 html.m-settings.sheet-open .pg-act{right:84px!important;z-index:98!important}
 
@@ -68,13 +68,13 @@ html.m-settings #pnBooks{border:0!important;background:transparent!important;box
 html.m-settings #pnBooks > .body{padding:0!important}
 
 /* ---------- 8 · News Card: same look as the Mobile TV / Books settings (white sheet, pink accent, no dark bar) ---------- */
-html.m-settings #p-card.on .nc-top{background:#fff!important;box-shadow:none!important;border-radius:0!important;border-top:2px solid #e5e0ee!important;border-bottom:1px solid #e5e0ee!important;padding:6px 8px!important;position:static!important;flex-wrap:nowrap!important;gap:6px!important}
+html.m-settings #p-card.on .nc-top{background:#fff!important;box-shadow:none!important;border-radius:0!important;border-top:2px solid #dfd3bc!important;border-bottom:1px solid #dfd3bc!important;padding:6px 8px!important;position:static!important;flex-wrap:nowrap!important;gap:6px!important}
 html.m-settings #p-card.on .nc-top .nc-brand{display:none!important}
-html.m-settings #p-card.on .nc-top button{background:#fff!important;color:#5B21B6!important;border:1px solid #DDD6FE!important;border-radius:10px!important;font-size:12px!important}
-html.m-settings #p-card.on .nc-top .nc-dl{background:linear-gradient(135deg,#7C3AED,#6D28D9)!important;color:#fff!important;border-color:#6D28D9!important}
+html.m-settings #p-card.on .nc-top button{background:#fff!important;color:#4a1c3b!important;border:1px solid #d9c8a6!important;border-radius:10px!important;font-size:12px!important}
+html.m-settings #p-card.on .nc-top .nc-dl{background:linear-gradient(135deg,#a97a2c,#5a2348)!important;color:#fff!important;border-color:#5a2348!important}
 html.m-settings #p-card.on .nc-dock{background:#fff!important;padding:6px 8px!important;position:static!important;gap:6px!important}
-html.m-settings #p-card.on .nc-dock button{border:1px solid #DDD6FE!important;border-radius:10px!important;background:#fff!important;color:#5B21B6!important;min-height:48px!important}
-html.m-settings #p-card.on .nc-dock button[aria-pressed=true]{background:linear-gradient(135deg,#7C3AED,#6D28D9)!important;color:#fff!important;border-color:#6D28D9!important}
+html.m-settings #p-card.on .nc-dock button{border:1px solid #d9c8a6!important;border-radius:10px!important;background:#fff!important;color:#4a1c3b!important;min-height:48px!important}
+html.m-settings #p-card.on .nc-dock button[aria-pressed=true]{background:linear-gradient(135deg,#a97a2c,#5a2348)!important;color:#fff!important;border-color:#5a2348!important}
 
 /* ---------- 9 · no overlaps (full-screen fix) ---------- */
 /* closed: the Books play bar stays clear of the round button */
@@ -95,5 +95,5 @@ html.m-settings #p-card.on.sheet-full .nc-ed{max-height:none!important;flex:1 1 
 /* ---------- 11 · Mobile TV: half screen = timeline + News − ＋ / Fit − ＋ / play only; full screen (2nd tap) adds Content / Export ---------- */
 html.m-settings:not(.sheet-full) #mainPanel #vsTools,html.m-settings:not(.sheet-full) #mainPanel .vs-pane{display:none!important}
 /* News Card: Undo / Redo / Preview sit at the top of the Content tab */
-html.m-settings #p-card.on .nc-ed > .nc-top{display:flex!important;flex-wrap:nowrap;position:static!important;margin:0 0 8px!important;border-radius:10px!important;border:1px solid #e5e0ee!important}
+html.m-settings #p-card.on .nc-ed > .nc-top{display:flex!important;flex-wrap:nowrap;position:static!important;margin:0 0 8px!important;border-radius:10px!important;border:1px solid #dfd3bc!important}
 html.m-settings #p-card.on .nc-ed > .nc-top[style*="display: none"]{display:none!important}

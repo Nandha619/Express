@@ -12,7 +12,7 @@ html.ed-desktop .vs-tools button{font-size:12px!important;padding:0 14px!importa
 .vs-pane>details.sub[open]:not(#moreNews):not(#subBulk):not(#subOnce):not(#subMore)>summary{display:none}
 .vs-pane>details.sub[open]:not(#moreNews):not(#subBulk):not(#subOnce):not(#subMore){border:0;background:transparent;overflow:visible}
 .vs-pane>details.sub[open]:not(#moreNews):not(#subBulk):not(#subOnce):not(#subMore)>.subb{padding:0}
-.vs-render{position:sticky;bottom:0;z-index:6;display:grid;gap:6px;padding:8px;margin-top:4px;border:1px solid var(--s-line,var(--line,#ddd));border-radius:12px;background:var(--s-card,var(--card,#fff));box-shadow:0 -6px 16px rgba(30,16,51,.12);padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+.vs-render{position:sticky;bottom:0;z-index:6;display:grid;gap:6px;padding:8px;margin-top:4px;border:1px solid var(--s-line,var(--line,#ddd));border-radius:12px;background:var(--s-card,var(--card,#fff));box-shadow:0 -6px 16px rgba(17,16,17,.12);padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 .vs-render .row{display:flex;gap:8px;flex-wrap:wrap}
 .vs-render .row>button{flex:1 1 auto}
 .vs-render #bCombo{flex:2 1 150px}
@@ -32,7 +32,7 @@ html.m-settings.ed-desktop main{grid-template-rows:auto auto;align-items:start;p
 html.m-settings.ed-desktop #cv{grid-row:1}
 html.m-settings.ed-desktop #mainPanel,html.m-settings.ed-desktop #cardPanel{grid-column:2;grid-row:1}
 html.m-settings.ed-desktop #vInfo{grid-column:2;grid-row:2}
-html.m-settings.ed-desktop #tl{position:fixed;left:16px;right:16px;bottom:8px;width:auto;z-index:7;box-shadow:0 -4px 16px rgba(30,16,51,.14)}
+html.m-settings.ed-desktop #tl{position:fixed;left:16px;right:16px;bottom:8px;width:auto;z-index:7;box-shadow:0 -4px 16px rgba(17,16,17,.14)}
 #tlSplit,#tlMerge{white-space:nowrap}
 html.m-settings.ed-desktop main{grid-template-columns:316px minmax(0,1fr)}
 html.m-settings.ed-desktop #cv{width:316px}
@@ -46,31 +46,31 @@ html.m-settings.ed-desktop #cv{width:316px}
 .st-native > .vs-tools,.nc-ed > .vs-tools{grid-column:1/-1}
 
 /* settings rows: checkboxes look like switches */
-:is(html.m-settings,body.st-page) label:is(.chk,:has(> input[type=checkbox])){display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--s-line,#ddd3f1);border-radius:8px;background:var(--s-card2,#f6f1ff);font-weight:600}
+:is(html.m-settings,body.st-page) label:is(.chk,:has(> input[type=checkbox])){display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--s-line,#d8c7a6);border-radius:8px;background:var(--s-card2,#faf9f6);font-weight:600}
 :is(html.m-settings,body.st-page) label:is(.chk,:has(> input[type=checkbox])) input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:0 0 auto;order:2;width:44px!important;height:24px!important;min-height:0!important;padding:0!important;border-radius:99px!important;background:#94a3b8!important;position:relative;cursor:pointer;transition:background .15s;margin:0;border:0!important;box-shadow:none!important}
 :is(html.m-settings,body.st-page) label:is(.chk,:has(> input[type=checkbox])) input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
 :is(html.m-settings,body.st-page) label:is(.chk,:has(> input[type=checkbox])) input[type=checkbox]:checked{background:#84cc16!important}
 :is(html.m-settings,body.st-page) label:is(.chk,:has(> input[type=checkbox])) input[type=checkbox]:checked::after{transform:translateX(20px)}
-:is(html.m-settings,body.st-page) label:is(.chk,:has(> input[type=checkbox])) input[type=checkbox]:focus-visible{outline:2px solid var(--s-acc,#6d28d9);outline-offset:2px}
+:is(html.m-settings,body.st-page) label:is(.chk,:has(> input[type=checkbox])) input[type=checkbox]:focus-visible{outline:2px solid var(--s-acc,#5a2348);outline-offset:2px}
 
 
 /* ===== Express Media · Light full-screen editing workspace ===== */
 @media (min-width: 1000px) and (min-height: 560px) {
   html.m-settings, html.m-settings body {
-    --bg:#f7f7fb; --card:#fff; --ink:#211735; --mut:#716b80; --line:#e5e0ee;
-    --red:#6d28d9; --gold:#8b5cf6; --warm:#8b5cf6; --in:#fff;
-    color-scheme:light!important; background:#f7f7fb!important; color:#211735!important;
+    --bg:#f7f7fb; --card:#fff; --ink:#1b171a; --mut:#716b80; --line:#dfd3bc;
+    --red:#5a2348; --gold:#b78a3a; --warm:#b78a3a; --in:#fff;
+    color-scheme:light!important; background:#f7f7fb!important; color:#1b171a!important;
     height:100%; min-height:0; overflow:hidden;
   }
   html.m-settings body { padding:0!important; margin:0!important; }
   html.m-settings #ccTop {
     position:fixed; inset:0 0 auto 0; z-index:30; height:48px; padding:0 16px;
     display:flex; align-items:center; justify-content:space-between;
-    background:#fff; border-bottom:1px solid #e5e0ee; color:#211735;
+    background:#fff; border-bottom:1px solid #dfd3bc; color:#1b171a;
     box-shadow:0 1px 5px rgba(45,25,75,.05);
   }
-  html.m-settings #ccTop .cc-ttl {font-size:14px;font-weight:800;color:#4c1d95}
-  html.m-settings #ccTop .cc-exp {background:#6d28d9;color:#fff;border:0;border-radius:9px;padding:7px 18px;min-height:34px}
+  html.m-settings #ccTop .cc-ttl {font-size:14px;font-weight:800;color:#3e1731}
+  html.m-settings #ccTop .cc-exp {background:#5a2348;color:#fff;border:0;border-radius:9px;padding:7px 18px;min-height:34px}
   html.m-settings main {
     display:block!important; position:fixed; inset:48px 0 0 0; width:auto; max-width:none;
     height:auto; margin:0; padding:0; overflow:hidden; background:#f7f7fb;
@@ -78,20 +78,20 @@ html.m-settings.ed-desktop #cv{width:316px}
   html.m-settings .stage {
     position:absolute; left:392px; right:12px; top:12px; bottom:188px;
     display:block; min-width:0; padding:0; margin:0; overflow:hidden;
-    background:#fff; border:1px solid #e5e0ee; border-radius:14px;
+    background:#fff; border:1px solid #dfd3bc; border-radius:14px;
     box-shadow:0 2px 10px rgba(45,25,75,.05);
   }
   html.m-settings .stage > canvas {
     display:block; width:100%; height:100%; max-height:none; margin:0;
-    aspect-ratio:auto; object-fit:contain; background:#f4f0fb; border-radius:12px;
+    aspect-ratio:auto; object-fit:contain; background:#f9f7f2; border-radius:12px;
   }
   html.m-settings #tl {
     position:fixed; z-index:22; left:80px; right:12px; bottom:10px; height:166px;
     overflow:hidden; padding:10px 12px; display:grid; grid-template-rows:auto minmax(48px,1fr) auto;
-    gap:8px; background:#fff; border:1px solid #e5e0ee; border-radius:14px;
-    box-shadow:0 -2px 12px rgba(45,25,75,.06); color:#211735;
+    gap:8px; background:#fff; border:1px solid #dfd3bc; border-radius:14px;
+    box-shadow:0 -2px 12px rgba(45,25,75,.06); color:#1b171a;
   }
-  html.m-settings #tlScroll {min-height:48px;background:#f4f0fb;border-color:#e5e0ee}
+  html.m-settings #tlScroll {min-height:48px;background:#f9f7f2;border-color:#dfd3bc}
   html.m-settings #tlBar {height:68px}
   html.m-settings #tl small {color:#716b80}
   html.m-settings #mainPanel {display:contents!important}
@@ -99,7 +99,7 @@ html.m-settings.ed-desktop #cv{width:316px}
   html.m-settings .vs-tools {
     position:fixed; z-index:25; left:8px; top:60px; bottom:188px; width:64px;
     display:flex!important; flex-direction:column; justify-content:flex-start; gap:6px;
-    padding:8px 4px; overflow-y:auto; background:#fff; border:1px solid #e5e0ee;
+    padding:8px 4px; overflow-y:auto; background:#fff; border:1px solid #dfd3bc;
     border-radius:14px; box-shadow:0 2px 10px rgba(45,25,75,.05);
   }
   html.m-settings .vs-tools button {
@@ -111,20 +111,20 @@ html.m-settings.ed-desktop #cv{width:316px}
   html.m-settings .vs-tools button i {font-size:19px!important}
   html.m-settings .vs-tools button span {font-size:10px!important;white-space:normal}
   html.m-settings .vs-tools button[aria-selected=true] {
-    background:#f1eaff!important; color:#6d28d9!important; border:1px solid #e4d9f7!important;
+    background:#efe4cf!important; color:#5a2348!important; border:1px solid #dccbaa!important;
   }
   html.m-settings .vs-pane {
     position:fixed; z-index:24; left:80px; top:60px; bottom:188px; width:296px;
     overflow:auto; padding:12px; align-content:start; background:#fff;
-    border:1px solid #e5e0ee; border-radius:14px; box-shadow:0 2px 10px rgba(45,25,75,.06);
+    border:1px solid #dfd3bc; border-radius:14px; box-shadow:0 2px 10px rgba(45,25,75,.06);
   }
   html.m-settings .vs-pane .ess, html.m-settings .vs-pane details.sub {
-    background:#fff!important; border:1px solid #e5e0ee!important; border-radius:10px!important;
-    box-shadow:none!important; color:#211735!important;
+    background:#fff!important; border:1px solid #dfd3bc!important; border-radius:10px!important;
+    box-shadow:none!important; color:#1b171a!important;
   }
-  html.m-settings .vs-pane .ess h3, html.m-settings .vs-pane details.sub summary {color:#4c1d95!important}
+  html.m-settings .vs-pane .ess h3, html.m-settings .vs-pane details.sub summary {color:#3e1731!important}
   html.m-settings .vs-pane input, html.m-settings .vs-pane textarea, html.m-settings .vs-pane select {
-    background:#fff!important; color:#211735!important; border:1px solid #d9c9f5!important;
+    background:#fff!important; color:#1b171a!important; border:1px solid #e9e2d5!important;
   }
   html.m-settings .vs-render {
     position:fixed; z-index:26; left:80px; bottom:184px; width:296px; max-height:0;
@@ -134,6 +134,6 @@ html.m-settings.ed-desktop #cv{width:316px}
 }
 @media (max-width: 999px) {
   html.m-settings, html.m-settings body {color-scheme:light!important}
-  html.m-settings body {background:#f7f7fb!important;color:#211735!important}
-  html.m-settings #ccTop {background:#fff;color:#211735;border-bottom:1px solid #e5e0ee}
+  html.m-settings body {background:#f7f7fb!important;color:#1b171a!important}
+  html.m-settings #ccTop {background:#fff;color:#1b171a;border-bottom:1px solid #dfd3bc}
 }

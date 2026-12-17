@@ -7,16 +7,16 @@
    - Corners : 10px controls (buttons, inputs, tabs)  ·  14px cards and sheets  ·  99px pills
    - Spacing : 8 / 12 / 16 px
    - Type    : 12 label  ·  13 body  ·  14 section title  ·  16 page title
-   - Colour  : one purple (#6D28D9), one soft border (#DDD6FE), one text (#1E1033)
+   - Colour  : one purple (#5a2348), one soft border (#d9c8a6), one text (#111011)
    - Focus   : one 2px purple ring everywhere */
 
 html.m-settings, body.st-page {
-  --x-brand: #6D28D9;
-  --x-brand-2: #7C3AED;
-  --x-brand-soft: #EDE9FE;
-  --x-line: #DDD6FE;
-  --x-ink: #1E1033;
-  --x-mute: #6B5C8A;
+  --x-brand: #5a2348;
+  --x-brand-2: #a97a2c;
+  --x-brand-soft: #efe4cf;
+  --x-line: #d9c8a6;
+  --x-ink: #111011;
+  --x-mute: #7a6650;
   --x-card: #FFFFFF;
   --x-r-ctl: 10px;
   --x-r-card: 14px;

@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="application-name" content="Express Media">
 <meta name="description" content="News video production studio">
-<meta name="theme-color" content="#6D28D9">
+<meta name="theme-color" content="#5a2348">
 <style>
 @font-face{font-family:"Noto Sans Tamil";font-weight:100 900;src:local("Noto Sans Tamil"),local("NotoSansTamil-Regular"),local("NotoSansTamil")}
 @font-face{font-family:"Noto Sans Tamil";font-weight:700 900;src:local("Noto Sans Tamil Bold"),local("NotoSansTamil-Bold")}
@@ -146,12 +146,12 @@ html.m-settings #tl{overflow:visible!important;padding-bottom:8px!important}
 .tl-lg{display:none!important}
 html.m-settings #tl .tl-row:last-child{margin-top:2px}
 /* the controls stand out from the page */
-html.m-settings #tl .tl-ctl{padding:8px;border-radius:12px;background:#f6f1ff;border:1px solid #e0d4fb}
-html.m-settings #tl #tlMerge,html.m-settings #tl #tlSplit{background:#6D28D9!important;border-color:#6D28D9!important;color:#fff!important;font-weight:800}
+html.m-settings #tl .tl-ctl{padding:8px;border-radius:12px;background:#faf9f6;border:1px solid #efeae0}
+html.m-settings #tl #tlMerge,html.m-settings #tl #tlSplit{background:#5a2348!important;border-color:#5a2348!important;color:#fff!important;font-weight:800}
 html.m-settings #tl #tlZo,html.m-settings #tl #tlFit,html.m-settings #tl #tlZi{background:#FFF1C9!important;border:1.5px solid #E5A91A!important;color:#5a3d00!important;font-weight:800}
-html.m-settings #tl #tlList{background:#fff!important;border:1.5px solid #6D28D9!important;color:#4c1d95!important}
+html.m-settings #tl #tlList{background:#fff!important;border:1.5px solid #5a2348!important;color:#3e1731!important}
 html.m-settings #tl #tlPlay{background:#D71920!important;border-color:#D71920!important;color:#fff!important;font-weight:800}
-html.m-settings #tl #tlSnd{background:#1E1033!important;border-color:#1E1033!important;color:#fff!important}
+html.m-settings #tl #tlSnd{background:#111011!important;border-color:#111011!important;color:#fff!important}
 /* text boxes: B I U A, font and clear all on ONE line */
 .rb-bar:not(:has(.rb-br)){flex-wrap:nowrap!important;gap:2px!important;padding:6px!important}
 .rb-bar:not(:has(.rb-br)) .rb-b{width:38px!important;height:40px!important;flex:none}
@@ -161,16 +161,16 @@ html.m-settings #tl #tlSnd{background:#1E1033!important;border-color:#1E1033!imp
 .exp-more>details.sub>summary{display:flex!important;justify-content:space-between;cursor:pointer;min-height:44px;align-items:center}
 .exp-more>details.sub:not([open])>.subb{display:none}
 #vidBox #st{margin-top:6px}
-html.m-settings #mainPanel .vs-pane[data-p="exp"]{background:transparent!important;color:#1E1033!important}
-html.m-settings .exp-more>details.sub{background:#fff!important;border:1px solid #e0d4fb!important;border-radius:12px!important;color:#1E1033!important;overflow:hidden}
-html.m-settings .exp-more>details.sub>summary{padding:0 14px;color:#4c1d95!important;font-weight:800}
-html.m-settings .exp-more>details.sub>.subb{padding:4px 14px 14px!important;color:#1E1033!important}
-html.m-settings .exp-more small,html.m-settings #vidBox small{color:#6b6480!important}
-html.m-settings #vidBox #st{color:#4c1d95!important}
+html.m-settings #mainPanel .vs-pane[data-p="exp"]{background:transparent!important;color:#111011!important}
+html.m-settings .exp-more>details.sub{background:#fff!important;border:1px solid #efeae0!important;border-radius:12px!important;color:#111011!important;overflow:hidden}
+html.m-settings .exp-more>details.sub>summary{padding:0 14px;color:#3e1731!important;font-weight:800}
+html.m-settings .exp-more>details.sub>.subb{padding:4px 14px 14px!important;color:#111011!important}
+html.m-settings .exp-more small,html.m-settings #vidBox small{color:#a4407c!important}
+html.m-settings #vidBox #st{color:#3e1731!important}
 
 #vidBox .row button{min-height:48px;font-weight:800}
 /* Timeline + News − ＋ / Fit − ＋ + the Content / Export tabs = one fixed header block; Content and Export open only when tapped */
-html.m-settings #mainPanel #tvHead{position:sticky!important;top:0!important;z-index:8;flex:none;background:#fff;border-bottom:1px solid #e5e0ee;margin:0 0 6px!important;padding:0 0 4px}
+html.m-settings #mainPanel #tvHead{position:sticky!important;top:0!important;z-index:8;flex:none;background:#fff;border-bottom:1px solid #dfd3bc;margin:0 0 6px!important;padding:0 0 4px}
 html.m-settings #mainPanel #tvHead .vs-tools{position:static!important;margin:0!important;border-bottom:0!important}
 html.m-settings #mainPanel #tvHead #tl{margin:0 0 6px!important}
 html.m-settings #subWm .row{margin-top:6px}
@@ -435,7 +435,7 @@ function PRO1(it,t,fx,fy,fw,fh){
 /* ===== Purple Night (pn) / Purple Bright (pb): calm, minimal frame — clean cards, big readable headline + script, photo → headline → news ===== */
 let DSN="";
 const rrp=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r)};
-const LINE=()=>DSN==="pn"?"rgba(196,177,255,.22)":"rgba(76,29,149,.14)";
+const LINE=()=>DSN==="pn"?"rgba(196,177,255,.22)":"rgba(62,23,49,.14)";
 function BGD(t){ctx.fillStyle=PAGE;ctx.fillRect(0,0,W,H)}
 function HEADERD(t,p){
   const pn=DSN==="pn",HH=232;

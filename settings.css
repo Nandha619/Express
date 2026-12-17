@@ -190,7 +190,7 @@ html.m-settings.ed-mobile #tlBar { height: 64px; }
 
 /* ===== Dark pro + Red · Gold mix: dark editor surfaces, red header/primary actions, gold highlights ===== */
 html.m-settings,html.m-settings body,.st-page{background:#15100e;color:var(--s-fg);color-scheme:dark}
-.st-top{background:linear-gradient(135deg,#2E1065 0%,#6D28D9 60%,#8B5CF6 100%);border-bottom:3px solid #D4AF37;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+.st-top{background:linear-gradient(135deg,#2a0f22 0%,#5a2348 60%,#b78a3a 100%);border-bottom:3px solid #D4AF37;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.5)}
 .st-head h1{color:#ffd45e;font-weight:800;letter-spacing:.04em}
 .st-back{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
 .st-tab{color:rgba(255,255,255,.8);min-height:40px}
@@ -205,14 +205,14 @@ html.m-settings .ess{background:var(--s-card);border:1px solid var(--s-line);bor
 html.m-settings .ess>h3{color:#ffd45e;font-size:13px;letter-spacing:.04em;display:flex;align-items:center;gap:4px}
 html.m-settings .stp{background:linear-gradient(180deg,#ffd75e,#f2b33d);color:#1a0f0a}
 html.m-settings .moreh{color:var(--s-mut)}
-html.m-settings button.gold,html.m-settings .btn.primary,.sc .btn.primary,.sc button:not(.alt):not(.warn),.st-btn.primary{background:linear-gradient(180deg,#8B5CF6,#6D28D9);color:#fff;border:0;box-shadow:0 2px 8px rgba(215,25,32,.4);font-weight:700;min-height:40px;border-radius:10px}
+html.m-settings button.gold,html.m-settings .btn.primary,.sc .btn.primary,.sc button:not(.alt):not(.warn),.st-btn.primary{background:linear-gradient(180deg,#b78a3a,#5a2348);color:#fff;border:0;box-shadow:0 2px 8px rgba(215,25,32,.4);font-weight:700;min-height:40px;border-radius:10px}
 html.m-settings button.alt,.sc button.alt,html.m-settings .btn:not(.primary){background:transparent;color:#ffd45e;border:1px solid #8a6a2c;min-height:40px;border-radius:10px;font-weight:700}
 html.m-settings button.warn,.sc button.warn{color:#ff8a80;border-color:#7a2d2a;background:transparent}
 html.m-settings button,.sc button{min-height:40px}
 html.m-settings button:active,.sc button:active{transform:scale(.97)}
 html.m-settings input,html.m-settings select,html.m-settings textarea,.sc input,.sc select,.sc textarea{background:var(--s-field);color:var(--s-fg);border-color:var(--s-line);border-radius:10px;min-height:40px}
 html.m-settings input:focus,html.m-settings select:focus,html.m-settings textarea:focus,.sc input:focus,.sc select:focus,.sc textarea:focus{border-color:#ffc83d;box-shadow:0 0 0 3px rgba(255,200,61,.3);outline:0}
-html.m-settings .bar>div{background:linear-gradient(90deg,#8B5CF6,#D4AF37)}
+html.m-settings .bar>div{background:linear-gradient(90deg,#b78a3a,#D4AF37)}
 html.m-settings .tabs button.on{color:#ffd45e;border-bottom-color:#ffc83d}
 html.m-settings .stage{background:var(--s-card)}
 .st-toast{background:#ffc83d;color:#1a0f0a}
@@ -275,29 +275,29 @@ html.m-settings .stage .phone{max-width:min(100%,240px)}
 
 /* ===== section tabs moved to the BOTTOM (same as the main page) ===== */
 .st-page{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
-#tabs.st-tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,#2E1065 0%,#6D28D9 70%,#8B5CF6 100%);border-top:3px solid #D4AF37;box-shadow:0 -4px 16px rgba(0,0,0,.5)}
+#tabs.st-tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,#2a0f22 0%,#5a2348 70%,#b78a3a 100%);border-top:3px solid #D4AF37;box-shadow:0 -4px 16px rgba(0,0,0,.5)}
 #tabs .st-tab{min-height:40px;border-radius:10px;border-bottom-color:transparent}
 #tabs .st-tab[aria-selected=true]{border-radius:10px}
 .st-top{border-bottom:3px solid #ffc83d}
 @media (min-width:700px){#tabs.st-tabs{justify-content:center}}
 /* purplebright — calm, light; section tabs at the top */
-html[data-app-theme="purplebright"]:not(.bright), html[data-app-theme="purplebright"]:not(.bright) .st-page{--s-bg:#faf7ff;--s-card:#ffffff;--s-card2:#EDE9FE;--s-line:#e4d9f7;--s-field:#ffffff;--s-fg:#1e1033;--s-mut:#6b5c8a;--s-acc:#6D28D9;--s-gold:#8b5cf6;color-scheme:light}
-html[data-app-theme="purplebright"]:not(.bright).m-settings,html[data-app-theme="purplebright"]:not(.bright).m-settings body,html[data-app-theme="purplebright"]:not(.bright) .st-page{background:#faf7ff!important;color:#1e1033}
-html[data-app-theme="purplebright"]:not(.bright) .st-top{background:#ffffff!important;border-bottom:1px solid #e4d9f7!important;box-shadow:none}
-html[data-app-theme="purplebright"]:not(.bright) .st-head h1{color:#1e1033!important}
-html[data-app-theme="purplebright"]:not(.bright) .st-back{background:#EDE9FE!important;color:#2E1065!important;border-color:#e4d9f7!important}
-html[data-app-theme="purplebright"]:not(.bright) #tabs.st-tabs{background:#ffffff!important;border:0!important;border-bottom:1px solid #e4d9f7!important;box-shadow:none!important}
-html[data-app-theme="purplebright"]:not(.bright) .st-tab{color:#6b5c8a!important}
-html[data-app-theme="purplebright"]:not(.bright) .st-tab[aria-selected=true],html[data-app-theme="purplebright"]:not(.bright).m-settings .stp,html[data-app-theme="purplebright"]:not(.bright) .pgr button[aria-selected=true]{background:#6D28D9!important;color:#fff!important}
-html[data-app-theme="purplebright"]:not(.bright).m-settings button.gold,html[data-app-theme="purplebright"]:not(.bright).m-settings .btn.primary,html[data-app-theme="purplebright"]:not(.bright) .sc .btn.primary,html[data-app-theme="purplebright"]:not(.bright) .sc button:not(.alt):not(.warn),html[data-app-theme="purplebright"]:not(.bright) .st-btn.primary{background:#6D28D9!important;color:#fff!important;box-shadow:none!important}
-html[data-app-theme="purplebright"]:not(.bright).m-settings button.alt,html[data-app-theme="purplebright"]:not(.bright) .sc button.alt,html[data-app-theme="purplebright"]:not(.bright).m-settings .btn:not(.primary){background:#fff!important;color:#2E1065!important;border:1px solid #DDD6FE!important}
-html[data-app-theme="purplebright"]:not(.bright).m-settings input,html[data-app-theme="purplebright"]:not(.bright).m-settings select,html[data-app-theme="purplebright"]:not(.bright).m-settings textarea,html[data-app-theme="purplebright"]:not(.bright) .sc input,html[data-app-theme="purplebright"]:not(.bright) .sc select,html[data-app-theme="purplebright"]:not(.bright) .sc textarea{background:#fff!important;color:#1e1033!important;border-color:#DDD6FE!important}
-html[data-app-theme="purplebright"]:not(.bright) .sc,html[data-app-theme="purplebright"]:not(.bright).m-settings .panel,html[data-app-theme="purplebright"]:not(.bright).m-settings details.sub,html[data-app-theme="purplebright"]:not(.bright).m-settings details.pn,html[data-app-theme="purplebright"]:not(.bright).m-settings .card,html[data-app-theme="purplebright"]:not(.bright) .st-sec{background:#fff!important;border:1px solid #e4d9f7!important;box-shadow:0 1px 6px rgba(76,29,149,.06)!important;border-radius:14px!important}
-html[data-app-theme="purplebright"]:not(.bright) .sc h2,html[data-app-theme="purplebright"]:not(.bright).m-settings h2,html[data-app-theme="purplebright"]:not(.bright).m-settings details[open]>summary{color:#2E1065!important}
-html[data-app-theme="purplebright"]:not(.bright).m-settings .bar>div{background:#6D28D9}
+html[data-app-theme="purplebright"]:not(.bright), html[data-app-theme="purplebright"]:not(.bright) .st-page{--s-bg:#f6efe0;--s-card:#ffffff;--s-card2:#efe4cf;--s-line:#dccbaa;--s-field:#ffffff;--s-fg:#111011;--s-mut:#7a6650;--s-acc:#5a2348;--s-gold:#b78a3a;color-scheme:light}
+html[data-app-theme="purplebright"]:not(.bright).m-settings,html[data-app-theme="purplebright"]:not(.bright).m-settings body,html[data-app-theme="purplebright"]:not(.bright) .st-page{background:#f6efe0!important;color:#111011}
+html[data-app-theme="purplebright"]:not(.bright) .st-top{background:#ffffff!important;border-bottom:1px solid #dccbaa!important;box-shadow:none}
+html[data-app-theme="purplebright"]:not(.bright) .st-head h1{color:#111011!important}
+html[data-app-theme="purplebright"]:not(.bright) .st-back{background:#efe4cf!important;color:#2a0f22!important;border-color:#dccbaa!important}
+html[data-app-theme="purplebright"]:not(.bright) #tabs.st-tabs{background:#ffffff!important;border:0!important;border-bottom:1px solid #dccbaa!important;box-shadow:none!important}
+html[data-app-theme="purplebright"]:not(.bright) .st-tab{color:#7a6650!important}
+html[data-app-theme="purplebright"]:not(.bright) .st-tab[aria-selected=true],html[data-app-theme="purplebright"]:not(.bright).m-settings .stp,html[data-app-theme="purplebright"]:not(.bright) .pgr button[aria-selected=true]{background:#5a2348!important;color:#fff!important}
+html[data-app-theme="purplebright"]:not(.bright).m-settings button.gold,html[data-app-theme="purplebright"]:not(.bright).m-settings .btn.primary,html[data-app-theme="purplebright"]:not(.bright) .sc .btn.primary,html[data-app-theme="purplebright"]:not(.bright) .sc button:not(.alt):not(.warn),html[data-app-theme="purplebright"]:not(.bright) .st-btn.primary{background:#5a2348!important;color:#fff!important;box-shadow:none!important}
+html[data-app-theme="purplebright"]:not(.bright).m-settings button.alt,html[data-app-theme="purplebright"]:not(.bright) .sc button.alt,html[data-app-theme="purplebright"]:not(.bright).m-settings .btn:not(.primary){background:#fff!important;color:#2a0f22!important;border:1px solid #d9c8a6!important}
+html[data-app-theme="purplebright"]:not(.bright).m-settings input,html[data-app-theme="purplebright"]:not(.bright).m-settings select,html[data-app-theme="purplebright"]:not(.bright).m-settings textarea,html[data-app-theme="purplebright"]:not(.bright) .sc input,html[data-app-theme="purplebright"]:not(.bright) .sc select,html[data-app-theme="purplebright"]:not(.bright) .sc textarea{background:#fff!important;color:#111011!important;border-color:#d9c8a6!important}
+html[data-app-theme="purplebright"]:not(.bright) .sc,html[data-app-theme="purplebright"]:not(.bright).m-settings .panel,html[data-app-theme="purplebright"]:not(.bright).m-settings details.sub,html[data-app-theme="purplebright"]:not(.bright).m-settings details.pn,html[data-app-theme="purplebright"]:not(.bright).m-settings .card,html[data-app-theme="purplebright"]:not(.bright) .st-sec{background:#fff!important;border:1px solid #dccbaa!important;box-shadow:0 1px 6px rgba(62,23,49,.06)!important;border-radius:14px!important}
+html[data-app-theme="purplebright"]:not(.bright) .sc h2,html[data-app-theme="purplebright"]:not(.bright).m-settings h2,html[data-app-theme="purplebright"]:not(.bright).m-settings details[open]>summary{color:#2a0f22!important}
+html[data-app-theme="purplebright"]:not(.bright).m-settings .bar>div{background:#5a2348}
 
 /* Books: sticky action bar (Make MP4 + progress) */
-html.m-settings .pg-act{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;gap:4px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--s-card,#fff);border-top:1px solid var(--s-line,#ddd3f1);box-shadow:0 -4px 14px rgba(76,29,149,.12)}
+html.m-settings .pg-act{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;gap:4px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--s-card,#fff);border-top:1px solid var(--s-line,#d8c7a6);box-shadow:0 -4px 14px rgba(62,23,49,.12)}
 html.m-settings .pg-act-r{display:flex;gap:8px;align-items:center}
 html.m-settings .pg-act-r .bar{flex:1;margin:0!important}
 html.m-settings .pg-act .msg{margin:0;font-size:12px;line-height:1.35;white-space:normal;overflow:visible;word-break:break-word}
@@ -335,26 +335,26 @@ body.at-home #home { display:grid; }
 /* ===== Mandatory light admin workspace: dark theme is disabled ===== */
 html.m-settings, html.m-settings body, body.st-page {
   color-scheme:light!important;
-  --s-bg:#FFFFFF!important; --s-card:#fff!important; --s-card2:#FAF7FF!important;
-  --s-line:#E4D9F7!important; --s-field:#fff!important; --s-fg:#1E1033!important;
-  --s-mut:#716b80!important; --s-acc:#6D28D9!important; --s-on:#fff!important;
-  background:#FFFFFF!important; color:#1E1033!important;
+  --s-bg:#FFFFFF!important; --s-card:#fff!important; --s-card2:#f6efe0!important;
+  --s-line:#dccbaa!important; --s-field:#fff!important; --s-fg:#111011!important;
+  --s-mut:#716b80!important; --s-acc:#5a2348!important; --s-on:#fff!important;
+  background:#FFFFFF!important; color:#111011!important;
 }
 html.m-settings .sc, html.m-settings .panel, html.m-settings .card,
 html.m-settings details, html.m-settings details.pn, body.st-page .sc,
 body.st-page .st-sec {
-  background:#fff!important; color:#1E1033!important; border-color:#E4D9F7!important;
-  box-shadow:0 1px 6px rgba(76,29,149,.06)!important;
+  background:#fff!important; color:#111011!important; border-color:#dccbaa!important;
+  box-shadow:0 1px 6px rgba(62,23,49,.06)!important;
 }
 html.m-settings input, html.m-settings select, html.m-settings textarea,
 body.st-page input, body.st-page select, body.st-page textarea {
-  color:#1E1033!important; background:#fff!important; border-color:#DDD6FE!important;
+  color:#111011!important; background:#fff!important; border-color:#d9c8a6!important;
 }
 html.m-settings button.gold, html.m-settings .btn.primary, html.m-settings .st-btn.primary,
 body.st-page button.gold, body.st-page .btn.primary {
-  background:#6D28D9!important; color:#fff!important; border-color:#6D28D9!important;
+  background:#5a2348!important; color:#fff!important; border-color:#5a2348!important;
 }
 html.m-settings button.alt, html.m-settings .btn:not(.primary),
 body.st-page button.alt, body.st-page .btn:not(.primary) {
-  background:#fff!important; color:#2E1065!important; border-color:#DDD6FE!important;
+  background:#fff!important; color:#2a0f22!important; border-color:#d9c8a6!important;
 }

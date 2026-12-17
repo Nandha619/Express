@@ -11,7 +11,7 @@
   'use strict';
   var RED = '#dc2626', PFX = '<!--rb-->', MAXHTML = 380000;
   var VAL = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
-  var COLORS = ['#dc2626', '#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0f766e'];
+  var COLORS = ['#dc2626', '#2563eb', '#16a34a', '#d97706', '#a97a2c', '#0f766e'];
   var SIZES = [12, 14, 16, 18, 20, 24, 28, 32];
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }

@@ -2,12 +2,12 @@
    Load it LAST in each page (before </head>) so it wins over older per-page rules.
    Standard names: Upload · Download · Export · Import · Share · Save · Remove (warn) — same size, same shape, same purple palette. */
 :is(html.m-settings, body.st-page) {
-  --btn-prim-bg: linear-gradient(135deg, #7C3AED, #6D28D9);
-  --btn-prim-bd: #6D28D9;
+  --btn-prim-bg: linear-gradient(135deg, #a97a2c, #5a2348);
+  --btn-prim-bd: #5a2348;
   --btn-prim-fg: #FFFFFF;
   --btn-alt-bg: #FFFFFF;
-  --btn-alt-bd: #DDD6FE;
-  --btn-alt-fg: #5B21B6;
+  --btn-alt-bd: #d9c8a6;
+  --btn-alt-fg: #4a1c3b;
   --btn-warn-bg: #FFFFFF;
   --btn-warn-bd: #FECACA;
   --btn-warn-fg: #B91C1C;
@@ -17,8 +17,8 @@ html body .btn, html body button.btn, html body select.btn, html body label.btn,
 html.m-settings body .st-btn, html.m-settings body .sc button:not(.yt-card):not([role="tab"]) {
   font: inherit; font-size: 13px; font-weight: 700; line-height: 1.25;
   min-height: 38px; padding: 8px 14px; border-radius: 10px !important;
-  border: 1px solid var(--btn-alt-bd, #DDD6FE);
-  background: var(--btn-alt-bg, #fff); color: var(--btn-alt-fg, #5B21B6);
+  border: 1px solid var(--btn-alt-bd, #d9c8a6);
+  background: var(--btn-alt-bg, #fff); color: var(--btn-alt-fg, #4a1c3b);
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   text-align: center; white-space: normal; cursor: pointer; text-decoration: none;
   box-shadow: none; text-transform: none; letter-spacing: 0; max-width: 100%;
@@ -27,7 +27,7 @@ html.m-settings body .st-btn, html.m-settings body .sc button:not(.yt-card):not(
 
 html body .btn:hover, html body button.btn:hover,
 html.m-settings body button.alt:hover, html.m-settings body .sc button:hover {
-  border-color: #6D28D9;
+  border-color: #5a2348;
 }
 
 html body .btn:active, html body button.btn:active,
@@ -40,9 +40,9 @@ html body .btn.primary, html body button.btn.primary,
 html.m-settings body .btn.primary.primary, html.m-settings body .st-btn.primary.primary,
 html.m-settings body button.gold.gold, html.m-settings body .nc-top .nc-dl.nc-dl,
 html.m-settings body .sc button:not(.alt):not(.warn):not(.yt-card):not([role="tab"]):not([aria-pressed]) {
-  background: var(--btn-prim-bg, linear-gradient(135deg, #7C3AED, #6D28D9)) !important;
+  background: var(--btn-prim-bg, linear-gradient(135deg, #a97a2c, #5a2348)) !important;
   color: var(--btn-prim-fg, #fff) !important;
-  border: 1px solid var(--btn-prim-bd, #6D28D9) !important;
+  border: 1px solid var(--btn-prim-bd, #5a2348) !important;
 }
 
 /* Secondary / outline buttons */
@@ -50,17 +50,17 @@ html.m-settings body button.alt.alt, html.m-settings body .btn:not(.primary):not
 html.m-settings body button.tvcustom.tvcustom, html.m-settings body button.tsDone.tsDone,
 html.m-settings body .sc button.alt {
   background: var(--btn-alt-bg, #fff) !important;
-  color: var(--btn-alt-fg, #5B21B6) !important;
-  border: 1px solid var(--btn-alt-bd, #DDD6FE) !important;
+  color: var(--btn-alt-fg, #4a1c3b) !important;
+  border: 1px solid var(--btn-alt-bd, #d9c8a6) !important;
 }
 
 /* Active toggle / segmented buttons */
 html.m-settings body .yt-seg button[aria-pressed="true"],
 html.m-settings body .st-mode button[aria-pressed="true"],
 html.m-settings body button.tvcustom[aria-pressed="true"] {
-  background: var(--btn-prim-bg, linear-gradient(135deg, #7C3AED, #6D28D9)) !important;
+  background: var(--btn-prim-bg, linear-gradient(135deg, #a97a2c, #5a2348)) !important;
   color: var(--btn-prim-fg, #fff) !important;
-  border-color: var(--btn-prim-bd, #6D28D9) !important;
+  border-color: var(--btn-prim-bd, #5a2348) !important;
 }
 
 /* Danger / Remove buttons */
@@ -94,7 +94,7 @@ html.m-settings body #tl button {
 /* Connected quick-links bar inside Settings panes */
 html.m-settings .st-links {
   display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-top: 8px;
-  border-top: 1px solid #EDE9FE;
+  border-top: 1px solid #efe4cf;
 }
 html.m-settings .st-links button {
   flex: 1 1 130px; min-height: 36px !important; font-size: 12px !important;

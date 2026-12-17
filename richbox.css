@@ -1,13 +1,13 @@
 /* RichBox — toolbar text box (see richbox.js). Looks like a normal rich-text field: icons on top, text below. */
-.rb { border: 1px solid #c9c4d6; border-radius: 6px; background: #fff; color: #1E1033; margin: 6px 0; box-sizing: border-box; width: 100%; box-shadow: 0 1px 3px rgba(30,16,51,.12); overflow: hidden; }
-.rb:focus-within { border-color: #6D28D9; box-shadow: 0 0 0 2px rgba(109,40,217,.25); }
-.rb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding: 8px 8px 6px; border-bottom: 1px solid #ece7f5; background: #fff; }
-.rb .rb-b { all: unset; box-sizing: border-box; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 10px; cursor: pointer; color: #4a4560; font: 700 20px/1 system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
-.rb .rb-b:active { background: #EDE9FE; }
+.rb { border: 1px solid #ddd2bd; border-radius: 6px; background: #fff; color: #111011; margin: 6px 0; box-sizing: border-box; width: 100%; box-shadow: 0 1px 3px rgba(17,16,17,.12); overflow: hidden; }
+.rb:focus-within { border-color: #5a2348; box-shadow: 0 0 0 2px rgba(90,35,72,.25); }
+.rb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding: 8px 8px 6px; border-bottom: 1px solid #f3f0e9; background: #fff; }
+.rb .rb-b { all: unset; box-sizing: border-box; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 10px; cursor: pointer; color: #772e5a; font: 700 20px/1 system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+.rb .rb-b:active { background: #efe4cf; }
 .rb .rb-bold b { font-weight: 900; }
 .rb .rb-un u { text-decoration-thickness: 2px; }
 .rb .rb-red span { color: #dc2626; border-bottom: 3px solid #dc2626; line-height: 1; padding: 0 2px; }
-.rb .rb-pt { all: unset; margin-left: auto; padding: 0 10px; height: 46px; display: grid; place-items: center; color: #6B5C8A; font: 600 16px/1 system-ui, sans-serif; cursor: pointer; }
+.rb .rb-pt { all: unset; margin-left: auto; padding: 0 10px; height: 46px; display: grid; place-items: center; color: #7a6650; font: 600 16px/1 system-ui, sans-serif; cursor: pointer; }
 .rb-ed { padding: 12px 14px; min-height: 140px; font: 400 17px/1.7 system-ui, "Noto Sans Tamil", "Nirmala UI", sans-serif; outline: none; overflow-wrap: anywhere; white-space: pre-wrap; max-height: 60vh; overflow-y: auto; }
 .rb-ed:empty::before { content: attr(data-ph); color: #9a91a7; }
 .rb-ed ul { margin: 4px 0; padding-left: 22px; }
@@ -21,20 +21,20 @@ label:has(> .rb) { display: block; }
 .rb { position: relative; }
 .rb-bar .rb-br { flex-basis: 100%; height: 0; }
 .rb .rb-col span { color: #dc2626; border-bottom: 3px solid #dc2626; line-height: 1; padding: 0 2px; font-weight: 800; }
-.rb .rb-sz { all: unset; box-sizing: border-box; height: 40px; min-width: 76px; padding: 0 28px 0 12px; border: 1px solid #d8d2e6; border-radius: 6px; color: #4a4560; font: 500 16px/40px system-ui, sans-serif; cursor: pointer;
+.rb .rb-sz { all: unset; box-sizing: border-box; height: 40px; min-width: 76px; padding: 0 28px 0 12px; border: 1px solid #e7e0d1; border-radius: 6px; color: #772e5a; font: 500 16px/40px system-ui, sans-serif; cursor: pointer;
   background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%234a4560' stroke-width='2'/></svg>") no-repeat right 10px center; }
 .rb .rb-ins i { font-style: normal; font-size: 13px; margin-left: 6px; }
 .rb .rb-ins { margin-left: 0; padding-left: 6px; }
 .rb .rb-barplain .rb-b, .rb .rb-barplain .rb-sz, .rb .rb-barplain .rb-ins { display: none; }
-.rb-pop { position: absolute; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; max-width: 260px; padding: 10px; background: #fff; border: 1px solid #d8d2e6; border-radius: 10px; box-shadow: 0 6px 20px rgba(30,16,51,.22); }
+.rb-pop { position: absolute; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; max-width: 260px; padding: 10px; background: #fff; border: 1px solid #e7e0d1; border-radius: 10px; box-shadow: 0 6px 20px rgba(17,16,17,.22); }
 .rb-pop[hidden] { display: none; }
-.rb .rb-dot { all: unset; box-sizing: border-box; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid #fff; box-shadow: 0 0 0 1px #d8d2e6; }
-.rb .rb-dot-x { display: grid; place-items: center; background: #fff; color: #4a4560; font: 700 16px system-ui; }
-.rb .rb-mi { all: unset; box-sizing: border-box; width: 100%; min-height: 46px; padding: 0 12px; display: flex; align-items: center; font: 500 16px system-ui, sans-serif; color: #1E1033; cursor: pointer; border-radius: 8px; white-space: nowrap; }
-.rb .rb-mi:active { background: #EDE9FE; }
+.rb .rb-dot { all: unset; box-sizing: border-box; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid #fff; box-shadow: 0 0 0 1px #e7e0d1; }
+.rb .rb-dot-x { display: grid; place-items: center; background: #fff; color: #772e5a; font: 700 16px system-ui; }
+.rb .rb-mi { all: unset; box-sizing: border-box; width: 100%; min-height: 46px; padding: 0 12px; display: flex; align-items: center; font: 500 16px system-ui, sans-serif; color: #111011; cursor: pointer; border-radius: 8px; white-space: nowrap; }
+.rb .rb-mi:active { background: #efe4cf; }
 .rb-ed img, .rb-view img { max-width: 100%; height: auto; display: block; margin: 8px 0; border-radius: 6px; }
 .rb-ed blockquote, .rb-view blockquote { margin: 4px 0 4px 22px; padding: 0; border: 0; }
-.rb-ed hr, .rb-view hr { border: 0; border-top: 1px solid #c9c4d6; margin: 10px 0; }
+.rb-ed hr, .rb-view hr { border: 0; border-top: 1px solid #ddd2bd; margin: 10px 0; }
 .rb-view ul, .rb-view ol { padding-left: 22px; margin: 4px 0; }
 .rb-ed ol { margin: 4px 0; padding-left: 22px; }
 .rb-view { overflow-wrap: anywhere; }

@@ -5,7 +5,7 @@
 
 /* ---- tokens per skin ---- */
 html{--u-r:14px;--u-rs:10px;--u-sh:0 4px 14px rgba(0,0,0,.18);--u-sh2:0 8px 22px rgba(0,0,0,.35);--u-btn-r:99px;--u-hd-tr:none;--u-hd-ls:0;--u-card-bd:1px solid var(--line,#ddd)}
-html[data-skin="purple"]{--u-r:22px;--u-rs:16px;--u-sh:none;--u-sh2:0 6px 18px rgba(109,40,217,.28);--u-btn-r:99px;--u-card-bd:1px solid var(--line,#e4d9f7)}
+html[data-skin="purple"]{--u-r:22px;--u-rs:16px;--u-sh:none;--u-sh2:0 6px 18px rgba(90,35,72,.28);--u-btn-r:99px;--u-card-bd:1px solid var(--line,#dccbaa)}
 html[data-skin="broadcast"]{--u-r:3px;--u-rs:2px;--u-sh:0 3px 0 rgba(0,0,0,.35);--u-sh2:0 4px 0 rgba(0,0,0,.45);--u-btn-r:2px;--u-hd-tr:uppercase;--u-hd-ls:.04em;--u-card-bd:0}
 
 /* ---- heading of a public page ---- */
@@ -17,7 +17,7 @@ html[data-skin="broadcast"] :is(#sec.mk h1,.ev-w h1,.ncp-w h1,.bn-w h1){backgrou
 /* ---- cards ---- */
 html :is(.mk-cat,.ev-c,.ncp-c,.bn-c,.ncp-ov .sc){border-radius:var(--u-r)!important;box-shadow:var(--u-sh)!important;border:var(--u-card-bd)!important;background:var(--panel,#fff)}
 html[data-skin="broadcast"] :is(.mk-cat,.ev-c,.ncp-c,.bn-c,.ncp-ov .sc){border-left:5px solid var(--accent)!important}
-html[data-skin="purple"] :is(.mk-cat,.ev-c,.ncp-c,.bn-c,.ncp-ov .sc){background:linear-gradient(180deg,var(--panel,#fff),var(--field,#fbf9ff))}
+html[data-skin="purple"] :is(.mk-cat,.ev-c,.ncp-c,.bn-c,.ncp-ov .sc){background:linear-gradient(180deg,var(--panel,#fff),var(--field,#fdfcfb))}
 
 /* ---- floating "＋ add / write" button ---- */
 html :is(.mk-fab,.ev-fab,.ncp-fab){border-radius:var(--u-btn-r)!important;box-shadow:var(--u-sh2)!important;background:linear-gradient(180deg,var(--acc1,var(--accent)),var(--acc2,var(--deep)))!important;color:var(--on,#fff)!important;border:0;font-weight:800}
@@ -39,6 +39,6 @@ html #skS .go{background:var(--accent)!important;color:var(--on,#fff)!important;
 html #skS .cp,html #skS .x{background:var(--field,#f0f0f0)!important;color:var(--fg,#111)!important;border-radius:var(--u-btn-r)!important}
 
 /* ---- skin graphics behind public pages ---- */
-html[data-skin="purple"] :is(#sec.mk,#sec.ev,#sec.ncp,#sec.bn){background:radial-gradient(120% 60% at 100% 0,rgba(139,92,246,.14),transparent 60%),var(--bg)!important}
+html[data-skin="purple"] :is(#sec.mk,#sec.ev,#sec.ncp,#sec.bn){background:radial-gradient(120% 60% at 100% 0,rgba(183,138,58,.14),transparent 60%),var(--bg)!important}
 html[data-skin="broadcast"] :is(#sec.mk,#sec.ev,#sec.ncp,#sec.bn){background:repeating-linear-gradient(135deg,rgba(128,128,128,.06) 0 2px,transparent 2px 14px),var(--bg)!important;border-top:4px solid var(--accent)}
 html[data-skin="classic"] :is(#sec.mk,#sec.ev,#sec.ncp,#sec.bn){background:var(--bg)!important}

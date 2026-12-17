@@ -1,6 +1,6 @@
 /* Purple Night & Purple Bright — calm, minimal. Settings tabs sit at the TOP in Purple Bright (bottom in Purple Night). */
-html[data-app-theme="purplenight"]{background:#120a1f!important}
-html[data-app-theme="purplebright"]{background:#faf7ff!important}
+html[data-app-theme="purplenight"]{background:#111011!important}
+html[data-app-theme="purplebright"]{background:#f6efe0!important}
 html[data-app-theme="purplenight"] body,html[data-app-theme="purplenight"] .st-page,html[data-app-theme="purplebright"] body,html[data-app-theme="purplebright"] .st-page{background:transparent!important}
 html[data-app-theme="purplenight"] #app,html[data-app-theme="purplenight"] #main,html[data-app-theme="purplebright"] #app,html[data-app-theme="purplebright"] #main{background:transparent}
 html[data-app-theme="purplenight"] .st-page{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
@@ -9,14 +9,14 @@ html[data-app-theme="purplebright"] .st-page{padding-bottom:20px!important}
 html[data-app-theme="purplebright"] .st-top{order:1}
 html[data-app-theme="purplebright"] #tabs.st-tabs{order:2;position:sticky!important;top:0;bottom:auto!important;left:auto!important;right:auto!important;z-index:40;overflow-x:auto;scrollbar-width:none}
 html[data-app-theme="purplebright"] main.st-body{order:3;flex:1}
-html[data-app-theme="purplenight"] #subBar{background:#1d1230;border:1px solid #32204f;border-radius:18px}
-html[data-app-theme="purplenight"] #subBar button{background:#241839;color:#e7deff;border-radius:14px}
-html[data-app-theme="purplenight"] #subBar button.on{background:#8b6be0;color:#fff}
-html[data-app-theme="purplebright"] #subBar{background:#fff;border:1px solid #e4d9f7;border-radius:18px}
-html[data-app-theme="purplebright"] #subBar button{background:#f1eaff;color:#4c1d95;border-radius:14px}
-html[data-app-theme="purplebright"] #subBar button.on{background:#6d28d9;color:#fff}
-html[data-app-theme="purplenight"] .big{background:#8b6be0!important;box-shadow:none!important;border-radius:999px!important}
-html[data-app-theme="purplebright"] .big{background:#6d28d9!important;box-shadow:none!important;border-radius:999px!important}
+html[data-app-theme="purplenight"] #subBar{background:#1b171a;border:1px solid #3a2a33;border-radius:18px}
+html[data-app-theme="purplenight"] #subBar button{background:#261f24;color:#f4f0e9;border-radius:14px}
+html[data-app-theme="purplenight"] #subBar button.on{background:#b78a3a;color:#fff}
+html[data-app-theme="purplebright"] #subBar{background:#fff;border:1px solid #dccbaa;border-radius:18px}
+html[data-app-theme="purplebright"] #subBar button{background:#efe4cf;color:#3e1731;border-radius:14px}
+html[data-app-theme="purplebright"] #subBar button.on{background:#5a2348;color:#fff}
+html[data-app-theme="purplenight"] .big{background:#b78a3a!important;box-shadow:none!important;border-radius:999px!important}
+html[data-app-theme="purplebright"] .big{background:#5a2348!important;box-shadow:none!important;border-radius:999px!important}
 
 /* ===== ALL themes — main page bar: white/panel rounded sheet with a raised round Mobile TV / E-Paper button in the centre ===== */
 html #bar{margin:0!important;overflow:visible;padding:12px 10px calc(8px + env(safe-area-inset-bottom,0px))!important;border-radius:28px 28px 0 0;background:var(--panel,#fff)!important;border:0;box-shadow:0 -10px 30px rgba(0,0,0,.28)!important}
@@ -26,7 +26,7 @@ html .tb{background:transparent!important;color:var(--fg,#222)!important;box-sha
 html #shelfBtn{order:1;flex:1}
 html #actBtn{order:3;flex:1}
 html #modeBtn{order:2;flex:none!important;width:84px;height:84px!important;margin:-40px 8px 0;border-radius:50%!important;color:var(--on,#fff)!important;font-size:10px;
-  background:linear-gradient(145deg,var(--acc1,var(--red)),var(--acc2,var(--deep)))!important;border:5px solid var(--bg,#f6f0ff);box-shadow:0 10px 24px rgba(0,0,0,.4)!important;animation:pbBob 2.4s ease-in-out infinite!important}
+  background:linear-gradient(145deg,var(--acc1,var(--red)),var(--acc2,var(--deep)))!important;border:5px solid var(--bg,#faf8f5);box-shadow:0 10px 24px rgba(0,0,0,.4)!important;animation:pbBob 2.4s ease-in-out infinite!important}
 html #modeBtn:after{display:none}
 @keyframes pbBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){html #modeBtn{animation:none!important}}

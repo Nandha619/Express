@@ -2,7 +2,7 @@
    ① left purple icon rail   ② rows: label left · control right (switch / number / select)   ③ Fine-tune = dark panel
    Loaded by settings.html, news.html and book.html. */
 :is(html.m-settings, body.st-page) {
-  --rw-line: #d9cdf3; --rw-bg: #f3effb; --rw-fg: #1e1033; --rw-mut: #6b5c8a; --rw-acc: #6d28d9;
+  --rw-line: #eae3d6; --rw-bg: #f8f6f2; --rw-fg: #111011; --rw-mut: #7a6650; --rw-acc: #5a2348;
 }
 
 @media (min-width: 1000px) {
@@ -12,15 +12,15 @@
 :is(html.m-settings, body.st-page) :has(> .vs-tools) > .vs-tools {
   grid-column: 1; grid-row: 1 / span 40; position: sticky; top: var(--vs-top, 0); align-self: start; z-index: 60;
   display: flex !important; flex-direction: column; gap: 2px; padding: 6px 0; margin: 0 !important; border: 0; border-radius: 14px;
-  background: linear-gradient(180deg, #7c1fa0, #4a1678) !important; box-shadow: 0 4px 14px rgba(76, 29, 149, .25);
+  background: linear-gradient(180deg, #8a3568, #66284d) !important; box-shadow: 0 4px 14px rgba(62,23,49, .25);
 }
 :is(html.m-settings, body.st-page) .vs-tools button {
   display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 100%; min-height: 44px; padding: 3px 1px;
-  border: 0 !important; border-radius: 0 !important; background: transparent !important; color: #e9ddff !important; font-size: 9px !important; font-weight: 700; box-shadow: none !important;
+  border: 0 !important; border-radius: 0 !important; background: transparent !important; color: #f3f0e9 !important; font-size: 9px !important; font-weight: 700; box-shadow: none !important;
 }
 :is(html.m-settings, body.st-page) .vs-tools button i { font-style: normal; font-size: 16px !important; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; }
 :is(html.m-settings, body.st-page) .vs-tools button[aria-selected=true] { color: #fff !important; }
-:is(html.m-settings, body.st-page) .vs-tools button[aria-selected=true] i { background: #1e1033; box-shadow: 0 0 0 2px rgba(255, 255, 255, .25); }
+:is(html.m-settings, body.st-page) .vs-tools button[aria-selected=true] i { background: #111011; box-shadow: 0 0 0 2px rgba(255, 255, 255, .25); }
 }
 @media (max-width: 999px) {
 /* ① purple tool bar — across the TOP of every editor (full width left for the settings) */
@@ -29,18 +29,18 @@
 :is(html.m-settings, body.st-page) :has(> .vs-tools) > .vs-tools {
   grid-column: 1; grid-row: auto; position: sticky; top: var(--vs-top, 0); align-self: start; z-index: 60;
   display: flex !important; flex-direction: row; gap: 2px; padding: 4px 6px; margin: 0 !important; border: 0; border-radius: 14px;
-  background: linear-gradient(90deg, #7c1fa0, #4a1678) !important; box-shadow: 0 4px 14px rgba(76, 29, 149, .25);
+  background: linear-gradient(90deg, #8a3568, #66284d) !important; box-shadow: 0 4px 14px rgba(62,23,49, .25);
 }
 :is(html.m-settings, body.st-page) .vs-tools button {
   display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 1px; flex: 1 1 0; min-width: 0; min-height: 54px; padding: 3px 2px;
-  border: 0 !important; border-radius: 10px !important; background: transparent !important; color: #e9ddff !important; font-size: 11px !important; font-weight: 700; box-shadow: none !important;
+  border: 0 !important; border-radius: 10px !important; background: transparent !important; color: #f3f0e9 !important; font-size: 11px !important; font-weight: 700; box-shadow: none !important;
 }
 :is(html.m-settings, body.st-page) .vs-tools button i { font-style: normal; font-size: 18px !important; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; }
 :is(html.m-settings, body.st-page) .vs-tools button[aria-selected=true] { color: #fff !important; background: rgba(0, 0, 0, .28) !important; }
-:is(html.m-settings, body.st-page) .vs-tools button[aria-selected=true] i { background: #1e1033; box-shadow: 0 0 0 2px rgba(255, 255, 255, .28); }
+:is(html.m-settings, body.st-page) .vs-tools button[aria-selected=true] i { background: #111011; box-shadow: 0 0 0 2px rgba(255, 255, 255, .28); }
 }
 /* the old PC top-tab look is replaced by the rail everywhere */
-html.ed-desktop .vs-tools { grid-template-columns: none !important; border: 0 !important; background: linear-gradient(180deg, #7c1fa0, #4a1678) !important; }
+html.ed-desktop .vs-tools { grid-template-columns: none !important; border: 0 !important; background: linear-gradient(180deg, #8a3568, #66284d) !important; }
 
 /* ② rows ------------------------------------------------------------------ */
 :is(html.m-settings, body.st-page) :is(.sc, .panel, .body, .vs-pane, .nc-ed, details > div) label:not(.chk):has(> :is(input:not([type=file]):not([type=color]), select)),
@@ -51,14 +51,14 @@ html.ed-desktop .vs-tools { grid-template-columns: none !important; border: 0 !i
 }
 :is(html.m-settings, body.st-page) label:not(.chk) > small, :is(html.m-settings, body.st-page) label.f > span { color: var(--rw-fg); font-size: 13px; font-weight: 600; opacity: 1; }
 :is(html.m-settings, body.st-page) label:not(.chk):has(> input:not([type=file]):not([type=color]):not([type=range]), > select) > :is(input, select) {
-  margin: 0 !important; min-height: 34px; background: #fff !important; border: 1px solid #c9bbe8 !important; border-radius: 8px !important; font-size: 13px; padding: 0 10px; width: 100%;
+  margin: 0 !important; min-height: 34px; background: #fff !important; border: 1px solid #e0d6c3 !important; border-radius: 8px !important; font-size: 13px; padding: 0 10px; width: 100%;
 }
 :is(html.m-settings, body.st-page) label:has(> input[type=range]) > input[type=range] { width: 100%; margin: 0 !important; }
 :is(html.m-settings, body.st-page) :is(.row, .grid2, .grid3) { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 0 !important; }
-:is(html.m-settings, body.st-page) .sc > h2, :is(html.m-settings, body.st-page) .panel > h2 { margin: 2px 0 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #4c1d95; display: flex; align-items: center; gap: 8px; }
+:is(html.m-settings, body.st-page) .sc > h2, :is(html.m-settings, body.st-page) .panel > h2 { margin: 2px 0 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #3e1731; display: flex; align-items: center; gap: 8px; }
 :is(html.m-settings, body.st-page) .sc > h2::after { content: ""; flex: 1; height: 1px; background: var(--rw-line); }
 :is(html.m-settings, body.st-page) .sc, :is(html.m-settings, body.st-page) details.pn, :is(html.m-settings, body.st-page) .vs-pane { border: 0 !important; box-shadow: none !important; background: transparent !important; padding: 4px 0 !important; }
-:is(html.m-settings, body.st-page) .sc textarea, :is(html.m-settings, body.st-page) .vs-pane textarea { border-radius: 10px !important; border: 1px solid #c9bbe8 !important; }
+:is(html.m-settings, body.st-page) .sc textarea, :is(html.m-settings, body.st-page) .vs-pane textarea { border-radius: 10px !important; border: 1px solid #e0d6c3 !important; }
 :is(html.m-settings, body.st-page) .sc > button, :is(html.m-settings, body.st-page) .vs-pane > button { width: 100%; min-height: 44px; border-radius: 10px; margin-top: 4px; }
 
 /* ③ Fine-tune: dark panel -------------------------------------------------- */

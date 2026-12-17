@@ -62,7 +62,8 @@
       try { localStorage.setItem(RKEY, a); } catch (e) {}
       /* reload only when what the visitor sees would really change — a first visit with the same settings used to reload the whole page for nothing */
       if (sig(get()) === before) return;
-      if (b !== '{}' || !sessionStorage.getItem('yt_sync1')) { try { sessionStorage.setItem('yt_sync1', '1'); } catch (e) {} location.reload(); }
+      /* show the new settings in place — a reload used to be skipped on a second visit and left Mobile TV on "Loading" */
+      try { window.dispatchEvent(new Event('yt-config')); } catch (e) { location.reload(); }
     }).catch(function () {});
   }
   sync();

@@ -76,10 +76,10 @@ html,body{background:#000}
    and it is invisible unless it reports "playing" — so a paused / cued / ended screen of the player (play, next, replay buttons…) is never seen */
 #tv iframe.ytf{position:absolute;left:0;top:-100px;width:100%;height:calc(100% + 200px);background:#000;pointer-events:none;opacity:0;transition:opacity .2s}
 #tv iframe.ytf.on{opacity:1}
-/* Mobile TV fills the whole screen on tablets / wide screens (no black gaps left & right); the 9:16 frame stays for the E-Paper and Book Shelf views and for the PC side-panel layout */
+/* Every page fills the whole screen on tablets / wide screens (no gaps left & right); the 9:16 frame stays only for the PC side-panel layout. If the tall Mobile TV frame ever fails to start playing, .ytsafe returns it to the plain frame size */
 @media not all and (min-width:1000px) and (min-height:520px){
-  #app.tvfull{left:0!important;right:0!important;width:100vw!important;max-width:none!important;margin:0!important}
-  #tv iframe.ytf{top:50%;transform:translateY(-50%);height:max(calc(100% + 200px),calc(100vw * 16 / 9 + 200px))}
+  #app{left:0!important;right:0!important;width:100vw!important;max-width:none!important;margin:0!important}
+  #app:not(.ytsafe) #tv iframe.ytf{top:50%;transform:translateY(-50%);height:max(calc(100% + 200px),calc(100vw * 16 / 9 + 200px))}
 }
 
 /* Mobile TV start-up poster: brand + newest thumbnail while the player loads (never a bare black screen) */
@@ -804,14 +804,17 @@ function ytCover(on){
   /* still not playing after 9 s (slow network, blocked player…): no buttons, no links — it simply starts over by itself, again and again */
   ytSlowT=setTimeout(ytRetry,ytTries?(ytTries>4?20000:12000):9000);
 }
+try{if(localStorage.getItem('tk_yt_safe')==='1')document.getElementById('app').classList.add('ytsafe')}catch(e){}
 function ytRetry(){
   if(view!=='tv'||tvSrc!=='yt'||ytPlayed)return;
   ytTries++;
+  if(ytTries===1){const a=document.getElementById('app');if(a&&!a.classList.contains('ytsafe')){a.classList.add('ytsafe');try{localStorage.setItem('tk_yt_safe','1')}catch(e){}}}
   if(yfr){yfr.remove();yfr=null}
   ytWait=false;ytLP=null;
   tvRender('tv');
 }
 addEventListener('online',()=>{if(view==='tv'&&tvSrc==='yt'&&!ytPlayed)ytRetry()});
+addEventListener('yt-config',()=>{if(view==='tv'){if(yfr){yfr.remove();yfr=null}ytWait=false;ytLP=null;ytAll='';tvRender('tv')}});
 addEventListener('message',e=>{
   if(e.origin!=='https://www.youtube.com'||!yfr||e.source!==yfr.contentWindow)return;
   let d=e.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch(x){return}}

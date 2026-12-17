@@ -580,7 +580,7 @@ body.at-home #home{display:grid}
   var SUBDEF = { books: ['📚', 'Books'], posts: ['📥', 'Posts'] };
   var OLDSUB = { articles: 'article', shopping: 'shopping', events: 'events' };   /* பழைய இணைப்புகள் → ஒருங்கிணைந்த பெட்டி */
   var pendingN = 0;
-  var VIEW_OF = { epaper: 'paper', tv: 'tv', yt: 'tv', card: 'tv', shelf: 'books', share: 'paper', theme: 'paper' };
+  var VIEW_OF = { epaper: 'paper', tv: 'tv', yt: 'tv', card: 'tv', shelf: 'books', share: 'tv', theme: 'tv' };
   var SRC = { tv: 'news.html?mode=settings' };
   var cur = '', sub = 'books', wantKind = null;
   /* five tabs; Video & TV and Book Shelf each hold related sub-pages (shown in #grp) */
@@ -629,7 +629,7 @@ body.at-home #home{display:grid}
     SUBS.forEach(function (t) { $('#s-' + t).classList.toggle('on', t === sub); });
     buildSubtabs();
     if (sub === 'books') bookFrame();
-    $('#back').href = 'index.html#' + SUBVIEW[sub];
+    $('#back').href = 'index.html#' + (SUBVIEW[sub] || 'tv');
     fitFrames(); syncPrev();
   }
   function openTab(id, push) {
@@ -659,7 +659,7 @@ body.at-home #home{display:grid}
       f.allow = 'camera;microphone;fullscreen;autoplay;clipboard-write;display-capture';
       $('#p-' + id).appendChild(f);
     }
-    $('#back').href = 'index.html#' + VIEW_OF[id];
+    $('#back').href = 'index.html#' + (VIEW_OF[id] || 'tv');
     if (id === 'shelf') openSub(sub);
     try { if (push !== false) history.replaceState(null, '', '#' + (id === 'shelf' ? sub : id)); } catch (e) {}
     fitFrames(); syncPrev(); window.scrollTo(0, 0);

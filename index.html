@@ -76,6 +76,12 @@ html,body{background:#000}
    and it is invisible unless it reports "playing" — so a paused / cued / ended screen of the player (play, next, replay buttons…) is never seen */
 #tv iframe.ytf{position:absolute;left:0;top:-100px;width:100%;height:calc(100% + 200px);background:#000;pointer-events:none;opacity:0;transition:opacity .2s}
 #tv iframe.ytf.on{opacity:1}
+/* Mobile TV fills the whole screen on tablets / wide screens (no black gaps left & right); the 9:16 frame stays for the E-Paper and Book Shelf views and for the PC side-panel layout */
+@media not all and (min-width:1000px) and (min-height:520px){
+  #app.tvfull{left:0!important;right:0!important;width:100vw!important;max-width:none!important;margin:0!important}
+  #tv iframe.ytf{top:50%;transform:translateY(-50%);height:max(calc(100% + 200px),calc(100vw * 16 / 9 + 200px))}
+}
+
 /* Mobile TV start-up poster: brand + newest thumbnail while the player loads (never a bare black screen) */
 #ytCover{position:absolute;inset:0;z-index:2;overflow:hidden;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 24px calc(env(safe-area-inset-bottom,0px) + 96px);text-align:center;background:radial-gradient(120% 70% at 50% 0%,#93396f 0%,#342830 48%,#0a090a 100%)}
 #ytCover[hidden]{display:none}
@@ -843,7 +849,7 @@ addEventListener('message',e=>{
 document.addEventListener('pointerdown',()=>{if(yfr&&ytQuiet){ytQuiet=false;ytCmd('unMute');ytCmd('setVolume',[100]);ytCmd('playVideo')}},true);
 const isPC=()=>matchMedia('(min-width:1000px) and (min-height:520px)').matches;
 function show(v){
-  if(!VIEWS.includes(v))v='paper';
+  if(!VIEWS.includes(v))v='tv';
   closeOvl();
   $('#app').classList.toggle('ev',v==='events');
   view=v;if(v!=='books')bkMode='shelf';
@@ -857,10 +863,12 @@ function show(v){
   $('#sec').classList.toggle('on',isSec);
   if(isSec)renderSec(v);
   /* பொத்தான் 1 (2-in-1): E-Paper-ல் இருந்தால் Mobile TV; மற்ற இடங்களில் E-Paper */
-  const toTv=v==='paper';
-  $('#modeBtn').dataset.go=toTv?'tv':'paper';
-  $('#modeIco').textContent=toTv?'📺':'📰';$('#modeLbl').textContent=toTv?'Mobile TV':'E-Paper';
-  $('#modeBtn').setAttribute('aria-label',toTv?'Mobile TV':'E-Paper');
+  /* Mobile TV is the home view: from anywhere the button goes to Mobile TV; on Mobile TV it goes to E-Paper */
+  const toPaper=v==='tv';
+  $('#modeBtn').dataset.go=toPaper?'paper':'tv';
+  $('#modeIco').textContent=toPaper?'📰':'📺';$('#modeLbl').textContent=toPaper?'E-Paper':'Mobile TV';
+  $('#modeBtn').setAttribute('aria-label',toPaper?'E-Paper':'Mobile TV');
+  $('#app').classList.toggle('tvfull',v==='tv');
   $('#shelfBtn').classList.toggle('on',v==='books'||isSec);
   document.querySelectorAll('#subBar button').forEach(b=>b.classList.toggle('on',b.dataset.id===v));
   closeSub();
@@ -878,7 +886,7 @@ function show(v){
   else{const a=bkApi();if(a)a.setMode('')}
   if(v==='books'&&(bkMode==='shelf'||isPC()))openLib();
   if(window.PCSide)PCSide.update(v);
-  try{history.replaceState(null,'','#'+v)}catch(e){}
+  try{history.replaceState(null,'',v==='paper'?location.pathname+location.search:'#'+v)}catch(e){}
 }
 /* ===== Book Shelf: முதலில் புத்தக அலமாரி; தொட்ட புத்தகத்தின் வீடியோ மட்டும் ஓடும் ===== */
 const rawSrc=id=>document.getElementById(id).textContent.replace(/<\\\/script/g,'</script');
@@ -903,7 +911,7 @@ window.__shelfAPI={
     try{const a=bkApi(),st=a&&a.state(),b=st&&st.books&&st.books[i],id=b&&b.yt?YT.videoId(b.yt):'';if(id){openBkYt(id,b);return}}catch(e){}
     /* no YouTube link: nothing to play on the public page */},
   edit(){location.href='settings.html#shelf'},
-  close(){show('paper')}
+  close(){show('tv')}
 };
 function closeOvl(){['bkYt','bkMk'].forEach(n=>{const o=$('#'+n);if(o&&!o.hidden){o.hidden=true;$('#'+n+'F').src='about:blank'}});const a=$('#arc');if(a)a.hidden=true}
 /* ---------- Past issues: every Sunday's PDF stays in the Telegram group; the owner lists date + link in Settings → E-Paper ---------- */
@@ -964,7 +972,7 @@ $('#bkShare').onclick=async()=>{
   try{if(navigator.share){await navigator.share(data)}else{await navigator.clipboard.writeText(url);toast('Link copied')}}catch(e){}
   window.__bkReveal()};
 $('#modeBtn').onclick=()=>{bkMode='shelf';show($('#modeBtn').dataset.go||'tv')};
-$('#actBtn').onclick=()=>{if($('#actBtn').dataset.act==='dl')downloadPdf();else location.href='settings.html#'+(view==='tv'&&tvSrc==='yt'?'yt':SET_TAB[view]||'epaper')};
+$('#actBtn').onclick=()=>{if($('#actBtn').dataset.act==='dl')downloadPdf();else location.href='settings.html'+(ADMIN?'':'?owner')+'#'+(view==='tv'&&tvSrc==='yt'?'yt':SET_TAB[view]||'epaper')};
 /* பொத்தான் 2: Book Shelf — கீழே துணைத் தலைப்புகள் */
 function closeSub(){$('#subBar').classList.remove('on');$('#shelfBtn').setAttribute('aria-expanded','false');$('#shelfBtn .arr').textContent='▾'}
 function openSub(){$('#subBar').classList.add('on');$('#shelfBtn').setAttribute('aria-expanded','true');$('#shelfBtn .arr').textContent='▴'}

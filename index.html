@@ -71,18 +71,23 @@ html,body{background:#000}
 #tv.on,#bk.on,#lib.on{display:block;animation:fade .3s}#sec.on{display:block;animation:fade .3s;overflow:auto;padding:16px;background:var(--bg,#fffdf0);color:var(--fg,#101010)}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}}
 #tv iframe,#bk iframe,#lib iframe{width:100%;height:100%;border:0;background:var(--bg,#fffdf0)}
-#tv{overflow:hidden}
-/* Mobile TV = the video and nothing else: the player is taller than the frame so its title/branding strips fall outside (cropped), taps pass through it,
-   and it is invisible unless it reports "playing" — so a paused / cued / ended screen of the player (play, next, replay buttons…) is never seen */
-#tv iframe.ytf{position:absolute;left:0;top:-100px;width:100%;height:calc(100% + 200px);background:#000;pointer-events:none;opacity:0;transition:opacity .2s}
-#tv iframe.ytf.on{opacity:1}
+#tv{overflow:hidden;container-type:size}
+/* Mobile TV = the video and nothing else. The 9:16 video sits in #tvbox, fitted to the screen (never cropped or zoomed); the rest of the screen is the same
+   video's thumbnail, blurred (#tvbg) — so there are no black bars on any phone or tablet. The player is taller than the box so its title strip falls outside
+   (cropped), taps pass through it, and it is invisible unless it reports "playing" — a paused / cued / ended player (play, next, replay buttons…) is never seen. */
+#tv:not(.yt) #tvbg,#tv:not(.yt) #tvbox{display:none}
+#tvbg{position:absolute;inset:0;overflow:hidden;background:#0b0a0b;pointer-events:none}
+#tvbg img{position:absolute;left:50%;top:50%;height:calc(100vh * 1.3);height:max(100cqh,100cqw*16/9);aspect-ratio:16/9;width:auto;max-width:none;transform:translate(-50%,-50%) scale(1.3);filter:blur(26px) brightness(.8) saturate(1.25);opacity:0;transition:opacity .5s}
+#tvbg img.on{opacity:1}
+#tvbox{position:absolute;left:50%;top:50%;width:min(100vw,calc(100dvh * 9 / 16));height:min(100dvh,calc(100vw * 16 / 9));width:min(100cqw,calc(100cqh * 9 / 16));height:min(100cqh,calc(100cqw * 16 / 9));transform:translate(-50%,-50%);overflow:hidden;pointer-events:none}
+#tvbox iframe.ytf{position:absolute;left:0;top:-100px;width:100%;height:calc(100% + 200px);border:0;background:transparent;pointer-events:none;opacity:0;transition:opacity .2s}
+#tvbox iframe.ytf.on{opacity:1}
 /* Every page fills the whole screen on tablets / wide screens (no gaps left & right); the 9:16 frame stays only for the PC side-panel layout. */
 @media not all and (min-width:1000px) and (min-height:520px){
   #app{left:0!important;right:0!important;width:100vw!important;max-width:none!important;margin:0!important}
-}
-/* wider than 9:16 (tablets): the whole video fits the screen, nothing cropped or zoomed */
-@media (min-aspect-ratio:9/16) and (not ((min-width:1000px) and (min-height:520px))){
-  #tv iframe.ytf{top:0;transform:none;height:100%}
+  /* Mobile TV: no buttons on screen — the bar slides in over the video on a tap and hides again after a few seconds */
+  #app.tvfull #bar{position:absolute;left:0;right:0;bottom:0;z-index:30;transform:translateY(115%);transition:transform .25s;pointer-events:none}
+  #app.tvfull.barOn #bar{transform:none;pointer-events:auto}
 }
 
 /* Mobile TV start-up poster: brand + newest thumbnail while the player loads (never a bare black screen) */
@@ -678,7 +683,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
 <div id="bkMk" class="ovl" hidden><button type="button" class="ovx" id="bkMkX" aria-label="Close">✕</button><iframe id="bkMkF" title="Add your books" allow="clipboard-write"></iframe></div>
 <button type="button" id="arcBtn" hidden aria-label="Past issues">🗂 <span>Past issues</span></button>
 <div id="arc" hidden role="dialog" aria-label="Past issues"><div class="arc-h"><b>Past issues</b><button type="button" class="arc-x" id="arcX" aria-label="Close">✕</button></div><div class="arc-y" id="arcY"></div><div class="arc-l" id="arcL"></div><a class="arc-g" id="arcG" hidden target="_blank" rel="noopener noreferrer">✈ Join our Telegram group</a></div>
-<div id="sec"></div><div id="tv"><div id="ytCover" hidden><div class="yc-bg"></div><b class="yc-msg">Loading today news…</b><b class="yc-t" id="ycT" hidden></b><span class="yc-s" id="ycS" hidden></span></div></div><div id="bk"></div><div id="lib"></div><div id="bkBar"><button type="button" id="bkBack" aria-label="Back to shelf" title="Shelf">←</button><div class="bkr"><button type="button" class="pill" id="bkSub">🔔 Subscribe</button><button type="button" class="pill" id="bkShare">📤 Share Shorts</button></div><button type="button" id="bkAgain" aria-label="Play again" title="Again">↻</button></div></div><div id="toast"></div>
+<div id="sec"></div><div id="tv"><div id="tvbg" aria-hidden="true"><img alt=""></div><div id="tvbox"></div><div id="ytCover" hidden><div class="yc-bg"></div><b class="yc-msg">Loading today news…</b><b class="yc-t" id="ycT" hidden></b><span class="yc-s" id="ycS" hidden></span></div></div><div id="bk"></div><div id="lib"></div><div id="bkBar"><button type="button" id="bkBack" aria-label="Back to shelf" title="Shelf">←</button><div class="bkr"><button type="button" class="pill" id="bkSub">🔔 Subscribe</button><button type="button" class="pill" id="bkShare">📤 Share Shorts</button></div><button type="button" id="bkAgain" aria-label="Play again" title="Again">↻</button></div></div><div id="toast"></div>
 </div>
 <script>
 /* pdf.js இனி பக்கத்தைத் தடுக்காது: பின்னணியில் ஏற்றப்படும்; PDF திறக்கும் முன் loadPdfJs() காத்திருக்கும் */
@@ -772,13 +777,14 @@ function ytMake(vid){
   yfr.allow='autoplay; encrypted-media; picture-in-picture';
   o.mute=ytQuiet;yfr.src=YT.embedUrl(c,o);
   yfr.onload=()=>{try{yfr.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'https://www.youtube.com')}catch(e){}};
-  tv.insertBefore(yfr,tv.firstChild);
+  $('#tvbox').appendChild(yfr);
 }
 function tvRender(v){
   const tv=$('#tv');
   if(v!=='tv'){if(ifr){ifr.remove();ifr=null}if(yfr){yfr.remove();yfr=null}ytCover(false);return}
   const has=ytOn();
   tvSrc=has?'yt':'studio';
+  tv.classList.toggle('yt',has);
   if(tvSrc==='yt'){
     if(ifr){ifr.remove();ifr=null}
     const c=YT.get(),quick=c.mode==='latest'&&c.play!=='many'&&c.channelId&&ytAll!==c.channelId;
@@ -794,12 +800,15 @@ function ytCmd(f,a){try{yfr.contentWindow.postMessage(JSON.stringify({event:'com
 /* Latest Short only: repeat it when it ends (the playlist would move on to older ones); remember which video is playing for Share */
 let ytEnd=0,ytState=-2,ytTried=false,ytIdx=0,ytTries=0;
 ['pointerdown','keydown','touchstart','wheel','scroll'].forEach(ev=>addEventListener(ev,()=>{if(ytQuiet&&yfr){ytQuiet=false;ytCmd('unMute');ytCmd('setVolume',[100]);ytCmd('playVideo')}},{passive:true,capture:true}));
+/* blurred thumbnail of the playing video fills the sides of the screen */
+function tvBg(){const i=document.querySelector('#tvbg img');if(!i)return;const v=ytVid||ytLatest||ytLast(),u=v&&v.id?YT.thumb(v.id):'';if(u&&i.dataset.u!==u){i.dataset.u=u;i.classList.remove('on');i.onload=()=>i.classList.add('on');i.src=u}}
 function ytSay(t){const s=$('#ycS');if(s)s.textContent=t||''}
 function ytCover(on){
   const c=$('#ytCover');if(!c)return;
   clearTimeout(ytSlowT);
   c.hidden=!on;
   if(!on){ytTries=0;ytSay('');return}
+  tvBg();
   const v=ytVid||ytLatest||ytLast(),cfg=YT.get(),bg=c.querySelector('.yc-bg');
   $('#ycT').textContent=(v&&v.title)||cfg.title||'Express Media';
   
@@ -823,7 +832,7 @@ addEventListener('message',e=>{
   let d=e.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch(x){return}}
   if(!d)return;
   const vd=d.info&&d.info.videoData;
-  if(vd&&vd.video_id&&/^[\w-]{11}$/.test(vd.video_id))ytVid={id:vd.video_id,title:String(vd.title||'')};
+  if(vd&&vd.video_id&&/^[\w-]{11}$/.test(vd.video_id)){ytVid={id:vd.video_id,title:String(vd.title||'')};tvBg()}
   /* newest Short found → play just that one on repeat (no playlist, so no next / previous buttons) */
   if(ytVid&&YT.get().mode==='latest'&&YT.get().play!=='many'&&yfr.dataset.single!=='1'){
     yfr.dataset.single='1';yfr.classList.remove('on');
@@ -853,6 +862,9 @@ addEventListener('message',e=>{
   }
 });
 document.addEventListener('pointerdown',()=>{if(yfr&&ytQuiet){ytQuiet=false;ytCmd('unMute');ytCmd('setVolume',[100]);ytCmd('playVideo')}},true);
+let barT=0;
+function barPeek(){const a=$('#app');a.classList.add('barOn');clearTimeout(barT);barT=setTimeout(()=>a.classList.remove('barOn'),3500)}
+$('#tv').addEventListener('pointerup',()=>{if(view==='tv')barPeek()});
 const isPC=()=>matchMedia('(min-width:1000px) and (min-height:520px)').matches;
 function show(v){
   if(!VIEWS.includes(v))v='tv';
@@ -874,7 +886,7 @@ function show(v){
   $('#modeBtn').dataset.go=toPaper?'paper':'tv';
   $('#modeIco').textContent=toPaper?'📰':'📺';$('#modeLbl').textContent=toPaper?'E-Paper':'Mobile TV';
   $('#modeBtn').setAttribute('aria-label',toPaper?'E-Paper':'Mobile TV');
-  $('#app').classList.toggle('tvfull',v==='tv');
+  $('#app').classList.toggle('tvfull',v==='tv');if(v!=='tv'){clearTimeout(barT);$('#app').classList.remove('barOn')}
   $('#shelfBtn').classList.toggle('on',v==='books'||isSec);
   document.querySelectorAll('#subBar button').forEach(b=>b.classList.toggle('on',b.dataset.id===v));
   closeSub();

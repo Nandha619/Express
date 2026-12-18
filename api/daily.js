@@ -40,7 +40,25 @@ async function metalsLC() {
   if (!out.gold22 && !out.gold24) throw new Error('gold not found (backup)');
   return out;
 }
-const metals = async place => { try { return Object.assign(await metalsGR(place), { src: 'goodreturns' }); } catch (e) { return Object.assign(await metalsLC(), { src: 'livechennai' }); } };
+/* Safety: both sources are read. If they agree the value is "verified"; if they disagree by more than the allowed gap the line is DROPPED
+   (a missing line is better than a wrong one); a value outside a believable range is dropped too. One source only = shown, but marked "single". */
+const RANGE = { gold22: [5000, 30000], gold24: [5000, 33000], silverKg: [50000, 500000], petrol: [80, 130], diesel: [70, 120] };
+const GAP = { gold22: .015, gold24: .015, silverKg: .03, petrol: .01, diesel: .01 };
+function pick(a, b) {
+  const out = { verified: {}, src: [] }, ok = [a, b].filter(Boolean);
+  if (!ok.length) throw new Error('no source');
+  ok.forEach(x => out.src.push(x.src));
+  Object.keys(RANGE).forEach(k => {
+    const v = ok.map(x => x[k]).filter(n => typeof n === 'number' && n >= RANGE[k][0] && n <= RANGE[k][1]);
+    if (!v.length) return;
+    if (v.length > 1 && Math.abs(v[0] - v[1]) / Math.max(v[0], v[1]) > GAP[k]) { out.conflict = (out.conflict || []).concat(k); return; }
+    out[k] = v[0]; out.verified[k] = v.length > 1;
+  });
+  if (out.gold22 && out.gold24 && (out.gold24 / out.gold22 < 1.05 || out.gold24 / out.gold22 > 1.12)) { delete out.gold22; delete out.gold24; out.conflict = (out.conflict || []).concat('gold22/24'); }
+  return out;
+}
+const settle = async (f, g, name) => { const r = await Promise.allSettled([f, g]); return pick(r[0].status === 'fulfilled' ? Object.assign(r[0].value, { src: name[0] }) : null, r[1].status === 'fulfilled' ? Object.assign(r[1].value, { src: name[1] }) : null); };
+const metals = async place => { const d = await settle(metalsGR(place), metalsLC(), ['goodreturns', 'livechennai']); if (!d.gold22 && !d.gold24) throw new Error('gold ' + (d.conflict ? 'sources disagree' : 'not found')); return d; };
 
 async function petrolGR(place) {
   const t = text(await get('https://www.goodreturns.in/petrol-price-in-' + slug(place) + '.html'));
@@ -65,7 +83,7 @@ async function petrolLC(place) {
   const d = await one('Diesel').catch(() => null);
   return d ? { petrol: p, diesel: d } : { petrol: p };
 }
-const petrol = async place => { try { return Object.assign(await petrolGR(place), { src: 'goodreturns' }); } catch (e) { return Object.assign(await petrolLC(place), { src: 'livechennai' }); } };
+const petrol = async place => { const d = await settle(petrolGR(place), petrolLC(place), ['goodreturns', 'livechennai']); if (!d.petrol) throw new Error('petrol ' + (d.conflict ? 'sources disagree' : 'not found')); return d; };
 
 const WX = [[0, 'தெளிவான வானம்'], [3, 'மேகமூட்டம்'], [48, 'பனிமூட்டம்'], [57, 'தூறல்'], [67, 'மழை'], [77, 'பனிப்பொழிவு'], [82, 'கனமழை'], [86, 'பனிப்பொழிவு'], [99, 'இடியுடன் கூடிய மழை']];
 const wxName = c => (WX.find(x => c <= x[0]) || [0, ''])[1];
@@ -77,6 +95,7 @@ async function weather(place) {
   const w = await get('https://api.open-meteo.com/v1/forecast?latitude=' + p.latitude + '&longitude=' + p.longitude +
     '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=1', true);
   const c = w.current || {}, d = w.daily || {};
+  if (!(c.temperature_2m > 0 && c.temperature_2m < 52)) throw new Error('weather out of range');
   return {
     temp: Math.round(c.temperature_2m), code: c.weather_code,
     max: d.temperature_2m_max && Math.round(d.temperature_2m_max[0]),
@@ -109,6 +128,7 @@ module.exports = async (req, res) => {
   if (!missing.includes('gold') && !lines.silver) missing.push('silver');
 
   res.setHeader('Cache-Control', Object.keys(lines).length ? 'public, s-maxage=600, stale-while-revalidate=3600' : 'no-store');
-  res.status(Object.keys(lines).length ? 200 : 502).json({ sources: { gold: data.gold && data.gold.src, petrol: data.petrol && data.petrol.src, weather: data.weather && 'open-meteo' }, date: new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), place, lines, data, missing });
+  res.status(Object.keys(lines).length ? 200 : 502).json({ sources: { gold: data.gold && data.gold.src, petrol: data.petrol && data.petrol.src, weather: data.weather && ['open-meteo'] },
+    verified: { gold: !!(data.gold && data.gold.verified.gold22), silver: !!(data.gold && data.gold.verified.silverKg), petrol: !!(data.petrol && data.petrol.verified.petrol), weather: false }, date: new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), place, lines, data, missing });
 };
 module.exports.parsers = { text, metals, petrol, weather };

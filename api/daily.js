@@ -1,4 +1,4 @@
-/* Today's gold / silver / petrol / weather for the Mobile TV ticker.
+/* Today's gold / silver / petrol for the Mobile TV ticker.
    One call returns ready-made Tamil ticker lines. Every part is optional: if one source fails the others still come back
    (see "missing"). Cached at the edge for 10 minutes. No API key needed. */
 const UA = 'Mozilla/5.0 (compatible; ExpressMediaBot/1.0)';
@@ -21,11 +21,18 @@ async function metalsGR(place) {
   const g22 = t.match(/22K[^₹\d]{0,40}(?:per gram)?[^₹\d]{0,20}₹\s*([\d,]{4,7})/i) || t.match(/22\s*(?:Carat|K)[\s\S]{0,80}?₹\s*([\d,]{4,7})/i);
   const g24 = t.match(/24K[^₹\d]{0,40}(?:per gram)?[^₹\d]{0,20}₹\s*([\d,]{4,7})/i) || t.match(/24\s*(?:Carat|K)[\s\S]{0,80}?₹\s*([\d,]{4,7})/i);
   const sv = t.match(/Silver[^₹\d]{0,30}₹\s*([\d,]{5,9})\s*\/?\s*kg/i);
+  const ch = k => { const m = t.match(new RegExp(k + 'K[^₹\\d]{0,40}(?:per gram)?[^₹\\d]{0,20}₹\\s*[\\d,]{4,7}\\s*\\(\\s*([+\\-−–]?)\\s*([\\d,]+)\\s*\\)', 'i')); return m ? (/[-−–]/.test(m[1]) ? -1 : 1) * num(m[2]) : undefined; };
   const out = {};
-  if (g22 && num(g22[1]) > 1000) out.gold22 = num(g22[1]);
-  if (g24 && num(g24[1]) > 1000) out.gold24 = num(g24[1]);
+  if (g22 && num(g22[1]) > 1000) { out.gold22 = num(g22[1]); out.chg22 = ch(22); }
+  if (g24 && num(g24[1]) > 1000) { out.gold24 = num(g24[1]); out.chg24 = ch(24); }
   if (sv && num(sv[1]) > 10000) out.silverKg = num(sv[1]);
   if (!out.gold22 && !out.gold24) throw new Error('gold not found');
+  /* silver change: today vs yesterday from the silver page (optional — price is still shown without it) */
+  try {
+    const st = text(await get('https://www.goodreturns.in/silver-rates/' + slug(place) + '.html'));
+    const m = st.match(/(?:1\s*Kg|Per\s*Kg)[^₹\d]{0,30}₹\s*([\d,]{5,9})[^₹\d]{0,30}₹\s*([\d,]{5,9})/i);
+    if (m) { out.silverKg = out.silverKg || num(m[1]); if (num(m[1]) === out.silverKg) out.chgSilver = num(m[1]) - num(m[2]); }
+  } catch (e) { /* no silver change */ }
   return out;
 }
 
@@ -54,6 +61,8 @@ function pick(a, b) {
     if (v.length > 1 && Math.abs(v[0] - v[1]) / Math.max(v[0], v[1]) > GAP[k]) { out.conflict = (out.conflict || []).concat(k); return; }
     out[k] = v[0]; out.verified[k] = v.length > 1;
   });
+  const CH = { chg22: 'gold22', chg24: 'gold24', chgSilver: 'silverKg' };
+  Object.keys(CH).forEach(k => { const c = ok.map(x => x[k]).find(n => typeof n === 'number'); if (c !== undefined && out[CH[k]] && Math.abs(c) <= out[CH[k]] * 0.05) out[k] = c; });
   if (out.gold22 && out.gold24 && (out.gold24 / out.gold22 < 1.05 || out.gold24 / out.gold22 > 1.12)) { delete out.gold22; delete out.gold24; out.conflict = (out.conflict || []).concat('gold22/24'); }
   return out;
 }
@@ -85,29 +94,13 @@ async function petrolLC(place) {
 }
 const petrol = async place => { const d = await settle(petrolGR(place), petrolLC(place), ['goodreturns', 'livechennai']); if (!d.petrol) throw new Error('petrol ' + (d.conflict ? 'sources disagree' : 'not found')); return d; };
 
-const WX = [[0, 'தெளிவான வானம்'], [3, 'மேகமூட்டம்'], [48, 'பனிமூட்டம்'], [57, 'தூறல்'], [67, 'மழை'], [77, 'பனிப்பொழிவு'], [82, 'கனமழை'], [86, 'பனிப்பொழிவு'], [99, 'இடியுடன் கூடிய மழை']];
-const wxName = c => (WX.find(x => c <= x[0]) || [0, ''])[1];
-
-async function weather(place) {
-  const g = await get('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=' + encodeURIComponent(place), true);
-  const p = g && g.results && g.results[0];
-  if (!p) throw new Error('place not found');
-  const w = await get('https://api.open-meteo.com/v1/forecast?latitude=' + p.latitude + '&longitude=' + p.longitude +
-    '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=1', true);
-  const c = w.current || {}, d = w.daily || {};
-  if (!(c.temperature_2m > 0 && c.temperature_2m < 52)) throw new Error('weather out of range');
-  return {
-    temp: Math.round(c.temperature_2m), code: c.weather_code,
-    max: d.temperature_2m_max && Math.round(d.temperature_2m_max[0]),
-    min: d.temperature_2m_min && Math.round(d.temperature_2m_min[0]),
-    rain: d.precipitation_probability_max && d.precipitation_probability_max[0]
-  };
-}
+/* ▲ ஏற்றம் / ▼ இறக்கம் with the amount; nothing at all when the change is unknown (never guessed) */
+const move = c => c === undefined ? '' : c > 0 ? '▲ ஏற்றம் ₹' + c.toLocaleString('en-IN') : c < 0 ? '▼ இறக்கம் ₹' + Math.abs(c).toLocaleString('en-IN') : '● மாற்றமில்லை';
 
 module.exports = async (req, res) => {
   const place = String((req.query && req.query.place) || 'Krishnagiri').slice(0, 40).trim() || 'Krishnagiri';
   const city = String((req.query && req.query.gold) || 'Chennai').slice(0, 40).trim() || 'Chennai';
-  const jobs = { gold: metals(city), petrol: petrol(place), weather: weather(place) };
+  const jobs = { gold: metals(city), petrol: petrol(place) };
   const keys = Object.keys(jobs), done = await Promise.allSettled(keys.map(k => jobs[k]));
   const data = {}, missing = [];
   keys.forEach((k, i) => { if (done[i].status === 'fulfilled') data[k] = done[i].value; else missing.push(k); });
@@ -115,20 +108,16 @@ module.exports = async (req, res) => {
   const lines = {};
   if (data.gold) {
     const g = data.gold, a = [];
-    if (g.gold22) a.push('22K ' + inr(g.gold22) + '/கிராம்');
-    if (g.gold24) a.push('24K ' + inr(g.gold24) + '/கிராம்');
-    lines.gold = 'தங்கம் ' + a.join(' · ');
-    if (g.silverKg) lines.silver = 'வெள்ளி ' + inr(g.silverKg) + '/கிலோ';
+    if (g.gold22) a.push('22K ' + inr(g.gold22) + '/கிராம் ' + move(g.chg22));
+    if (g.gold24) a.push('24K ' + inr(g.gold24) + '/கிராம் ' + move(g.chg24));
+    lines.gold = 'தமிழ்நாடு தங்கம் ' + a.map(x => x.trim()).join(' · ');
+    if (g.silverKg) lines.silver = 'தமிழ்நாடு வெள்ளி ' + inr(g.silverKg) + '/கிலோ ' + move(g.chgSilver); lines.silver = lines.silver.trim();
   }
   if (data.petrol) lines.petrol = 'பெட்ரோல் ₹' + data.petrol.petrol.toFixed(2) + (data.petrol.diesel ? ' · டீசல் ₹' + data.petrol.diesel.toFixed(2) : '') + '/லிட்டர்';
-  if (data.weather) {
-    const w = data.weather;
-    lines.weather = (/^krishnagiri$/i.test(place) ? 'கிருஷ்ணகிரி' : place) + ' வானிலை ' + w.temp + '°C ' + wxName(w.code) + (w.max != null ? ' (' + w.min + '–' + w.max + '°)' : '') + (w.rain != null ? ' · மழை வாய்ப்பு ' + w.rain + '%' : '');
-  }
   if (!missing.includes('gold') && !lines.silver) missing.push('silver');
 
   res.setHeader('Cache-Control', Object.keys(lines).length ? 'public, s-maxage=600, stale-while-revalidate=3600' : 'no-store');
-  res.status(Object.keys(lines).length ? 200 : 502).json({ sources: { gold: data.gold && data.gold.src, petrol: data.petrol && data.petrol.src, weather: data.weather && ['open-meteo'] },
-    verified: { gold: !!(data.gold && data.gold.verified.gold22), silver: !!(data.gold && data.gold.verified.silverKg), petrol: !!(data.petrol && data.petrol.verified.petrol), weather: false }, date: new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), place, lines, data, missing });
+  res.status(Object.keys(lines).length ? 200 : 502).json({ sources: { gold: data.gold && data.gold.src, petrol: data.petrol && data.petrol.src },
+    verified: { gold: !!(data.gold && data.gold.verified.gold22), silver: !!(data.gold && data.gold.verified.silverKg), petrol: !!(data.petrol && data.petrol.verified.petrol) }, date: new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), place, lines, data, missing });
 };
-module.exports.parsers = { text, metals, petrol, weather };
+module.exports.parsers = { text, metals, petrol };

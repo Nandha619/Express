@@ -16,7 +16,7 @@ async function get(url, json) {
 }
 
 /* gold: 22K / 24K per gram, silver per kg (goodreturns, Tamil Nadu city page) */
-async function metals(place) {
+async function metalsGR(place) {
   const t = text(await get('https://www.goodreturns.in/gold-rates/' + slug(place) + '.html'));
   const g22 = t.match(/22K[^₹\d]{0,40}(?:per gram)?[^₹\d]{0,20}₹\s*([\d,]{4,7})/i) || t.match(/22\s*(?:Carat|K)[\s\S]{0,80}?₹\s*([\d,]{4,7})/i);
   const g24 = t.match(/24K[^₹\d]{0,40}(?:per gram)?[^₹\d]{0,20}₹\s*([\d,]{4,7})/i) || t.match(/24\s*(?:Carat|K)[\s\S]{0,80}?₹\s*([\d,]{4,7})/i);
@@ -29,7 +29,20 @@ async function metals(place) {
   return out;
 }
 
-async function petrol(place) {
+/* backup: livechennai.com (Chennai rate = Tamil Nadu rate) */
+async function metalsLC() {
+  const t = text(await get('https://www.livechennai.com/gold_silverrate.asp'));
+  const g22 = t.match(/22\s*K[^\d]{0,60}?([\d]{1,2},\d{3})/i), g24 = t.match(/24\s*K[^\d]{0,60}?([\d]{1,2},\d{3})/i), sv = t.match(/(?:1\s*Kg|Ready Silver)[^\d]{0,40}?([\d]{2,3},\d{3}(?:\.\d+)?)/i);
+  const out = {};
+  if (g22 && num(g22[1]) > 1000) out.gold22 = num(g22[1]);
+  if (g24 && num(g24[1]) > 1000) out.gold24 = num(g24[1]);
+  if (sv && num(sv[1]) > 10000) out.silverKg = Math.round(num(sv[1]));
+  if (!out.gold22 && !out.gold24) throw new Error('gold not found (backup)');
+  return out;
+}
+const metals = async place => { try { return Object.assign(await metalsGR(place), { src: 'goodreturns' }); } catch (e) { return Object.assign(await metalsLC(), { src: 'livechennai' }); } };
+
+async function petrolGR(place) {
   const t = text(await get('https://www.goodreturns.in/petrol-price-in-' + slug(place) + '.html'));
   const m = t.match(/petrol price in [A-Za-z\s]+ stands at\s*₹\s*([\d.]+)/i) || t.match(/petrol[^₹]{0,60}₹\s*([\d]{2,3}\.\d{1,2})/i);
   if (!m) throw new Error('petrol not found');
@@ -41,6 +54,18 @@ async function petrol(place) {
   } catch (e) { /* ignore */ }
   return out;
 }
+
+async function petrolLC(place) {
+  const one = async k => {
+    const t = text(await get('https://www.livechennai.com/' + slug(place).replace(/-/g, '') + '_petrol_and_diesel_price.asp'));
+    const m = t.match(new RegExp(k + ' Price[\\s\\S]{0,200}?[A-Z][a-z]+ \\d{1,2}, 20\\d\\d\\s*([\\d]{2,3}\\.\\d{1,2})', 'i'));
+    return m && Number(m[1]);
+  };
+  const p = await one('Petrol'); if (!p) throw new Error('petrol not found (backup)');
+  const d = await one('Diesel').catch(() => null);
+  return d ? { petrol: p, diesel: d } : { petrol: p };
+}
+const petrol = async place => { try { return Object.assign(await petrolGR(place), { src: 'goodreturns' }); } catch (e) { return Object.assign(await petrolLC(place), { src: 'livechennai' }); } };
 
 const WX = [[0, 'தெளிவான வானம்'], [3, 'மேகமூட்டம்'], [48, 'பனிமூட்டம்'], [57, 'தூறல்'], [67, 'மழை'], [77, 'பனிப்பொழிவு'], [82, 'கனமழை'], [86, 'பனிப்பொழிவு'], [99, 'இடியுடன் கூடிய மழை']];
 const wxName = c => (WX.find(x => c <= x[0]) || [0, ''])[1];
@@ -84,6 +109,6 @@ module.exports = async (req, res) => {
   if (!missing.includes('gold') && !lines.silver) missing.push('silver');
 
   res.setHeader('Cache-Control', Object.keys(lines).length ? 'public, s-maxage=600, stale-while-revalidate=3600' : 'no-store');
-  res.status(Object.keys(lines).length ? 200 : 502).json({ date: new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), place, lines, data, missing });
+  res.status(Object.keys(lines).length ? 200 : 502).json({ sources: { gold: data.gold && data.gold.src, petrol: data.petrol && data.petrol.src, weather: data.weather && 'open-meteo' }, date: new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), place, lines, data, missing });
 };
 module.exports.parsers = { text, metals, petrol, weather };

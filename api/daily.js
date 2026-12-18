@@ -99,9 +99,25 @@ const petrol = async place => { const d = await settle(petrolGR(place), petrolLC
 const fmt = n => Number.isInteger(n) ? n.toLocaleString('en-IN') : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
 const move = c => c === undefined ? '' : c > 0 ? '▲ அதிகம் ₹' + fmt(c) : c < 0 ? '▼ குறைவு ₹' + fmt(Math.abs(c)) : '● மாற்றமில்லை';
 
+/* ?debug=1 → shows short text excerpts of what each source page really contains (for fixing the parsers); public page text only */
+async function debug(place, city) {
+  const urls = ['https://www.goodreturns.in/gold-rates/' + slug(city) + '.html', 'https://www.goodreturns.in/silver-rates/' + slug(city) + '.html',
+    'https://www.goodreturns.in/petrol-price-in-' + slug(place) + '.html', 'https://www.livechennai.com/' + slug(place).replace(/-/g, '') + '_petrol_and_diesel_price.asp', 'https://www.livechennai.com/gold_silverrate.asp'];
+  const out = {};
+  await Promise.all(urls.map(async u => {
+    try {
+      const t = text(await get(u)), sn = [];
+      [/22\s*K/i, /Silver/i, /petrol/i, /diesel/i].forEach(re => { const m = re.exec(t); if (m) sn.push(t.slice(Math.max(0, m.index - 30), m.index + 260)); });
+      out[u] = { len: t.length, rupee: (t.match(/₹/g) || []).length, snippets: sn };
+    } catch (e) { out[u] = { error: String(e.message || e) }; }
+  }));
+  return out;
+}
+
 module.exports = async (req, res) => {
   const place = String((req.query && req.query.place) || 'Krishnagiri').slice(0, 40).trim() || 'Krishnagiri';
   const city = String((req.query && req.query.gold) || 'Chennai').slice(0, 40).trim() || 'Chennai';
+  if (req.query && req.query.debug) { res.setHeader('Cache-Control', 'no-store'); return res.status(200).json(await debug(place, city)); }
   const jobs = { gold: metals(city), petrol: petrol(place) };
   const keys = Object.keys(jobs), done = await Promise.allSettled(keys.map(k => jobs[k]));
   const data = {}, missing = [];

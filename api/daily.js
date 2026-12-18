@@ -95,7 +95,9 @@ async function petrolLC(place) {
 const petrol = async place => { const d = await settle(petrolGR(place), petrolLC(place), ['goodreturns', 'livechennai']); if (!d.petrol) throw new Error('petrol ' + (d.conflict ? 'sources disagree' : 'not found')); return d; };
 
 /* ▲ ஏற்றம் / ▼ இறக்கம் with the amount; nothing at all when the change is unknown (never guessed) */
-const move = c => c === undefined ? '' : c > 0 ? '▲ ஏற்றம் ₹' + c.toLocaleString('en-IN') : c < 0 ? '▼ இறக்கம் ₹' + Math.abs(c).toLocaleString('en-IN') : '● மாற்றமில்லை';
+/* "அதிகம்" = higher than yesterday, "குறைவு" = lower, with the amount; nothing at all when the change is unknown (never guessed) */
+const fmt = n => Number.isInteger(n) ? n.toLocaleString('en-IN') : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+const move = c => c === undefined ? '' : c > 0 ? '▲ அதிகம் ₹' + fmt(c) : c < 0 ? '▼ குறைவு ₹' + fmt(Math.abs(c)) : '● மாற்றமில்லை';
 
 module.exports = async (req, res) => {
   const place = String((req.query && req.query.place) || 'Krishnagiri').slice(0, 40).trim() || 'Krishnagiri';
@@ -107,11 +109,10 @@ module.exports = async (req, res) => {
 
   const lines = {};
   if (data.gold) {
-    const g = data.gold, a = [];
-    if (g.gold22) a.push('22K ' + inr(g.gold22) + '/கிராம் ' + move(g.chg22));
-    if (g.gold24) a.push('24K ' + inr(g.gold24) + '/கிராம் ' + move(g.chg24));
-    lines.gold = 'தமிழ்நாடு தங்கம் ' + a.map(x => x.trim()).join(' · ');
-    if (g.silverKg) lines.silver = ('தமிழ்நாடு வெள்ளி ' + inr(g.silverKg) + '/கிலோ ' + move(g.chgSilver)).trim();
+    const g = data.gold;
+    if (g.gold22) lines.gold = ('தங்கம் 22K ₹' + fmt(g.gold22) + '/கிராம் ' + move(g.chg22)).trim();
+    else missing.push('gold');
+    if (g.silverKg) lines.silver = ('வெள்ளி ₹' + fmt(g.silverKg / 1000) + '/கிராம் ' + move(g.chgSilver === undefined ? undefined : g.chgSilver / 1000)).trim();
   }
   if (data.petrol) lines.petrol = 'பெட்ரோல் ₹' + data.petrol.petrol.toFixed(2) + (data.petrol.diesel ? ' · டீசல் ₹' + data.petrol.diesel.toFixed(2) : '') + '/லிட்டர்';
   if (!missing.includes('gold') && !lines.silver) missing.push('silver');

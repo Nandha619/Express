@@ -111,7 +111,7 @@ module.exports = async (req, res) => {
     if (g.gold22) a.push('22K ' + inr(g.gold22) + '/கிராம் ' + move(g.chg22));
     if (g.gold24) a.push('24K ' + inr(g.gold24) + '/கிராம் ' + move(g.chg24));
     lines.gold = 'தமிழ்நாடு தங்கம் ' + a.map(x => x.trim()).join(' · ');
-    if (g.silverKg) lines.silver = 'தமிழ்நாடு வெள்ளி ' + inr(g.silverKg) + '/கிலோ ' + move(g.chgSilver); lines.silver = lines.silver.trim();
+    if (g.silverKg) lines.silver = ('தமிழ்நாடு வெள்ளி ' + inr(g.silverKg) + '/கிலோ ' + move(g.chgSilver)).trim();
   }
   if (data.petrol) lines.petrol = 'பெட்ரோல் ₹' + data.petrol.petrol.toFixed(2) + (data.petrol.diesel ? ' · டீசல் ₹' + data.petrol.diesel.toFixed(2) : '') + '/லிட்டர்';
   if (!missing.includes('gold') && !lines.silver) missing.push('silver');

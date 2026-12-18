@@ -225,6 +225,9 @@ html.m-settings #subWm .row{margin-top:6px}
       <label class="chk"><input type="checkbox" data-k="breaking"> Key-word bar on this news</label>
       <label>Key word<input id="gLabel" placeholder="BREAKING NEWS"></label>
       <label>Ticker <small>separate items with |</small><textarea id="gTicker" rows="4" style="min-height:96px;font-size:15px;line-height:1.5;resize:vertical;width:100%" placeholder="Headline one | Headline two"></textarea></label>
+      <div class="row" style="align-items:center"><button id="gDaily" class="gold" type="button">⚡ Today's rates &amp; weather</button><label style="flex:1;min-width:110px;margin:0">Place<input id="gTkPlace" placeholder="Krishnagiri"></label></div>
+      <div class="row" id="gTkSel" style="gap:12px;font-size:13px"><label class="chk"><input type="checkbox" data-s="gold" checked> Gold</label><label class="chk"><input type="checkbox" data-s="silver" checked> Silver</label><label class="chk"><input type="checkbox" data-s="petrol" checked> Petrol</label><label class="chk"><input type="checkbox" data-s="weather" checked> Weather</label></div>
+      <small id="gDailyInfo"></small>
       <small id="pgInfo"></small>
     </section>
   </div>
@@ -1514,6 +1517,30 @@ $("#gLabel").oninput=e=>{if(e.target.value.trim())labelApply(e.target.value)};
 $("#gLabel").onchange=e=>{if(!e.target.value.trim())e.target.value=labelVal();else labelApply(e.target.value)};
 ["gBrk"].forEach(i=>{const e=$("#"+i);if(e)e.addEventListener("input",()=>{G.label=e.value;labelFill()})});
 const gt=$("#gTicker");gt.oninput=()=>{G.ticker=gt.value.replace(/\n+/g,' ');save()};gt.value=G.ticker||"";
+/* One click: today's gold / silver / petrol / weather lines go to the front of the ticker. Own news in the box stays; a second click refreshes the same lines. */
+(function(){
+  const btn=$("#gDaily"),info=$("#gDailyInfo"),pl=$("#gTkPlace");if(!btn)return;
+  pl.value=G.tkPlace||"";pl.oninput=()=>{G.tkPlace=pl.value.trim();save()};
+  const sel=G.tkSel||{};document.querySelectorAll("#gTkSel input").forEach(c=>{if(sel[c.dataset.s]===false)c.checked=false;c.onchange=()=>{G.tkSel=Object.assign({},G.tkSel||{},{[c.dataset.s]:c.checked});save()}});
+  const NAME={gold:"Gold",silver:"Silver",petrol:"Petrol",weather:"Weather"};
+  btn.onclick=async()=>{
+    btn.disabled=true;info.textContent="Getting today's data…";
+    try{
+      const q=new URLSearchParams();if(G.tkPlace)q.set("place",G.tkPlace);
+      const r=await fetch("/api/daily?"+q,{signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined});
+      const j=await r.json().catch(()=>null);
+      if(!j||!j.lines||!Object.keys(j.lines).length)throw new Error("no data");
+      const on=k=>!(G.tkSel&&G.tkSel[k]===false);
+      const add=["gold","silver","petrol","weather"].filter(k=>on(k)&&j.lines[k]).map(k=>j.lines[k]);
+      const old=Array.isArray(G.tkAuto)?G.tkAuto:[];
+      const own=String(G.ticker||"").split("|").map(x=>x.trim()).filter(x=>x&&!old.includes(x));
+      G.tkAuto=add;G.ticker=add.concat(own).join(" | ");gt.value=G.ticker;save();
+      const miss=(j.missing||[]).filter(k=>on(k)&&NAME[k]).map(k=>NAME[k]);
+      info.textContent="✔ "+j.date+" · "+add.length+" lines added"+(miss.length?" · not available: "+miss.join(", "):"");
+      gt.dispatchEvent(new Event("input"));
+    }catch(e){info.textContent="Could not get today's data. Check the internet and try again."}
+    btn.disabled=false};
+})();
 const endOn=$("#gEndOn");endOn.onchange=()=>{G.endOn=endOn.checked;save()};
 
 const preset=(res,fps)=>{const a=$("#xRes"),b=$("#xFps");a.value=res;b.value=fps;[a,b].forEach(x=>x.dispatchEvent(new Event("change")));$("#st").textContent="✔ Quality: "+res+" × "+(res==="1080"?1920:1280)+" · "+fps+" fps"};

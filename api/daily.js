@@ -109,6 +109,8 @@ async function debug(place, city) {
       const t = text(await get(u)), sn = [];
       [/22\s*K/i, /Silver/i, /petrol/i, /diesel/i].forEach(re => { const m = re.exec(t); if (m) sn.push(t.slice(Math.max(0, m.index - 30), m.index + 260)); });
       out[u] = { len: t.length, rupee: (t.match(/₹/g) || []).length, snippets: sn };
+      if (/livechennai\.com\/krishnagiri/.test(u)) out[u].full = t.slice(t.search(/Krishnagiri Petrol and Diesel/i) > 0 ? 0 : 0, 3600);
+      if (/goodreturns\.in\/petrol/.test(u)) out[u].title = (t.match(/Petrol Price in [A-Za-z ]+, Petrol Rate Today[^-]{0,80}/) || [''])[0] + ' || ' + (t.match(/(?:stands at|today[^₹]{0,40})[^.]{0,80}/i) || [''])[0];
     } catch (e) { out[u] = { error: String(e.message || e) }; }
   }));
   return out;

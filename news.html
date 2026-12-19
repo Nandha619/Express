@@ -1537,7 +1537,7 @@ const gt=$("#gTicker");gt.oninput=()=>{G.ticker=gt.value.replace(/\n+/g,' ');sav
       G.tkAuto=add;G.ticker=add.concat(own).join(" | ");gt.value=G.ticker;save();
       const miss=(j.missing||[]).filter(k=>on(k)&&NAME[k]).map(k=>NAME[k]);
       const V=j.verified||{},ver=["gold","silver","petrol"].filter(k=>on(k)&&j.lines[k]&&V[k]).map(k=>NAME[k]),one=["gold","silver","petrol"].filter(k=>on(k)&&j.lines[k]&&!V[k]).map(k=>NAME[k]);
-      info.textContent="✔ "+j.date+" · "+add.length+" lines added"+(ver.length?" · 2 sources agree: "+ver.join(", "):"")+(one.length?" · 1 source only (check): "+one.join(", "):"")+(miss.length?" · left out (not found or sources differ): "+miss.join(", "):"")+" · Check the ticker before Export.";
+      info.textContent="✔ "+j.date+" · "+add.length+" lines added"+(ver.length?" · 2 sources agree: "+ver.join(", "):"")+(one.length?" · 1 source only (check): "+one.join(", "):"")+(miss.length?" · left out (not found or sources differ): "+miss.join(", "):"")+(function(){const o=["gold","silver","petrol"].filter(k=>on(k)&&j.lines[k]&&j.asOf&&j.asOf[k]&&j.asOf[k]!==j.date).map(k=>NAME[k]+" ("+j.asOf[k]+")");return o.length?" · Older than today: "+o.join(", "):""})()+" · Check the ticker before Export.";
       gt.dispatchEvent(new Event("input"));
     }catch(e){info.textContent="Could not get today's data. Check the internet and try again."}
     btn.disabled=false};

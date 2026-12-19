@@ -79,7 +79,12 @@ function pick(a, b) {
   });
   return out;
 }
-const settle = async (f, g, name) => { const r = await Promise.allSettled([f, g]); return pick(r[0].status === 'fulfilled' ? Object.assign(r[0].value, { src: name[0] }) : null, r[1].status === 'fulfilled' ? Object.assign(r[1].value, { src: name[1] }) : null); };
+const settle = async (f, g, name) => {
+  const r = await Promise.allSettled([f, g]);
+  const d = pick(r[0].status === 'fulfilled' ? Object.assign(r[0].value, { src: name[0] }) : null, r[1].status === 'fulfilled' ? Object.assign(r[1].value, { src: name[1] }) : null);
+  r.forEach((x, i) => { if (x.status === 'rejected') (d.failed = d.failed || []).push(name[i] + ': ' + String(x.reason && x.reason.message || x.reason).slice(0, 80)); });
+  return d;
+};
 const metals = async place => { const d = await settle(metalsGR(place), metalsLC(), ['goodreturns', 'livechennai']); if (!d.gold22) throw new Error('gold ' + (d.conflict ? 'sources disagree' : 'not found')); return d; };
 
 /* petrol / diesel — goodreturns: the price is read ONLY from the page title "… Rate Today (date), Rs. 109.45/Ltr".
@@ -116,9 +121,22 @@ const petrol = async place => { const d = await settle(petrolGR(place), petrolLC
 const fmt = n => Number.isInteger(n) ? n.toLocaleString('en-IN') : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
 const move = c => c === undefined ? '' : c > 0 ? '▲ அதிகம் ₹' + fmt(c) : c < 0 ? '▼ குறைவு ₹' + fmt(Math.abs(c)) : '● மாற்றமில்லை';
 
+/* TEMPORARY ?debug=1 — raw page excerpts to fix the parsers; removed before merge */
+async function debug(place, city) {
+  const out = {}, grab = async (u, res) => { try { const t = text(await get(u)); out[u] = {}; res.forEach(([k, re, a, b]) => { const m = re.exec(t); out[u][k] = m ? t.slice(Math.max(0, m.index - (a || 0)), m.index + (b || 300)) : null; }); } catch (e) { out[u] = { error: String(e.message || e) }; } };
+  await Promise.all([
+    grab('https://www.goodreturns.in/gold-rates/' + slug(city) + '.html', [['d19', /Dec 19, 2026/, 150, 350], ['d18', /Dec 18, 2026/, 20, 300], ['tile22', /22K Gold \/g/i, 60, 260], ['today', /Today[^₹]{0,30}22/i, 40, 300]]),
+    grab('https://www.goodreturns.in/silver-rates/' + slug(city) + '.html', [['perkg', /Per Kg|1 Kg|1,000/i, 150, 400], ['yday', /Yesterday/i, 200, 300], ['d19', /Dec 19, 2026/, 100, 300]]),
+    grab('https://www.livechennai.com/gold_silverrate.asp', [['top', /\(22\s*K\)/, 50, 400]]),
+    grab('https://www.livechennai.com/' + slug(place).replace(/-/g, '') + '_petrol_and_diesel_price.asp', [['tbl', /Price Date Price/, 40, 300]])
+  ]);
+  return out;
+}
+
 module.exports = async (req, res) => {
   const place = String((req.query && req.query.place) || 'Krishnagiri').slice(0, 40).trim() || 'Krishnagiri';
   const city = String((req.query && req.query.gold) || 'Chennai').slice(0, 40).trim() || 'Chennai';
+  if (req.query && req.query.debug) { res.setHeader('Cache-Control', 'no-store'); return res.status(200).json(await debug(place, city)); }
   const jobs = { gold: metals(city), petrol: petrol(place) };
   const keys = Object.keys(jobs), done = await Promise.allSettled(keys.map(k => jobs[k]));
   const data = {}, missing = [];

@@ -1,4 +1,4 @@
-/* Today's gold / silver / petrol for the Mobile TV ticker.
+/* Today's gold / silver / petrol / diesel for the Mobile TV ticker.
    One call returns ready-made Tamil ticker lines. Every part is optional: if one source fails the others still come back
    (see "missing"). Cached at the edge for 10 minutes. No API key needed. */
 const UA = 'Mozilla/5.0 (compatible; ExpressMediaBot/1.0)';
@@ -15,42 +15,52 @@ async function get(url, json) {
   return json ? r.json() : r.text();
 }
 
-/* gold: 22K / 24K per gram, silver per kg (goodreturns, Tamil Nadu city page) */
+/* ---- helpers for dates: a price whose date is old (or in the future) is never shown ---- */
+const MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+function ageDays(d, m, y) {
+  const mi = MON[String(m).slice(0, 3).toLowerCase()];
+  if (mi === undefined) return NaN;
+  const ist = new Date(Date.now() + 19800000);
+  return Math.floor((Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate()) - Date.UTC(+y, mi, +d)) / 864e5);
+}
+const fresh = (age, max) => age >= 0 && age <= max;
+const sgn = (s, v) => (/[-−–]/.test(s) ? -1 : 1) * num(v);
+
+/* gold 22K per gram + silver per kg — goodreturns (Chennai page = Tamil Nadu rate). Price only; the up/down figure comes from livechennai below. */
 async function metalsGR(place) {
   const t = text(await get('https://www.goodreturns.in/gold-rates/' + slug(place) + '.html'));
-  const g22 = t.match(/22K[^₹\d]{0,40}(?:per gram)?[^₹\d]{0,20}₹\s*([\d,]{4,7})/i) || t.match(/22\s*(?:Carat|K)[\s\S]{0,80}?₹\s*([\d,]{4,7})/i);
-  const g24 = t.match(/24K[^₹\d]{0,40}(?:per gram)?[^₹\d]{0,20}₹\s*([\d,]{4,7})/i) || t.match(/24\s*(?:Carat|K)[\s\S]{0,80}?₹\s*([\d,]{4,7})/i);
+  const g22 = t.match(/22K[^₹\d]{0,40}(?:per gram)?[^₹\d]{0,20}₹\s*([\d,]{4,7})/i);
   const sv = t.match(/Silver[^₹\d]{0,30}₹\s*([\d,]{5,9})\s*\/?\s*kg/i);
-  const ch = k => { const m = t.match(new RegExp(k + 'K[^₹\\d]{0,40}(?:per gram)?[^₹\\d]{0,20}₹\\s*[\\d,]{4,7}\\s*\\(\\s*([+\\-−–]?)\\s*([\\d,]+)\\s*\\)', 'i')); return m ? (/[-−–]/.test(m[1]) ? -1 : 1) * num(m[2]) : undefined; };
   const out = {};
-  if (g22 && num(g22[1]) > 1000) { out.gold22 = num(g22[1]); out.chg22 = ch(22); }
-  if (g24 && num(g24[1]) > 1000) { out.gold24 = num(g24[1]); out.chg24 = ch(24); }
+  if (g22 && num(g22[1]) > 1000) out.gold22 = num(g22[1]);
   if (sv && num(sv[1]) > 10000) out.silverKg = num(sv[1]);
-  if (!out.gold22 && !out.gold24) throw new Error('gold not found');
-  /* silver change: today vs yesterday from the silver page (optional — price is still shown without it) */
-  try {
-    const st = text(await get('https://www.goodreturns.in/silver-rates/' + slug(place) + '.html'));
-    const m = st.match(/(?:1\s*Kg|Per\s*Kg)[^₹\d]{0,30}₹\s*([\d,]{5,9})[^₹\d]{0,30}₹\s*([\d,]{5,9})/i);
-    if (m) { out.silverKg = out.silverKg || num(m[1]); if (num(m[1]) === out.silverKg) out.chgSilver = num(m[1]) - num(m[2]); }
-  } catch (e) { /* no silver change */ }
+  if (!out.gold22) throw new Error('gold not found');
   return out;
 }
 
-/* backup: livechennai.com (Chennai rate = Tamil Nadu rate) */
+/* livechennai.com (Chennai rate = Tamil Nadu rate): price AND yesterday's change.
+   Real layout:  "(22 K) Silver 1 Gm 18/Dec/2026 11,675 ( -25 ) 165.00 ( 0.00 )"  and a table  "18/Dec/2026 12,736 101,888 11,675 93,400 17/Dec/2026 12,764 102,112 11,700 93,600".
+   The change is checked twice (bracket figure vs. difference of the two table rows); if they disagree no change is shown. */
 async function metalsLC() {
   const t = text(await get('https://www.livechennai.com/gold_silverrate.asp'));
-  const g22 = t.match(/22\s*K[^\d]{0,60}?([\d]{1,2},\d{3})/i), g24 = t.match(/24\s*K[^\d]{0,60}?([\d]{1,2},\d{3})/i), sv = t.match(/(?:1\s*Kg|Ready Silver)[^\d]{0,40}?([\d]{2,3},\d{3}(?:\.\d+)?)/i);
-  const out = {};
-  if (g22 && num(g22[1]) > 1000) out.gold22 = num(g22[1]);
-  if (g24 && num(g24[1]) > 1000) out.gold24 = num(g24[1]);
-  if (sv && num(sv[1]) > 10000) out.silverKg = Math.round(num(sv[1]));
-  if (!out.gold22 && !out.gold24) throw new Error('gold not found (backup)');
+  const m = t.match(/\(22\s*K\)\s*Silver\s*1\s*Gm\s+(\d{1,2})\/([A-Za-z]{3})\/(20\d\d)\s+([\d,]+)\s*\(\s*([+\-−–]?)\s*([\d,.]+)\s*\)\s+([\d,.]+)\s*\(\s*([+\-−–]?)\s*([\d,.]+)\s*\)/i);
+  if (!m) throw new Error('gold not found (backup)');
+  if (!fresh(ageDays(m[1], m[2], m[3]), 4)) throw new Error('backup gold is old');
+  const out = { gold22: num(m[4]), silverKg: Math.round(num(m[7]) * 1000) };
+  let chg = sgn(m[5], m[6]);
+  const rows = [...t.matchAll(/(\d{1,2}\/[A-Za-z]{3}\/20\d\d)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)(?=\s)/g)];
+  if (rows.length > 1) { const d = num(rows[0][4]) - num(rows[1][4]); if (num(rows[0][4]) !== out.gold22 || d !== chg) chg = undefined; }
+  if (chg !== undefined) out.chg22 = chg;
+  out.chgSilver = Math.round(sgn(m[8], m[9]) * 1000);
   return out;
 }
+
 /* Safety: both sources are read. If they agree the value is "verified"; if they disagree by more than the allowed gap the line is DROPPED
-   (a missing line is better than a wrong one); a value outside a believable range is dropped too. One source only = shown, but marked "single". */
-const RANGE = { gold22: [5000, 30000], gold24: [5000, 33000], silverKg: [50000, 500000], petrol: [80, 130], diesel: [70, 120] };
-const GAP = { gold22: .015, gold24: .015, silverKg: .03, petrol: .01, diesel: .01 };
+   (a missing line is better than a wrong one); a value outside a believable range is dropped too. One source only = shown, but marked "single".
+   An up/down figure is attached only when the source that gave it shows exactly the price we display. */
+const RANGE = { gold22: [5000, 30000], silverKg: [50000, 500000], petrol: [80, 130], diesel: [70, 120] };
+const GAP = { gold22: .015, silverKg: .03, petrol: .01, diesel: .01 };
+const CH = { chg22: 'gold22', chgSilver: 'silverKg', chgPetrol: 'petrol', chgDiesel: 'diesel' };
 function pick(a, b) {
   const out = { verified: {}, src: [] }, ok = [a, b].filter(Boolean);
   if (!ok.length) throw new Error('no source');
@@ -61,65 +71,54 @@ function pick(a, b) {
     if (v.length > 1 && Math.abs(v[0] - v[1]) / Math.max(v[0], v[1]) > GAP[k]) { out.conflict = (out.conflict || []).concat(k); return; }
     out[k] = v[0]; out.verified[k] = v.length > 1;
   });
-  const CH = { chg22: 'gold22', chg24: 'gold24', chgSilver: 'silverKg' };
-  Object.keys(CH).forEach(k => { const c = ok.map(x => x[k]).find(n => typeof n === 'number'); if (c !== undefined && out[CH[k]] && Math.abs(c) <= out[CH[k]] * 0.05) out[k] = c; });
-  if (out.gold22 && out.gold24 && (out.gold24 / out.gold22 < 1.05 || out.gold24 / out.gold22 > 1.12)) { delete out.gold22; delete out.gold24; out.conflict = (out.conflict || []).concat('gold22/24'); }
+  Object.keys(CH).forEach(k => {
+    const pk = CH[k];
+    if (out[pk] === undefined) return;
+    const x = ok.find(o => typeof o[k] === 'number' && typeof o[pk] === 'number' && Math.abs(o[pk] - out[pk]) < 0.005);
+    if (x && Math.abs(x[k]) <= out[pk] * 0.05) out[k] = x[k];
+  });
   return out;
 }
 const settle = async (f, g, name) => { const r = await Promise.allSettled([f, g]); return pick(r[0].status === 'fulfilled' ? Object.assign(r[0].value, { src: name[0] }) : null, r[1].status === 'fulfilled' ? Object.assign(r[1].value, { src: name[1] }) : null); };
-const metals = async place => { const d = await settle(metalsGR(place), metalsLC(), ['goodreturns', 'livechennai']); if (!d.gold22 && !d.gold24) throw new Error('gold ' + (d.conflict ? 'sources disagree' : 'not found')); return d; };
+const metals = async place => { const d = await settle(metalsGR(place), metalsLC(), ['goodreturns', 'livechennai']); if (!d.gold22) throw new Error('gold ' + (d.conflict ? 'sources disagree' : 'not found')); return d; };
 
+/* petrol / diesel — goodreturns: the price is read ONLY from the page title "… Rate Today (date), Rs. 109.45/Ltr".
+   (The page header also carries a national ticker "Petrol ₹ 111.21 Diesel ₹ 97.83" — that is NOT Krishnagiri and is never used.) */
+const GRFUEL = (t, k) => { const m = t.match(new RegExp(k + ' Rate Today\\s*\\([^)]*\\)[\\s,\\-–]*Rs\\.?\\s*(\\d{2,3}(?:\\.\\d{1,2})?)\\s*/\\s*Ltr', 'i')); return m ? Number(m[1]) : undefined; };
 async function petrolGR(place) {
-  const t = text(await get('https://www.goodreturns.in/petrol-price-in-' + slug(place) + '.html'));
-  const m = t.match(/petrol price in [A-Za-z\s]+ stands at\s*₹\s*([\d.]+)/i) || t.match(/petrol[^₹]{0,60}₹\s*([\d]{2,3}\.\d{1,2})/i);
-  if (!m) throw new Error('petrol not found');
-  const out = { petrol: Number(m[1]) };
-  try { /* diesel is a separate page — optional */
-    const d = text(await get('https://www.goodreturns.in/diesel-price-in-' + slug(place) + '.html'));
-    const dm = d.match(/diesel price in [A-Za-z\s]+ stands at\s*₹\s*([\d.]+)/i) || d.match(/diesel[^₹]{0,60}₹\s*([\d]{2,3}\.\d{1,2})/i);
-    if (dm) out.diesel = Number(dm[1]);
-  } catch (e) { /* ignore */ }
+  const s = slug(place);
+  const [pp, dd] = await Promise.allSettled([get('https://www.goodreturns.in/petrol-price-in-' + s + '.html'), get('https://www.goodreturns.in/diesel-price-in-' + s + '.html')]);
+  const p = pp.status === 'fulfilled' ? GRFUEL(text(pp.value), 'Petrol') : undefined;
+  if (!p) throw new Error('petrol not found');
+  const out = { petrol: p }, d = dd.status === 'fulfilled' ? GRFUEL(text(dd.value), 'Diesel') : undefined;
+  if (d) out.diesel = d;
   return out;
 }
 
+/* livechennai.com: "Krishnagiri Diesel Price Date Price (Rs/Ltr) December 17, 2026 101.26 December 16, 2026 101.26 …" — newest row first, so the change = newest − previous */
 async function petrolLC(place) {
-  const one = async k => {
-    const t = text(await get('https://www.livechennai.com/' + slug(place).replace(/-/g, '') + '_petrol_and_diesel_price.asp'));
-    const m = t.match(new RegExp(k + ' Price[\\s\\S]{0,200}?[A-Z][a-z]+ \\d{1,2}, 20\\d\\d\\s*([\\d]{2,3}\\.\\d{1,2})', 'i'));
-    return m && Number(m[1]);
+  const t = text(await get('https://www.livechennai.com/' + slug(place).replace(/-/g, '') + '_petrol_and_diesel_price.asp'));
+  const name = String(place).replace(/[^A-Za-z ]/g, '');
+  const one = k => {
+    const m = t.match(new RegExp(name + ' ' + k + ' Price Date Price \\(Rs/Ltr\\)\\s+([A-Za-z]+) (\\d{1,2}), (20\\d\\d)\\s+(\\d{2,3}(?:\\.\\d+)?)\\s+[A-Za-z]+ \\d{1,2}, 20\\d\\d\\s+(\\d{2,3}(?:\\.\\d+)?)', 'i'));
+    if (!m || !fresh(ageDays(m[2], m[1], m[3]), 5)) return null;
+    return { v: Number(m[4]), c: Math.round((Number(m[4]) - Number(m[5])) * 100) / 100 };
   };
-  const p = await one('Petrol'); if (!p) throw new Error('petrol not found (backup)');
-  const d = await one('Diesel').catch(() => null);
-  return d ? { petrol: p, diesel: d } : { petrol: p };
+  const p = one('Petrol'), d = one('Diesel');
+  if (!p) throw new Error('petrol not found (backup)');
+  const out = { petrol: p.v, chgPetrol: p.c };
+  if (d) { out.diesel = d.v; out.chgDiesel = d.c; }
+  return out;
 }
 const petrol = async place => { const d = await settle(petrolGR(place), petrolLC(place), ['goodreturns', 'livechennai']); if (!d.petrol) throw new Error('petrol ' + (d.conflict ? 'sources disagree' : 'not found')); return d; };
 
-/* ▲ ஏற்றம் / ▼ இறக்கம் with the amount; nothing at all when the change is unknown (never guessed) */
 /* "அதிகம்" = higher than yesterday, "குறைவு" = lower, with the amount; nothing at all when the change is unknown (never guessed) */
 const fmt = n => Number.isInteger(n) ? n.toLocaleString('en-IN') : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
 const move = c => c === undefined ? '' : c > 0 ? '▲ அதிகம் ₹' + fmt(c) : c < 0 ? '▼ குறைவு ₹' + fmt(Math.abs(c)) : '● மாற்றமில்லை';
 
-/* ?debug=1 → shows short text excerpts of what each source page really contains (for fixing the parsers); public page text only */
-async function debug(place, city) {
-  const urls = ['https://www.goodreturns.in/gold-rates/' + slug(city) + '.html', 'https://www.goodreturns.in/silver-rates/' + slug(city) + '.html',
-    'https://www.goodreturns.in/petrol-price-in-' + slug(place) + '.html', 'https://www.livechennai.com/' + slug(place).replace(/-/g, '') + '_petrol_and_diesel_price.asp', 'https://www.livechennai.com/gold_silverrate.asp'];
-  const out = {};
-  await Promise.all(urls.map(async u => {
-    try {
-      const t = text(await get(u)), sn = [];
-      [/22\s*K/i, /Silver/i, /petrol/i, /diesel/i].forEach(re => { const m = re.exec(t); if (m) sn.push(t.slice(Math.max(0, m.index - 30), m.index + 260)); });
-      out[u] = { len: t.length, rupee: (t.match(/₹/g) || []).length, snippets: sn };
-      if (/livechennai\.com\/krishnagiri/.test(u)) out[u].full = t.slice(t.search(/Krishnagiri Petrol and Diesel/i) > 0 ? 0 : 0, 3600);
-      if (/goodreturns\.in\/petrol/.test(u)) out[u].title = (t.match(/Petrol Price in [A-Za-z ]+, Petrol Rate Today[^-]{0,80}/) || [''])[0] + ' || ' + (t.match(/(?:stands at|today[^₹]{0,40})[^.]{0,80}/i) || [''])[0];
-    } catch (e) { out[u] = { error: String(e.message || e) }; }
-  }));
-  return out;
-}
-
 module.exports = async (req, res) => {
   const place = String((req.query && req.query.place) || 'Krishnagiri').slice(0, 40).trim() || 'Krishnagiri';
   const city = String((req.query && req.query.gold) || 'Chennai').slice(0, 40).trim() || 'Chennai';
-  if (req.query && req.query.debug) { res.setHeader('Cache-Control', 'no-store'); return res.status(200).json(await debug(place, city)); }
   const jobs = { gold: metals(city), petrol: petrol(place) };
   const keys = Object.keys(jobs), done = await Promise.allSettled(keys.map(k => jobs[k]));
   const data = {}, missing = [];
@@ -132,7 +131,10 @@ module.exports = async (req, res) => {
     else missing.push('gold');
     if (g.silverKg) lines.silver = ('வெள்ளி ₹' + fmt(g.silverKg / 1000) + '/கிராம் ' + move(g.chgSilver === undefined ? undefined : g.chgSilver / 1000)).trim();
   }
-  if (data.petrol) lines.petrol = 'பெட்ரோல் ₹' + data.petrol.petrol.toFixed(2) + (data.petrol.diesel ? ' · டீசல் ₹' + data.petrol.diesel.toFixed(2) : '') + '/லிட்டர்';
+  if (data.petrol) {
+    const p = data.petrol, fuel = c => (c === undefined || c === 0) ? '' : (c > 0 ? ' ▲ அதிகம் ₹' : ' ▼ குறைவு ₹') + Math.abs(c).toFixed(2);
+    lines.petrol = 'பெட்ரோல் ₹' + p.petrol.toFixed(2) + fuel(p.chgPetrol) + (p.diesel ? ' · டீசல் ₹' + p.diesel.toFixed(2) + fuel(p.chgDiesel) : '') + '/லிட்டர்';
+  }
   if (!missing.includes('gold') && !lines.silver) missing.push('silver');
 
   res.setHeader('Cache-Control', Object.keys(lines).length ? 'public, s-maxage=600, stale-while-revalidate=3600' : 'no-store');

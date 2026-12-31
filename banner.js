@@ -101,11 +101,11 @@
     var c2 = card(2, 'Main person (full-page photo)'), pr = h('div', 'bn-pr'); pr.appendChild(photoBtn('main', true, 1800)); var col = h('div'); col.style.cssText = 'display:grid;gap:8px;flex:1;min-width:0';
     col.append(inp('Name', st.name, 40, function (v) { st.name = v; }), inp('Role / age (optional)', st.role, 50, function (v) { st.role = v; })); pr.appendChild(col); c2.appendChild(pr); w.appendChild(c2);
     var c3 = card(3, 'Greeters <span style="font-weight:600;color:#9aa4bd">(up to 12)</span>'), gl = h('div'); gl.style.cssText = 'display:grid;gap:8px'; c3.appendChild(gl);
-    var add = h('button', 'bn-add', '＋ Add greeter'); add.type = 'button';
+    var add = h('button', 'bn-add ic i-plus', 'Add greeter'); add.type = 'button';
     function gRows() { gl.innerHTML = ''; st.guests.forEach(function (x, i) { var row = h('div', 'bn-g'); row.appendChild(photoBtn('g' + x.id, false, 420)); row.appendChild(inp('Name', x.n, 30, function (v) { x.n = v; })); var rm = h('button', 'bn-x', '✕'); rm.type = 'button'; rm.setAttribute('aria-label', 'Remove'); rm.onclick = function () { delete imgs['g' + x.id]; st.guests.splice(i, 1); gRows(); redraw(); }; row.appendChild(rm); gl.appendChild(row); }); add.style.display = st.guests.length >= 12 ? 'none' : ''; }
     add.onclick = function () { st.guests.push({ id: ++st.seq, n: '' }); gRows(); redraw(); }; c3.appendChild(add); w.appendChild(c3); gRows();
     var c4 = card(4, 'Footer line <span style="font-weight:600;color:#9aa4bd">(optional)</span>'); c4.appendChild(inp('e.g. From all your friends', st.foot, 60, function (v) { st.foot = v; })); w.appendChild(c4);
-    var bt = h('div', 'bn-bt'), dl = h('button', 'bn-btn', '⬇ Download'), sh = h('button', 'bn-btn wa', '📤 Share'); dl.type = sh.type = 'button';
+    var bt = h('div', 'bn-bt'), dl = h('button', 'bn-btn ic i-down', 'Download'), sh = h('button', 'bn-btn wa ic i-share', 'Share'); dl.type = sh.type = 'button';
     function blob(cb) { draw(); cv.toBlob(cb, 'image/jpeg', .92); }
     var info = function () { return { title: (st.l1 + ' ' + st.l2).trim(), text: ((st.name ? st.name : '') + (st.foot ? '\n' + st.foot : '')).trim(), view: 'events' }; };
     dl.onclick = function () { blob(function (b) { if (window.ShareKit) ShareKit.saved(b, 'poster-' + Date.now() + '.jpg', info()); }); };

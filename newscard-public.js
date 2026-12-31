@@ -68,7 +68,7 @@
     var b = h('div', 'ncp-big ncp-guard'); b.appendChild(pic(a.photo, '', a)); b.appendChild(watermark(14)); o.appendChild(b); o.appendChild(h('div', 'ncp-t', a.title));
   }
   function write() {
-    var o = ov(), bar = h('div', 'ncp-bar'), x = h('button', '', '✕'); x.type = 'button'; x.textContent = '←'; x.setAttribute('aria-label', 'Back'); x.onclick = closeOv; bar.append(x, h('b', 'sp', '✍ Add News')); o.appendChild(bar);
+    var o = ov(), bar = h('div', 'ncp-bar'), x = h('button', '', '✕'); x.type = 'button'; x.textContent = '←'; x.setAttribute('aria-label', 'Back'); x.onclick = closeOv; bar.append(x, h('b', 'sp', 'Add news')); o.appendChild(bar);
     var m = h('div'); m.style.padding = '10px'; o.appendChild(m);
     if (!window.NewsCard) { m.textContent = 'Editor not available.'; return; }
     NewsCard.mount(m, { pub: true, blank: true, done: function () { closeOv(); load(); } });
@@ -86,7 +86,7 @@
     var b = root && root.querySelector('.ncp-b'); if (!b) return; b.innerHTML = '';
     var hero = h('div', 'ncp-hero'), card = h('button', 'ncp-demo'); card.type = 'button'; card.setAttribute('aria-label', 'Add news');
     var dv = h('div', 'ncp-img'); dv.style.background = 'rgba(128,128,128,.18)'; card.appendChild(dv); card.onclick = write;
-    var add = h('button', 'ncp-add', '✍ Add News'); add.type = 'button'; add.onclick = write;
+    var add = h('button', 'ncp-add ic i-pen', 'Add news'); add.type = 'button'; add.onclick = write;
     hero.append(card, add, h('p', 'ncp-hint', 'Tap the card or the button — write your title and script, add a photo, then submit.')); b.appendChild(hero);
     demo(function (u) { if (u) { dv.style.backgroundImage = 'url("' + u + '")'; dv.style.backgroundSize = 'cover'; dv.style.aspectRatio = '4/5'; } });
     if (all.length) {
@@ -99,7 +99,7 @@
   window.NewsCardPublic = {
     mount: function (sc, hostEl) {
       css(); root = sc; host = hostEl || sc.parentNode; S = window.ArticleStore.forKind('card'); sc.classList.remove('art', 'mk', 'ev'); sc.classList.add('ncp'); closeOv();
-      sc.innerHTML = ''; var w = h('div', 'ncp-w'); w.appendChild(h('h1', '', '🗞️ News Card')); w.appendChild(h('p', 'ncp-n', 'Local news cards from our community.')); w.appendChild(h('div', 'ncp-b')); sc.appendChild(w);
+      sc.innerHTML = ''; var w = h('div', 'ncp-w'); w.appendChild(h('h1', 'ic i-card', 'News Card')); w.appendChild(h('p', 'ncp-n', 'Local news cards from our community.')); w.appendChild(h('div', 'ncp-b')); sc.appendChild(w);
       guard(true); wmOn(); load();
     },
     unmount: function (sc) { closeOv(); guard(false); wmOff(); if (sc) { sc.classList.remove('ncp', 'ncp-hide'); } root = null; }

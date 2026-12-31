@@ -18,7 +18,7 @@
   function ov() { closeOv(); var o = h('div', 'ev-ov mk-ov'); host.appendChild(o); return o; }
   function view(a) {
     var o = ov(), bar = h('div', 'ev-bar'), bk = h('button', '', '←'); bk.type = 'button'; bk.onclick = closeOv; bar.appendChild(bk); bar.appendChild(h('b', 'sp', a.title));
-    var dl = h('button', '', '⬇'), sh = h('button', '', '⤴'); dl.type = sh.type = 'button';
+    var dl = h('button', 'ic i-down'), sh = h('button', 'ic i-share'); dl.type = sh.type = 'button';
     var info = function () { return { title: a.title, text: (a.name && a.name !== '-' ? a.name : '') , view: 'events' }; };
     dl.onclick = function () { S.full(a).then(function () { return ShareKit.dataBlob(a.photo); }).then(function (b) { ShareKit.saved(b, 'event-' + Date.now() + '.jpg', info()); }).catch(function () {}); };
     sh.onclick = function () { S.full(a).then(function () { return ShareKit.dataBlob(a.photo); }).then(function (b) { var i = info(); i.blob = b; i.filename = 'event.jpg'; ShareKit.share(i); }).catch(function () {}); };
@@ -26,7 +26,7 @@
     if (Vis.shown(a, 'photo')) { var im = h('img', 'big'); S.img(im, a); im.alt = a.title; o.appendChild(im); } o.appendChild(h('div', 'ev-t', a.title));
   }
   function add() {
-    var o = ov(), bar = h('div', 'ev-bar'), x = h('button', '', '←'); x.type = 'button'; x.setAttribute('aria-label', 'Back'); x.onclick = closeOv; bar.appendChild(x); bar.appendChild(h('b', 'sp', '🎪 Add your event')); o.appendChild(bar);
+    var o = ov(), bar = h('div', 'ev-bar'), x = h('button', '', '←'); x.type = 'button'; x.setAttribute('aria-label', 'Back'); x.onclick = closeOv; bar.appendChild(x); bar.appendChild(h('b', 'sp', 'Add your event')); o.appendChild(bar);
     var m = h('div', 'bn'); o.appendChild(m);
     Banner.mount(m, host, { submit: true, done: function () { closeOv(); load(); } });
   }
@@ -68,7 +68,7 @@
     mount: function (sc, hostEl) {
       css(); root = sc; host = hostEl || sc.parentNode; S = window.ArticleStore.forKind('events'); sc.classList.remove('art', 'mk'); sc.classList.add('ev'); closeOv();
       sc.innerHTML = ''; var w = h('div', 'ev-b'); sc.appendChild(w);
-      var fab = h('button', 'ev-fab', '＋ Add Event'); fab.type = 'button'; fab.onclick = add; sc.appendChild(fab); load();
+      var fab = h('button', 'ev-fab ic i-plus', 'Add event'); fab.type = 'button'; fab.onclick = add; sc.appendChild(fab); load();
     },
     unmount: function (sc) { closeOv(); stopAuto(); if (sc) sc.classList.remove('ev'); }
   };

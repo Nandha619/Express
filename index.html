@@ -335,6 +335,7 @@ html,body{background:#000}
 <link rel="stylesheet" href="pcmode.css">
 <link rel="stylesheet" href="purple-themes.css">
 <link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="polish.css">
 </head>
 <body><script type="text/plain" id="linkSrc">/* book.html உள்ளே தானாக ஏற்றப்படும் இணைப்பு */
 (function(){
@@ -506,7 +507,7 @@ body.emb{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
 <div class="row" id="row"></div>
 <div class="plank"></div>
 </section>
-<button type="button" class="mine" id="mine">📖 உங்கள் புத்தகங்களை இணையுங்கள்</button>
+<button type="button" class="mine ic i-book" id="mine">உங்கள் புத்தகங்களை இணையுங்கள்</button>
 
 <div class="bt"><h2 id="bt"></h2><span class="chip" id="gn" hidden></span></div>
 
@@ -640,7 +641,7 @@ location.href='book.html#play='+i;
 }
 $('#vid').onclick=function(){play(shown)};
 $('#mine').onclick=function(){if(P&&P.addBooks){try{P.addBooks();return}catch(e){}}location.href='book.html?mode=maker'};
-if(P){document.body.classList.add('emb');document.querySelector('.hint').textContent='Tap the big book to play its video · v4'}
+if(P){document.body.classList.add('emb');document.querySelector('.hint').textContent='Tap the big book to play its video'}
 
 /* ---------- studio-ல் கொடுத்த அட்டை / லோகோவை தானாக நினைவில் வைக்கும் (தனியாக எதையும் கொடுக்க வேண்டாம்) ---------- */
 var done={};
@@ -667,9 +668,9 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
 <div id="app">
 <nav id="bar">
   <div class="top-switch-wrap">
-    <button class="tb" type="button" id="modeBtn" aria-label="Mobile TV"><span class="ico" id="modeIco">📺</span><span id="modeLbl">Mobile TV</span></button>
-    <button class="tb" type="button" id="shelfBtn" aria-label="Book Shelf" aria-expanded="false"><span class="ico">📚</span><span>Book Shelf <small class="arr">▾</small></span></button>
-    <button class="tb" type="button" id="actBtn" aria-label="Settings"><span class="ico" id="actIco">⚙</span><span id="actLbl">Settings</span></button>
+    <button class="tb" type="button" id="modeBtn" aria-label="Mobile TV"><span class="ico ic i-tv" id="modeIco"></span><span id="modeLbl">Mobile TV</span></button>
+    <button class="tb" type="button" id="shelfBtn" aria-label="Book Shelf" aria-expanded="false"><span class="ico ic i-book"></span><span>Book Shelf <small class="arr">▾</small></span></button>
+    <button class="tb" type="button" id="actBtn" aria-label="Settings"><span class="ico ic i-gear" id="actIco"></span><span id="actLbl">Settings</span></button>
   </div>
   <div id="subBar" role="menu" aria-label="Book Shelf sections"></div>
 </nav>
@@ -739,7 +740,7 @@ if(!ADMIN){const e=$('#empty');if(e){const p=e.querySelector('p');if(p)p.textCon
 /* ---------- app interface: காட்சிகள் மட்டும் — E-Paper | Mobile TV | Book Shelf ----------
    எல்லா மாற்றங்களும் (PDF, செய்தி, புத்தகம், தோற்றம்…) settings.html பக்கத்தில் செய்யப்படும். */
 const SITE=(()=>{try{return JSON.parse(localStorage.getItem('tk_site')||'{}')||{}}catch(e){return {}}})();
-const SECS_ALL=[['books','Books','📚'],['article','Articles','📝'],['shopping','Shopping','🛒'],['events','Events','🎪'],['newscard','News Card','🗞️']];
+const SECS_ALL=[['books','Books','book'],['article','Articles','file'],['shopping','Shopping','cart'],['events','Events','cal'],['newscard','News Card','card']];
 const SECS=SECS_ALL.filter(x=>x[0]!=='newscard'||SITE.newscard!==false);
 const SEC_ONLY=['article','shopping','events','newscard'];
 const VIEWS=['paper','tv','books',...SEC_ONLY.filter(x=>x!=='newscard'||SITE.newscard!==false)],SET_TAB={paper:'epaper',tv:'tv',books:'shelf',article:'articles',shopping:'shopping',events:'events',newscard:'sections'};
@@ -884,7 +885,7 @@ function show(v){
   /* Mobile TV is the home view: from anywhere the button goes to Mobile TV; on Mobile TV it goes to E-Paper */
   const toPaper=v==='tv';
   $('#modeBtn').dataset.go=toPaper?'paper':'tv';
-  $('#modeIco').textContent=toPaper?'📰':'📺';$('#modeLbl').textContent=toPaper?'E-Paper':'Mobile TV';
+  $('#modeIco').className='ico ic '+(toPaper?'i-paper':'i-tv');$('#modeLbl').textContent=toPaper?'E-Paper':'Mobile TV';
   $('#modeBtn').setAttribute('aria-label',toPaper?'E-Paper':'Mobile TV');
   $('#app').classList.toggle('tvfull',v==='tv');if(v!=='tv'){clearTimeout(barT);$('#app').classList.remove('barOn')}
   $('#shelfBtn').classList.toggle('on',v==='books'||isSec);
@@ -893,7 +894,7 @@ function show(v){
   /* பொத்தான் 3 (2-in-1): E-Paper-ல் Download + PDF தேதி; மற்ற பக்கங்களில் செட்டிங்ஸ் */
   const dl=v==='paper';
   $('#actBtn').dataset.act=dl?'dl':'set';
-  $('#actIco').textContent=dl?'⬇':'⚙';
+  $('#actIco').className='ico ic '+(dl?'i-down':'i-gear');
   $('#actLbl').textContent=dl?dlDateStr():'Settings';
   $('#actBtn').setAttribute('aria-label',dl?'Download '+dlDateStr():'Settings');
   /* Mobile TV: இந்தக் காட்சிக்கு வரும்போது மட்டும் இயங்கும் (பேட்டரி சேமிப்பு) */
@@ -954,7 +955,7 @@ function arcRender(){
   rows.forEach(i=>{
     const dt=arcDate(i.date),a=document.createElement('a');a.className='arc-r';a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';
     const s=document.createElement('span'),b=document.createElement('b'),sm=document.createElement('small'),e=document.createElement('em');
-    b.textContent=dt.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});sm.textContent=dt.toLocaleDateString('en-IN',{weekday:'long'});e.textContent='⬇ Download';
+    b.textContent=dt.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});sm.textContent=dt.toLocaleDateString('en-IN',{weekday:'long'});e.textContent='Download';e.classList.add('ic','i-down');
     s.append(b,sm);a.append(s,e);L.appendChild(a);
   });
   const g=$('#arcG');g.hidden=!arc.group;if(arc.group)g.href=arc.group;
@@ -995,7 +996,7 @@ $('#actBtn').onclick=()=>{if($('#actBtn').dataset.act==='dl')downloadPdf();else 
 function closeSub(){$('#subBar').classList.remove('on');$('#shelfBtn').setAttribute('aria-expanded','false');$('#shelfBtn .arr').textContent='▾'}
 function openSub(){$('#subBar').classList.add('on');$('#shelfBtn').setAttribute('aria-expanded','true');$('#shelfBtn .arr').textContent='▴'}
 (function(){const sb=$('#subBar');
-  SECS.forEach(([id,def,ico])=>{const b=document.createElement('button');b.type='button';b.dataset.id=id;b.innerHTML='<span class="ico">'+ico+'</span><span>'+secName(id)+'</span>';b.onclick=()=>{bkMode='shelf';show(id)};sb.appendChild(b)});
+  SECS.forEach(([id,def,ico])=>{const b=document.createElement('button');b.type='button';b.dataset.id=id;b.innerHTML='<span class="ico ic i-'+ico+'"></span><span>'+secName(id)+'</span>';b.onclick=()=>{bkMode='shelf';show(id)};sb.appendChild(b)});
   $('#shelfBtn').onclick=e=>{e.stopPropagation();sb.classList.contains('on')?closeSub():openSub()};
   document.addEventListener('click',e=>{if(!e.target.closest('#subBar')&&!e.target.closest('#shelfBtn'))closeSub()});
 })();

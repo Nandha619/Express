@@ -56,8 +56,8 @@
     var p = h('div', 'mk-pan' + (hero ? ' hero' : '')), sd = h('div', 'mk-sd'), dots = h('div', 'mk-dots'), lines = h('div', hero ? 'mk-strip' : 'mk-lns'), k = 0;
     list.forEach(function (m, li) {
       var b = h('button', 'mk-sl1'); b.type = 'button'; if (m.imgs[0]) { var i = h('img'); S.img(i, m.a); i.alt = m.a.title; b.appendChild(i); }
-      var d = h('div'); d.appendChild(h('b', '', m.a.title)); if (m.price) d.appendChild(h('span', '', m.price)); if (m.loc) d.appendChild(h('small', '', '📍 ' + m.loc)); b.appendChild(d); b.onclick = function () { detail(m); }; sd.appendChild(b);
-      dots.appendChild(h('i')); var ln = h('button', 'mk-ln'); ln.type = 'button'; if (m.imgs[0]) { var t = h('img'); S.img(t, m.a); t.alt = ''; ln.appendChild(t); } else ln.appendChild(h('u', '', '🛒'));
+      var d = h('div'); d.appendChild(h('b', '', m.a.title)); if (m.price) d.appendChild(h('span', '', m.price)); if (m.loc) d.appendChild(h('small', 'ic i-pin', m.loc)); b.appendChild(d); b.onclick = function () { detail(m); }; sd.appendChild(b);
+      dots.appendChild(h('i')); var ln = h('button', 'mk-ln'); ln.type = 'button'; if (m.imgs[0]) { var t = h('img'); S.img(t, m.a); t.alt = ''; ln.appendChild(t); } else ln.appendChild(h('u', 'ic i-cart'));
       ln.appendChild(h('span', '', m.a.title)); if (m.price && !hero) ln.appendChild(h('b', '', m.price)); ln.onclick = hero ? function () { sd.scrollTo({ left: li * sd.clientWidth, behavior: 'smooth' }); } : function () { detail(m); }; lines.appendChild(ln);
     });
     function mark() { k = Math.round(sd.scrollLeft / Math.max(1, sd.clientWidth)); [].forEach.call(dots.children, function (e, j) { e.className = j === k ? 'on' : ''; }); [].forEach.call(lines.children, function (e, j) { e.className = 'mk-ln' + (j === k ? ' on' : ''); if (hero && j === k) { var x = e.offsetLeft - (lines.clientWidth - e.offsetWidth) / 2; lines.scrollTo({ left: x, behavior: 'smooth' }); } }); }
@@ -68,9 +68,9 @@
   }
   function draw() {
     stop(); root.innerHTML = ''; root.classList.add('mk');
-    var top = h('div', 'mk-top'); top.appendChild(h('h1', '', '🛒 ' + (nm() || 'Shopping')));
-    var s = h('input', 'mk-s'); s.type = 'search'; s.placeholder = '🔍 Search ads…'; s.value = q; s.oninput = function () { q = s.value.trim().toLowerCase(); body(); }; top.appendChild(s); root.appendChild(top);
-    root.appendChild(h('div', 'mk-list')); var fab = h('button', 'mk-fab', '＋ Add'); fab.type = 'button'; fab.onclick = form; root.appendChild(fab); body();
+    var top = h('div', 'mk-top'); top.appendChild(h('h1', 'ic i-cart', nm() || 'Shopping'));
+    var s = h('input', 'mk-s'); s.type = 'search'; s.placeholder = 'Search ads'; s.value = q; s.oninput = function () { q = s.value.trim().toLowerCase(); body(); }; top.appendChild(s); root.appendChild(top);
+    root.appendChild(h('div', 'mk-list')); var fab = h('button', 'mk-fab ic i-plus', 'Add'); fab.type = 'button'; fab.onclick = form; root.appendChild(fab); body();
   }
   function body() {
     var b = root.querySelector('.mk-list'); if (!b) return; b.innerHTML = ''; stop();
@@ -99,18 +99,18 @@
   function detail(m) { S.full(m.a).then(function () { var n = parse(m.a); m.imgs = n.imgs; detail0(m); }); }
   function detail0(m) {
     var o = ov(), bar = h('div', 'mk-bar'), bk = h('button', 'mk-back', '←'); bk.type = 'button'; bk.onclick = closeOv; bar.appendChild(bk); bar.appendChild(h('b', '', m.cat));
-    var bdl = h('button', 'mk-back', '⬇'), bsh = h('button', 'mk-back', '⤴'); bdl.type = bsh.type = 'button'; bdl.style.marginLeft = 'auto'; bdl.setAttribute('aria-label', 'Download'); bsh.setAttribute('aria-label', 'Share'); bdl.onclick = function () { adDownload(m); }; bsh.onclick = function () { adShare(m); }; bar.append(bdl, bsh); o.appendChild(bar);
+    var bdl = h('button', 'mk-back ic i-down'), bsh = h('button', 'mk-back ic i-share'); bdl.type = bsh.type = 'button'; bdl.style.marginLeft = 'auto'; bdl.setAttribute('aria-label', 'Download'); bsh.setAttribute('aria-label', 'Share'); bdl.onclick = function () { adDownload(m); }; bsh.onclick = function () { adShare(m); }; bar.append(bdl, bsh); o.appendChild(bar);
     if (m.imgs.length && Vis.shown(m.a, 'photo')) { var g = h('div', 'mk-gal'); m.imgs.forEach(function (u) { var i = h('img'); i.src = u; i.alt = m.a.title; g.appendChild(i); }); o.appendChild(g); }
     var n = h('div', 'mk-in'); n.appendChild(h('div', 'mk-pr', m.price || 'Price on request')); n.appendChild(h('div', 'mk-ti', m.a.title));
-    var ch = h('div', 'mk-chips'); if (m.loc) ch.appendChild(h('span', '', '📍 ' + m.loc)); if (m.det) m.det.split(' ; ').forEach(function (d) { ch.appendChild(h('span', '', d)); }); if (m.a.createdAt) ch.appendChild(h('span', '', '🕒 ' + new Date(m.a.createdAt).toLocaleDateString('en-IN'))); n.appendChild(ch);
+    var ch = h('div', 'mk-chips'); if (m.loc) ch.appendChild(h('span', 'ic i-pin', m.loc)); if (m.det) m.det.split(' ; ').forEach(function (d) { ch.appendChild(h('span', '', d)); }); if (m.a.createdAt) ch.appendChild(h('span', '', '🕒 ' + new Date(m.a.createdAt).toLocaleDateString('en-IN'))); n.appendChild(ch);
     if (m.a.body && m.a.body !== m.a.summary && Vis.shown(m.a, 'body')) { var ds = h('div', 'mk-ds'); if (window.RichBox) RichBox.fill(ds, m.a.body); else ds.textContent = m.a.body; n.appendChild(ds); }
     var sl = h('div', 'mk-sll'); sl.appendChild(h('i', '', '👤')); var st = h('div'); st.appendChild(h('b', '', Vis.shown(m.a, 'name') && m.a.name && m.a.name !== '-' ? m.a.name : 'Seller')); st.appendChild(document.createElement('br')); if (m.phone && Vis.shown(m.a, 'phone')) st.appendChild(h('small', '', m.phone)); sl.appendChild(st); n.appendChild(sl);
     o.appendChild(n);
     if (m.phone && Vis.shown(m.a, 'phone')) {
-      var ac = h('div', 'mk-act'), call = h('a', 'mk-call', '📞 Call'); call.href = 'tel:' + m.phone;
+      var ac = h('div', 'mk-act'), call = h('a', 'mk-call ic i-phone', 'Call'); call.href = 'tel:' + m.phone;
       var num = m.phone.replace(/^\+/, ''); if (num.length === 10) num = '91' + num;
       var wa = h('a', 'mk-wa', '🟢 WhatsApp'); wa.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent('Hello, I am interested in your ad "' + m.a.title + '" ' + (m.price ? '(' + m.price + ') ' : '') + '— is it still available?'); wa.target = '_blank'; wa.rel = 'noopener';
-      var sh = h('button', 'mk-sh', '📤'); sh.type = 'button'; sh.setAttribute('aria-label', 'Share'); sh.onclick = function () { adShare(m); };
+      var sh = h('button', 'mk-sh ic i-share'); sh.type = 'button'; sh.setAttribute('aria-label', 'Share'); sh.onclick = function () { adShare(m); };
       ac.append(call, wa, sh); o.appendChild(ac);
     }
   }

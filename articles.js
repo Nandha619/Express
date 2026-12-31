@@ -39,8 +39,8 @@
     root.innerHTML = '';
     var as = h('div', 'as');
     as.innerHTML =
-      '<div class="orn">❖ ❖ ❖</div><h1>கட்டுரைக் களஞ்சியம்</h1>' +
-      '<button class="wr" id="aW" type="button">✍ நீங்களும் கட்டுரை எழுதுங்கள்</button>' +
+      '<h1>கட்டுரைக் களஞ்சியம்</h1>' +
+      '<button class="wr ic i-pen" id="aW" type="button">நீங்களும் கட்டுரை எழுதுங்கள்</button>' +
       '<section class="stage" id="aS" aria-label="எழுத்தாளர்கள்"><div class="row" id="aRow"></div></section>' +
       '<div class="ctl"><button class="arrow" id="aP" type="button" aria-label="முந்தைய எழுத்தாளர்">‹</button><div class="cnt" id="aC"></div><button class="arrow" id="aX" type="button" aria-label="அடுத்த எழுத்தாளர்">›</button></div>' +
       '<div class="cards" id="aCards"></div>' +
@@ -141,7 +141,7 @@
   function openList() {
     closeOverlays();
     var rd = h('div', 'rd ls'), bar = h('div', 'rd-bar'), back = h('button', 'back', '← திரும்பு'); bar.appendChild(back);
-    var pg = h('div', 'rd-pg'); pg.appendChild(h('div', 'rd-orn', '❖ ❖ ❖')); pg.appendChild(h('h1', 'rd-h', 'மேலும் கட்டுரைகள்'));
+    var pg = h('div', 'rd-pg'); pg.appendChild(h('h1', 'rd-h', 'மேலும் கட்டுரைகள்'));
     var ul = h('div', 'tl');
     more.forEach(function (a) {
       var r = h('button', 'tr'); r.type = 'button'; r.appendChild(h('span', 'tt', a.title)); r.appendChild(h('span', 'tw', a.name + ' · ' + a.role)); r.onclick = function () { openReader(a, openList); }; ul.appendChild(r);
@@ -157,7 +157,7 @@
     var rd = h('div', 'rd'); rd.setAttribute('role', 'dialog'); rd.setAttribute('aria-label', a.title); rd.style.setProperty('--rf', rf + 'px');
     var bar = h('div', 'rd-bar'), back = h('button', 'back', '← திரும்பு'), sp = h('span', 'sp'), mi = h('button', '', 'A−'), pl = h('button', '', 'A+');
     mi.setAttribute('aria-label', 'எழுத்தைச் சிறிதாக்கு'); pl.setAttribute('aria-label', 'எழுத்தைப் பெரிதாக்கு');
-    var dlb = h('button', '', '⬇'), shb = h('button', '', '⤴'); dlb.setAttribute('aria-label', 'Download'); shb.setAttribute('aria-label', 'Share');
+    var dlb = h('button', 'ic i-down'), shb = h('button', 'ic i-share'); dlb.setAttribute('aria-label', 'Download'); shb.setAttribute('aria-label', 'Share');
     var ainfo = function () { return { title: a.title, text: a.name + (a.role ? ' · ' + a.role : '') + '\n' + (a.summary || RB0(a.body).slice(0, 200)), view: 'article' }; };
     var acard = function () { return window.ShareKit.card({ title: a.title, by: Vis.shown(a, 'name') ? a.name : '', role: Vis.shown(a, 'role') ? a.role : '', body: Vis.shown(a, 'body') ? (a.summary || RB0(a.body).slice(0, 400)) : '', photo: Vis.shown(a, 'photo') ? a.photo : '', hero: Vis.shown(a, 'photo') && /^data:image/.test(a.photos || '') ? a.photos : '', view: 'article' }); };
     dlb.onclick = function () { if (window.ShareKit) acard().then(function (b) { ShareKit.saved(b, 'article-' + Date.now() + '.jpg', ainfo()); }); };
@@ -175,7 +175,7 @@
     var who = h('div'); if (Vis.shown(a, 'name')) who.appendChild(h('div', 'nm', a.name)); if (Vis.shown(a, 'role')) who.appendChild(h('div', 'rl', a.role)); by.append(av, who);
     if (Vis.shown(a, 'name') || Vis.shown(a, 'role') || im) pg.appendChild(by);
     var fin = h('div', 'rd-fin'); fin.appendChild(h('p', '', 'இந்தக் கட்டுரையைப் பகிருங்கள்'));
-    var fr = h('div', 'rd-fr'), fd = h('button', 'rd-fb', '⬇ Download'), fs = h('button', 'rd-fb on', '⤴ Share'); fd.type = fs.type = 'button';
+    var fr = h('div', 'rd-fr'), fd = h('button', 'rd-fb ic i-down', 'Download'), fs = h('button', 'rd-fb on ic i-share', 'Share'); fd.type = fs.type = 'button';
     fd.onclick = function () { dlb.onclick(); }; fs.onclick = function () { shb.onclick(); }; fr.append(fd, fs); fin.appendChild(fr); pg.appendChild(fin);
     rd.append(bar, pg); host.appendChild(rd);
     function setF(v) { rf = clamp(v, 15, 30); rd.style.setProperty('--rf', rf + 'px'); ls.s('np_art_fs', String(rf)); }
@@ -189,7 +189,7 @@
     closeOverlays(); var L = S.limits, photo = '', artImg = '', cut = false, busy = false, t0 = Date.now();
     var fm = h('div', 'fm'), box = h('div', 'fm-box'); fm.appendChild(box);
     box.innerHTML =
-      '<div class="fm-hd"><h2>✍ கட்டுரை எழுதுங்கள்</h2><button class="fm-x" type="button" aria-label="மூடு">✕</button></div>' +
+      '<div class="fm-hd"><h2 class="ic i-pen">கட்டுரை எழுதுங்கள்</h2><button class="fm-x" type="button" aria-label="மூடு">✕</button></div>' +
       '<p class="fm-note">யார் வேண்டுமானாலும் எழுதலாம். சமர்ப்பித்த பின் நிர்வாகி ஒப்புதல் அளித்தால் மட்டுமே முதன்மைப் பக்கத்தில் தெரியும்.</p>' +
       '<div id="fF">' +
       '<label>எழுத்தாளர் பெயர் *<input type="text" id="fN" maxlength="' + L.name + '" autocomplete="name"></label>' +

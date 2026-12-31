@@ -45,17 +45,28 @@
     if (!S.date) S.date = todayTa();
     if (!Array.isArray(S.lg) || S.lg.length < 3) S.lg = DEF.lg.map(function (x) { return Object.assign({}, x); });
     S.tpl = Math.max(0, Math.min(2, S.tpl | 0)); S.fmt = Math.max(0, Math.min(2, S.fmt | 0));
-    S.logoData = o.logoData || ''; S.qrData = o.qrData || '';
-    if (!MODE && window.Brand && Brand.follow().card) { var bb = Brand.pub(); if (bb.phone) S.phone = bb.phone; if (bb.tagline) S.tagline = bb.tagline; if (bb.qr) S.qrUrl = bb.qr; if (bb.logo) { S.logoData = bb.logo; S.logoV = 2; } }
-    if (!MODE && (o.logoV | 0) < 2) { S.logoData = ''; S.lh = DEF.lh; S.logoV = 2; }   /* one-time: the new default logo replaces any old uploaded one */
+    S.logoData = o.logoData || ''; S.altLogo = MODE ? '' : (o.altLogo || ''); S.qrData = o.qrData || '';
+    if (!MODE && (o.logoV | 0) < 2) { S.logoData = o.logoData = ''; S.lh = DEF.lh; S.logoV = 2; }   /* one-time: the new default logo replaces any old uploaded one */
+    if (!MODE && window.Brand && Brand.follow().card) { var bb = Brand.pub(); if (bb.phone) S.phone = bb.phone; if (bb.tagline) S.tagline = bb.tagline; if (bb.qr) S.qrUrl = bb.qr; }
+    if (!MODE && window.Brand) {   /* the card's own logo is always the channel's; an earlier upload here is kept as the private "other logo" */
+      var bl = Brand.get().logo || '';
+      if (!S.altV) { if (S.logoData && S.logoData !== bl && !S.altLogo) S.altLogo = S.logoData; S.altV = 1; }
+      S.logoData = bl; S.logoV = 2;
+    }
   }
+  function logoSrc() { return (!MODE && S.altLogo) || S.logoData; }
   var MODE = '', brandT = 0, BLANK = false, TAB = 'ed';   /* owner editor tab: 'ed' (default) or 'pv' */
   var BRANDHOST = null;   /* optional: the logo / QR / contact / colour panel is shown here (settings → Brand) instead of under the editor */
-  var BRAND = ['logo1', 'logo2', 'logoCol1', 'useAccLogo', 'tagline', 'contactLbl', 'phone', 'slogan', 'acc', 'showQr', 'qrUrl', 'logoData', 'qrData', 'lg', 'lh'];
+  var BRAND = ['logo1', 'logo2', 'logoCol1', 'useAccLogo', 'tagline', 'contactLbl', 'phone', 'slogan', 'acc', 'showQr', 'qrUrl', 'qrData', 'lg', 'lh'];
   function publishBrand() {
     clearTimeout(brandT); brandT = setTimeout(function () {
       if (MODE || !window.CLOUD || !CLOUD.enabled || !CLOUD.isAdmin()) return;
-      var o = {}; BRAND.forEach(function (k) { o[k] = S[k]; }); try { CLOUD.kvSet('cardbrand', o).catch(function () {}); } catch (e) {}
+      var o = {}; BRAND.forEach(function (k) { o[k] = S[k]; });
+      try {
+        if (!S.altLogo) { CLOUD.kvSet('cardbrand', o).catch(function () {}); return; }
+        /* another organisation's logo is in use: keep the public logo's size and position as they were */
+        CLOUD.kvGet('cardbrand').then(function (r) { var v = r && r.value || {}; o.lg = v.lg || DEF.lg; o.lh = v.lh || DEF.lh; return CLOUD.kvSet('cardbrand', o); }).catch(function () {});
+      } catch (e) {}
     }, 2500);
   }
   /* Undo: each burst of changes (typing, dragging) is one step. A new step starts after 1.5 s of no changes. */
@@ -555,7 +566,11 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
   /* ---------- UI helpers ---------- */
   function card(title) { var c = h('div', 'sc'); if (title) c.appendChild(h('h2', '', title)); return c; }
   function lab(t, el) { var l = h('label', '', t); l.appendChild(el); return l; }
-  function txt(key, ph) { var i = h('input'); i.type = 'text'; i.value = S[key] || ''; if (ph) i.placeholder = ph; i.oninput = function () { S[key] = i.value; save(); redraw(); }; return i; }
+  function txt(key, ph) { var i = h('input'); i.type = 'text'; i.value = S[key] || ''; if (ph) i.placeholder = ph; if (fromBrand(key)) { i.readOnly = true; i.title = 'Set in App → Brand'; i.placeholder = 'Set in App → Brand'; } i.oninput = function () { S[key] = i.value; save(); redraw(); }; return i; }
+  function fromBrand(key) {
+    var k = { phone: 'phone', tagline: 'tagline', qrUrl: 'qr' }[key];
+    return !!(k && !MODE && window.Brand && Brand.follow().card && Brand.pub()[k]);
+  }
   function area(key, rows) { var t = h('textarea'); t.rows = rows || 3; t.value = S[key] || ''; t.oninput = function () { S[key] = t.value; save(); redraw(); }; return t; }
   function file(label, cls, cb) {
     var l = h('label', cls || 'alt', label), i = h('input'); i.type = 'file'; i.accept = 'image/*'; i.hidden = true; l.style.cursor = 'pointer';
@@ -602,7 +617,9 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
   function saveBack() {
     if (!EDIT) return;
     if (!S.headline.trim()) { toast('Headline is required'); return; }
-    var St = window.ArticleStore.forKind('card'); draw();
+    var St = window.ArticleStore.forKind('card');
+    /* this image goes on the public page: draw it with the brand logo, not another organisation's */
+    if (S.altLogo) { var alt = S.altLogo; S.altLogo = ''; return fromData(S.logoData, function (im) { var keep = logoImg; logoImg = im; saveBack(); S.altLogo = alt; logoImg = keep; draw(); }); }
     var out = document.createElement('canvas'), k = 720 / W; out.width = 720; out.height = Math.round(cv.height * k); out.getContext('2d').drawImage(cv, 0, 0, out.width, out.height);
     var q = .82, d = out.toDataURL('image/jpeg', q); while (d.length * .75 > 300000 && q > .4) { q -= .08; d = out.toDataURL('image/jpeg', q); }
     var ph = ''; if (photo && EDIT.ph) { var pc = document.createElement('canvas'), pk = Math.min(1, 900 / Math.max(photo.width, photo.height)); pc.width = Math.round(photo.width * pk); pc.height = Math.round(photo.height * pk); pc.getContext('2d').drawImage(photo, 0, 0, pc.width, pc.height); var pq = .8; ph = pc.toDataURL('image/jpeg', pq); while (ph.length * .75 > 300000 && pq > .4) { pq -= .08; ph = pc.toDataURL('image/jpeg', pq); } }
@@ -768,14 +785,15 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     var br = h('details', 'st-sec'); br.appendChild(h('summary', '', 'Logo image · QR · contact · colour (set once)'));
     var bi = h('div', 'st-native');
 
-    var lg = card('Logo');
-    var lgPrev = h('div', 'nc-tag'), lgImg = h('img'); lgImg.style.display = logoImg ? '' : 'none'; if (S.logoData) lgImg.src = S.logoData; lgPrev.appendChild(lgImg);
+    var lg = card('Other logo (only on your cards)');
+    var lgPrev = h('div', 'nc-tag'), lgImg = h('img'); lgImg.style.display = S.altLogo ? '' : 'none'; if (S.altLogo) lgImg.src = S.altLogo; lgPrev.appendChild(lgImg);
+    function useLogo(d) { S.altLogo = d; lgImg.style.display = d ? '' : 'none'; if (d) lgImg.src = d; else logoImg = null; save(); draw(); fromData(logoSrc(), function (im) { logoImg = im; draw(); }); }
     lgPrev.append(file('⬆ Upload logo', 'alt', function (f) {
-      readImg(f, 900, true).then(function (c) { S.logoData = c.toDataURL('image/png'); fromData(S.logoData, function (im) { logoImg = im; lgImg.src = S.logoData; lgImg.style.display = ''; save(); draw(); }); }, function (e) { toast(e.message); });
-    }), btn('✖ Use text logo', 'alt', function () { S.logoData = ''; logoImg = null; lgImg.style.display = 'none'; save(); draw(); }));
+      readImg(f, 900, true).then(function (c) { useLogo(c.toDataURL('image/png')); }, function (e) { toast(e.message); });
+    }), btn('✖ Use brand logo', 'alt', function () { useLogo(''); }));
     var lt = h('label', 'toggle'); lt.appendChild(h('span', '', 'Second logo line uses the card colour'));
     var lc = h('input'); lc.type = 'checkbox'; lc.checked = !!S.useAccLogo; lc.onchange = function () { S.useAccLogo = lc.checked; save(); draw(); }; lt.appendChild(lc);
-    lg.append(lgPrev, h('p', 'note', 'No logo image? The card draws the two-line name below.'), lab('Logo line 1', txt('logo1')), lab('Logo line 2', txt('logo2')), lt);
+    lg.append(lgPrev, h('p', 'note', 'For another organisation’s card. It stays on this device; visitors always see your brand logo (App → Brand).'), lab('Logo line 1', txt('logo1')), lab('Logo line 2', txt('logo2')), lt);
 
     var qc = card('QR code');
     var qt = h('label', 'toggle'); qt.appendChild(h('span', '', 'Show QR on the card')); var qk = h('input'); qk.type = 'checkbox'; qk.checked = !!S.showQr; qk.onchange = function () { S.showQr = qk.checked; save(); draw(); }; qt.appendChild(qk);
@@ -933,10 +951,14 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
       if (UI.dm) UI.dm();
     }).catch(function () { demoDone = true; });
     if (MODE && window.CLOUD && CLOUD.enabled) CLOUD.kvGet('cardbrand').then(function (r) {
-      brandDone = true; if (!r || !r.value) return; BRAND.forEach(function (k) { if (r.value[k] != null) S[k] = r.value[k]; });
-      fromData(S.logoData, function (im) { logoImg = im; draw(); }); fromData(S.qrData, function (im) { qrImg = im; draw(); }); draw();
+      var v = r && r.value || {}; BRAND.forEach(function (k) { if (v[k] != null) S[k] = v[k]; });
+      /* public card: only the channel's own logo (App → Brand, else the built-in one) — never a logo uploaded in the owner's editor */
+      return CLOUD.kvGet('brand').catch(function () { return null; }).then(function (b) {
+        S.logoData = b && b.value && b.value.logo || ''; brandDone = true;
+        logoImg = null; fromData(S.logoData, function (im) { logoImg = im; draw(); }); fromData(S.qrData, function (im) { qrImg = im; draw(); }); draw();
+      });
     }).catch(function () { brandDone = true; });
-    fromData(S.logoData, function (im) { logoImg = im; draw(); });
+    fromData(logoSrc(), function (im) { logoImg = im; draw(); });
     fromData(S.qrData, function (im) { qrImg = im; draw(); });
     loadDef(); build(host); fonts(); draw();
     if (opts && opts.ready) {   /* wait for logo, font and owner's brand, then hand back */

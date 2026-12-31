@@ -113,6 +113,7 @@ body.at-home #home{display:grid}
     <button type="button" data-open-page="tv">🎬 Editor</button>
     <button type="button" data-open-page="yt">📡 Broadcast</button>
     <button type="button" data-open-page="card">🗞 News Card</button>
+    <button type="button" data-open-page="article">📝 Articles</button>
     <button type="button" data-open-page="epaper">📰 E-Paper</button>
   </div>
   <div class="admin-sidebar-foot"><span class="admin-status-dot"></span> Admin access</div>
@@ -167,6 +168,27 @@ body.at-home #home{display:grid}
   <!-- ===== Mobile TV (news.html?mode=settings) ===== -->
   <section class="st-pane" id="p-tv" role="tabpanel"></section>
 
+  <!-- ===== Articles: section names · approval ===== -->
+  <section class="st-pane" id="p-article" role="tabpanel">
+    <div class="st-native">
+      <div class="sc">
+        <h2>📝 Articles</h2>
+        <label>Section name on the front page<input type="text" data-sec="article" placeholder="Articles" autocomplete="off"></label>
+        <div class="st-row"><button type="button" id="artApprove">📥 Approve posts</button></div>
+        <p class="note">Edit, Show / Hide and approval for each article are in the Inbox.</p>
+      </div>
+      <details class="st-sec"><summary>Other section names</summary><div class="st-native">
+        <div class="sc">
+          <label>Shopping<input type="text" data-sec="shopping" placeholder="Shopping" autocomplete="off"></label>
+          <label>Events<input type="text" data-sec="events" placeholder="Events" autocomplete="off"></label>
+          <label>Books<input type="text" data-sec="books" placeholder="Books" autocomplete="off"></label>
+          <label>News Card<input type="text" data-sec="newscard" placeholder="News Card" autocomplete="off"></label>
+        </div>
+      </div></details>
+      <p class="note" id="secState" role="status"></p>
+    </div>
+  </section>
+
   <!-- ===== News Card: editable news poster ===== -->
   <section class="st-pane" id="p-card" role="tabpanel"><div id="cardBox"></div><div class="sc" id="cardBrandCard"><h2>News Card branding</h2><div id="cardBrandHost"></div></div></section>
 
@@ -177,7 +199,7 @@ body.at-home #home{display:grid}
         <h2>▶ Mobile TV broadcast</h2>
         <label class="toggle"><span>Show YouTube on the Mobile TV page</span><input type="checkbox" id="ytOn"></label>
         <div class="st-kv"><span>Now streaming</span><b id="ytNow">Nothing chosen yet</b></div>
-        <div class="st-kv" id="ytCountBox"><span>Last Shorts</span><span class="ytn"><button type="button" class="st-btn" id="ytMinus" aria-label="Fewer">−</button><input id="ytNum" type="number" inputmode="numeric" min="1" max="10" value="1" aria-label="Last Shorts count"><button type="button" class="st-btn" id="ytPlus" aria-label="More">＋</button></span></div>
+        <div class="st-kv" id="ytCountBox"><span>Last Shorts</span><span class="ytn"><button type="button" class="st-btn" id="ytMinus" aria-label="Fewer">−</button><input id="ytNum" type="number" inputmode="numeric" min="1" max="10" value="1" data-sk="1" aria-label="Last Shorts count"><button type="button" class="st-btn" id="ytPlus" aria-label="More">＋</button></span></div>
         <div class="yt-prev" id="ytPrevBox"><iframe id="ytPrev" title="YouTube preview" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
         <p class="note" id="ytMsg"></p>
       </div>
@@ -273,6 +295,7 @@ body.at-home #home{display:grid}
 <script src="owner-gate.js"></script>
 <script src="visibility.js"></script>
 <script src="article-store.js"></script>
+<script src="section-names.js"></script>
 <script src="toast.js"></script>
 <script src="confirm.js"></script>
 <script src="upload-box.js"></script>
@@ -576,18 +599,18 @@ body.at-home #home{display:grid}
   })();
 
   /* ---------- தாவல்கள் ---------- */
-  var TABS = ['epaper', 'tv', 'yt', 'card', 'shelf', 'share', 'theme'];
+  var TABS = ['epaper', 'tv', 'yt', 'card', 'article', 'shelf', 'share', 'theme'];
   var SUBS = ['books'];          /* Book Shelf sections — all on one page */
   var SUBVIEW = { books: 'books', posts: 'article' };
   var SUBDEF = { books: ['📚', 'Books'], posts: ['📥', 'Posts'] };
   var OLDSUB = { articles: 'article', shopping: 'shopping', events: 'events' };   /* பழைய இணைப்புகள் → ஒருங்கிணைந்த பெட்டி */
   var pendingN = 0;
-  var VIEW_OF = { epaper: 'paper', tv: 'tv', yt: 'tv', card: 'tv', shelf: 'books', share: 'tv', theme: 'tv' };
+  var VIEW_OF = { epaper: 'paper', tv: 'tv', yt: 'tv', card: 'tv', article: 'article', shelf: 'books', share: 'tv', theme: 'tv' };
   var SRC = { tv: 'news.html?mode=settings' };
   var cur = '', sub = 'books', wantKind = null;
   /* five tabs; Video & TV and Book Shelf each hold related sub-pages (shown in #grp) */
   /* one level only: chips  Video · Books · News Card · E-Paper · Inbox ;  ⚙ (header) opens Site */
-  var GRP = { main: [['tv', '🎬 Video'], ['shelf', '📚 Books'], ['card', '🗞 News Card'], ['epaper', '📰 E-Paper'], ['share', '📥 Inbox']], site: [['theme', '🎨 Look & logo'], ['yt', '📺 Mobile TV']] };
+  var GRP = { main: [['tv', '🎬 Video'], ['shelf', '📚 Books'], ['card', '🗞 News Card'], ['article', '📝 Articles'], ['epaper', '📰 E-Paper'], ['share', '📥 Inbox']], site: [['theme', '🎨 Look & logo'], ['yt', '📺 Mobile TV']] };
   var shareMode = 'share', LAST = { create: 'tv', site: 'theme' };
   function tabOf(id) { return (id === 'yt' || id === 'theme') ? 'site' : 'main'; }
   function renderGrp(id) {
@@ -634,6 +657,15 @@ body.at-home #home{display:grid}
     $('#back').href = 'index.html#' + (SUBVIEW[sub] || 'tv');
     fitFrames(); syncPrev();
   }
+  /* Settings → Articles: one place for the public section names */
+  function fillNames() {
+    function fill() { var n = SectionNames.get(); [].forEach.call(document.querySelectorAll('[data-sec]'), function (i) { if (document.activeElement !== i) i.value = n[i.dataset.sec] || ''; }); }
+    fill(); SectionNames.sync().then(function (changed) { if (changed) fill(); });
+  }
+  [].forEach.call(document.querySelectorAll('[data-sec]'), function (i) {
+    i.oninput = function () { $('#secState').textContent = 'Saving…'; SectionNames.set(i.dataset.sec, i.value, function (shared) { $('#secState').textContent = shared ? '✔ Saved for everyone' : '⚠ Saved on this device only — sign in as owner to publish'; }); };
+  });
+  $('#artApprove').onclick = function () { wantKind = 'article'; openTab('share'); };
   function openTab(id, push) {
     if (id === 'home' || id === '') return goHome(push);
     document.body.classList.remove('at-home');
@@ -644,7 +676,7 @@ body.at-home #home{display:grid}
     if (TABS.indexOf(id) < 0) id = 'epaper';
     cur = id;
     document.body.classList.remove('at-home');
-    var GROUP_OF = { tv: 'tv', yt: 'tv', card: 'news', epaper: 'news' };
+    var GROUP_OF = { tv: 'tv', yt: 'tv', card: 'news', article: 'news', epaper: 'news' };
     [].forEach.call(document.querySelectorAll('#adminNav button'), function (b) {
       var active = !!(b.dataset.page === id || (b.dataset.group && GROUP_OF[id] === b.dataset.group));   /* must be a real true/false: classList.toggle('x', undefined) FLIPS the class instead of forcing it */
       b.classList.toggle('active', active);
@@ -667,6 +699,7 @@ body.at-home #home{display:grid}
     fitFrames(); syncPrev(); window.scrollTo(0, 0);
     if (id === 'epaper') loadPdfInfo();
     if ((id === 'card' || id === 'theme') && window.NewsCard && !$('#cardBox').firstChild) { NewsCard.mount($('#cardBox'), { brandHost: $('#cardBrandHost') }); setTimeout(cardStrip, 0); }
+    if (id === 'article') fillNames();
     if (window.__yt) { if (id === 'yt') window.__yt.mount(); else window.__yt.leave(); }
     if (id === 'share') {
       if (window.ArticleAdmin) ArticleAdmin.mountAll($('#aprBox'), wantKind);

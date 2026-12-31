@@ -712,6 +712,7 @@ loadPdfJs().catch(function(){});
 <script src="yt.js"></script>
 <script src="visibility.js"></script>
 <script src="article-store.js"></script>
+<script src="section-names.js"></script>
 
 
 
@@ -1123,6 +1124,7 @@ $('#plRetry').onclick=()=>{paperP=null;ensurePaper()};
 (function(){function ap(u){if(!u)return;window.__cloudLogo=u;document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]').forEach(function(l){l.href=u;l.removeAttribute('type')})}
 ap(window.__cloudLogo);if(!window.CLOUD||!CLOUD.enabled)return;
 CLOUD.kvGet('site').then(function(r){var v=r&&r.value||{},a=JSON.stringify(v),b=localStorage.getItem('tk_site')||'{}';if(a!==b&&(v.newscard!==false)!==(JSON.parse(b).newscard!==false)){try{localStorage.setItem('tk_site',a)}catch(e){}location.reload()}else try{localStorage.setItem('tk_site',a)}catch(e){}}).catch(function(){});
+if(window.SectionNames)SectionNames.sync().then(function(ch){if(ch)location.reload()});
 CLOUD.kvGet('logo').then(function(r){var u=r&&r.value&&r.value.url||'';try{if(u)localStorage.setItem('tk_logo',u);else localStorage.removeItem('tk_logo')}catch(e){}ap(u)}).catch(function(){})})();</script>
 <script>AppTheme.mount&&AppTheme.get&&(function(){})();</script>
 <script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script>

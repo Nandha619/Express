@@ -2,7 +2,7 @@
    Load it LAST in each page (before </head>) so it wins over older per-page rules.
    Standard names: Upload · Download · Export · Import · Share · Save · Remove (warn) — same size, same shape, same purple palette. */
 :is(html.m-settings, body.st-page) {
-  --btn-prim-bg: linear-gradient(135deg, #a97a2c, #5a2348);
+  --btn-prim-bg: #5a2348;
   --btn-prim-bd: #5a2348;
   --btn-prim-fg: #FFFFFF;
   --btn-alt-bg: #FFFFFF;
@@ -40,7 +40,7 @@ html body .btn.primary, html body button.btn.primary,
 html.m-settings body .btn.primary.primary, html.m-settings body .st-btn.primary.primary,
 html.m-settings body button.gold.gold, html.m-settings body .nc-top .nc-dl.nc-dl,
 html.m-settings body .sc button:not(.alt):not(.warn):not(.yt-card):not([role="tab"]):not([aria-pressed]) {
-  background: var(--btn-prim-bg, linear-gradient(135deg, #a97a2c, #5a2348)) !important;
+  background: var(--btn-prim-bg, #5a2348) !important;
   color: var(--btn-prim-fg, #fff) !important;
   border: 1px solid var(--btn-prim-bd, #5a2348) !important;
 }
@@ -58,7 +58,7 @@ html.m-settings body .sc button.alt {
 html.m-settings body .yt-seg button[aria-pressed="true"],
 html.m-settings body .st-mode button[aria-pressed="true"],
 html.m-settings body button.tvcustom[aria-pressed="true"] {
-  background: var(--btn-prim-bg, linear-gradient(135deg, #a97a2c, #5a2348)) !important;
+  background: var(--btn-prim-bg, #5a2348) !important;
   color: var(--btn-prim-fg, #fff) !important;
   border-color: var(--btn-prim-bd, #5a2348) !important;
 }

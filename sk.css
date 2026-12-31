@@ -3,7 +3,7 @@
 /* ---- switch (every checkbox) ---- */
 :is(html.m-settings, body.st-page) input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;flex:0 0 auto;width:48px!important;height:28px!important;min-height:0!important;margin:0;padding:0!important;border:0!important;border-radius:999px;background:#e9e2d4!important;box-shadow:inset 0 1px 3px rgba(17,16,17,.2);cursor:pointer;transition:background .18s,box-shadow .18s}
 :is(html.m-settings, body.st-page) input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(17,16,17,.35);transition:transform .18s}
-:is(html.m-settings, body.st-page) input[type=checkbox]:checked{background:linear-gradient(135deg,var(--sk-a2),var(--sk-a))!important;box-shadow:0 0 0 1px rgba(90,35,72,.4),0 0 12px var(--sk-glow)}
+:is(html.m-settings, body.st-page) input[type=checkbox]:checked{background:#5a2348!important;box-shadow:0 0 0 1px rgba(90,35,72,.4),0 0 12px var(--sk-glow)}
 :is(html.m-settings, body.st-page) input[type=checkbox]:checked::after{transform:translateX(20px)}
 :is(html.m-settings, body.st-page) input[type=checkbox]:focus-visible{outline:2px solid var(--sk-a);outline-offset:2px}
 :is(html.m-settings, body.st-page) label:is(.chk,.toggle,:has(> input[type=checkbox])):has(input:checked){border-color:#e1cda4}
@@ -29,7 +29,7 @@
 /* ---- chips (select) ---- */
 .sk-c{display:flex;gap:4px;padding:3px;background:var(--sk-soft);border-radius:14px;width:100%;overflow-x:auto;scrollbar-width:none}
 .sk-c button{flex:1 0 auto;min-height:36px;padding:0 12px;border:0;border-radius:11px;background:transparent;color:#3e1731;font:700 13px system-ui;white-space:nowrap;cursor:pointer}
-.sk-c button[aria-pressed=true]{background:linear-gradient(135deg,var(--sk-a2),var(--sk-a));color:#fff;box-shadow:0 0 12px var(--sk-glow)}
+.sk-c button[aria-pressed=true]{background:#5a2348;color:#fff;box-shadow:0 0 12px var(--sk-glow)}
 /* ---- colour dots ---- */
 .sk-d{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .sk-d button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #e3dbca;padding:0;cursor:pointer}
@@ -51,7 +51,7 @@ html:not(.sk-adv) .vs-tools button.sk-fine{display:none!important}
 .sk-adv-sw input[type=checkbox]:checked::after{transform:translateX(16px)}
 @media (prefers-reduced-motion:reduce){.tile.attn,.vs-tools button.sk-attn::after{animation:none}}
 /* beat the older green switch rules (vstudio.css) — one violet switch everywhere */
-:is(html.m-settings, body.st-page) label:is(.chk,.toggle,:has(> input[type=checkbox])) input[type=checkbox]:checked{background:linear-gradient(135deg,var(--sk-a2),var(--sk-a))!important;box-shadow:0 0 0 1px rgba(90,35,72,.4),0 0 12px var(--sk-glow)}
+:is(html.m-settings, body.st-page) label:is(.chk,.toggle,:has(> input[type=checkbox])) input[type=checkbox]:checked{background:#5a2348!important;box-shadow:0 0 0 1px rgba(90,35,72,.4),0 0 12px var(--sk-glow)}
 :is(html.m-settings, body.st-page) label:is(.chk,.toggle,:has(> input[type=checkbox])) input[type=checkbox]:not(:checked){background:#e9e2d4!important}
 .sk-f{min-width:170px}.sk-f input[type=range]{min-width:80px}
 /* ---- switch tiles (4+ switches in a block) ---- */
@@ -71,7 +71,7 @@ html:not(.sk-adv) .vs-tools button.sk-fine{display:none!important}
 #skDock button,#skMore button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;background:transparent;color:#7a6650;font:700 10.5px system-ui;cursor:pointer;padding:0}
 #skDock button i,#skMore button i{font-style:normal;font-size:19px;line-height:1;width:44px;height:28px;display:grid;place-items:center;border-radius:14px}
 #skDock button.on{color:#3e1731}
-#skDock button.on i{background:linear-gradient(135deg,#b78a3a,#5a2348);filter:none;box-shadow:0 0 16px rgba(183,138,58,.75)}
+#skDock button.on i{background:#5a2348;filter:none;box-shadow:0 0 16px rgba(183,138,58,.75)}
 #skDock button.sk-attn::after{content:"";position:absolute;top:5px;right:calc(50% - 24px);width:10px;height:10px;border-radius:50%;background:#e11d74;animation:skp 1.6s infinite}
 #skMore{position:fixed;right:8px;bottom:66px;z-index:41;background:#fff;border:1px solid var(--sk-line);border-radius:16px;box-shadow:0 10px 30px rgba(62,23,49,.25);padding:6px;display:grid;grid-template-columns:repeat(2,96px);gap:4px}
 #skMore[hidden]{display:none}
@@ -82,7 +82,7 @@ html.sk-dock body{padding-bottom:62px}
 /* specificity bump: rows.css forces bare labels to grid and resets backgrounds */
 html.m-settings .sk-tiles.sk-tiles>label.sk-tile.sk-tile{display:flex!important;flex-direction:column!important;justify-content:space-between!important;align-items:flex-start!important}
 html.m-settings .sk-tiles.sk-tiles>label.sk-tile.sk-tile input[type=checkbox]{position:relative!important;align-self:flex-end!important;margin-top:auto!important;background-color:#e9e2d4!important}
-html.m-settings .sk-tiles.sk-tiles>label.sk-tile.sk-tile input[type=checkbox]:checked{background:linear-gradient(135deg,#b78a3a,#5a2348)!important;box-shadow:0 0 0 1px rgba(90,35,72,.4),0 0 10px rgba(183,138,58,.6)}
+html.m-settings .sk-tiles.sk-tiles>label.sk-tile.sk-tile input[type=checkbox]:checked{background:#5a2348!important;box-shadow:0 0 0 1px rgba(90,35,72,.4),0 0 10px rgba(183,138,58,.6)}
 html.m-settings .sk-con.sk-con .sk-pm{display:none!important}
 html.m-settings .sk-con.sk-con>label:not(.sk-conk),html.m-settings .sk-con.sk-con>div{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:2px!important;font-size:12px!important;min-width:0}
 html.m-settings .sk-con.sk-con .sk-f{min-width:0}

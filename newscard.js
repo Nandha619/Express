@@ -765,7 +765,7 @@ var px = 34, pw2 = W - 68, repH = 0, phY = y, phH = Math.round(pw2 * 9 / 16), mi
     sh.append(ar, lab('Caption', cp));
 
     /* 5 · brand (set once) */
-    var br = h('details', 'st-sec'); br.appendChild(h('summary', '', '🏷 Logo image · QR · contact · colour (set once)'));
+    var br = h('details', 'st-sec'); br.appendChild(h('summary', '', 'Logo image · QR · contact · colour (set once)'));
     var bi = h('div', 'st-native');
 
     var lg = card('Logo');

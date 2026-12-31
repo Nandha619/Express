@@ -47,7 +47,7 @@ html.m-settings #p-card.on.sheet-open .nc-ed{display:block!important;flex:1 1 0!
 /* ---------- 4 · the round floating button (same for all three) ---------- */
 html.m-settings .ed-bottom,html.m-settings .nc-setbar{position:fixed!important;left:auto!important;top:auto!important;right:12px!important;bottom:12px!important;width:64px!important;height:64px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;display:flex!important;align-items:center!important;justify-content:center!important;z-index:99!important;flex:none!important;transition:bottom .2s ease}
 html.m-settings #p-card.on .nc-setbar{position:absolute!important;order:9;bottom:12px!important}
-html.m-settings .ed-bottom button,html.m-settings .nc-setbar button{width:64px!important;height:64px!important;min-height:0!important;padding:0!important;margin:0!important;border:2px solid #fff!important;border-radius:50%!important;background:linear-gradient(135deg,#a97a2c,#5a2348) center/contain no-repeat!important;color:#fff!important;font-size:0!important;line-height:0!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important;cursor:pointer}
+html.m-settings .ed-bottom button,html.m-settings .nc-setbar button{width:64px!important;height:64px!important;min-height:0!important;padding:0!important;margin:0!important;border:2px solid #fff!important;border-radius:50%!important;background:#5a2348 center/contain no-repeat!important;color:#fff!important;font-size:0!important;line-height:0!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important;cursor:pointer}
 html.m-settings .ed-bottom button::before,html.m-settings .nc-setbar button::before{content:"⚙";font-size:28px;line-height:1;display:block}
 html.m-settings.has-logo .ed-bottom button,html.m-settings.has-logo .nc-setbar button{background:#fff var(--logo) center/contain no-repeat!important}
 html.m-settings.has-logo .ed-bottom button::before,html.m-settings.has-logo .nc-setbar button::before{content:none}
@@ -58,7 +58,7 @@ html.m-settings .stage > .pvz-chip.on,html.m-settings .nc-pv > .pvz-chip.on{disp
 
 /* ---------- 6 · tool tabs inside the settings half + Books "Make MP4" bar ---------- */
 html.m-settings #mainPanel .vs-tools button,html.m-settings .side .vs-tools button{background:transparent!important;color:#4a1c3b!important;opacity:1!important;border-radius:10px!important}
-html.m-settings #mainPanel .vs-tools button[aria-selected="true"],html.m-settings .side .vs-tools button[aria-selected="true"]{background:linear-gradient(135deg,#a97a2c,#5a2348)!important;color:#fff!important}
+html.m-settings #mainPanel .vs-tools button[aria-selected="true"],html.m-settings .side .vs-tools button[aria-selected="true"]{background:#5a2348!important;color:#fff!important}
 html.m-settings:not(.sheet-open) .pg-act{display:none!important}
 html.m-settings.sheet-open .pg-act{right:84px!important;z-index:98!important}
 
@@ -71,10 +71,10 @@ html.m-settings #pnBooks > .body{padding:0!important}
 html.m-settings #p-card.on .nc-top{background:#fff!important;box-shadow:none!important;border-radius:0!important;border-top:2px solid #dfd3bc!important;border-bottom:1px solid #dfd3bc!important;padding:6px 8px!important;position:static!important;flex-wrap:nowrap!important;gap:6px!important}
 html.m-settings #p-card.on .nc-top .nc-brand{display:none!important}
 html.m-settings #p-card.on .nc-top button{background:#fff!important;color:#4a1c3b!important;border:1px solid #d9c8a6!important;border-radius:10px!important;font-size:12px!important}
-html.m-settings #p-card.on .nc-top .nc-dl{background:linear-gradient(135deg,#a97a2c,#5a2348)!important;color:#fff!important;border-color:#5a2348!important}
+html.m-settings #p-card.on .nc-top .nc-dl{background:#5a2348!important;color:#fff!important;border-color:#5a2348!important}
 html.m-settings #p-card.on .nc-dock{background:#fff!important;padding:6px 8px!important;position:static!important;gap:6px!important}
 html.m-settings #p-card.on .nc-dock button{border:1px solid #d9c8a6!important;border-radius:10px!important;background:#fff!important;color:#4a1c3b!important;min-height:48px!important}
-html.m-settings #p-card.on .nc-dock button[aria-pressed=true]{background:linear-gradient(135deg,#a97a2c,#5a2348)!important;color:#fff!important;border-color:#5a2348!important}
+html.m-settings #p-card.on .nc-dock button[aria-pressed=true]{background:#5a2348!important;color:#fff!important;border-color:#5a2348!important}
 
 /* ---------- 9 · no overlaps (full-screen fix) ---------- */
 /* closed: the Books play bar stays clear of the round button */

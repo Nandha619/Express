@@ -1176,11 +1176,11 @@ function renderBooks() {
       '<button type="button" data-act="down" data-id="' + b.id + '"' + (i === n - 1 ? ' disabled' : '') + '></button>' +
       '<button type="button" data-act="rmbook" data-id="' + b.id + '"' + (n <= 1 ? ' disabled' : '') + '></button></span></div></div>' +
       '<div class="covers"><div class="cvbox"><span class="cap">Front cover</span><label class="thumb cv" id="th-' + b.id + '" for="cvf-' + b.id + '" style="' + coverThumb(b.id) + '" title="Tap to add front cover"></label>' +
-      '<div class="acts"><select class="btn small bmenu" data-sk="1" aria-label="Cover options"><option value="">⋯ Cover options</option><option value="fup">⬆ Upload</option><option value="rmcover">🗑 Remove</option></select><input type="file" id="cvf-' + b.id + '" data-file="cover" data-bid="' + b.id + '" data-lib="image" accept="image/*" hidden>' +
-      '<button type="button" data-act="rmcover" data-id="' + b.id + '" hidden></button></div></div>' +
+      '<div class="acts"><label class="btn small" for="cvf-' + b.id + '">⬆ Upload</label><input type="file" id="cvf-' + b.id + '" data-file="cover" data-bid="' + b.id + '" data-lib="image" accept="image/*" hidden>' +
+      '<button type="button" class="btn small warn" data-act="rmcover" data-id="' + b.id + '">✖ Remove</button></div></div>' +
       '<div class="cvbox"><span class="cap">Back cover</span><label class="thumb cv" id="thb-' + b.id + '" for="bkf-' + b.id + '" style="' + backThumb(b.id) + '" title="Tap to add back cover"></label>' +
-      '<div class="acts"><select class="btn small bmenu" data-sk="1" aria-label="Cover options"><option value="">⋯ Cover options</option><option value="fup">⬆ Upload</option><option value="rmback">🗑 Remove</option></select><input type="file" id="bkf-' + b.id + '" data-file="back" data-bid="' + b.id + '" data-lib="image" accept="image/*" hidden>' +
-      '<button type="button" data-act="rmback" data-id="' + b.id + '" hidden></button></div></div></div>' +
+      '<div class="acts"><label class="btn small" for="bkf-' + b.id + '">⬆ Upload</label><input type="file" id="bkf-' + b.id + '" data-file="back" data-bid="' + b.id + '" data-lib="image" accept="image/*" hidden>' +
+      '<button type="button" class="btn small warn" data-act="rmback" data-id="' + b.id + '">✖ Remove</button></div></div></div>' +
       f('title', 'Book title') +
       '<div class="g3">' + f('author', 'Author') + f('publisher', 'Publisher') + f('genre', 'Genre') + '</div>' +
       '<div class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + f('oldP', 'Original price (₹)') + f('newP', 'Discount price (₹)') + '</div>' +
@@ -1298,8 +1298,8 @@ document.addEventListener('click', function (e) {
   else if (act === 'rmmusic') { media.music = null; renderStatus(); drop('music', ''); }
   else if (act === 'addbook') { if (state.books.length < 6) { var nb = { id: uid(), title: 'New book title', author: '', publisher: state.org, genre: '', oldP: '', newP: '' }; state.books.push(nb); bkOpen = {}; bkOpen[nb.id] = true; renderBooks(); afterEdit(); } }
   else if (act === 'rmbook') { if (state.books.length > 1) { state.books = state.books.filter(function (x) { return x.id !== id; }); delete media.covers[id]; delete media.backs[id]; drop('cover', id); drop('back', id); renderBooks(); afterEdit(); } }
-  else if (act === 'rmback') { delete media.backs[id]; var thb = $('#thb-' + id); if (thb) thb.style.backgroundImage = ''; dirty = true; drop('back', id); }
-  else if (act === 'rmcover') { delete media.covers[id]; var th = $('#th-' + id); if (th) th.style.backgroundImage = ''; dirty = true; drop('cover', id); }
+  else if (act === 'rmback') { if (media.backs[id] && !b.dataset.ok) { NPConfirm('Remove the back cover?', { okText: 'Remove' }).then(function (ok) { if (ok) { b.dataset.ok = 1; b.click(); delete b.dataset.ok; } }); return; } delete media.backs[id]; var thb = $('#thb-' + id); if (thb) thb.style.backgroundImage = ''; dirty = true; drop('back', id); }
+  else if (act === 'rmcover') { if (media.covers[id] && !b.dataset.ok) { NPConfirm('Remove the front cover?', { okText: 'Remove' }).then(function (ok) { if (ok) { b.dataset.ok = 1; b.click(); delete b.dataset.ok; } }); return; } delete media.covers[id]; var th = $('#th-' + id); if (th) th.style.backgroundImage = ''; dirty = true; drop('cover', id); }
   else if (act === 'up' || act === 'down') {
     i = state.books.map(function (x) { return x.id; }).indexOf(id); var j = act === 'up' ? i - 1 : i + 1;
     if (i > -1 && j > -1 && j < state.books.length) { var tmp = state.books[i]; state.books[i] = state.books[j]; state.books[j] = tmp; renderBooks(); afterEdit(); }

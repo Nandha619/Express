@@ -88,3 +88,18 @@ html.m-settings .row, html.m-settings .btns, html.m-settings .actions, html.m-se
   html.m-settings button, html.m-settings .btn, html.m-settings select { min-height: 38px; }
   html.m-settings .btn.small, html.m-settings button.small { min-height: 34px; }
 }
+
+/* One theme picker for Mobile TV, News Card and Books: same swatch size, same selected ring */
+html.m-settings .tvdot, html.m-settings .nc-th button, body.st-page .nc-th button { width: 44px !important; height: 44px !important; border-radius: 50% !important; }
+html.m-settings .tvdot.on, html.m-settings .nc-th button.on, body.st-page .nc-th button.on { border-color: #fff !important; box-shadow: 0 0 0 3px #5a2348 !important; transform: none; }
+html.m-settings .themes .sw[aria-pressed=true] { border-color: #5a2348 !important; box-shadow: 0 0 0 2px #5a2348 !important; }
+/* News Card: design choices, theme swatches and text toolbar look like the other studios (#p-card outranks the generic filled-button rule) */
+#p-card .nc-seg button[aria-pressed="false"] { background: #fff !important; color: #4a1c3b !important; border: 1px solid #d9c8a6 !important; }
+#p-card .nc-seg button[aria-pressed="true"] { background: #5a2348 !important; color: #fff !important; border: 1px solid #5a2348 !important; }
+#p-card .nc-seg button small { color: inherit !important; }
+#p-card .nc-th button { width: 44px !important; height: 44px !important; min-height: 44px !important; padding: 0 !important; border-radius: 50% !important; }
+#p-card .nc-th button.on { box-shadow: 0 0 0 2px #fff, 0 0 0 5px #5a2348 !important; }
+#p-card .rb-bar button.rb-b { background: #fff !important; color: #4a1c3b !important; border: 0 !important; }
+#p-card .rb-bar button.rb-b[aria-pressed="true"] { background: #f3ead6 !important; }
+/* Books → Export */
+.side > .exp { width: 100%; box-sizing: border-box; }

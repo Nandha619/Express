@@ -169,7 +169,7 @@ html.m-settings #tl #tlSnd{background:#111011!important;border-color:#111011!imp
 .exp-more>details.sub>summary{display:flex!important;justify-content:space-between;cursor:pointer;min-height:44px;align-items:center}
 .exp-more>details.sub:not([open])>.subb{display:none}
 #vidBox #st{margin-top:6px}
-html.m-settings #mainPanel .vs-pane[data-p="exp"]{background:transparent!important;color:#111011!important}
+html.m-settings #mainPanel .vs-pane[data-p="style"],html.m-settings #mainPanel .vs-pane[data-p="exp"]{background:transparent!important;color:#111011!important}
 html.m-settings .exp-more>details.sub{background:#fff!important;border:1px solid #efeae0!important;border-radius:12px!important;color:#111011!important;overflow:hidden}
 html.m-settings .exp-more>details.sub>summary{padding:0 14px;color:#3e1731!important;font-weight:800}
 html.m-settings .exp-more>details.sub>.subb{padding:4px 14px 14px!important;color:#111011!important}
@@ -211,6 +211,7 @@ html.m-settings #subWm .row{margin-top:6px}
   <h2>Editor <small>Mobile TV</small></h2>
   <nav class="vs-tools" id="vsTools" role="tablist" aria-label="Video Studio">
     <button type="button" role="tab" data-t="content" aria-selected="true"><i aria-hidden="true">✎</i><span>Content</span></button>
+    <button type="button" role="tab" data-t="style" aria-selected="false"><i aria-hidden="true">🎨</i><span>Style</span></button>
     <button type="button" role="tab" data-t="adv" aria-selected="false"><i aria-hidden="true">⬇</i><span>Export</span></button>
   </nav>
   <div class="vs-pane" data-p="text">
@@ -241,15 +242,7 @@ html.m-settings #subWm .row{margin-top:6px}
       <small id="pgInfo"></small>
     </section>
   </div>
-  <div class="vs-pane" data-p="exp" hidden>
-  <section class="ess" id="vidBox">
-    <h3>⬇ Export <small>1080×1920 · 30 FPS</small></h3>
-    <div class="row"><button id="bVidUp" type="button">⬆ Upload video</button><button id="bCombo" class="gold" type="button">⬇ Export</button></div>
-    <input type="file" id="fVid" accept="video/*" data-lib="video" hidden>
-    <small id="vidInfo"></small>
-    <div id="st">Ready. 1080×1920 · 30 FPS</div><small id="net"></small>
-    <div class="bar" aria-hidden="true"><div id="xProg"></div></div>
-  </section>
+  <div class="vs-pane" data-p="style" hidden>
   <div class="exp-more">
   <details class="sub" id="subTheme">
     <summary>Video theme <small>colours of the video</small></summary>
@@ -277,8 +270,20 @@ html.m-settings #subWm .row{margin-top:6px}
       <small>Tap the watermark on the preview, then drag to move; pinch, mouse wheel or the corner dot resizes; tap outside to finish.</small>
     </div>
   </details>
+  </div>
+  </div>
+  <div class="vs-pane" data-p="exp" hidden>
+  <section class="ess" id="vidBox">
+    <h3>⬇ Export <small>1080×1920 · 30 FPS</small></h3>
+    <div class="row"><button id="bVidUp" type="button">⬆ Upload video</button><button id="bCombo" class="gold" type="button">⬇ Export</button></div>
+    <input type="file" id="fVid" accept="video/*" data-lib="video" hidden>
+    <small id="vidInfo"></small>
+    <div id="st">Ready. 1080×1920 · 30 FPS</div><small id="net"></small>
+    <div class="bar" aria-hidden="true"><div id="xProg"></div></div>
+  </section>
+  <div class="exp-more">
   <details class="sub once" id="subOnce">
-    <summary>Channel setup <small>one-time</small></summary>
+    <summary>Advanced <small>channel setup · one-time</small></summary>
     <div class="subb">
       <div class="row"><label>Channel name<input id="gName"></label><label>Sub title<input id="gSub"></label></div>
       <div class="row"><label>Key-word bar text<input id="gBrk"></label></div>
@@ -1916,10 +1921,10 @@ info();render(true);window.labelFill();endOn.checked=G.endOn!==false;
 (function(){
   var tabs=[].slice.call(document.querySelectorAll('#vsTools button')),panes=[].slice.call(document.querySelectorAll('#mainPanel .vs-pane'));
   if(!tabs.length)return;
-  var G={text:'content',video:'adv',style:'adv',news:'list',wm:'adv',theme:'adv',out:'adv',adv:'adv',exp:'adv'};
+  var G={text:'content',video:'adv',style:'style',news:'list',wm:'style',theme:'style',out:'adv',adv:'adv',exp:'adv'};
   var fold=document.documentElement.classList.contains('m-settings'); /* settings layout: half screen = timeline only · full screen = + Content / Export tabs (Content is open) */
   function show(n){
-    n=n?(G[n]||n):'';if(['content','adv'].indexOf(n)<0)n='content';
+    n=n?(G[n]||n):'';if(['content','style','adv'].indexOf(n)<0)n='content';
     tabs.forEach(function(b){var on=b.getAttribute('data-t')===n;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1});
     panes.forEach(function(p){p.hidden=G[p.getAttribute('data-p')]!==n});
     if(!fold){try{sessionStorage.setItem('vs_tool',n)}catch(e){}}

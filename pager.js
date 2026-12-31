@@ -17,8 +17,10 @@
     } else if ($('.panels')) {                /* Books */
       key = 'pg_bk'; var exp = $('.exp'); anchor = exp || $('.panels').firstElementChild;
       tabs = [['📚', 'Books', [byTxt('Speaker'), byTxt('Books'), byTxt('General info'), byTxt('Contact')]],
-        ['🎨', 'Style & Export', [byTxt('Theme'), byTxt('What shows'), byTxt('Aa Change words')].concat(exp ? [exp] : [])]];
-      if (exp) {                              /* export settings share the Style tab; Make MP4 sits in a sticky bar */
+        ['🎨', 'Style', [byTxt('Theme'), byTxt('What shows'), byTxt('Aa Change words')]],
+        ['⬇', 'Export', exp ? [exp] : []]];
+      tabs[0][1] = 'Content';
+      if (exp) {                              /* Make MP4 sits in a sticky bar */
         var eb = $('#exportBtn'), bar = document.createElement('div'); bar.className = 'pg-act'; bar.id = 'pgAct';
         var row = document.createElement('div'); row.className = 'pg-act-r';
         if (eb) row.appendChild(eb); if ($('#cancelBtn')) row.appendChild($('#cancelBtn'));

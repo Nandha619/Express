@@ -115,7 +115,6 @@ body.at-home #home{display:grid}
     <button type="button" data-open-page="card">🗞 News Card</button>
     <button type="button" data-open-page="article">📝 Articles</button>
     <button type="button" data-open-page="epaper">📰 E-Paper</button>
-    <button type="button" data-tk-shorts onclick="location.href='shorts.html'">📱 Theekkathir Shorts</button>
   </div>
   <div class="admin-sidebar-foot"><span class="admin-status-dot"></span> Admin access</div>
 </aside>
@@ -527,7 +526,6 @@ body.at-home #home{display:grid}
       [].forEach.call(menu.querySelectorAll('[data-open-page]'), function (item) {
         item.hidden = key === 'tv' ? !['tv','yt'].includes(item.dataset.openPage) : !['card','epaper'].includes(item.dataset.openPage);
       });
-      menu.querySelector('[data-tk-shorts]').hidden = key !== 'tv';
       return;
     }
     if (page) { menu.hidden = true; openTab(page.dataset.page); }
